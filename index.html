@@ -30,6 +30,7 @@ h1{font-size:38px;line-height:1.15;margin:0 0 8px}
 .dayhead h2{font-size:28px;line-height:1.2;margin:0}
 .meta{margin:4px 0 0;color:var(--soft);font-size:19px}
 .cal{display:inline-block;margin-top:8px;font-weight:700;font-size:20px;color:var(--accent)}
+.weight{margin:10px 0 0;font-weight:700;font-size:24px;line-height:1.3}
 ol{list-style:none;margin:0;padding:0}
 .meal{font-weight:700;font-size:21px;color:var(--accent);padding:16px 18px 0}
 .entry{display:grid;grid-template-columns:150px 1fr;gap:14px;padding:14px 18px;border-top:1px solid var(--line)}
@@ -171,6 +172,11 @@ function renderDays(docs) {
     const sec = el("section","day"), head = el("div","dayhead");
     head.append(el("h2", null, "📅 " + dayName));
     if (d.source) head.append(el("p","meta","From: " + String(d.source).replace(/^Chat$/,"our chat")));
+    // Weight for the day, shown under the date: {morning, night} in lb.
+    const w = d.weight && typeof d.weight === "object" ? d.weight : null;
+    const fmtW = v => typeof v === "number" && isFinite(v) ? v.toFixed(1) + " lb" : (typeof v === "string" && v.trim() ? v.trim() : null);
+    if (w) { const parts = [["morning", w.morning], ["night", w.night]].map(([k,v]) => { const s = fmtW(v); return s ? s + " " + k : null; }).filter(Boolean);
+      if (parts.length) head.append(el("p","weight","⚖️ Weight: " + parts.join(", "))); }
     sec.append(head);
     const entries = Array.isArray(d.entries) ? d.entries : [];
     const dayPhotos = (Array.isArray(d.photos) ? d.photos : []).map(p => ({p, src: srcOf(p), used:false})).filter(x => x.src);
@@ -202,7 +208,7 @@ function renderDays(docs) {
     sec.append(ol);
     const left = dayPhotos.filter(x => !x.used).map(x => ({src:x.src, cap: dayName + ", photo"}));
     if (left.length) { photoCount += left.length; const ex = el("div","extra"); ex.append(el("h3",null,"📸 More photos from this day"), picRow(left, group)); sec.append(ex); }
-    if (d.note) sec.append(el("div","daynote", String(d.note)));
+    if (d.note && !(w && /^Weight:/i.test(String(d.note)))) sec.append(el("div","daynote", String(d.note)));
     main.append(sec);
   }
   const have = new Set(dated.map(d => d.date)), missing = [];

@@ -1334,6 +1334,7 @@ window.FOOD_LOG = [
     "t": "7:40 PM"
    }
   ],
+  "note": "Weight: 241.8 lb morning, 244.0 lb night",
   "photos": [
    {
     "i": 0,
@@ -1361,7 +1362,11 @@ window.FOOD_LOG = [
     "t": "7:40 PM"
    }
   ],
-  "source": "Chat"
+  "source": "Chat",
+  "weight": {
+   "morning": 241.8,
+   "night": 244
+  }
  },
  {
   "date": "undated",
