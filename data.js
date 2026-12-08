@@ -1366,7 +1366,8 @@ window.FOOD_LOG = [
   "weight": {
    "morning": 241.8,
    "night": 244
-  }
+  },
+  "star": true
  },
  {
   "date": "2026-12-08",

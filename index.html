@@ -28,6 +28,8 @@ h1{font-size:38px;line-height:1.15;margin:0 0 8px}
 .day{background:var(--card);border:2px solid var(--line);border-radius:14px;margin-bottom:26px;overflow:hidden}
 .dayhead{padding:16px 18px 12px;border-bottom:2px solid var(--line)}
 .dayhead h2{font-size:28px;line-height:1.2;margin:0}
+.star{display:inline-flex;align-items:center;gap:6px;margin-left:12px;font-size:40px;line-height:1;vertical-align:-6px}
+.star b{font-size:21px;color:var(--accent)}
 .meta{margin:4px 0 0;color:var(--soft);font-size:19px}
 .cal{display:inline-block;margin-top:8px;font-weight:700;font-size:20px;color:var(--accent)}
 .weight{margin:10px 0 0;font-weight:700;font-size:24px;line-height:1.3}
@@ -252,7 +254,9 @@ function renderDays(docs) {
     const dayName = d.date === "undated" ? "Notebook pages with no date" : fmtDay(d.date);
     const group = [];
     const sec = el("section","day"), head = el("div","dayhead");
-    head.append(el("h2", null, "📅 " + dayName));
+    { const h = el("h2", null, "📅 " + dayName);
+      if (d.star === true) { const st = el("span","star","⭐"); st.setAttribute("aria-label","Good day"); st.append(el("b", null, "Good day")); h.append(st); }
+      head.append(h); }
     if (d.source) head.append(el("p","meta","From: " + String(d.source).replace(/^Chat$/,"our chat")));
     // Weight for the day, shown under the date: {morning, night} in lb.
     const w = d.weight && typeof d.weight === "object" ? d.weight : null;
