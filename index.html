@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wade&#39;s Food Log</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+/* VOICE: plain, calm, very easy to read for an older reader.
+   IDEA: a large-print diary, one day per page block.
+   PICTURE: his own food and notebook photos beside each meal.
+   COLOUR and TYPE: black on white (white on black at night), one green accent; Atkinson Hyperlegible, 20px base.
+   LAYOUT: one wide column, big time labels, big photos that open full screen. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#000000);--card:light-dark(#ffffff,#111111);--ink:light-dark(#000000,#ffffff);
+  --soft:light-dark(#222222,#e6e6e6);--line:light-dark(#9a9a9a,#666666);--accent:light-dark(#0b5d4b,#7fe0c6);
+  --est:light-dark(#6b4100,#ffd27a);--feel:light-dark(#4a2a8a,#d4c2ff);--chip:light-dark(#f2f2f2,#1e1e1e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:20px/1.55 "Atkinson Hyperlegible",Verdana,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:780px;margin:0 auto;padding:24px max(16px,4vw) 64px}
+h1{font-size:38px;line-height:1.15;margin:0 0 8px}
+.sub{margin:0 0 6px;font-size:21px}
+.help{margin:0 0 18px;color:var(--soft)}
+.help b{color:var(--ink)}
+.gaps{border:2px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:22px;background:var(--card)}
+.day{background:var(--card);border:2px solid var(--line);border-radius:14px;margin-bottom:26px;overflow:hidden}
+.dayhead{padding:16px 18px 12px;border-bottom:2px solid var(--line)}
+.dayhead h2{font-size:28px;line-height:1.2;margin:0}
+.meta{margin:4px 0 0;color:var(--soft);font-size:19px}
+.cal{display:inline-block;margin-top:8px;font-weight:700;font-size:20px;color:var(--accent)}
+ol{list-style:none;margin:0;padding:0}
+.meal{font-weight:700;font-size:21px;color:var(--accent);padding:16px 18px 0}
+.entry{display:grid;grid-template-columns:150px 1fr;gap:14px;padding:14px 18px;border-top:1px solid var(--line)}
+.meal+.entry,.entry:first-child{border-top:0}
+.time{font-weight:700;font-size:21px;white-space:nowrap}
+.items p{margin:0 0 4px;overflow-wrap:anywhere}
+.tag{display:inline-block;font-weight:700;font-size:17px;padding:1px 8px;border-radius:6px;border:2px solid currentColor;margin-left:6px;vertical-align:2px}
+.tag.est{color:var(--est)}.tag.feel{color:var(--feel)}
+.entry.feel .items p{color:var(--feel);font-style:italic}
+.pics{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.pics button{padding:0;border:2px solid var(--line);border-radius:10px;background:var(--chip);cursor:pointer;width:132px;height:132px;overflow:hidden}
+.pics button:focus-visible,.btn:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
+.pics img{width:100%;height:100%;object-fit:cover;display:block}
+.extra{padding:14px 18px 18px;border-top:2px solid var(--line)}
+.extra h3{font-size:21px;margin:0 0 4px}
+.daynote{padding:14px 18px 16px;border-top:2px solid var(--line);color:var(--soft)}
+.empty{padding:24px;text-align:center;border:2px dashed var(--line);border-radius:14px}
+/* full-screen photo viewer */
+.viewer{position:fixed;inset:0;background:#000;color:#fff;display:none;flex-direction:column;z-index:10}
+.viewer.open{display:flex}
+.viewer .bar{display:flex;gap:10px;justify-content:space-between;align-items:center;padding:10px 12px;flex-wrap:wrap}
+.viewer .cap{font-size:20px;flex:1 1 200px}
+.viewer .stage{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;padding:0 8px 8px}
+.viewer img{max-width:100%;max-height:100%;object-fit:contain}
+.btn{font:inherit;font-weight:700;font-size:20px;min-height:56px;min-width:56px;padding:8px 18px;border-radius:12px;border:2px solid #fff;background:#222;color:#fff;cursor:pointer}
+.nav{display:flex;gap:10px}
+@media(max-width:560px){body{font-size:20px}h1{font-size:32px}.entry{grid-template-columns:1fr;gap:4px}.pics button{width:calc(50% - 5px);height:auto;aspect-ratio:1}}
+/* photo sits right beside the meal text it shows */
+.withpic{display:flex;gap:14px;align-items:flex-start;margin:4px 0 10px}
+.withpic>.pics{flex:none;flex-direction:column;margin-top:0;width:150px}
+.withpic>.pics button{width:150px;height:150px;aspect-ratio:auto}
+.withpic>p,.withpic>.lines{flex:1 1 0;align-self:center}
+@media(max-width:560px){.withpic{gap:10px}.withpic>.pics{width:112px}.withpic>.pics button{width:112px;height:112px}}
+/* round tabs at the top */
+.tabs{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 10px}
+.tab{font:inherit;font-weight:700;font-size:21px;min-height:56px;padding:8px 22px;border-radius:12px;border:2px solid var(--accent);background:var(--card);color:var(--accent);cursor:pointer}
+.tab[aria-selected=true]{background:var(--accent);color:var(--bg)}
+.tab:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
+.roundinfo{margin:0 0 8px;font-weight:700;font-size:21px}
+@media(prefers-reduced-motion:no-preference){.viewer.open{animation:fade .15s ease-out}@keyframes fade{from{opacity:0}}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🍽️ Wade's Food Log</h1>
+  <div class="tabs" id="tabs" role="tablist" aria-label="Rounds"></div>
+  <p class="roundinfo" id="roundinfo"></p>
+  <p class="sub" id="summary">Loading your food log…</p>
+  <p class="help">Newest day is at the top. Times are Denver time. <b>Estimated</b> means the amount was guessed from a photo. Tap any photo to see it big.</p>
+  <div class="gaps" id="gaps" hidden></div>
+  <main id="days"><div class="empty">Your days will show here.</div></main>
+</div>
+
+<div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="Photo">
+  <div class="bar">
+    <span class="cap" id="vcap"></span>
+    <div class="nav">
+      <button class="btn" id="vprev" type="button">Back</button>
+      <button class="btn" id="vnext" type="button">Next</button>
+      <button class="btn" id="vclose" type="button">Close</button>
+    </div>
+  </div>
+  <div class="stage"><img id="vimg" alt=""></div>
+</div>
+
+<script src="data.js"></script>
+<script>
+{
+const ISO = /^\d{4}-\d{2}-\d{2}$/;
+const fmtDay = iso => { const [y,m,d] = iso.split("-").map(Number);
+  return new Date(Date.UTC(y,m-1,d)).toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric",timeZone:"UTC"}); };
+const EMO = [[/egg ?nog/i,"🥛"],[/coffee|latte|espresso/i,"☕"],[/hot chocolate|cocoa/i,"☕"],[/monster|energy drink|soda|coke|pepsi|sprite/i,"🥤"],[/juice/i,"🧃"],[/milk/i,"🥛"],[/water/i,"💧"],[/tea\b/i,"🍵"],[/beer|wine/i,"🍺"],[/pizza/i,"🍕"],[/burger/i,"🍔"],[/hot ?dog/i,"🌭"],[/taco|tostada|burrito|quesadilla/i,"🌮"],[/sandwich|sub\b/i,"🥪"],[/fries/i,"🍟"],[/salad/i,"🥗"],[/soup|broth|pho|caldo|stew/i,"🍲"],[/curry|korma|masala/i,"🍛"],[/rice/i,"🍚"],[/noodle|ramen|pasta|spaghetti/i,"🍜"],[/sushi/i,"🍣"],[/chicken|drumstick|wing/i,"🍗"],[/steak|beef|meat|ham|pork|bacon/i,"🥩"],[/fish|tuna|salmon|shrimp/i,"🐟"],[/egg/i,"🥚"],[/cheese/i,"🧀"],[/yogurt/i,"🥣"],[/cereal|oat|granola/i,"🥣"],[/bread|toast|bagel|naan/i,"🍞"],[/croissant/i,"🥐"],[/pancake|waffle|crepe/i,"🥞"],[/cookie/i,"🍪"],[/cupcake|muffin/i,"🧁"],[/cake/i,"🍰"],[/pie\b/i,"🥧"],[/pudding|ice cream/i,"🍨"],[/donut|doughnut/i,"🍩"],[/chocolate|candy/i,"🍫"],[/chip/i,"🥔"],[/popcorn/i,"🍿"],[/banana/i,"🍌"],[/apple/i,"🍎"],[/orange|mandarin|clementine/i,"🍊"],[/grape/i,"🍇"],[/strawberr/i,"🍓"],[/blueberr/i,"🫐"],[/mango/i,"🥭"],[/pineapple/i,"🍍"],[/watermelon|melon/i,"🍉"],[/avocado|guacamole/i,"🥑"],[/potato|yam|fries/i,"🥔"],[/corn/i,"🌽"],[/carrot/i,"🥕"],[/onion/i,"🧅"],[/broccoli|vegetable|veggie/i,"🥦"],[/nut|peanut|almond/i,"🥜"],[/mayo|sauce|dip/i,"🥫"]];
+const emo = s => { for (const [re,e] of EMO) if (re.test(s)) return e + " "; return "🍴 "; };
+const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+// A photo is {id, t}; the picture is photos/<id>.jpg in this site.
+const srcOf = p => { const v = typeof p === "string" ? p : (p && p.id); if (typeof v !== "string") return null;
+  return /^[A-Za-z0-9_-]{8,}$/.test(v) ? "photos/" + v + ".jpg" : null; };
+
+// viewer
+const viewer = document.getElementById("viewer"), vimg = document.getElementById("vimg"), vcap = document.getElementById("vcap");
+let list = [], at = 0, opener = null;
+const show = () => { const it = list[at]; vimg.src = it.src; vimg.alt = it.cap; vcap.textContent = it.cap + (list.length > 1 ? `  (${at+1} of ${list.length})` : "");
+  document.getElementById("vprev").hidden = document.getElementById("vnext").hidden = list.length < 2; };
+const openViewer = (group, i, btn) => { list = group; at = i; opener = btn; show(); viewer.classList.add("open"); document.getElementById("vclose").focus(); };
+const closeViewer = () => { viewer.classList.remove("open"); vimg.removeAttribute("src"); opener && opener.focus(); };
+document.getElementById("vclose").onclick = closeViewer;
+document.getElementById("vprev").onclick = () => { at = (at - 1 + list.length) % list.length; show(); };
+document.getElementById("vnext").onclick = () => { at = (at + 1) % list.length; show(); };
+document.addEventListener("keydown", e => { if (!viewer.classList.contains("open")) return;
+  if (e.key === "Escape") closeViewer(); else if (e.key === "ArrowLeft") document.getElementById("vprev").click(); else if (e.key === "ArrowRight") document.getElementById("vnext").click(); });
+
+function picRow(items, group) {
+  const row = el("div", "pics");
+  items.forEach(it => { const i = group.push(it) - 1; const b = el("button"); b.type = "button"; b.setAttribute("aria-label", "Open photo: " + it.cap);
+    const img = el("img"); img.src = it.src; img.alt = it.cap; img.loading = "lazy"; img.decoding = "async"; b.append(img);
+    b.onclick = () => openViewer(group, i, b); row.append(b); });
+  return row;
+}
+
+// Rounds: Round 1 Day 1 is Mon Dec 7, 2026; each round is 90 days. Everything before is Round 0 (getting ready).
+const R1 = Date.UTC(2026, 11, 7), DAY = 86400000;
+const roundOf = iso => { if (!ISO.test(iso || "")) return 0; const [y,m,d] = iso.split("-").map(Number); const t = Date.UTC(y,m-1,d);
+  return t < R1 ? 0 : 1 + Math.floor((t - R1) / DAY / 90); };
+const longDate = t => new Date(t).toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric",year:"numeric",timeZone:"UTC"});
+const roundSpan = r => r === 0 ? "getting ready, up to Sunday, December 6, 2026" : `${longDate(R1 + (r-1)*90*DAY)} to ${longDate(R1 + ((r-1)*90 + 89)*DAY)}`;
+const todayIso = () => { try { return new Date().toLocaleDateString("en-CA",{timeZone:"America/Denver"}); }
+  catch (err) { const n = new Date(); return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,"0")}-${String(n.getDate()).padStart(2,"0")}`; } };
+const fromHash = () => { const m = /^#round-(\d+)$/.exec(location.hash); return m ? Number(m[1]) : null; };
+const roundName = r => "Round " + r;
+let allDocs = [], current = null;
+function render(docs) {
+  allDocs = docs;
+  const nowR = roundOf(todayIso());
+  const rounds = new Set([0, 1, nowR, ...docs.map(d => roundOf(d.date))]);
+  if (current == null) current = fromHash() ?? nowR;
+  if (!rounds.has(current)) current = nowR;
+  const bar = document.getElementById("tabs"); bar.replaceChildren();
+  [...rounds].sort((a,b) => a-b).forEach(r => { const b = el("button","tab",roundName(r)); b.type = "button"; b.setAttribute("role","tab");
+    b.setAttribute("aria-selected", String(r === current));
+    b.onclick = () => { current = r; try { location.hash = "round-" + r; } catch (err) {} render(allDocs); }; bar.append(b); });
+  document.getElementById("roundinfo").textContent = `${roundName(current)}: ${roundSpan(current)}`;
+  const mine = docs.filter(d => roundOf(d.date) === current);
+  if (!mine.length) {
+    document.getElementById("days").replaceChildren(el("div","empty", `Nothing logged in ${roundName(current)} yet. Days will show here as you log them.`));
+    document.getElementById("summary").textContent = ""; document.getElementById("gaps").hidden = true; return;
+  }
+  renderDays(mine);
+}
+window.addEventListener("hashchange", () => { const r = fromHash(); if (r != null && r !== current) { current = r; render(allDocs); } });
+function renderDays(docs) {
+  const main = document.getElementById("days"); main.replaceChildren();
+  const dated = docs.filter(d => ISO.test(d.date || "")).sort((a,b) => b.date.localeCompare(a.date));
+  const undated = docs.filter(d => !ISO.test(d.date || ""));
+  if (!dated.length && !undated.length) { main.append(el("div","empty","Nothing logged yet.")); return; }
+  let count = 0, photoCount = 0;
+  for (const d of [...dated, ...undated]) {
+    const dayName = d.date === "undated" ? "Notebook pages with no date" : fmtDay(d.date);
+    const group = [];
+    const sec = el("section","day"), head = el("div","dayhead");
+    head.append(el("h2", null, "📅 " + dayName));
+    if (d.source) head.append(el("p","meta","From: " + String(d.source).replace(/^Chat$/,"our chat")));
+    sec.append(head);
+    const entries = Array.isArray(d.entries) ? d.entries : [];
+    const dayPhotos = (Array.isArray(d.photos) ? d.photos : []).map(p => ({p, src: srcOf(p), used:false})).filter(x => x.src);
+    const ol = el("ol"); let lastMeal = null;
+    entries.forEach(e => {
+      count++;
+      if (e.meal && e.meal !== lastMeal) ol.append(el("li","meal", "🍽️ " + String(e.meal)));
+      lastMeal = e.meal || null;
+      const li = el("li","entry" + (e.feel ? " feel" : ""));
+      li.append(el("div","time", "🕒 " + String(e.t || "No time")));
+      const box = el("div","items");
+      const its = Array.isArray(e.items) ? e.items : [];
+      // A photo with i (item number from 0) sits beside that food; one without i sits beside the whole meal.
+      const whole = [], byItem = its.map(() => []);
+      const add = p => { const s = srcOf(p); if (!s) return; const k = p && typeof p === "object" ? Number(p.i) : NaN;
+        (Number.isInteger(k) && k >= 0 && k < its.length ? byItem[k] : whole).push(s); };
+      (Array.isArray(e.photos) ? e.photos : []).forEach(add);
+      dayPhotos.forEach(x => { if (!x.used && typeof x.p === "object" && x.p.t && String(x.p.t) === String(e.t)) { x.used = true; add(x.p); } });
+      const cap = dayName + ", " + (e.t || "no time");
+      const lines = el("div","lines");
+      its.forEach((it,i) => { const p = el("p", null, (e.feel ? "💭 " : emo(String(it))) + String(it));
+        if (i === its.length - 1) { if (e.est) p.append(el("span","tag est","estimated")); if (e.feel) p.append(el("span","tag feel","how I felt")); }
+        if (byItem[i].length) { photoCount += byItem[i].length; const row = el("div","withpic"); row.append(picRow(byItem[i].map(s => ({src:s, cap: cap + ": " + String(it)})), group), p); lines.append(row); }
+        else lines.append(p); });
+      if (whole.length) { photoCount += whole.length; const row = el("div","withpic"); row.append(picRow(whole.map(s => ({src:s, cap})), group), lines); box.append(row); }
+      else box.append(lines);
+      li.append(box); ol.append(li);
+    });
+    sec.append(ol);
+    const left = dayPhotos.filter(x => !x.used).map(x => ({src:x.src, cap: dayName + ", photo"}));
+    if (left.length) { photoCount += left.length; const ex = el("div","extra"); ex.append(el("h3",null,"📸 More photos from this day"), picRow(left, group)); sec.append(ex); }
+    if (d.note) sec.append(el("div","daynote", String(d.note)));
+    main.append(sec);
+  }
+  const have = new Set(dated.map(d => d.date)), missing = [];
+  if (dated.length) {
+    const first = dated[dated.length-1].date, last = dated[0].date, [y,m,dd] = first.split("-").map(Number), cur = new Date(Date.UTC(y,m-1,dd));
+    const short = iso => { const [a,b,c] = iso.split("-").map(Number); return new Date(Date.UTC(a,b-1,c)).toLocaleDateString("en-US",{month:"short",day:"numeric",timeZone:"UTC"}); };
+    for (;;) { const iso = cur.toISOString().slice(0,10); if (iso > last) break; if (!have.has(iso)) missing.push(short(iso)); cur.setUTCDate(cur.getUTCDate()+1); }
+    document.getElementById("summary").textContent = `${count} foods and drinks over ${dated.length} days, with ${photoCount} photos.`;
+  }
+  const gaps = document.getElementById("gaps");
+  if (missing.length) { gaps.replaceChildren(el("b",null,"📝 Days with nothing written down: "), document.createTextNode(missing.join(", "))); gaps.hidden = false; } else gaps.hidden = true;
+}
+
+// Data comes from data.js (window.FOOD_LOG), loaded before this script.
+if (Array.isArray(window.FOOD_LOG)) render(window.FOOD_LOG);
+else document.getElementById("summary").textContent = "The log couldn't be opened.";
+}
+</script>
+</body>
+</html>
