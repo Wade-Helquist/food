@@ -1377,6 +1377,12 @@ window.FOOD_LOG = [
      "Boiled eggs, 3 large"
     ],
     "t": "11:44 AM"
+   },
+   {
+    "items": [
+     "Water, 17 oz"
+    ],
+    "t": "11:52 AM"
    }
   ],
   "note": "Weight: 242.4 lb morning",
