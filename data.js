@@ -1390,6 +1390,13 @@ window.FOOD_LOG = [
      "Water, 17 oz"
     ],
     "t": "1:13 PM"
+   },
+   {
+    "items": [
+     "Ham sandwich: 2 slices ham, 2 slices multigrain bread",
+     "Black coffee, 17 oz (1 tbsp instant coffee)"
+    ],
+    "t": "2:16 PM"
    }
   ],
   "note": "Weight: 242.4 lb morning",
@@ -1399,8 +1406,13 @@ window.FOOD_LOG = [
     "t": "11:44 AM"
    },
    {
+    "i": 0,
     "id": "854050fda772b9670f88357f7471eba5",
     "t": "1:13 PM"
+   },
+   {
+    "id": "2377c36fabde8c872d1e92cecf9886c6",
+    "t": "2:16 PM"
    }
   ],
   "source": "Chat",
