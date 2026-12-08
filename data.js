@@ -1386,7 +1386,8 @@ window.FOOD_LOG = [
    },
    {
     "items": [
-     "Persimmon, 1 medium"
+     "Persimmon, 1 medium",
+     "Water, 17 oz"
     ],
     "t": "1:13 PM"
    }
