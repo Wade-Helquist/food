@@ -1369,6 +1369,15 @@ window.FOOD_LOG = [
   }
  },
  {
+  "date": "2026-12-08",
+  "entries": [],
+  "note": "Weight: 242.4 lb morning",
+  "source": "Chat",
+  "weight": {
+   "morning": 242.4
+  }
+ },
+ {
   "date": "undated",
   "entries": [
    {
