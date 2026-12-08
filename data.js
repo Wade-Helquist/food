@@ -1317,6 +1317,21 @@ window.FOOD_LOG = [
      "Ham and pineapple pizza, 1/4 of a 12 inch"
     ],
     "t": "2:58 PM"
+   },
+   {
+    "items": [
+     "Black coffee, 17 oz (1 tbsp instant coffee)"
+    ],
+    "t": "3:30 PM"
+   },
+   {
+    "est": true,
+    "items": [
+     "Ham sandwich: 2 slices ham",
+     "Multigrain bread, 2 slices",
+     "Mayo, thin layer"
+    ],
+    "t": "7:40 PM"
    }
   ],
   "photos": [
@@ -1340,6 +1355,10 @@ window.FOOD_LOG = [
    {
     "id": "222c8a7b9ddf1dc90c179c7ad3f36457",
     "t": "2:58 PM"
+   },
+   {
+    "id": "6f944f1e9bb9a785e5fb50b5a0ced113",
+    "t": "7:40 PM"
    }
   ],
   "source": "Chat"
