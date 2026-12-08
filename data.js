@@ -1371,8 +1371,21 @@ window.FOOD_LOG = [
  },
  {
   "date": "2026-12-08",
-  "entries": [],
+  "entries": [
+   {
+    "items": [
+     "Boiled eggs, 3 large"
+    ],
+    "t": "11:44 AM"
+   }
+  ],
   "note": "Weight: 242.4 lb morning",
+  "photos": [
+   {
+    "id": "e6ff67650cf9da64c39fef731f345423",
+    "t": "11:44 AM"
+   }
+  ],
   "source": "Chat",
   "weight": {
    "morning": 242.4
