@@ -70,6 +70,17 @@ ol{list-style:none;margin:0;padding:0}
 .tab[aria-selected=true]{background:var(--accent);color:var(--bg)}
 .tab:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
 .roundinfo{margin:0 0 8px;font-weight:700;font-size:21px}
+/* weight graphs tab: morning yellow, night cyan (his ask) */
+:root{--am:light-dark(#b38600,#ffd60a);--pm:light-dark(#008b99,#00e5ff)}
+.chart{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:16px 18px 18px;margin-bottom:26px}
+.chart h2{font-size:28px;line-height:1.2;margin:0 0 4px}
+.chart .meta{margin:0 0 10px}
+.chart svg{display:block;width:100%;max-width:620px;height:auto;overflow:visible}
+.chart svg text{fill:var(--ink);font-family:inherit}
+.legend{display:flex;flex-wrap:wrap;gap:8px 22px;margin:10px 0 0;font-weight:700;font-size:21px}
+.legend span::before{content:"";display:inline-block;width:18px;height:18px;border-radius:50%;margin-right:8px;vertical-align:-2px;background:currentColor}
+.legend .am{color:var(--am)}.legend .pm{color:var(--pm)}
+.wlist{margin:10px 0 0;padding:0;list-style:none;font-size:20px}
 @media(prefers-reduced-motion:no-preference){.viewer.open{animation:fade .15s ease-out}@keyframes fade{from{opacity:0}}}
 </style>
 </head>
@@ -138,7 +149,7 @@ const longDate = t => new Date(t).toLocaleDateString("en-US",{weekday:"long",mon
 const roundSpan = r => r === 0 ? "getting ready, up to Sunday, December 6, 2026" : `${longDate(R1 + (r-1)*90*DAY)} to ${longDate(R1 + ((r-1)*90 + 89)*DAY)}`;
 const todayIso = () => { try { return new Date().toLocaleDateString("en-CA",{timeZone:"America/Denver"}); }
   catch (err) { const n = new Date(); return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,"0")}-${String(n.getDate()).padStart(2,"0")}`; } };
-const fromHash = () => { const m = /^#round-(\d+)$/.exec(location.hash); return m ? Number(m[1]) : null; };
+const fromHash = () => { if (location.hash === "#weight") return "weight"; const m = /^#round-(\d+)$/.exec(location.hash); return m ? Number(m[1]) : null; };
 const roundName = r => "Round " + r;
 let allDocs = [], current = null;
 function render(docs) {
@@ -146,11 +157,15 @@ function render(docs) {
   const nowR = roundOf(todayIso());
   const rounds = new Set([0, 1, nowR, ...docs.map(d => roundOf(d.date))]);
   if (current == null) current = fromHash() ?? nowR;
-  if (!rounds.has(current)) current = nowR;
+  if (current !== "weight" && !rounds.has(current)) current = nowR;
   const bar = document.getElementById("tabs"); bar.replaceChildren();
   [...rounds].sort((a,b) => a-b).forEach(r => { const b = el("button","tab",roundName(r)); b.type = "button"; b.setAttribute("role","tab");
     b.setAttribute("aria-selected", String(r === current));
     b.onclick = () => { current = r; try { location.hash = "round-" + r; } catch (err) {} render(allDocs); }; bar.append(b); });
+  { const b = el("button","tab","📈 Weight"); b.type = "button"; b.setAttribute("role","tab"); b.setAttribute("aria-selected", String(current === "weight"));
+    b.onclick = () => { current = "weight"; try { location.hash = "weight"; } catch (err) {} render(allDocs); }; bar.append(b); }
+  if (current === "weight") { document.getElementById("roundinfo").textContent = "Weight graphs: morning and night weigh-ins";
+    document.getElementById("gaps").hidden = true; renderWeight(docs, nowR); return; }
   document.getElementById("roundinfo").textContent = `${roundName(current)}: ${roundSpan(current)}`;
   const mine = docs.filter(d => roundOf(d.date) === current);
   if (!mine.length) {
@@ -158,6 +173,73 @@ function render(docs) {
     document.getElementById("summary").textContent = ""; document.getElementById("gaps").hidden = true; return;
   }
   renderDays(mine);
+}
+// Weight tab: up to three graphs. 1) last 7 days, not before Day 1 of this round; 2) this round so far; 3) everything up to today.
+// A graph whose points match the one before it is folded into it, so the same data is not drawn twice.
+const isoAdd = (iso, n) => { const [y,m,d] = iso.split("-").map(Number); return new Date(Date.UTC(y,m-1,d) + n*DAY).toISOString().slice(0,10); };
+const isoT = iso => { const [y,m,d] = iso.split("-").map(Number); return Date.UTC(y,m-1,d); };
+const shortDay = iso => new Date(isoT(iso)).toLocaleDateString("en-US",{month:"short",day:"numeric",timeZone:"UTC"});
+const num = v => typeof v === "number" && isFinite(v) ? v : (typeof v === "string" && isFinite(parseFloat(v)) ? parseFloat(v) : null);
+const SVGNS = "http://www.w3.org/2000/svg";
+const sv = (tag, attrs, text) => { const n = document.createElementNS(SVGNS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); if (text != null) n.textContent = text; return n; };
+function weightChart(points, from, to) {
+  const W = 480, H = 280, L = 62, R = 14, T = 14, B = 44;
+  const svg = sv("svg", {viewBox:`0 0 ${W} ${H}`, role:"img"});
+  const vals = points.flatMap(p => [p.am, p.pm]).filter(v => v != null);
+  let lo = Math.min(...vals), hi = Math.max(...vals);
+  if (hi - lo < 4) { const mid = (hi + lo) / 2; lo = mid - 2; hi = mid + 2; } else { lo -= 0.5; hi += 0.5; }
+  lo = Math.floor(lo); hi = Math.ceil(hi);
+  const t0 = isoT(from), t1 = isoT(to), span = Math.max(t1 - t0, 0);
+  const x = iso => span ? L + (isoT(iso) - t0) / span * (W - L - R) : L + (W - L - R) / 2;
+  const y = v => T + (hi - v) / (hi - lo) * (H - T - B);
+  const step = Math.max(1, Math.ceil((hi - lo) / 4));
+  for (let v = lo; v <= hi; v += step) {
+    svg.append(sv("line", {x1:L, x2:W-R, y1:y(v), y2:y(v), stroke:"var(--line)", "stroke-width":1}));
+    svg.append(sv("text", {x:L-8, y:y(v)+6, "text-anchor":"end", "font-size":17}, String(v)));
+  }
+  const xl = span ? [from, to] : [from];
+  xl.forEach((d,i) => svg.append(sv("text", {x:x(d), y:H-12, "text-anchor": span ? (i ? "end" : "start") : "middle", "font-size":17}, shortDay(d))));
+  [["am","var(--am)"],["pm","var(--pm)"]].forEach(([k,c]) => {
+    const pts = points.filter(p => p[k] != null);
+    if (pts.length > 1) svg.append(sv("polyline", {points: pts.map(p => `${x(p.date)},${y(p[k])}`).join(" "), fill:"none", stroke:c, "stroke-width":4, "stroke-linejoin":"round", "stroke-linecap":"round"}));
+    pts.forEach(p => svg.append(sv("circle", {cx:x(p.date), cy:y(p[k]), r:7, fill:c})));
+  });
+  return svg;
+}
+function renderWeight(docs, nowR) {
+  const main = document.getElementById("days"); main.replaceChildren();
+  const today = todayIso();
+  const pts = docs.filter(d => ISO.test(d.date || "") && d.weight && typeof d.weight === "object" && d.date <= today)
+    .map(d => ({date: d.date, am: num(d.weight.morning), pm: num(d.weight.night)})).filter(p => p.am != null || p.pm != null)
+    .sort((a,b) => a.date.localeCompare(b.date));
+  if (!pts.length) { main.append(el("div","empty","No weigh-ins logged yet. Graphs will show here as you log them."));
+    document.getElementById("summary").textContent = ""; return; }
+  const rStart = nowR === 0 ? (pts[0].date) : new Date(R1 + (nowR-1)*90*DAY).toISOString().slice(0,10);
+  const wkStart = isoAdd(today, -6) < rStart ? rStart : isoAdd(today, -6);
+  const sets = [
+    {title: "Last 7 days", from: wkStart},
+    {title: roundName(nowR) + " so far", from: rStart},
+    {title: "All weigh-ins", from: pts[0].date < rStart ? pts[0].date : rStart}
+  ].map(s => ({...s, to: today, pts: pts.filter(p => p.date >= s.from && p.date <= today)}));
+  const shown = [];
+  for (const s of sets) { const prev = shown[shown.length-1];
+    if (prev && prev.pts.map(p => p.date).join() === s.pts.map(p => p.date).join()) { prev.title += " · " + s.title; prev.from = prev.from < s.from ? prev.from : s.from; }
+    else shown.push(s); }
+  const f1 = v => v == null ? null : v.toFixed(1) + " lb";
+  for (const s of shown) {
+    const sec = el("section","chart"); sec.append(el("h2", null, "📈 " + s.title));
+    sec.append(el("p","meta", shortDay(s.from) + (s.from !== s.to ? " to " + shortDay(s.to) : "") + " · " + s.pts.length + (s.pts.length === 1 ? " day weighed" : " days weighed")));
+    if (!s.pts.length) { sec.append(el("p", null, "No weigh-ins in this stretch yet.")); main.append(sec); continue; }
+    const svg = weightChart(s.pts, s.from, s.to);
+    const last = s.pts[s.pts.length-1];
+    svg.setAttribute("aria-label", `${s.title}: ${s.pts.length} days. Latest ${shortDay(last.date)}: ` + [f1(last.am) && f1(last.am) + " morning", f1(last.pm) && f1(last.pm) + " night"].filter(Boolean).join(", "));
+    sec.append(svg);
+    const lg = el("p","legend"); lg.append(el("span","am","Morning"), el("span","pm","Night")); sec.append(lg);
+    const ul = el("ul","wlist");
+    s.pts.slice(-7).reverse().forEach(p => ul.append(el("li", null, "⚖️ " + shortDay(p.date) + ": " + [f1(p.am) && f1(p.am) + " morning", f1(p.pm) && f1(p.pm) + " night"].filter(Boolean).join(", "))));
+    sec.append(ul); main.append(sec);
+  }
+  document.getElementById("summary").textContent = `${pts.length} ${pts.length === 1 ? "day" : "days"} with a weigh-in.`;
 }
 window.addEventListener("hashchange", () => { const r = fromHash(); if (r != null && r !== current) { current = r; render(allDocs); } });
 function renderDays(docs) {
