@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Wade&#39;s Food Log</title>
+<title>Tim&#39;s Project 75 lb Weight Loss Challenge</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
 <style>
@@ -88,13 +88,12 @@ ol{list-style:none;margin:0;padding:0}
 </head>
 <body>
 <div class="wrap">
-  <h1>🍽️ Wade's Food Log</h1>
+  <h1>🍽️ Tim's Project 75 lb Weight Loss Challenge</h1>
   <div class="tabs" id="tabs" role="tablist" aria-label="Rounds"></div>
   <p class="roundinfo" id="roundinfo"></p>
   <p class="sub" id="summary">Loading your food log…</p>
-  <p class="help">Newest day is at the top. Times are Denver time.</p>
   <div class="gaps" id="gaps" hidden></div>
-  <main id="days"><div class="empty">Your days will show here.</div></main>
+  <main id="days"></main>
 </div>
 
 <div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="Photo">
@@ -171,7 +170,7 @@ function render(docs) {
   document.getElementById("roundinfo").textContent = `${roundName(current)}: ${roundSpan(current)}`;
   const mine = docs.filter(d => roundOf(d.date) === current);
   if (!mine.length) {
-    document.getElementById("days").replaceChildren(el("div","empty", `Nothing logged in ${roundName(current)} yet. Days will show here as you log them.`));
+    document.getElementById("days").replaceChildren(el("div","empty", `Nothing logged in ${roundName(current)} yet.`));
     document.getElementById("summary").textContent = ""; document.getElementById("gaps").hidden = true; return;
   }
   renderDays(mine);
@@ -214,7 +213,7 @@ function renderWeight(docs, nowR) {
   const pts = docs.filter(d => ISO.test(d.date || "") && d.weight && typeof d.weight === "object" && d.date <= today)
     .map(d => ({date: d.date, am: num(d.weight.morning), pm: num(d.weight.night)})).filter(p => p.am != null || p.pm != null)
     .sort((a,b) => a.date.localeCompare(b.date));
-  if (!pts.length) { main.append(el("div","empty","No weigh-ins logged yet. Graphs will show here as you log them."));
+  if (!pts.length) { main.append(el("div","empty","No weigh-ins logged yet."));
     document.getElementById("summary").textContent = ""; return; }
   const rStart = nowR === 0 ? (pts[0].date) : new Date(R1 + (nowR-1)*90*DAY).toISOString().slice(0,10);
   const wkStart = isoAdd(today, -6) < rStart ? rStart : isoAdd(today, -6);

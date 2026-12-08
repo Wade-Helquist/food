@@ -1,4 +1,4 @@
-// Wade's food log, one object per day. Exported from the Claude food log page on Dec 7, 2026.
+// Food log, one object per day. Exported from the Claude food log page on Dec 7, 2026.
 window.FOOD_LOG = [
  {
   "date": "2026-10-30",
