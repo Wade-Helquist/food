@@ -36,6 +36,7 @@ h1{font-size:38px;line-height:1.15;margin:0 0 8px}
 .pubc{padding:10px 18px 16px;border-top:1px solid var(--line)}
 .pubbtn{margin-left:0;font-size:20px}
 .pubslot{margin-top:12px}
+.cusdis-big{zoom:1.4}
 .cnote{margin:8px 0 4px;padding:10px 14px;border-left:4px solid var(--accent);background:var(--chip);font-size:20px;font-weight:400;white-space:pre-wrap}
 .meta{margin:4px 0 0;color:var(--soft);font-size:19px}
 .cal{display:inline-block;margin-top:8px;font-weight:700;font-size:20px;color:var(--accent)}
@@ -136,21 +137,39 @@ const EMO = [[/egg ?nog/i,"🥛"],[/coffee|latte|espresso/i,"☕"],[/hot chocola
 const noteBtn = (label, text) => { const n = el("p","cnote", String(text)); n.hidden = true;
   const b = el("button","cbtn","💬"); b.type = "button"; b.setAttribute("aria-label", "Comment: " + label); b.setAttribute("aria-expanded","false");
   b.onclick = () => { n.hidden = !n.hidden; b.setAttribute("aria-expanded", String(!n.hidden)); }; return [b, n]; };
-// Public comments (giscus): one discussion per day; only one comment box open at a time.
-const COMMENTS = window.FOOD_COMMENTS && window.FOOD_COMMENTS.enabled && window.FOOD_COMMENTS.categoryId ? window.FOOD_COMMENTS : null;
-function commentsRow(term) {
+// Public comments, one thread per day, one box open at a time.
+// Cusdis (no sign-in for readers) when cusdisAppId is set; otherwise giscus.
+const FC = window.FOOD_COMMENTS || {};
+const CUSDIS = FC.cusdisAppId ? FC : null;
+const COMMENTS = CUSDIS || (FC.enabled && FC.categoryId ? FC : null);
+function cusdisInto(slot, date, title) {
+  const t = el("div","cusdis-big"); t.id = "cusdis_thread";
+  const a = {host: "https://cusdis.com", "app-id": CUSDIS.cusdisAppId, "page-id": "food-" + date,
+    "page-url": location.origin + location.pathname, "page-title": "Food log, " + title, theme: "light"};
+  for (const k in a) t.setAttribute("data-" + k, a[k]);
+  slot.append(t);
+  if (window.CUSDIS && window.CUSDIS.renderTo) { window.CUSDIS.renderTo(t); return; }
+  if (window.CUSDIS && window.CUSDIS.initial) { window.CUSDIS.initial(); return; }
+  if (!document.getElementById("cusdis-js")) { const sc = document.createElement("script"); sc.id = "cusdis-js";
+    sc.src = "https://cusdis.com/js/cusdis.es.js"; sc.async = true; sc.defer = true; document.head.append(sc); }
+}
+function giscusInto(slot, date) {
+  slot.append(el("div","giscus"));
+  const sc = document.createElement("script"); sc.src = "https://giscus.app/client.js"; sc.async = true; sc.crossOrigin = "anonymous";
+  const a = {repo: COMMENTS.repo, "repo-id": COMMENTS.repoId, category: COMMENTS.category, "category-id": COMMENTS.categoryId, mapping: "specific", term: "food-" + date,
+    strict: "1", "reactions-enabled": "1", "emit-metadata": "0", "input-position": "top", theme: "preferred_color_scheme", lang: "en"};
+  for (const k in a) sc.setAttribute("data-" + k, a[k]);
+  slot.append(sc);
+}
+function commentsRow(date, title) {
   const box = el("div","pubc"), b = el("button","cbtn pubbtn","🗨️ Comments"), slot = el("div","pubslot");
   b.type = "button"; b.setAttribute("aria-expanded","false"); slot.hidden = true;
   b.onclick = () => { const open = slot.hidden;
     document.querySelectorAll(".pubslot").forEach(x => { x.hidden = true; x.replaceChildren(); });
     document.querySelectorAll(".pubbtn").forEach(x => x.setAttribute("aria-expanded","false"));
     if (!open) return;
-    slot.hidden = false; b.setAttribute("aria-expanded","true"); slot.append(el("div","giscus"));
-    const sc = document.createElement("script"); sc.src = "https://giscus.app/client.js"; sc.async = true; sc.crossOrigin = "anonymous";
-    const a = {repo: COMMENTS.repo, "repo-id": COMMENTS.repoId, category: COMMENTS.category, "category-id": COMMENTS.categoryId, mapping: "specific", term,
-      strict: "1", "reactions-enabled": "1", "emit-metadata": "0", "input-position": "top", theme: "preferred_color_scheme", lang: "en"};
-    for (const k in a) sc.setAttribute("data-" + k, a[k]);
-    slot.append(sc); };
+    slot.hidden = false; b.setAttribute("aria-expanded","true");
+    if (CUSDIS) cusdisInto(slot, date, title); else giscusInto(slot, date); };
   box.append(b, slot); return box;
 }
 const hasNote = c => typeof c === "string" && c.trim() !== "";
@@ -389,7 +408,7 @@ function renderDays(docs) {
     const left = dayPhotos.filter(x => !x.used).map(x => ({src:x.src, cap: dayName + ", photo"}));
     if (left.length) { photoCount += left.length; const ex = el("div","extra"); ex.append(el("h3",null,"📸 More photos from this day"), picRow(left, group)); sec.append(ex); }
     if (d.note && !(w && /^Weight:/i.test(String(d.note)))) sec.append(el("div","daynote", String(d.note)));
-    if (COMMENTS && ISO.test(d.date || "")) sec.append(commentsRow("food-" + d.date));
+    if (COMMENTS && ISO.test(d.date || "")) sec.append(commentsRow(d.date, dayName));
     main.append(sec);
   }
   const have = new Set(dated.map(d => d.date)), missing = [];
