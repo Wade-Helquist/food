@@ -1397,6 +1397,19 @@ window.FOOD_LOG = [
      "Black coffee, 17 oz (1 tbsp instant coffee)"
     ],
     "t": "2:16 PM"
+   },
+   {
+    "items": [
+     "Chopped steak tacos, 3",
+     "Apple cider, 17 oz"
+    ],
+    "t": "7:19 PM",
+    "links": [
+     {
+      "i": 0,
+      "meal": "chopped-steak-tacos"
+     }
+    ]
    }
   ],
   "note": "Weight: 242.4 lb morning",
@@ -1413,6 +1426,16 @@ window.FOOD_LOG = [
    {
     "id": "2377c36fabde8c872d1e92cecf9886c6",
     "t": "2:16 PM"
+   },
+   {
+    "i": 0,
+    "id": "75aa975a9291f3044d6eb4cdb69d9f53",
+    "t": "7:19 PM"
+   },
+   {
+    "i": 1,
+    "id": "a0708bbf651974139ff3b505bd4246ea",
+    "t": "7:19 PM"
    }
   ],
   "source": "Chat",
