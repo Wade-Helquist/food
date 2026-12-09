@@ -30,6 +30,10 @@ h1{font-size:38px;line-height:1.15;margin:0 0 8px}
 .dayhead h2{font-size:28px;line-height:1.2;margin:0}
 .star{display:inline-flex;align-items:center;gap:6px;margin-left:12px;font-size:40px;line-height:1;vertical-align:-6px}
 .star b{font-size:21px;color:var(--accent)}
+.cbtn{font:inherit;font-size:22px;line-height:1;min-width:44px;min-height:44px;margin-left:8px;padding:4px 8px;border:2px solid var(--line);border-radius:10px;background:var(--chip);color:var(--ink);cursor:pointer;vertical-align:middle}
+.cbtn[aria-expanded=true]{border-color:var(--accent)}
+.cbtn:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
+.cnote{margin:8px 0 4px;padding:10px 14px;border-left:4px solid var(--accent);background:var(--chip);font-size:20px;font-weight:400;white-space:pre-wrap}
 .meta{margin:4px 0 0;color:var(--soft);font-size:19px}
 .cal{display:inline-block;margin-top:8px;font-weight:700;font-size:20px;color:var(--accent)}
 .weight{margin:10px 0 0;font-weight:700;font-size:24px;line-height:1.3}
@@ -124,6 +128,11 @@ const ISO = /^\d{4}-\d{2}-\d{2}$/;
 const fmtDay = iso => { const [y,m,d] = iso.split("-").map(Number);
   return new Date(Date.UTC(y,m-1,d)).toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric",timeZone:"UTC"}); };
 const EMO = [[/egg ?nog/i,"🥛"],[/coffee|latte|espresso/i,"☕"],[/hot chocolate|cocoa/i,"☕"],[/monster|energy drink|soda|coke|pepsi|sprite/i,"🥤"],[/juice/i,"🧃"],[/milk/i,"🥛"],[/water/i,"💧"],[/tea\b/i,"🍵"],[/beer|wine/i,"🍺"],[/pizza/i,"🍕"],[/burger/i,"🍔"],[/hot ?dog/i,"🌭"],[/taco|tostada|burrito|quesadilla/i,"🌮"],[/sandwich|sub\b/i,"🥪"],[/fries/i,"🍟"],[/salad/i,"🥗"],[/soup|broth|pho|caldo|stew/i,"🍲"],[/curry|korma|masala/i,"🍛"],[/rice/i,"🍚"],[/noodle|ramen|pasta|spaghetti/i,"🍜"],[/sushi/i,"🍣"],[/chicken|drumstick|wing/i,"🍗"],[/steak|beef|meat|ham|pork|bacon/i,"🥩"],[/fish|tuna|salmon|shrimp/i,"🐟"],[/egg/i,"🥚"],[/cheese/i,"🧀"],[/yogurt/i,"🥣"],[/cereal|oat|granola/i,"🥣"],[/bread|toast|bagel|naan/i,"🍞"],[/croissant/i,"🥐"],[/pancake|waffle|crepe/i,"🥞"],[/cookie/i,"🍪"],[/cupcake|muffin/i,"🧁"],[/cake/i,"🍰"],[/pie\b/i,"🥧"],[/pudding|ice cream/i,"🍨"],[/donut|doughnut/i,"🍩"],[/chocolate|candy/i,"🍫"],[/chip/i,"🥔"],[/popcorn/i,"🍿"],[/banana/i,"🍌"],[/apple/i,"🍎"],[/orange|mandarin|clementine/i,"🍊"],[/grape/i,"🍇"],[/strawberr/i,"🍓"],[/blueberr/i,"🫐"],[/mango/i,"🥭"],[/pineapple/i,"🍍"],[/watermelon|melon/i,"🍉"],[/avocado|guacamole/i,"🥑"],[/potato|yam|fries/i,"🥔"],[/corn/i,"🌽"],[/carrot/i,"🥕"],[/onion/i,"🧅"],[/broccoli|vegetable|veggie/i,"🥦"],[/nut|peanut|almond/i,"🥜"],[/mayo|sauce|dip/i,"🥫"]];
+// A comment: a small 💬 button that shows or hides the comment text. Returns [button, comment].
+const noteBtn = (label, text) => { const n = el("p","cnote", String(text)); n.hidden = true;
+  const b = el("button","cbtn","💬"); b.type = "button"; b.setAttribute("aria-label", "Comment: " + label); b.setAttribute("aria-expanded","false");
+  b.onclick = () => { n.hidden = !n.hidden; b.setAttribute("aria-expanded", String(!n.hidden)); }; return [b, n]; };
+const hasNote = c => typeof c === "string" && c.trim() !== "";
 const DRINK = /\b(water|coffee|cider|milk|juice|tea|soda|coke|coca-cola|pepsi|sprite|monster|eggnog|egg nog|hot chocolate|cocoa|lemonade|smoothie|shake|latte|espresso|gatorade|kombucha)\b/i;
 const emo = s => { for (const [re,e] of EMO) if (re.test(s)) return e + " "; return "🍴 "; };
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
@@ -225,7 +234,7 @@ function renderWeight(docs, nowR) {
   const main = document.getElementById("days"); main.replaceChildren();
   const today = todayIso();
   const pts = docs.filter(d => ISO.test(d.date || "") && d.weight && typeof d.weight === "object" && d.date <= today)
-    .map(d => ({date: d.date, am: num(d.weight.morning), pm: num(d.weight.night)})).filter(p => p.am != null || p.pm != null)
+    .map(d => ({date: d.date, am: num(d.weight.morning), pm: num(d.weight.night), amNote: d.weight.morningNote, pmNote: d.weight.nightNote})).filter(p => p.am != null || p.pm != null)
     .sort((a,b) => a.date.localeCompare(b.date));
   if (!pts.length) { main.append(el("div","empty","No weigh-ins logged yet."));
     document.getElementById("summary").textContent = ""; return; }
@@ -251,7 +260,9 @@ function renderWeight(docs, nowR) {
     sec.append(svg);
     const lg = el("p","legend"); lg.append(el("span","am","Morning"), el("span","pm","Night")); sec.append(lg);
     const ul = el("ul","wlist");
-    s.pts.slice(-7).reverse().forEach(p => ul.append(el("li", null, "⚖️ " + shortDay(p.date) + ": " + [f1(p.am) && f1(p.am) + " morning", f1(p.pm) && f1(p.pm) + " night"].filter(Boolean).join(", "))));
+    s.pts.slice(-7).reverse().forEach(p => { const li = el("li", null, "⚖️ " + shortDay(p.date) + ": " + [f1(p.am) && f1(p.am) + " morning", f1(p.pm) && f1(p.pm) + " night"].filter(Boolean).join(", "));
+      [["morning", p.amNote], ["night", p.pmNote]].forEach(([k,c]) => { if (hasNote(c)) { const [b, n] = noteBtn(shortDay(p.date) + " " + k + " weight", c); li.append(b, n); } });
+      ul.append(li); });
     sec.append(ul); main.append(sec);
   }
   document.getElementById("summary").textContent = `${pts.length} ${pts.length === 1 ? "day" : "days"} with a weigh-in.`;
@@ -305,13 +316,17 @@ function renderDays(docs) {
     const sec = el("section","day"), head = el("div","dayhead");
     { const h = el("h2", null, "📅 " + dayName);
       if (d.star === true) { const st = el("span","star","⭐"); st.setAttribute("aria-label","Good day"); st.append(el("b", null, "Good day")); h.append(st); }
-      head.append(h); }
+      head.append(h);
+      if (hasNote(d.dayNote)) { const [b, n] = noteBtn(dayName, d.dayNote); h.append(b); head.append(n); } }
     if (d.source) head.append(el("p","meta","From: " + String(d.source).replace(/^Chat$/,"our chat")));
     // Weight for the day, shown under the date: {morning, night} in lb.
     const w = d.weight && typeof d.weight === "object" ? d.weight : null;
     const fmtW = v => typeof v === "number" && isFinite(v) ? v.toFixed(1) + " lb" : (typeof v === "string" && v.trim() ? v.trim() : null);
-    if (w) { const parts = [["morning", w.morning], ["night", w.night]].map(([k,v]) => { const s = fmtW(v); return s ? s + " " + k : null; }).filter(Boolean);
-      if (parts.length) head.append(el("p","weight","⚖️ Weight: " + parts.join(", "))); }
+    if (w) { const p = el("p","weight","⚖️ Weight: "), notes = []; let first = true;
+      [["morning", w.morning, w.morningNote], ["night", w.night, w.nightNote]].forEach(([k,v,c]) => { const s = fmtW(v); if (!s) return;
+        if (!first) p.append(document.createTextNode(", ")); first = false; p.append(document.createTextNode(s + " " + k));
+        if (hasNote(c)) { const [b, n] = noteBtn(k + " weight", c); p.append(b); notes.push(n); } });
+      if (!first) { head.append(p); notes.forEach(n => head.append(n)); } }
     if (roundOf(d.date) >= 1) { let oz = 0, any = false;
       (Array.isArray(d.entries) ? d.entries : []).forEach(e => { if (e.feel) return; (Array.isArray(e.items) ? e.items : []).forEach(it => { const t = String(it);
         if (!DRINK.test(t)) return; const m = /(\d+(?:\.\d+)?)\s*oz\b/i.exec(t);
