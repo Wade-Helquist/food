@@ -1394,14 +1394,14 @@ window.FOOD_LOG = [
    {
     "items": [
      "Ham sandwich: 2 slices ham, 2 slices multigrain bread",
-     "Black coffee, 17 oz (1 tbsp instant coffee)"
+     "Black coffee, 10 oz (1 tbsp instant coffee)"
     ],
     "t": "2:16 PM"
    },
    {
     "items": [
      "Chopped steak tacos, 3",
-     "Apple cider, 17 oz"
+     "Apple cider, 10 oz"
     ],
     "t": "7:19 PM",
     "links": [
@@ -1451,7 +1451,7 @@ window.FOOD_LOG = [
     {
       "t": "12:30 PM",
       "items": [
-        "Black coffee, 17 oz (1 tbsp instant coffee)"
+        "Black coffee, 10 oz (1 tbsp instant coffee)"
       ]
     },
     {
@@ -1464,9 +1464,8 @@ window.FOOD_LOG = [
     {
       "t": "2:08 PM",
       "items": [
-        "Propel drink, about 10 oz"
-      ],
-      "est": true
+        "Propel drink, 10 oz"
+      ]
     }
   ],
   "photos": [
