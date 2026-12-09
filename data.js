@@ -1466,6 +1466,13 @@ window.FOOD_LOG = [
       "items": [
         "Propel drink, 10 oz"
       ]
+    },
+    {
+      "t": "3:47 PM",
+      "items": [
+        "Persimmons, 2 medium"
+      ],
+      "est": true
     }
   ],
   "photos": [
@@ -1480,6 +1487,10 @@ window.FOOD_LOG = [
    {
     "id": "5fa04a79d359a0b3f792bd36f962c48b",
     "t": "2:08 PM"
+   },
+   {
+    "id": "6412b606501ea99be50973d81bccc975",
+    "t": "3:47 PM"
    }
   ],
   "source": "Chat",
