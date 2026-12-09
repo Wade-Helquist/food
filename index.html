@@ -87,6 +87,8 @@ ol{list-style:none;margin:0;padding:0}
 .mealpage .dayhead h2{font-size:30px}
 .mealbody{padding:14px 18px 18px}
 .mealbody p{margin:0 0 8px}
+.mealbody p.eaten{display:flex;flex-wrap:wrap;gap:10px 18px;margin:0 0 16px;font-size:21px}
+.entry.flash{outline:4px solid var(--accent);outline-offset:-4px}
 a.meallink{color:var(--accent);font-weight:700;text-decoration:underline;text-underline-offset:4px}
 a.meallink:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
 @media(prefers-reduced-motion:no-preference){.viewer.open{animation:fade .15s ease-out}@keyframes fade{from{opacity:0}}}
@@ -157,7 +159,7 @@ const longDate = t => new Date(t).toLocaleDateString("en-US",{weekday:"long",mon
 const roundSpan = r => r === 0 ? "getting ready, up to Sunday, December 6, 2026" : `${longDate(R1 + (r-1)*90*DAY)} to ${longDate(R1 + ((r-1)*90 + 89)*DAY)}`;
 const todayIso = () => { try { return new Date().toLocaleDateString("en-CA",{timeZone:"America/Denver"}); }
   catch (err) { const n = new Date(); return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,"0")}-${String(n.getDate()).padStart(2,"0")}`; } };
-const fromHash = () => { if (location.hash === "#weight") return "weight"; if (location.hash === "#meals" || /^#meal-[a-z0-9-]+$/.test(location.hash)) return "meals"; const m = /^#round-(\d+)$/.exec(location.hash); return m ? Number(m[1]) : null; };
+const fromHash = () => { const eh = /^#e-(\d{4}-\d{2}-\d{2})-\d+$/.exec(location.hash); if (eh) return roundOf(eh[1]); if (location.hash === "#weight") return "weight"; if (location.hash === "#meals" || /^#meal-[a-z0-9-]+$/.test(location.hash)) return "meals"; const m = /^#round-(\d+)$/.exec(location.hash); return m ? Number(m[1]) : null; };
 const roundName = r => "Round " + r;
 let allDocs = [], allMeals = [], current = null;
 function render(docs) {
@@ -264,6 +266,15 @@ function renderMeals() {
     const sec = el("section","day mealpage"); sec.id = "meal-" + m.id;
     const head = el("div","dayhead"); head.append(el("h2", null, (m.emoji ? String(m.emoji) : "🍽️") + " " + String(m.name))); sec.append(head);
     const body = el("div","mealbody");
+    // One link back to each day entry that names this meal, oldest first.
+    const eaten = [];
+    allDocs.forEach(d => { if (!ISO.test(d.date || "")) return;
+      (Array.isArray(d.entries) ? d.entries : []).forEach((e, k) => { if ((Array.isArray(e.links) ? e.links : []).some(l => l && l.meal === m.id)) eaten.push({date: d.date, t: e.t, k}); }); });
+    eaten.sort((a,b) => a.date.localeCompare(b.date) || a.k - b.k);
+    if (eaten.length) { const row = el("p","eaten");
+      eaten.forEach(x => { const id = "e-" + x.date + "-" + x.k; const a = el("a","meallink", "📅 " + fmtDay(x.date) + (x.t ? ", " + String(x.t) : "")); a.href = "#" + id;
+        a.onclick = ev => { ev.preventDefault(); current = roundOf(x.date); try { location.hash = id; } catch (err) {} render(allDocs); toEntry(id); }; row.append(a); });
+      body.append(row); }
     (Array.isArray(m.info) ? m.info : []).forEach(t => body.append(el("p", null, String(t))));
     const group = [];
     const ph = (Array.isArray(m.photos) ? m.photos : []).map(p => ({src: srcOf(p), cap: String(m.name) + (p && typeof p === "object" && p.cap ? ": " + String(p.cap) : ""),
@@ -278,7 +289,9 @@ function renderMeals() {
 }
 const toMeal = id => setTimeout(() => { const t = document.getElementById("meal-" + id); if (t) t.scrollIntoView({block:"start"}); }, 0);
 window.addEventListener("hashchange", () => { const r = fromHash(); if (r != null && r !== current) { current = r; render(allDocs); }
-  const m = /^#meal-([a-z0-9-]+)$/.exec(location.hash); if (m) toMeal(m[1]); });
+  const m = /^#meal-([a-z0-9-]+)$/.exec(location.hash); if (m) toMeal(m[1]); if (/^#e-/.test(location.hash)) toEntry(location.hash.slice(1)); });
+function toEntry(id) { setTimeout(() => { const t = document.getElementById(id); if (!t) return; t.scrollIntoView({block:"start"});
+  t.classList.add("flash"); setTimeout(() => t.classList.remove("flash"), 2500); }, 0); }
 function renderDays(docs) {
   const main = document.getElementById("days"); main.replaceChildren();
   const dated = docs.filter(d => ISO.test(d.date || "")).sort((a,b) => b.date.localeCompare(a.date));
@@ -302,11 +315,11 @@ function renderDays(docs) {
     const entries = Array.isArray(d.entries) ? d.entries : [];
     const dayPhotos = (Array.isArray(d.photos) ? d.photos : []).map(p => ({p, src: srcOf(p), used:false})).filter(x => x.src);
     const ol = el("ol"); let lastMeal = null;
-    entries.forEach(e => {
+    entries.forEach((e, k) => {
       count++;
       if (e.meal && e.meal !== lastMeal) ol.append(el("li","meal", "🍽️ " + String(e.meal)));
       lastMeal = e.meal || null;
-      const li = el("li","entry" + (e.feel ? " feel" : ""));
+      const li = el("li","entry" + (e.feel ? " feel" : "")); if (ISO.test(d.date || "")) li.id = "e-" + d.date + "-" + k;
       li.append(el("div","time", "🕒 " + String(e.t || "No time")));
       const box = el("div","items");
       const its = Array.isArray(e.items) ? e.items : [];
@@ -349,7 +362,7 @@ function renderDays(docs) {
 
 // Data comes from data.js (window.FOOD_LOG), loaded before this script.
 allMeals = Array.isArray(window.FOOD_MEALS) ? window.FOOD_MEALS : [];
-if (Array.isArray(window.FOOD_LOG)) { render(window.FOOD_LOG); const m = /^#meal-([a-z0-9-]+)$/.exec(location.hash); if (m) toMeal(m[1]); }
+if (Array.isArray(window.FOOD_LOG)) { render(window.FOOD_LOG); const m = /^#meal-([a-z0-9-]+)$/.exec(location.hash); if (m) toMeal(m[1]); if (/^#e-/.test(location.hash)) toEntry(location.hash.slice(1)); }
 else document.getElementById("summary").textContent = "The log couldn't be opened.";
 }
 </script>
