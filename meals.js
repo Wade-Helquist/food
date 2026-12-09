@@ -33,8 +33,7 @@ window.FOOD_MEALS = [
     "id": "785db2846c181feb60f90ecfd5d52405",
     "cap": "Guacamolillo",
     "text": [
-     "🥑 Guacamole (Rancho Markets Guacamolillo)",
-     "Avocado, tomatillo, onion, serrano peppers, salt, fresh garlic, fresh cilantro, olive oil"
+     "🥑 Guacamole (Rancho Markets Guacamolillo)"
     ]
    },
    {
