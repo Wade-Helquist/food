@@ -1453,12 +1453,23 @@ window.FOOD_LOG = [
       "items": [
         "Black coffee, 17 oz (1 tbsp instant coffee)"
       ]
+    },
+    {
+      "t": "2:00 PM",
+      "items": [
+        "Rotisserie chicken sandwich: about 3 oz rotisserie chicken (some skin on), 2 slices white bread"
+      ],
+      "est": true
     }
   ],
   "photos": [
    {
     "id": "429ce11914322b45a42fb8c71a4ef893",
     "t": "12:30 PM"
+   },
+   {
+    "id": "8f694cd8c269b904714de5e94fff656a",
+    "t": "2:00 PM"
    }
   ],
   "source": "Chat",
