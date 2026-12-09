@@ -1446,6 +1446,14 @@ window.FOOD_LOG = [
   "star": true
  },
  {
+  "date": "2026-12-09",
+  "entries": [],
+  "source": "Chat",
+  "weight": {
+   "morning": 242.2
+  }
+ },
+ {
   "date": "undated",
   "entries": [
    {
