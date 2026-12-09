@@ -40,7 +40,7 @@ h1{font-size:38px;line-height:1.15;margin:0 0 8px}
 #HCB_comment_box h3{font-size:24px!important}
 #HCB_comment_box input[type=text],#HCB_comment_box textarea{font-size:22px!important;width:100%;max-width:100%;padding:12px!important;box-sizing:border-box;border:2px solid #888;border-radius:8px;font-family:inherit!important}
 #HCB_comment_box textarea{min-height:150px}
-#HCB_comment_box .hcb-wrapper-half{width:100%}
+#HCB_comment_box .hcb-wrapper-half{display:none!important}
 #HCB_comment_box #hcb_submit{font-size:26px!important;padding:14px 40px!important;border-radius:10px;margin-top:6px}
 #HCB_comment_box .hcb-comment-body,#HCB_comment_box .author-name{font-size:22px!important}
 #HCB_comment_box .date,#HCB_comment_box .hcb-comment-tb,#HCB_comment_box .hcb-comment-tb button{font-size:18px!important}
@@ -154,7 +154,7 @@ function hcbInto(slot, date, title) {
   const t = el("div",null,"Loading comments..."); t.id = "HCB_comment_box";
   slot.append(t);
   const page = "https://wade-helquist.app/food/day/" + date;
-  window.hcb_user = {PAGE: page, comments_header: "Comments for " + title, name_label: "Your name",
+  window.hcb_user = {PAGE: page, comments_header: "Comments for " + title, name_label: "Your name", anonymous: "Visitor",
     content_label: "Write your comment here", submit: "Send", no_comments_msg: "No comments yet.",
     msg_thankyou: "Thank you! Your comment was sent.", RELATIVE_DATES: false};
   const sc = document.createElement("script"); sc.className = "hcb-js";
