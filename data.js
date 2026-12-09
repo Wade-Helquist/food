@@ -1441,7 +1441,8 @@ window.FOOD_LOG = [
   "source": "Chat",
   "weight": {
    "morning": 242.4
-  }
+  },
+  "star": true
  },
  {
   "date": "undated",
