@@ -1412,7 +1412,7 @@ window.FOOD_LOG = [
     ]
    }
   ],
-  "note": "Weight: 242.4 lb morning",
+  "note": "Weight: 242.4 lb morning, 243.6 lb night",
   "photos": [
    {
     "id": "e6ff67650cf9da64c39fef731f345423",
@@ -1440,7 +1440,8 @@ window.FOOD_LOG = [
   ],
   "source": "Chat",
   "weight": {
-   "morning": 242.4
+   "morning": 242.4,
+   "night": 243.6
   },
   "star": true
  },
