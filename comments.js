@@ -1,2 +1,2 @@
-// Public comments (giscus, GitHub Discussions), one thread per day.
-window.FOOD_COMMENTS = {"enabled": true, "repo": "Wade-Helquist/food", "repoId": "R_kgDOWLBEmA", "category": "Announcements", "categoryId": "DIC_kwDOWLBEmM4DNFaA"};
+// Public comments: HTML Comment Box (htmlcommentbox.com), no sign-in for readers. hcbMod = Wade's moderator key once he sends it.
+window.FOOD_COMMENTS = {"hcb": true, "hcbMod": "", "hcbOpts": 16670};

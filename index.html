@@ -36,7 +36,15 @@ h1{font-size:38px;line-height:1.15;margin:0 0 8px}
 .pubc{padding:10px 18px 16px;border-top:1px solid var(--line)}
 .pubbtn{margin-left:0;font-size:20px}
 .pubslot{margin-top:12px}
-.cusdis-big{zoom:1.4}
+#HCB_comment_box{font-size:22px!important;line-height:1.5;font-family:inherit!important}
+#HCB_comment_box h3{font-size:24px!important}
+#HCB_comment_box input[type=text],#HCB_comment_box textarea{font-size:22px!important;width:100%;max-width:100%;padding:12px!important;box-sizing:border-box;border:2px solid #888;border-radius:8px;font-family:inherit!important}
+#HCB_comment_box textarea{min-height:150px}
+#HCB_comment_box .hcb-wrapper-half{width:100%}
+#HCB_comment_box #hcb_submit{font-size:26px!important;padding:14px 40px!important;border-radius:10px;margin-top:6px}
+#HCB_comment_box .hcb-comment-body,#HCB_comment_box .author-name{font-size:22px!important}
+#HCB_comment_box .date,#HCB_comment_box .hcb-comment-tb,#HCB_comment_box .hcb-comment-tb button{font-size:18px!important}
+#HCB_comment_box #hcb_file_label,#HCB_comment_box .admin-link,#HCB_comment_box #hcb_subscribe{display:none!important}
 .cnote{margin:8px 0 4px;padding:10px 14px;border-left:4px solid var(--accent);background:var(--chip);font-size:20px;font-weight:400;white-space:pre-wrap}
 .meta{margin:4px 0 0;color:var(--soft);font-size:19px}
 .cal{display:inline-block;margin-top:8px;font-weight:700;font-size:20px;color:var(--accent)}
@@ -137,29 +145,22 @@ const EMO = [[/egg ?nog/i,"🥛"],[/coffee|latte|espresso/i,"☕"],[/hot chocola
 const noteBtn = (label, text) => { const n = el("p","cnote", String(text)); n.hidden = true;
   const b = el("button","cbtn","💬"); b.type = "button"; b.setAttribute("aria-label", "Comment: " + label); b.setAttribute("aria-expanded","false");
   b.onclick = () => { n.hidden = !n.hidden; b.setAttribute("aria-expanded", String(!n.hidden)); }; return [b, n]; };
-// Public comments, one thread per day, one box open at a time.
-// Cusdis (no sign-in for readers) when cusdisAppId is set; otherwise giscus.
+// Public comments (HTML Comment Box): no sign-in for readers, one thread per day, one box open at a time.
 const FC = window.FOOD_COMMENTS || {};
-const CUSDIS = FC.cusdisAppId ? FC : null;
-const COMMENTS = CUSDIS || (FC.enabled && FC.categoryId ? FC : null);
-function cusdisInto(slot, date, title) {
-  const t = el("div","cusdis-big"); t.id = "cusdis_thread";
-  const a = {host: "https://cusdis.com", "app-id": CUSDIS.cusdisAppId, "page-id": "food-" + date,
-    "page-url": location.origin + location.pathname, "page-title": "Food log, " + title, theme: "light"};
-  for (const k in a) t.setAttribute("data-" + k, a[k]);
+const COMMENTS = FC.hcb ? FC : null;
+function hcbInto(slot, date, title) {
+  document.querySelectorAll("#HCB_comment_box").forEach(x => x.remove());
+  document.querySelectorAll("script.hcb-js").forEach(x => x.remove());
+  const t = el("div",null,"Loading comments..."); t.id = "HCB_comment_box";
   slot.append(t);
-  if (window.CUSDIS && window.CUSDIS.renderTo) { window.CUSDIS.renderTo(t); return; }
-  if (window.CUSDIS && window.CUSDIS.initial) { window.CUSDIS.initial(); return; }
-  if (!document.getElementById("cusdis-js")) { const sc = document.createElement("script"); sc.id = "cusdis-js";
-    sc.src = "https://cusdis.com/js/cusdis.es.js"; sc.async = true; sc.defer = true; document.head.append(sc); }
-}
-function giscusInto(slot, date) {
-  slot.append(el("div","giscus"));
-  const sc = document.createElement("script"); sc.src = "https://giscus.app/client.js"; sc.async = true; sc.crossOrigin = "anonymous";
-  const a = {repo: COMMENTS.repo, "repo-id": COMMENTS.repoId, category: COMMENTS.category, "category-id": COMMENTS.categoryId, mapping: "specific", term: "food-" + date,
-    strict: "1", "reactions-enabled": "1", "emit-metadata": "0", "input-position": "top", theme: "preferred_color_scheme", lang: "en"};
-  for (const k in a) sc.setAttribute("data-" + k, a[k]);
-  slot.append(sc);
+  const page = "https://wade-helquist.app/food/day/" + date;
+  window.hcb_user = {PAGE: page, comments_header: "Comments for " + title, name_label: "Your name",
+    content_label: "Write your comment here", submit: "Send", no_comments_msg: "No comments yet.",
+    msg_thankyou: "Thank you! Your comment was sent.", RELATIVE_DATES: false};
+  const sc = document.createElement("script"); sc.className = "hcb-js";
+  sc.src = "https://www.htmlcommentbox.com/jread?page=" + encodeURIComponent(page).replace("+","%2B") +
+    "&mod=" + (COMMENTS.hcbMod || "") + "&opts=" + (COMMENTS.hcbOpts || 16670) + "&num=10&ts=" + Date.now();
+  document.head.append(sc);
 }
 function commentsRow(date, title) {
   const box = el("div","pubc"), b = el("button","cbtn pubbtn","🗨️ Comments"), slot = el("div","pubslot");
@@ -169,7 +170,7 @@ function commentsRow(date, title) {
     document.querySelectorAll(".pubbtn").forEach(x => x.setAttribute("aria-expanded","false"));
     if (!open) return;
     slot.hidden = false; b.setAttribute("aria-expanded","true");
-    if (CUSDIS) cusdisInto(slot, date, title); else giscusInto(slot, date); };
+    hcbInto(slot, date, title); };
   box.append(b, slot); return box;
 }
 const hasNote = c => typeof c === "string" && c.trim() !== "";
