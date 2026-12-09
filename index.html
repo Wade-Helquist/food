@@ -40,7 +40,7 @@ h1{font-size:38px;line-height:1.15;margin:0 0 8px}
 #HCB_comment_box h3{font-size:24px!important}
 #HCB_comment_box input[type=text],#HCB_comment_box textarea{font-size:22px!important;width:100%;max-width:100%;padding:12px!important;box-sizing:border-box;border:2px solid #888;border-radius:8px;font-family:inherit!important}
 #HCB_comment_box textarea{min-height:150px}
-#HCB_comment_box .hcb-wrapper-half{display:none!important}
+#HCB_comment_box .hcb-wrapper-half{width:100%}
 #HCB_comment_box #hcb_submit{font-size:26px!important;padding:14px 40px!important;border-radius:10px;margin-top:6px}
 #HCB_comment_box .hcb-comment-body,#HCB_comment_box .author-name{font-size:22px!important}
 #HCB_comment_box .date,#HCB_comment_box .hcb-comment-tb,#HCB_comment_box .hcb-comment-tb button{font-size:18px!important}
@@ -140,7 +140,7 @@ a.meallink:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 const fmtDay = iso => { const [y,m,d] = iso.split("-").map(Number);
   return new Date(Date.UTC(y,m-1,d)).toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric",timeZone:"UTC"}); };
-const EMO = [[/egg ?nog/i,"🥛"],[/coffee|latte|espresso/i,"☕"],[/hot chocolate|cocoa/i,"☕"],[/monster|energy drink|soda|coke|pepsi|sprite/i,"🥤"],[/juice/i,"🧃"],[/milk/i,"🥛"],[/water/i,"💧"],[/tea\b/i,"🍵"],[/beer|wine/i,"🍺"],[/pizza/i,"🍕"],[/burger/i,"🍔"],[/hot ?dog/i,"🌭"],[/taco|tostada|burrito|quesadilla/i,"🌮"],[/sandwich|sub\b/i,"🥪"],[/fries/i,"🍟"],[/salad/i,"🥗"],[/soup|broth|pho|caldo|stew/i,"🍲"],[/curry|korma|masala/i,"🍛"],[/rice/i,"🍚"],[/noodle|ramen|pasta|spaghetti/i,"🍜"],[/sushi/i,"🍣"],[/chicken|drumstick|wing/i,"🍗"],[/steak|beef|meat|ham|pork|bacon/i,"🥩"],[/fish|tuna|salmon|shrimp/i,"🐟"],[/egg/i,"🥚"],[/cheese/i,"🧀"],[/yogurt/i,"🥣"],[/cereal|oat|granola/i,"🥣"],[/bread|toast|bagel|naan/i,"🍞"],[/croissant/i,"🥐"],[/pancake|waffle|crepe/i,"🥞"],[/cookie/i,"🍪"],[/cupcake|muffin/i,"🧁"],[/cake/i,"🍰"],[/pie\b/i,"🥧"],[/pudding|ice cream/i,"🍨"],[/donut|doughnut/i,"🍩"],[/chocolate|candy/i,"🍫"],[/chip/i,"🥔"],[/popcorn/i,"🍿"],[/banana/i,"🍌"],[/apple/i,"🍎"],[/orange|mandarin|clementine/i,"🍊"],[/grape/i,"🍇"],[/strawberr/i,"🍓"],[/blueberr/i,"🫐"],[/mango/i,"🥭"],[/pineapple/i,"🍍"],[/watermelon|melon/i,"🍉"],[/avocado|guacamole/i,"🥑"],[/potato|yam|fries/i,"🥔"],[/corn/i,"🌽"],[/carrot/i,"🥕"],[/onion/i,"🧅"],[/broccoli|vegetable|veggie/i,"🥦"],[/nut|peanut|almond/i,"🥜"],[/mayo|sauce|dip/i,"🥫"]];
+const EMO = [[/egg ?nog/i,"🥛"],[/coffee|latte|espresso/i,"☕"],[/hot chocolate|cocoa/i,"☕"],[/monster|energy drink|soda|coke|pepsi|sprite|propel|gatorade|powerade/i,"🥤"],[/juice/i,"🧃"],[/milk/i,"🥛"],[/water/i,"💧"],[/tea\b/i,"🍵"],[/beer|wine/i,"🍺"],[/pizza/i,"🍕"],[/burger/i,"🍔"],[/hot ?dog/i,"🌭"],[/taco|tostada|burrito|quesadilla/i,"🌮"],[/sandwich|sub\b/i,"🥪"],[/fries/i,"🍟"],[/salad/i,"🥗"],[/soup|broth|pho|caldo|stew/i,"🍲"],[/curry|korma|masala/i,"🍛"],[/rice/i,"🍚"],[/noodle|ramen|pasta|spaghetti/i,"🍜"],[/sushi/i,"🍣"],[/chicken|drumstick|wing/i,"🍗"],[/steak|beef|meat|ham|pork|bacon/i,"🥩"],[/fish|tuna|salmon|shrimp/i,"🐟"],[/egg/i,"🥚"],[/cheese/i,"🧀"],[/yogurt/i,"🥣"],[/cereal|oat|granola/i,"🥣"],[/bread|toast|bagel|naan/i,"🍞"],[/croissant/i,"🥐"],[/pancake|waffle|crepe/i,"🥞"],[/cookie/i,"🍪"],[/cupcake|muffin/i,"🧁"],[/cake/i,"🍰"],[/pie\b/i,"🥧"],[/pudding|ice cream/i,"🍨"],[/donut|doughnut/i,"🍩"],[/chocolate|candy/i,"🍫"],[/chip/i,"🥔"],[/popcorn/i,"🍿"],[/banana/i,"🍌"],[/apple/i,"🍎"],[/orange|mandarin|clementine/i,"🍊"],[/grape/i,"🍇"],[/strawberr/i,"🍓"],[/blueberr/i,"🫐"],[/mango/i,"🥭"],[/pineapple/i,"🍍"],[/watermelon|melon/i,"🍉"],[/avocado|guacamole/i,"🥑"],[/potato|yam|fries/i,"🥔"],[/corn/i,"🌽"],[/carrot/i,"🥕"],[/onion/i,"🧅"],[/broccoli|vegetable|veggie/i,"🥦"],[/nut|peanut|almond/i,"🥜"],[/mayo|sauce|dip/i,"🥫"]];
 // A comment: a small 💬 button that shows or hides the comment text. Returns [button, comment].
 const noteBtn = (label, text) => { const n = el("p","cnote", String(text)); n.hidden = true;
   const b = el("button","cbtn","💬"); b.type = "button"; b.setAttribute("aria-label", "Comment: " + label); b.setAttribute("aria-expanded","false");
@@ -156,25 +156,53 @@ function hcbInto(slot, date, title) {
   const page = "https://wade-helquist.app/food/day/" + date;
   window.hcb_user = {PAGE: page, comments_header: "Comments for " + title, name_label: "Your name", anonymous: "Visitor",
     content_label: "Write your comment here", submit: "Send", no_comments_msg: "No comments yet.",
-    msg_thankyou: "Thank you! Your comment was sent.", RELATIVE_DATES: false};
+    msg_thankyou: "Thank you! Your comment was sent.", RELATIVE_DATES: false,
+    ON_COMMENT: () => { HCB_COUNT[date] = (HCB_COUNT[date] || 0) + 1; showCount(date); }};
   const sc = document.createElement("script"); sc.className = "hcb-js";
   sc.src = "https://www.htmlcommentbox.com/jread?page=" + encodeURIComponent(page).replace("+","%2B") +
     "&mod=" + (COMMENTS.hcbMod || "") + "&opts=" + (COMMENTS.hcbOpts || 16670) + "&num=10&ts=" + Date.now();
   document.head.append(sc);
 }
+// Comment counts: each day's thread is read in a hidden frame so it never touches an open comment box.
+const HCB_COUNT = {}, HCB_WAIT = [];
+let hcbBusy = 0;
+function showCount(date) {
+  document.querySelectorAll('.pubbtn[data-date="' + date + '"]').forEach(b =>
+    b.textContent = "🗨️ Comments" + (date in HCB_COUNT ? " (" + HCB_COUNT[date] + ")" : ""));
+}
+function countNext() {
+  while (hcbBusy < 3 && HCB_WAIT.length) {
+    const date = HCB_WAIT.shift(); hcbBusy++;
+    const page = "https://wade-helquist.app/food/day/" + date;
+    const src = "https://www.htmlcommentbox.com/jread?page=" + encodeURIComponent(page).replace("+","%2B") +
+      "&mod=" + (COMMENTS.hcbMod || "") + "&opts=" + (COMMENTS.hcbOpts || 16670) + "&num=200&ts=" + Date.now();
+    const f = document.createElement("iframe");
+    f.style.cssText = "display:none;width:0;height:0;border:0"; f.setAttribute("aria-hidden","true"); f.tabIndex = -1;
+    let done = false;
+    const finish = () => { if (done) return; done = true; hcbBusy--;
+      try { const c = f.contentWindow.comments; if (Array.isArray(c)) { HCB_COUNT[date] = c.length; showCount(date); } } catch (e) {}
+      f.remove(); countNext(); };
+    f.onload = finish; setTimeout(finish, 15000);
+    f.srcdoc = '<div id="HCB_comment_box"></div><script src="' + src + '"><\/script>';
+    document.body.append(f);
+  }
+}
+function wantCount(date) { if (!(date in HCB_COUNT) && !HCB_WAIT.includes(date)) { HCB_WAIT.push(date); countNext(); } }
 function commentsRow(date, title) {
   const box = el("div","pubc"), b = el("button","cbtn pubbtn","🗨️ Comments"), slot = el("div","pubslot");
-  b.type = "button"; b.setAttribute("aria-expanded","false"); slot.hidden = true;
+  b.type = "button"; b.dataset.date = date; b.setAttribute("aria-expanded","false"); slot.hidden = true;
   b.onclick = () => { const open = slot.hidden;
     document.querySelectorAll(".pubslot").forEach(x => { x.hidden = true; x.replaceChildren(); });
     document.querySelectorAll(".pubbtn").forEach(x => x.setAttribute("aria-expanded","false"));
     if (!open) return;
     slot.hidden = false; b.setAttribute("aria-expanded","true");
     hcbInto(slot, date, title); };
-  box.append(b, slot); return box;
+  box.append(b, slot);
+  if (date in HCB_COUNT) setTimeout(() => showCount(date)); else setTimeout(() => wantCount(date));
+  return box;
 }
 const hasNote = c => typeof c === "string" && c.trim() !== "";
-const DRINK = /\b(water|coffee|cider|milk|juice|tea|soda|coke|coca-cola|pepsi|sprite|monster|eggnog|egg nog|hot chocolate|cocoa|lemonade|smoothie|shake|latte|espresso|gatorade|kombucha)\b/i;
+const DRINK = /\b(water|coffee|cider|milk|juice|tea|soda|coke|coca-cola|pepsi|sprite|monster|eggnog|egg nog|hot chocolate|cocoa|lemonade|smoothie|shake|latte|espresso|gatorade|propel|powerade|kombucha)\b/i;
 const emo = s => { for (const [re,e] of EMO) if (re.test(s)) return e + " "; return "🍴 "; };
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
 // A photo is {id, t}; the picture is photos/<id>.jpg in this site.

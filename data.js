@@ -1460,6 +1460,13 @@ window.FOOD_LOG = [
         "Rotisserie chicken sandwich: about 3 oz rotisserie chicken (some skin on), 2 slices white bread"
       ],
       "est": true
+    },
+    {
+      "t": "2:08 PM",
+      "items": [
+        "Propel drink, about 10 oz"
+      ],
+      "est": true
     }
   ],
   "photos": [
@@ -1470,6 +1477,10 @@ window.FOOD_LOG = [
    {
     "id": "8f694cd8c269b904714de5e94fff656a",
     "t": "2:00 PM"
+   },
+   {
+    "id": "5fa04a79d359a0b3f792bd36f962c48b",
+    "t": "2:08 PM"
    }
   ],
   "source": "Chat",
