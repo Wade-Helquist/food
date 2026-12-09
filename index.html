@@ -265,8 +265,13 @@ function renderMeals() {
     const head = el("div","dayhead"); head.append(el("h2", null, (m.emoji ? String(m.emoji) : "🍽️") + " " + String(m.name))); sec.append(head);
     const body = el("div","mealbody");
     (Array.isArray(m.info) ? m.info : []).forEach(t => body.append(el("p", null, String(t))));
-    const ph = (Array.isArray(m.photos) ? m.photos : []).map(p => ({src: srcOf(p), cap: String(m.name) + (p && typeof p === "object" && p.cap ? ": " + String(p.cap) : "")})).filter(x => x.src);
-    if (ph.length) body.append(picRow(ph, []));
+    const group = [];
+    const ph = (Array.isArray(m.photos) ? m.photos : []).map(p => ({src: srcOf(p), cap: String(m.name) + (p && typeof p === "object" && p.cap ? ": " + String(p.cap) : ""),
+      text: p && typeof p === "object" && Array.isArray(p.text) ? p.text.map(String) : []})).filter(x => x.src);
+    ph.filter(x => x.text.length).forEach(x => { const row = el("div","withpic"), lines = el("div","lines");
+      x.text.forEach(t => lines.append(el("p", null, t))); row.append(picRow([x], group), lines); body.append(row); });
+    const loose = ph.filter(x => !x.text.length);
+    if (loose.length) body.append(picRow(loose, group));
     if (body.childNodes.length) sec.append(body);
     main.append(sec);
   });
