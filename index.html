@@ -266,14 +266,13 @@ function renderMeals() {
     const sec = el("section","day mealpage"); sec.id = "meal-" + m.id;
     const head = el("div","dayhead"); head.append(el("h2", null, (m.emoji ? String(m.emoji) : "🍽️") + " " + String(m.name))); sec.append(head);
     const body = el("div","mealbody");
-    // One link back to each day this meal was eaten (first entry that day), oldest first; date only.
+    // One link back to each time this meal was eaten (date and time), oldest first.
     const eaten = [];
     allDocs.forEach(d => { if (!ISO.test(d.date || "")) return;
       (Array.isArray(d.entries) ? d.entries : []).forEach((e, k) => { if ((Array.isArray(e.links) ? e.links : []).some(l => l && l.meal === m.id)) eaten.push({date: d.date, t: e.t, k}); }); });
     eaten.sort((a,b) => a.date.localeCompare(b.date) || a.k - b.k);
-    const seen = new Set(), days = eaten.filter(x => !seen.has(x.date) && seen.add(x.date));
-    if (days.length) { const row = el("p","eaten");
-      days.forEach(x => { const id = "e-" + x.date + "-" + x.k; const a = el("a","meallink", "📅 " + fmtDay(x.date)); a.href = "#" + id;
+    if (eaten.length) { const row = el("p","eaten");
+      eaten.forEach(x => { const id = "e-" + x.date + "-" + x.k; const a = el("a","meallink", "📅 " + fmtDay(x.date) + (x.t ? ", " + String(x.t) : "")); a.href = "#" + id;
         a.onclick = ev => { ev.preventDefault(); current = roundOf(x.date); try { location.hash = id; } catch (err) {} render(allDocs); toEntry(id); }; row.append(a); });
       body.append(row); }
     (Array.isArray(m.info) ? m.info : []).forEach(t => body.append(el("p", null, String(t))));
