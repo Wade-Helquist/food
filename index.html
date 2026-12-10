@@ -106,6 +106,8 @@ ol{list-style:none;margin:0;padding:0}
 .mealpage .dayhead h2{font-size:30px}
 .wstat{margin:6px 0 10px}
 .wstat p{margin:4px 0;font-weight:700;font-size:26px}
+.wstat.dayw{margin:6px 0 2px}
+.wstat.dayw p{font-size:23px}
 .wchg{display:inline-block;padding:4px 14px;border-radius:12px;border:2px solid currentColor}
 .wchg.loss{color:light-dark(#137333,#6fdc8c)}
 .wchg.gain{color:light-dark(#b3261e,#ff8a80)}
@@ -356,9 +358,7 @@ function renderWeight(docs, nowR) {
   const change = diffs.length ? Math.round(diffs.reduce((a,b) => a+b, 0) / diffs.length * 100) / 100 : null;
   const makeStat = () => { const box = el("div","wstat");
     box.append(el("p","wcur","⚖️ Current weight: " + curW.toFixed(1) + " lb"));
-    if (change != null) { const c = el("p","wchg " + (change < 0 ? "loss" : change > 0 ? "gain" : "even"),
-      (change < 0 ? "⬇️ Weight change: " : change > 0 ? "⬆️ Weight change: " : "Weight change: ") + (change > 0 ? "+" : change < 0 ? "−" : "") + Math.abs(change).toFixed(2) + " lb");
-      box.append(c); }
+    if (change != null) box.append(changeEl(change));
     return box; };
   let first = true;
   for (const s of shown) {
@@ -423,6 +423,16 @@ window.addEventListener("hashchange", () => { const r = fromHash(); if (r != nul
 const toDay = id => setTimeout(() => { const t = document.getElementById(id); if (t) t.scrollIntoView({block:"start"}); }, 0);
 function toEntry(id) { setTimeout(() => { const t = document.getElementById(id); if (!t) return; t.scrollIntoView({block:"start"});
   t.classList.add("flash"); setTimeout(() => t.classList.remove("flash"), 2500); }, 0); }
+// Weight change: (morning minus the earlier morning + night minus the earlier night) / 2; one pair if only one exists; null if none.
+function weightChange(docs, date) {
+  const ws = docs.filter(d => ISO.test(d.date || "") && d.weight && typeof d.weight === "object" && d.date <= date).sort((a,b) => a.date.localeCompare(b.date));
+  const diffs = [];
+  ["morning","night"].forEach(k => { const has = ws.filter(d => num(d.weight[k]) != null); const n = has.length;
+    if (n > 1 && has[n-1].date === date) diffs.push(num(has[n-1].weight[k]) - num(has[n-2].weight[k])); });
+  return diffs.length ? Math.round(diffs.reduce((a,b) => a+b, 0) / diffs.length * 100) / 100 : null;
+}
+const changeEl = change => el("p","wchg " + (change < 0 ? "loss" : change > 0 ? "gain" : "even"),
+  (change < 0 ? "⬇️ Weight change: " : change > 0 ? "⬆️ Weight change: " : "Weight change: ") + (change > 0 ? "+" : change < 0 ? "−" : "") + Math.abs(change).toFixed(2) + " lb");
 function renderDays(docs) {
   const main = document.getElementById("days"); main.replaceChildren();
   const dated = docs.filter(d => ISO.test(d.date || "")).sort((a,b) => b.date.localeCompare(a.date));
@@ -445,7 +455,8 @@ function renderDays(docs) {
       [["morning", w.morning, w.morningNote], ["night", w.night, w.nightNote]].forEach(([k,v,c]) => { const s = fmtW(v); if (!s) return;
         if (!first) p.append(document.createTextNode(", ")); first = false; p.append(document.createTextNode(s + " " + k));
         if (hasNote(c)) { const [b, n] = noteBtn(k + " weight", c); p.append(b); notes.push(n); } });
-      if (!first) { head.append(p); notes.forEach(n => head.append(n)); } }
+      if (!first) { head.append(p); notes.forEach(n => head.append(n));
+        const ch = weightChange(docs, d.date); if (ch != null) { const box = el("div","wstat dayw"); box.append(changeEl(ch)); head.append(box); } } }
     if (roundOf(d.date) >= 1) { let oz = 0, any = false;
       (Array.isArray(d.entries) ? d.entries : []).forEach(e => { if (e.feel) return; (Array.isArray(e.items) ? e.items : []).forEach(it => { const t = String(it);
         if (!DRINK.test(t)) return; const m = /(\d+(?:\.\d+)?)\s*oz\b/i.exec(t);
