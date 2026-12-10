@@ -1480,6 +1480,18 @@ window.FOOD_LOG = [
         "Rotisserie chicken: 1 drumstick with skin, about 3 oz breast meat"
       ],
       "est": true
+    },
+    {
+      "t": "6:46 PM",
+      "items": [
+        "Chopped steak tacos, with black olives instead of green peppers"
+      ],
+      "links": [
+        {
+          "i": 0,
+          "meal": "chopped-steak-tacos"
+        }
+      ]
     }
   ],
   "photos": [

@@ -359,8 +359,14 @@ function renderMeals() {
     (Array.isArray(m.info) ? m.info : []).forEach(t => body.append(el("p", null, String(t))));
     const group = [];
     const ph = (Array.isArray(m.photos) ? m.photos : []).map(p => ({src: srcOf(p), cap: String(m.name) + (p && typeof p === "object" && p.cap ? ": " + String(p.cap) : ""),
-      text: p && typeof p === "object" && Array.isArray(p.text) ? p.text.map(String) : []})).filter(x => x.src);
+      text: p && typeof p === "object" && Array.isArray(p.text) ? p.text.map(String) : [],
+      date: p && typeof p === "object" && ISO.test(p.date || "") ? p.date : null})).filter(x => x.src);
     ph.filter(x => x.text.length).forEach(x => { const row = el("div","withpic"), lines = el("div","lines");
+      if (x.date) { const hit = eaten.find(e => e.date === x.date);
+        const a = el("a","meallink", "📅 " + fmtDay(x.date) + (hit && hit.t ? ", " + String(hit.t) : ""));
+        if (hit) { const id = "e-" + hit.date + "-" + hit.k; a.href = "#" + id;
+          a.onclick = ev => { ev.preventDefault(); current = roundOf(hit.date); try { location.hash = id; } catch (err) {} render(allDocs); toEntry(id); }; }
+        const pl = el("p","photodate"); pl.append(a); lines.append(pl); }
       x.text.forEach(t => lines.append(el("p", null, t))); row.append(picRow([x], group), lines); body.append(row); });
     const loose = ph.filter(x => !x.text.length);
     if (loose.length) body.append(picRow(loose, group));

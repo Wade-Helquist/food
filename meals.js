@@ -20,6 +20,17 @@ window.FOOD_MEALS = [
      "🥩 Chopped steak",
      "🧀 Queso fresco cubes",
      "🫑 Green bell peppers"
+    ],
+    "date": "2026-12-08"
+   },
+   {
+    "id": "a0290286e85b722849f7478b767673c1",
+    "cap": "Meat, queso fresco and black olives cooking",
+    "date": "2026-12-09",
+    "text": [
+     "🥩 Crumbled red-seasoned meat (looks like chorizo)",
+     "🧀 Queso fresco cubes",
+     "🫒 Black olives (in place of green peppers)"
     ]
    },
    {
@@ -43,6 +54,9 @@ window.FOOD_MEALS = [
      "🧀 Queso fresco"
     ]
    }
+  ],
+  "info": [
+   "Dec 8 had green bell peppers. Dec 9 had black olives instead."
   ]
  }
 ];
