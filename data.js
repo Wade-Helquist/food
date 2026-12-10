@@ -1487,6 +1487,19 @@ window.FOOD_LOG = [
         "Red apple, 1 large"
       ],
       "est": true
+    },
+    {
+      "t": "7:16 PM",
+      "items": [
+        "Chopped steak tacos, 4, with black olives"
+      ],
+      "est": true,
+      "links": [
+        {
+          "i": 0,
+          "meal": "chopped-steak-tacos"
+        }
+      ]
     }
   ],
   "photos": [
@@ -1513,6 +1526,10 @@ window.FOOD_LOG = [
    {
     "id": "d13bee5feca02145eceda86200129d09",
     "t": "7:03 PM"
+   },
+   {
+    "id": "8dd4dcb7359cd771331124169ebb580a",
+    "t": "7:16 PM"
    }
   ],
   "source": "Chat",
