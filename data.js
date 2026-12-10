@@ -1557,7 +1557,20 @@ window.FOOD_LOG = [
       "items": [
         "Water, 17 oz"
       ]
+    },
+    {
+      "t": "1:46 PM",
+      "items": [
+        "Chicken sandwich: about 4 oz pulled rotisserie chicken breast, 2 slices white bread, about 1 tbsp mayo"
+      ],
+      "est": true
     }
+  ],
+  "photos": [
+   {
+    "id": "e9c14afe3be70d727d00460e601399df",
+    "t": "1:46 PM"
+   }
   ],
   "source": "Chat",
   "weight": {
