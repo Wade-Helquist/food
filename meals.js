@@ -15,22 +15,18 @@ window.FOOD_MEALS = [
    },
    {
     "id": "59b22067290e47f8b44bca6a2c3cf41a",
-    "cap": "Steak, queso fresco and peppers cooking",
+    "cap": "Cooking, with green peppers",
     "text": [
-     "🥩 Chopped steak",
-     "🧀 Queso fresco cubes",
-     "🫑 Green bell peppers"
+     "🫑 With green peppers"
     ],
     "date": "2026-12-08"
    },
    {
     "id": "a0290286e85b722849f7478b767673c1",
-    "cap": "Meat, queso fresco and black olives cooking",
+    "cap": "Cooking, with black olives",
     "date": "2026-12-09",
     "text": [
-     "🥩 Crumbled red-seasoned meat (looks like chorizo)",
-     "🧀 Queso fresco cubes",
-     "🫒 Black olives (in place of green peppers)"
+     "🫒 With black olives"
     ]
    },
    {
@@ -56,7 +52,7 @@ window.FOOD_MEALS = [
    }
   ],
   "info": [
-   "Dec 8 had green bell peppers. Dec 9 had black olives instead."
+   "Base: meat, queso fresco cubes, thick medium corn tortillas, refried beans and guacamole."
   ]
  }
 ];
