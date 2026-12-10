@@ -1480,6 +1480,13 @@ window.FOOD_LOG = [
         "Rotisserie chicken: 1 drumstick with skin, about 3 oz breast meat"
       ],
       "est": true
+    },
+    {
+      "t": "7:03 PM",
+      "items": [
+        "Red apple, 1 large"
+      ],
+      "est": true
     }
   ],
   "photos": [
@@ -1502,6 +1509,10 @@ window.FOOD_LOG = [
    {
     "id": "573012a5e73bbb0754a96182cb48784c",
     "t": "6:22 PM"
+   },
+   {
+    "id": "d13bee5feca02145eceda86200129d09",
+    "t": "7:03 PM"
    }
   ],
   "source": "Chat",
