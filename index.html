@@ -456,7 +456,7 @@ function renderDays(docs) {
         if (!first) p.append(document.createTextNode(", ")); first = false; p.append(document.createTextNode(s + " " + k));
         if (hasNote(c)) { const [b, n] = noteBtn(k + " weight", c); p.append(b); notes.push(n); } });
       if (!first) { head.append(p); notes.forEach(n => head.append(n));
-        const ch = weightChange(docs, d.date); if (ch != null) { const box = el("div","wstat dayw"); box.append(changeEl(ch)); head.append(box); } } }
+        const ch = num(w.night) != null ? weightChange(docs, d.date) : null; if (ch != null) { const box = el("div","wstat dayw"); box.append(changeEl(ch)); head.append(box); } } }
     if (roundOf(d.date) >= 1) { let oz = 0, any = false;
       (Array.isArray(d.entries) ? d.entries : []).forEach(e => { if (e.feel) return; (Array.isArray(e.items) ? e.items : []).forEach(it => { const t = String(it);
         if (!DRINK.test(t)) return; const m = /(\d+(?:\.\d+)?)\s*oz\b/i.exec(t);
