@@ -87,7 +87,7 @@ ol{list-style:none;margin:0;padding:0}
 .tab{font:inherit;font-weight:700;font-size:21px;min-height:56px;padding:8px 22px;border-radius:12px;border:2px solid var(--accent);background:var(--card);color:var(--accent);cursor:pointer}
 .tab[aria-selected=true]{background:var(--accent);color:var(--bg)}
 .jump{margin:4px 0 12px;display:flex;flex-wrap:wrap;align-items:center;gap:10px}
-.jump label{font-weight:700;font-size:22px}
+.jumplab{font-weight:700;font-size:22px}
 .jump select{font:inherit;font-size:22px;font-weight:700;min-height:56px;padding:8px 14px;border-radius:12px;border:2px solid var(--accent);background:var(--card);color:var(--ink);max-width:100%}
 .tab:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
 .roundinfo{margin:0 0 8px;font-weight:700;font-size:21px}
@@ -245,7 +245,7 @@ const todayIso = () => { try { return new Date().toLocaleDateString("en-CA",{tim
   catch (err) { const n = new Date(); return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,"0")}-${String(n.getDate()).padStart(2,"0")}`; } };
 const fromHash = () => { const eh = /^#e-(\d{4}-\d{2}-\d{2})-\d+$/.exec(location.hash) || /^#d-(\d{4}-\d{2}-\d{2})$/.exec(location.hash); if (eh) return roundOf(eh[1]); if (location.hash === "#weight") return "weight"; if (location.hash === "#meals" || /^#meal-[a-z0-9-]+$/.test(location.hash)) return "meals"; const m = /^#round-(\d+)$/.exec(location.hash); return m ? Number(m[1]) : null; };
 const roundName = r => "Round " + r;
-let allDocs = [], allMeals = [], current = null;
+let allDocs = [], allMeals = [], current = null, jumpMonth = null;
 function render(docs) {
   allDocs = docs;
   const nowR = roundOf(todayIso());
@@ -260,15 +260,24 @@ function render(docs) {
     b.onclick = () => { current = "weight"; try { location.hash = "weight"; } catch (err) {} render(allDocs); }; bar.append(b); }
   { const b = el("button","tab","🍽️ Meals"); b.type = "button"; b.setAttribute("role","tab"); b.setAttribute("aria-selected", String(current === "meals"));
     b.onclick = () => { current = "meals"; try { location.hash = "meals"; } catch (err) {} render(allDocs); }; bar.append(b); }
-  // Date switcher: Round 1 days only, newest first; picking one jumps to that day.
+  // Date switcher: pick a month (only months with Round 1 days), then a day; the day list holds only days that have entries.
   { const jump = document.getElementById("jump"); jump.replaceChildren();
-    const days = [...new Set(docs.filter(d => ISO.test(d.date || "") && roundOf(d.date) === 1).map(d => d.date))].sort().reverse();
-    if (days.length) { const sel = el("select"); sel.id = "jumpsel"; const lab = el("label",null,"📅 Go to day"); lab.htmlFor = "jumpsel";
-      const first = el("option",null,"Pick a day"); first.value = ""; sel.append(first);
-      days.forEach(iso => { const o = el("option",null,fmtDay(iso)); o.value = iso; sel.append(o); });
-      sel.onchange = () => { const iso = sel.value; if (!ISO.test(iso)) return; current = roundOf(iso); try { location.hash = "d-" + iso; } catch (err) {} render(allDocs);
+    const days = [...new Set(docs.filter(d => ISO.test(d.date || "") && roundOf(d.date) === 1).map(d => d.date))].sort();
+    const months = [...new Set(days.map(x => x.slice(0,7)))].sort().reverse();
+    if (months.length) {
+      const msel = el("select"); msel.id = "jumpmonth"; msel.setAttribute("aria-label","Month");
+      months.forEach(ym => { const [y,m] = ym.split("-").map(Number);
+        const o = el("option",null,new Date(Date.UTC(y,m-1,1)).toLocaleDateString("en-US",{month:"long",year:"numeric",timeZone:"UTC"})); o.value = ym; msel.append(o); });
+      if (jumpMonth && months.includes(jumpMonth)) msel.value = jumpMonth;
+      const dsel = el("select"); dsel.id = "jumpday"; dsel.setAttribute("aria-label","Day of the month");
+      const fillDays = () => { dsel.replaceChildren(); const first = el("option",null,"Day"); first.value = ""; dsel.append(first);
+        days.filter(x => x.startsWith(msel.value + "-")).forEach(iso => { const o = el("option",null,String(Number(iso.slice(8)))); o.value = iso; dsel.append(o); }); };
+      fillDays();
+      msel.onchange = () => { jumpMonth = msel.value; fillDays(); };
+      dsel.onchange = () => { const iso = dsel.value; if (!days.includes(iso)) return; jumpMonth = msel.value;
+        current = roundOf(iso); try { location.hash = "d-" + iso; } catch (err) {} render(allDocs);
         setTimeout(() => { const t = document.getElementById("d-" + iso); if (t) t.scrollIntoView({block:"start"}); }, 0); };
-      jump.append(lab, sel); } }
+      jump.append(el("span","jumplab","📅 Go to day"), msel, dsel); } }
   if (current === "meals") { document.getElementById("roundinfo").textContent = "Meals";
     document.getElementById("gaps").hidden = true; renderMeals(); return; }
   if (current === "weight") { document.getElementById("roundinfo").textContent = "Weight graphs: morning and night weigh-ins";
