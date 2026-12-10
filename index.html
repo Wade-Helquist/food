@@ -225,7 +225,7 @@ document.addEventListener("keydown", e => { if (!viewer.classList.contains("open
 
 function picRow(items, group) {
   const row = el("div", "pics");
-  items.forEach(it => { const i = group.push(it) - 1; const b = el("button"); b.type = "button"; b.setAttribute("aria-label", "Open photo: " + it.cap);
+  items.forEach(it => { const i = group.push(it) - 1; const b = el("button"); b.type = "button"; b.setAttribute("aria-label", "Open photo: " + it.cap); b.title = "Click to enlarge";
     const img = el("img"); img.src = it.src; img.alt = it.cap; img.loading = "lazy"; img.decoding = "async"; b.append(img);
     b.onclick = () => openViewer(group, i, b); row.append(b); });
   return row;
