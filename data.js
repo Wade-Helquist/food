@@ -1564,12 +1564,25 @@ window.FOOD_LOG = [
         "Chicken sandwich: about 4 oz pulled rotisserie chicken breast, 2 slices white bread, about 1 tbsp mayo"
       ],
       "est": true
+    },
+    {
+      "t": "3:29 PM",
+      "items": [
+        "Pear, 1, diced",
+        "Mango yogurt, about 3/4 cup",
+        "Lingonberry jam, 1 tbsp"
+      ],
+      "est": true
     }
   ],
   "photos": [
    {
     "id": "e9c14afe3be70d727d00460e601399df",
     "t": "1:46 PM"
+   },
+   {
+    "id": "869e22f8d2ec630fc4a1864cf9a384f8",
+    "t": "3:29 PM"
    }
   ],
   "source": "Chat",
