@@ -86,6 +86,9 @@ ol{list-style:none;margin:0;padding:0}
 .tabs{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 10px}
 .tab{font:inherit;font-weight:700;font-size:21px;min-height:56px;padding:8px 22px;border-radius:12px;border:2px solid var(--accent);background:var(--card);color:var(--accent);cursor:pointer}
 .tab[aria-selected=true]{background:var(--accent);color:var(--bg)}
+.jump{margin:4px 0 12px;display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.jump label{font-weight:700;font-size:22px}
+.jump select{font:inherit;font-size:22px;font-weight:700;min-height:56px;padding:8px 14px;border-radius:12px;border:2px solid var(--accent);background:var(--card);color:var(--ink);max-width:100%}
 .tab:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
 .roundinfo{margin:0 0 8px;font-weight:700;font-size:21px}
 /* weight graphs tab: morning yellow, night cyan (his ask) */
@@ -115,6 +118,7 @@ a.meallink:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
 <div class="wrap">
   <h1>🍽️ Tim's Project 75 lb Weight Loss Challenge</h1>
   <div class="tabs" id="tabs" role="tablist" aria-label="Rounds"></div>
+  <div class="jump" id="jump"></div>
   <p class="roundinfo" id="roundinfo"></p>
   <p class="sub" id="summary">Loading your food log…</p>
   <div class="gaps" id="gaps" hidden></div>
@@ -239,7 +243,7 @@ const longDate = t => new Date(t).toLocaleDateString("en-US",{weekday:"long",mon
 const roundSpan = r => r === 0 ? "getting ready, up to Sunday, December 6, 2026" : `${longDate(R1 + (r-1)*90*DAY)} to ${longDate(R1 + ((r-1)*90 + 89)*DAY)}`;
 const todayIso = () => { try { return new Date().toLocaleDateString("en-CA",{timeZone:"America/Denver"}); }
   catch (err) { const n = new Date(); return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,"0")}-${String(n.getDate()).padStart(2,"0")}`; } };
-const fromHash = () => { const eh = /^#e-(\d{4}-\d{2}-\d{2})-\d+$/.exec(location.hash); if (eh) return roundOf(eh[1]); if (location.hash === "#weight") return "weight"; if (location.hash === "#meals" || /^#meal-[a-z0-9-]+$/.test(location.hash)) return "meals"; const m = /^#round-(\d+)$/.exec(location.hash); return m ? Number(m[1]) : null; };
+const fromHash = () => { const eh = /^#e-(\d{4}-\d{2}-\d{2})-\d+$/.exec(location.hash) || /^#d-(\d{4}-\d{2}-\d{2})$/.exec(location.hash); if (eh) return roundOf(eh[1]); if (location.hash === "#weight") return "weight"; if (location.hash === "#meals" || /^#meal-[a-z0-9-]+$/.test(location.hash)) return "meals"; const m = /^#round-(\d+)$/.exec(location.hash); return m ? Number(m[1]) : null; };
 const roundName = r => "Round " + r;
 let allDocs = [], allMeals = [], current = null;
 function render(docs) {
@@ -256,6 +260,15 @@ function render(docs) {
     b.onclick = () => { current = "weight"; try { location.hash = "weight"; } catch (err) {} render(allDocs); }; bar.append(b); }
   { const b = el("button","tab","🍽️ Meals"); b.type = "button"; b.setAttribute("role","tab"); b.setAttribute("aria-selected", String(current === "meals"));
     b.onclick = () => { current = "meals"; try { location.hash = "meals"; } catch (err) {} render(allDocs); }; bar.append(b); }
+  // Date switcher: Round 1 days only, newest first; picking one jumps to that day.
+  { const jump = document.getElementById("jump"); jump.replaceChildren();
+    const days = [...new Set(docs.filter(d => ISO.test(d.date || "") && roundOf(d.date) === 1).map(d => d.date))].sort().reverse();
+    if (days.length) { const sel = el("select"); sel.id = "jumpsel"; const lab = el("label",null,"📅 Go to day"); lab.htmlFor = "jumpsel";
+      const first = el("option",null,"Pick a day"); first.value = ""; sel.append(first);
+      days.forEach(iso => { const o = el("option",null,fmtDay(iso)); o.value = iso; sel.append(o); });
+      sel.onchange = () => { const iso = sel.value; if (!ISO.test(iso)) return; current = roundOf(iso); try { location.hash = "d-" + iso; } catch (err) {} render(allDocs);
+        setTimeout(() => { const t = document.getElementById("d-" + iso); if (t) t.scrollIntoView({block:"start"}); }, 0); };
+      jump.append(lab, sel); } }
   if (current === "meals") { document.getElementById("roundinfo").textContent = "Meals";
     document.getElementById("gaps").hidden = true; renderMeals(); return; }
   if (current === "weight") { document.getElementById("roundinfo").textContent = "Weight graphs: morning and night weigh-ins";
@@ -377,7 +390,8 @@ function renderMeals() {
 }
 const toMeal = id => setTimeout(() => { const t = document.getElementById("meal-" + id); if (t) t.scrollIntoView({block:"start"}); }, 0);
 window.addEventListener("hashchange", () => { const r = fromHash(); if (r != null && r !== current) { current = r; render(allDocs); }
-  const m = /^#meal-([a-z0-9-]+)$/.exec(location.hash); if (m) toMeal(m[1]); if (/^#e-/.test(location.hash)) toEntry(location.hash.slice(1)); });
+  const m = /^#meal-([a-z0-9-]+)$/.exec(location.hash); if (m) toMeal(m[1]); if (/^#e-/.test(location.hash)) toEntry(location.hash.slice(1)); if (/^#d-\d{4}-\d{2}-\d{2}$/.test(location.hash)) toDay(location.hash.slice(1)); });
+const toDay = id => setTimeout(() => { const t = document.getElementById(id); if (t) t.scrollIntoView({block:"start"}); }, 0);
 function toEntry(id) { setTimeout(() => { const t = document.getElementById(id); if (!t) return; t.scrollIntoView({block:"start"});
   t.classList.add("flash"); setTimeout(() => t.classList.remove("flash"), 2500); }, 0); }
 function renderDays(docs) {
@@ -389,7 +403,7 @@ function renderDays(docs) {
   for (const d of [...dated, ...undated]) {
     const dayName = d.date === "undated" ? "Notebook pages with no date" : fmtDay(d.date);
     const group = [];
-    const sec = el("section","day"), head = el("div","dayhead");
+    const sec = el("section","day"), head = el("div","dayhead"); if (ISO.test(d.date || "")) sec.id = "d-" + d.date;
     { const h = el("h2", null, "📅 " + dayName);
       if (d.star === true) { const st = el("span","star","⭐"); st.setAttribute("aria-label","Good day"); st.append(el("b", null, "Good day")); h.append(st); }
       head.append(h);
@@ -460,7 +474,7 @@ function renderDays(docs) {
 
 // Data comes from data.js (window.FOOD_LOG), loaded before this script.
 allMeals = Array.isArray(window.FOOD_MEALS) ? window.FOOD_MEALS : [];
-if (Array.isArray(window.FOOD_LOG)) { render(window.FOOD_LOG); const m = /^#meal-([a-z0-9-]+)$/.exec(location.hash); if (m) toMeal(m[1]); if (/^#e-/.test(location.hash)) toEntry(location.hash.slice(1)); }
+if (Array.isArray(window.FOOD_LOG)) { render(window.FOOD_LOG); const m = /^#meal-([a-z0-9-]+)$/.exec(location.hash); if (m) toMeal(m[1]); if (/^#e-/.test(location.hash)) toEntry(location.hash.slice(1)); if (/^#d-\d{4}-\d{2}-\d{2}$/.test(location.hash)) toDay(location.hash.slice(1)); }
 else document.getElementById("summary").textContent = "The log couldn't be opened.";
 }
 </script>
