@@ -1491,9 +1491,8 @@ window.FOOD_LOG = [
     {
       "t": "7:16 PM",
       "items": [
-        "Chopped steak tacos, 4, with black olives"
+        "Chopped steak tacos, 3, with black olives"
       ],
-      "est": true,
       "links": [
         {
           "i": 0,
