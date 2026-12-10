@@ -1473,6 +1473,13 @@ window.FOOD_LOG = [
         "Persimmons, 2 medium"
       ],
       "est": true
+    },
+    {
+      "t": "6:22 PM",
+      "items": [
+        "Rotisserie chicken: 1 drumstick with skin, about 3 oz breast meat"
+      ],
+      "est": true
     }
   ],
   "photos": [
@@ -1491,6 +1498,10 @@ window.FOOD_LOG = [
    {
     "id": "6412b606501ea99be50973d81bccc975",
     "t": "3:47 PM"
+   },
+   {
+    "id": "573012a5e73bbb0754a96182cb48784c",
+    "t": "6:22 PM"
    }
   ],
   "source": "Chat",
