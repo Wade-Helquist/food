@@ -1629,7 +1629,14 @@ window.FOOD_LOG = [
  },
  {
   "date": "2026-12-11",
-  "entries": [],
+  "entries": [
+    {
+      "t": "10:10 AM",
+      "items": [
+        "Black coffee, 17 oz (1 tbsp instant coffee)"
+      ]
+    }
+  ],
   "photos": [],
   "source": "Chat",
   "weight": {
