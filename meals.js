@@ -63,16 +63,15 @@ window.FOOD_MEALS = [
   "photos": [
    {
     "id": "1483614689a0124f6928236b168cea8b",
-    "cap": "Stew in the pot, with tortilla chips",
+    "cap": "Stew in the pot",
     "date": "2026-12-10",
     "text": [
-     "🥘 With chayotes",
-     "🌽 Tortilla chips on the side"
+     "🥘 With chayotes"
     ]
    }
   ],
   "info": [
-   "Base: chayote, onion, sweet corn, diced tomatoes and green chiles."
+   "Base: chayote, tortilla chips, green onion, corn and tomatoes."
   ]
  }
 ];

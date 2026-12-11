@@ -1584,8 +1584,7 @@ window.FOOD_LOG = [
     {
       "t": "7:47 PM",
       "items": [
-        "Vegetable tortilla stew with chayotes, about 1 1/2 cups (chayote, onion, sweet corn, diced tomatoes, green chiles)",
-        "Tortilla chips, about 6"
+        "Vegetable tortilla stew with chayotes, about 1 1/2 cups (chayote, tortilla chips, green onion, corn, tomatoes)"
       ],
       "est": true,
       "links": [
