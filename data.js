@@ -1648,12 +1648,24 @@ window.FOOD_LOG = [
         "Chicken sandwich: about 5 oz shredded roast chicken (some skin), 2 slices white bread, about 1 tbsp mayo"
       ],
       "est": true
+    },
+    {
+      "t": "3:30 PM",
+      "items": [
+        "Pears, 2, diced",
+        "Mango Greek yogurt, about 1 cup"
+      ],
+      "est": true
     }
   ],
   "photos": [
    {
     "id": "1ee2b26c1ba8661ca4c654b437e86e58",
     "t": "1:25 PM"
+   },
+   {
+    "id": "3bfe29220d6fc6842d3ea7911103b480",
+    "t": "3:30 PM"
    }
   ],
   "source": "Chat",
