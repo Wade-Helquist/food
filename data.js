@@ -1654,3 +1654,5 @@ window.FOOD_LOG = [
   "source": "Paper notebook"
  }
 ];
+// Last weigh-in before Round 1, the start for total weight change on the Weight tab: Dec 6 night, 244.4 lb (his night weight). No morning weight before Dec 7 was logged.
+window.FOOD_BASELINE = {"night": 244.4, "date": "2026-12-06"};

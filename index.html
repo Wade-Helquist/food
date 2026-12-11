@@ -365,16 +365,17 @@ function renderWeight(docs, nowR) {
     if (prev && prev.pts.map(p => p.date).join() === s.pts.map(p => p.date).join()) { prev.title += " · " + s.title; prev.from = prev.from < s.from ? prev.from : s.from; }
     else shown.push(s); }
   const f1 = v => v == null ? null : v.toFixed(1) + " lb";
-  // Current weight and change: (last morning minus the morning before it + last night minus the night before it) / 2; one pair if only one exists.
-  const ams = pts.filter(p => p.am != null), pms = pts.filter(p => p.pm != null);
+  // Current weight and total change since the start: (last morning minus the starting morning + last night minus the starting night) / 2.
+  // Start = last weigh-in before Round 1 (window.FOOD_BASELINE in data.js); a side with none there starts from the first Round 1 weigh-in.
+  const ams = pts.filter(p => p.am != null && roundOf(p.date) >= 1), pms = pts.filter(p => p.pm != null && roundOf(p.date) >= 1), pre = window.FOOD_BASELINE || {};
   const diffs = [];
-  if (ams.length > 1) diffs.push(ams[ams.length-1].am - ams[ams.length-2].am);
-  if (pms.length > 1) diffs.push(pms[pms.length-1].pm - pms[pms.length-2].pm);
+  [[ams,"am","morning"],[pms,"pm","night"]].forEach(([arr,k,bk]) => { if (!arr.length) return; const last = arr[arr.length-1][k];
+    if (num(pre[bk]) != null) diffs.push(last - num(pre[bk])); else if (arr.length > 1) diffs.push(last - arr[0][k]); });
   const lastPt = pts[pts.length-1], curW = lastPt.pm != null ? lastPt.pm : lastPt.am;
   const change = diffs.length ? Math.round(diffs.reduce((a,b) => a+b, 0) / diffs.length * 100) / 100 : null;
   const makeStat = () => { const box = el("div","wstat");
     box.append(el("p","wcur","⚖️ Current weight: " + curW.toFixed(1) + " lb"));
-    if (change != null) box.append(changeEl(change));
+    if (change != null) box.append(totalEl(change));
     return box; };
   let first = true;
   for (const s of shown) {
@@ -448,6 +449,8 @@ function weightChange(docs, date) {
     if (n > 1 && has[n-1].date === date) diffs.push(num(has[n-1].weight[k]) - num(has[n-2].weight[k])); });
   return diffs.length ? Math.round(diffs.reduce((a,b) => a+b, 0) / diffs.length * 100) / 100 : null;
 }
+const totalEl = t => el("p","wchg " + (t < 0 ? "loss" : t > 0 ? "gain" : "even"),
+  (t < 0 ? "⬇️ Total weight loss: −" : t > 0 ? "⬆️ Total weight gain: +" : "Total weight change: ") + Math.abs(t).toFixed(2) + " lb");
 const changeEl = change => el("p","wchg " + (change < 0 ? "loss" : change > 0 ? "gain" : "even"),
   (change < 0 ? "⬇️ Weight change: " : change > 0 ? "⬆️ Weight change: " : "Weight change: ") + (change > 0 ? "+" : change < 0 ? "−" : "") + Math.abs(change).toFixed(2) + " lb");
 function renderDays(docs) {
