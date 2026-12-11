@@ -1650,6 +1650,12 @@ window.FOOD_LOG = [
       "est": true
     },
     {
+      "t": "~3:00 PM",
+      "items": [
+        "Water, 17 oz"
+      ]
+    },
+    {
       "t": "3:30 PM",
       "items": [
         "Pears, 2, diced",
