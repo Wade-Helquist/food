@@ -1668,6 +1668,12 @@ window.FOOD_LOG = [
         "Mango Greek yogurt, about 1 cup"
       ],
       "est": true
+    },
+    {
+      "t": "4:33 PM",
+      "items": [
+        "Water, 17 oz"
+      ]
     }
   ],
   "photos": [
