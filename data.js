@@ -1594,6 +1594,12 @@ window.FOOD_LOG = [
           "meal": "vegetable-tortilla-stew"
         }
       ]
+    },
+    {
+      "t": "8:17 PM",
+      "items": [
+        "Water, 17 oz"
+      ]
     }
   ],
   "photos": [
