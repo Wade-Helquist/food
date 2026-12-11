@@ -1573,6 +1573,12 @@ window.FOOD_LOG = [
         "Lingonberry jam, 1 tbsp"
       ],
       "est": true
+    },
+    {
+      "t": "~5:00 PM",
+      "items": [
+        "Water, 17 oz"
+      ]
     }
   ],
   "photos": [
