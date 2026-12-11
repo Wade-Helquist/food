@@ -63,10 +63,10 @@ window.FOOD_MEALS = [
   "photos": [
    {
     "id": "1483614689a0124f6928236b168cea8b",
-    "cap": "Stew in the pot",
+    "cap": "Base",
     "date": "2026-12-10",
     "text": [
-     "🥘 With chayotes"
+     "🥘 Base"
     ]
    },
    {
