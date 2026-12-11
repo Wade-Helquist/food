@@ -1582,9 +1582,10 @@ window.FOOD_LOG = [
     }
 ,
     {
-      "t": "7:47 PM",
+      "t": "7:57 PM",
       "items": [
-        "Vegetable tortilla stew with chayotes, about 1 1/2 cups (chayote, tortilla chips, green onion, corn, tomatoes)"
+        "Vegetable tortilla stew with chayotes, about 1 1/2 cups (chayote, tortilla chips, green onion, corn, tomatoes)",
+        "Salmon, about 6 oz"
       ],
       "est": true,
       "links": [
@@ -1607,7 +1608,11 @@ window.FOOD_LOG = [
 ,
    {
     "id": "1483614689a0124f6928236b168cea8b",
-    "t": "7:47 PM"
+    "t": "7:57 PM"
+   },
+   {
+    "id": "edb136cfcb2b1db1ccb99a4b2b124a39",
+    "t": "7:57 PM"
    }
   ],
   "source": "Chat",

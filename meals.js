@@ -68,6 +68,14 @@ window.FOOD_MEALS = [
     "text": [
      "🥘 With chayotes"
     ]
+   },
+   {
+    "id": "edb136cfcb2b1db1ccb99a4b2b124a39",
+    "cap": "In the bowl, with salmon",
+    "date": "2026-12-10",
+    "text": [
+     "🐟 With salmon"
+    ]
    }
   ],
   "info": [
