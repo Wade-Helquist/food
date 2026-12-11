@@ -431,14 +431,18 @@ function weightChange(docs, date) {
     if (n > 1 && has[n-1].date === date) diffs.push(num(has[n-1].weight[k]) - num(has[n-2].weight[k])); });
   return diffs.length ? Math.round(diffs.reduce((a,b) => a+b, 0) / diffs.length * 100) / 100 : null;
 }
-// Total since the start of Round 1: (morning minus the first Round 1 morning + night minus the first Round 1 night) / 2.
+// Total since the start of Round 1: (morning minus the baseline morning + night minus the baseline night) / 2.
+// Baseline = last weigh-in before Round 1 (window.FOOD_BASELINE in data.js); a side with none there uses the first Round 1 weigh-in.
 function totalChange(docs, date) {
   if (roundOf(date) < 1) return null;
   const ws = docs.filter(d => ISO.test(d.date || "") && roundOf(d.date) >= 1 && d.weight && typeof d.weight === "object").sort((a,b) => a.date.localeCompare(b.date));
   const me = ws.find(d => d.date === date); if (!me) return null;
+  const pre = window.FOOD_BASELINE || {};
   const diffs = [];
-  ["morning","night"].forEach(k => { const base = ws.find(d => num(d.weight[k]) != null); const v = num(me.weight[k]);
-    if (base && v != null && base.date < date) diffs.push(v - num(base.weight[k])); });
+  ["morning","night"].forEach(k => { const v = num(me.weight[k]); if (v == null) return;
+    if (num(pre[k]) != null) { diffs.push(v - num(pre[k])); return; }
+    const base = ws.find(d => num(d.weight[k]) != null);
+    if (base && base.date < date) diffs.push(v - num(base.weight[k])); });
   return diffs.length ? Math.round(diffs.reduce((a,b) => a+b, 0) / diffs.length * 100) / 100 : null;
 }
 const totalEl = t => el("p","wchg " + (t < 0 ? "loss" : t > 0 ? "gain" : "even"),
