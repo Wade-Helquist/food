@@ -88,6 +88,9 @@ ol{list-style:none;margin:0;padding:0}
 .tab[aria-selected=true]{background:var(--accent);color:var(--bg)}
 .jump{margin:4px 0 12px;display:flex;flex-wrap:wrap;align-items:center;gap:10px}
 .jumplab{font-weight:700;font-size:22px}
+.wknav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:8px 0 24px}
+.wkbtn{font:inherit;font-size:22px;font-weight:700;min-height:56px;padding:8px 18px;border-radius:12px;border:2px solid var(--accent);background:var(--card);color:var(--ink);cursor:pointer}
+.wkbtn.next{margin-left:auto}
 .jump select{font:inherit;font-size:22px;font-weight:700;min-height:56px;padding:8px 14px;border-radius:12px;border:2px solid var(--accent);background:var(--card);color:var(--ink);max-width:100%}
 .tab:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
 .roundinfo{margin:0 0 8px;font-weight:700;font-size:21px}
@@ -248,9 +251,10 @@ const longDate = t => new Date(t).toLocaleDateString("en-US",{weekday:"long",mon
 const roundSpan = r => r === 0 ? "getting ready, up to Sunday, December 6, 2026" : `${longDate(R1 + (r-1)*90*DAY)} to ${longDate(R1 + ((r-1)*90 + 89)*DAY)}`;
 const todayIso = () => { try { return new Date().toLocaleDateString("en-CA",{timeZone:"America/Denver"}); }
   catch (err) { const n = new Date(); return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,"0")}-${String(n.getDate()).padStart(2,"0")}`; } };
+const hashDay = () => { const m = /^#(?:e|d)-(\d{4}-\d{2}-\d{2})/.exec(location.hash); return m ? m[1] : null; };
 const fromHash = () => { const eh = /^#e-(\d{4}-\d{2}-\d{2})-\d+$/.exec(location.hash) || /^#d-(\d{4}-\d{2}-\d{2})$/.exec(location.hash); if (eh) return roundOf(eh[1]); if (location.hash === "#weight") return "weight"; if (location.hash === "#meals" || /^#meal-[a-z0-9-]+$/.test(location.hash)) return "meals"; const m = /^#round-(\d+)$/.exec(location.hash); return m ? Number(m[1]) : null; };
 const roundName = r => "Round " + r;
-let allDocs = [], allMeals = [], current = null, jumpMonth = null;
+let allDocs = [], allMeals = [], current = null, curWeek = null;
 function render(docs) {
   allDocs = docs;
   const nowR = roundOf(todayIso());
@@ -265,24 +269,22 @@ function render(docs) {
     b.onclick = () => { current = "weight"; try { location.hash = "weight"; } catch (err) {} render(allDocs); }; bar.append(b); }
   { const b = el("button","tab","🍽️ Meals"); b.type = "button"; b.setAttribute("role","tab"); b.setAttribute("aria-selected", String(current === "meals"));
     b.onclick = () => { current = "meals"; try { location.hash = "meals"; } catch (err) {} render(allDocs); }; bar.append(b); }
-  // Date switcher: pick a month (only months with Round 1 days), then a day; the day list holds only days that have entries.
+  // Week picker (Round 1 on): weeks start on Monday; the shown week defaults to this week. Weeks after this one can't be picked yet.
   { const jump = document.getElementById("jump"); jump.replaceChildren();
-    const days = [...new Set(docs.filter(d => ISO.test(d.date || "") && roundOf(d.date) === 1).map(d => d.date))].sort();
-    const months = [...new Set(days.map(x => x.slice(0,7)))].sort().reverse();
-    if (months.length) {
-      const msel = el("select"); msel.id = "jumpmonth"; msel.setAttribute("aria-label","Month");
-      months.forEach(ym => { const [y,m] = ym.split("-").map(Number);
-        const o = el("option",null,new Date(Date.UTC(y,m-1,1)).toLocaleDateString("en-US",{month:"long",year:"numeric",timeZone:"UTC"})); o.value = ym; msel.append(o); });
-      if (jumpMonth && months.includes(jumpMonth)) msel.value = jumpMonth;
-      const dsel = el("select"); dsel.id = "jumpday"; dsel.setAttribute("aria-label","Day of the month");
-      const fillDays = () => { dsel.replaceChildren(); const first = el("option",null,"Day"); first.value = ""; dsel.append(first);
-        days.filter(x => x.startsWith(msel.value + "-")).forEach(iso => { const o = el("option",null,String(Number(iso.slice(8)))); o.value = iso; dsel.append(o); }); };
-      fillDays();
-      msel.onchange = () => { jumpMonth = msel.value; fillDays(); };
-      dsel.onchange = () => { const iso = dsel.value; if (!days.includes(iso)) return; jumpMonth = msel.value;
-        current = roundOf(iso); try { location.hash = "d-" + iso; } catch (err) {} render(allDocs);
-        setTimeout(() => { const t = document.getElementById("d-" + iso); if (t) t.scrollIntoView({block:"start"}); }, 0); };
-      jump.append(el("span","jumplab","📅 Go to day"), msel, dsel); } }
+    if (typeof current === "number" && current >= 1) {
+      const weeks = roundWeeks(current), today = todayIso(), open = weeks.filter(w => w <= today);
+      if (!curWeek || !weeks.includes(curWeek)) curWeek = open.includes(weekOf(today)) ? weekOf(today) : (open[open.length-1] || weeks[0]);
+      const wsel = el("select"); wsel.id = "jumpweek"; wsel.setAttribute("aria-label","Week");
+      weeks.forEach(w => { const o = el("option",null,"Week of " + shortDay(w)); o.value = w; if (w > today) o.disabled = true; wsel.append(o); });
+      wsel.value = curWeek;
+      wsel.onchange = () => { if (!open.includes(wsel.value)) { wsel.value = curWeek; return; } goWeek(wsel.value); };
+      const end = isoAdd(curWeek, 6), wdays = [...new Set(docs.filter(d => ISO.test(d.date || "") && d.date >= curWeek && d.date <= end).map(d => d.date))].sort();
+      const dsel = el("select"); dsel.id = "jumpday"; dsel.setAttribute("aria-label","Day");
+      { const o = el("option",null,"Day"); o.value = ""; dsel.append(o); }
+      wdays.forEach(iso => { const o = el("option",null,new Date(isoT(iso)).toLocaleDateString("en-US",{weekday:"long",month:"short",day:"numeric",timeZone:"UTC"})); o.value = iso; dsel.append(o); });
+      dsel.onchange = () => { const iso = dsel.value; if (!wdays.includes(iso)) return; try { history.replaceState(null, "", "#d-" + iso); } catch (err) {}
+        const t = document.getElementById("d-" + iso); if (t) t.scrollIntoView({block:"start"}); };
+      jump.append(el("span","jumplab","📅"), wsel, dsel); } }
   if (current === "meals") { document.getElementById("roundinfo").textContent = "Meals";
     document.getElementById("gaps").hidden = true; renderMeals(); return; }
   if (current === "weight") { document.getElementById("roundinfo").textContent = "Weight graphs: morning and night weigh-ins";
@@ -293,8 +295,23 @@ function render(docs) {
     document.getElementById("days").replaceChildren(el("div","empty", `Nothing logged in ${roundName(current)} yet.`));
     document.getElementById("summary").textContent = ""; document.getElementById("gaps").hidden = true; return;
   }
-  renderDays(mine);
+  if (current >= 1) {
+    const end = isoAdd(curWeek, 6), week = mine.filter(d => d.date >= curWeek && d.date <= end);
+    if (week.length) renderDays(week);
+    else { document.getElementById("days").replaceChildren(el("div","empty","Nothing logged this week yet."));
+      document.getElementById("summary").textContent = ""; document.getElementById("gaps").hidden = true; }
+    const weeks = roundWeeks(current), today = todayIso(), i = weeks.indexOf(curWeek), nav = el("div","wknav");
+    if (i > 0) { const b = el("button","wkbtn","⬅️ Previous week"); b.type = "button"; b.onclick = () => goWeek(weeks[i-1]); nav.append(b); }
+    if (i >= 0 && i < weeks.length - 1 && weeks[i+1] <= today) { const b = el("button","wkbtn next","Next week ➡️"); b.type = "button"; b.onclick = () => goWeek(weeks[i+1]); nav.append(b); }
+    if (nav.childNodes.length) document.getElementById("days").append(nav);
+  } else renderDays(mine);
 }
+// Weeks: Monday of the week holding iso; the Mondays that start each week of round r (the first and last week may be cut by the round's ends).
+const weekOf = iso => { const t = isoT(iso); return isoAdd(iso, -((new Date(t).getUTCDay() + 6) % 7)); };
+function roundWeeks(r) { const s = new Date(R1 + (r-1)*90*DAY).toISOString().slice(0,10), e = isoAdd(s, 89), out = [];
+  for (let w = weekOf(s); w <= e; w = isoAdd(w, 7)) out.push(w); return out; }
+function goWeek(w) { curWeek = w; try { history.replaceState(null, "", "#round-" + current); } catch (err) {} render(allDocs);
+  setTimeout(() => { const t = document.getElementById("jump"); if (t) t.scrollIntoView({block:"start"}); }, 0); }
 // Weight tab: up to three graphs. 1) last 7 days, not before Day 1 of this round; 2) this round so far; 3) everything up to today.
 // A graph whose points match the one before it is folded into it, so the same data is not drawn twice.
 const isoAdd = (iso, n) => { const [y,m,d] = iso.split("-").map(Number); return new Date(Date.UTC(y,m-1,d) + n*DAY).toISOString().slice(0,10); };
@@ -416,7 +433,8 @@ function renderMeals() {
   });
 }
 const toMeal = id => setTimeout(() => { const t = document.getElementById("meal-" + id); if (t) t.scrollIntoView({block:"start"}); }, 0);
-window.addEventListener("hashchange", () => { const r = fromHash(); if (r != null && r !== current) { current = r; render(allDocs); }
+window.addEventListener("hashchange", () => { const r = fromHash(), hd = hashDay(); const wk = hd && roundOf(hd) >= 1 ? weekOf(hd) : null;
+  if ((r != null && r !== current) || (wk && wk !== curWeek)) { if (r != null) current = r; if (wk) curWeek = wk; render(allDocs); }
   const m = /^#meal-([a-z0-9-]+)$/.exec(location.hash); if (m) toMeal(m[1]); if (/^#e-/.test(location.hash)) toEntry(location.hash.slice(1)); if (/^#d-\d{4}-\d{2}-\d{2}$/.test(location.hash)) toDay(location.hash.slice(1)); });
 const toDay = id => setTimeout(() => { const t = document.getElementById(id); if (t) t.scrollIntoView({block:"start"}); }, 0);
 function toEntry(id) { setTimeout(() => { const t = document.getElementById(id); if (!t) return; t.scrollIntoView({block:"start"});
@@ -512,7 +530,7 @@ function renderDays(docs) {
 
 // Data comes from data.js (window.FOOD_LOG), loaded before this script.
 allMeals = Array.isArray(window.FOOD_MEALS) ? window.FOOD_MEALS : [];
-if (Array.isArray(window.FOOD_LOG)) { render(window.FOOD_LOG); const m = /^#meal-([a-z0-9-]+)$/.exec(location.hash); if (m) toMeal(m[1]); if (/^#e-/.test(location.hash)) toEntry(location.hash.slice(1)); if (/^#d-\d{4}-\d{2}-\d{2}$/.test(location.hash)) toDay(location.hash.slice(1)); }
+if (Array.isArray(window.FOOD_LOG)) { { const hd = hashDay(); if (hd && roundOf(hd) >= 1) curWeek = weekOf(hd); } render(window.FOOD_LOG); const m = /^#meal-([a-z0-9-]+)$/.exec(location.hash); if (m) toMeal(m[1]); if (/^#e-/.test(location.hash)) toEntry(location.hash.slice(1)); if (/^#d-\d{4}-\d{2}-\d{2}$/.test(location.hash)) toDay(location.hash.slice(1)); }
 else document.getElementById("summary").textContent = "The log couldn't be opened.";
 }
 </script>
