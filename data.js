@@ -1643,6 +1643,12 @@ window.FOOD_LOG = [
       ]
     },
     {
+      "t": "~1:00 PM",
+      "items": [
+        "Black coffee, 17 oz (1 tbsp instant coffee)"
+      ]
+    },
+    {
       "t": "1:25 PM",
       "items": [
         "Chicken sandwich: about 5 oz shredded roast chicken (some skin), 2 slices white bread, about 1 tbsp mayo"
