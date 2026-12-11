@@ -1645,7 +1645,7 @@ window.FOOD_LOG = [
     {
       "t": "1:25 PM",
       "items": [
-        "Chicken sandwich, open-faced: about 5 oz shredded roast chicken (some skin), 2 slices white bread, about 1 tbsp mayo"
+        "Chicken sandwich: about 5 oz shredded roast chicken (some skin), 2 slices white bread, about 1 tbsp mayo"
       ],
       "est": true
     }
