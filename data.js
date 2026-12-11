@@ -1580,6 +1580,21 @@ window.FOOD_LOG = [
         "Water, 17 oz"
       ]
     }
+,
+    {
+      "t": "7:47 PM",
+      "items": [
+        "Vegetable tortilla stew with chayotes, about 1 1/2 cups (chayote, onion, sweet corn, diced tomatoes, green chiles)",
+        "Tortilla chips, about 6"
+      ],
+      "est": true,
+      "links": [
+        {
+          "i": 0,
+          "meal": "vegetable-tortilla-stew"
+        }
+      ]
+    }
   ],
   "photos": [
    {
@@ -1589,6 +1604,11 @@ window.FOOD_LOG = [
    {
     "id": "869e22f8d2ec630fc4a1864cf9a384f8",
     "t": "3:29 PM"
+   }
+,
+   {
+    "id": "1483614689a0124f6928236b168cea8b",
+    "t": "7:47 PM"
    }
   ],
   "source": "Chat",

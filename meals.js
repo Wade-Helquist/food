@@ -54,5 +54,25 @@ window.FOOD_MEALS = [
   "info": [
    "Base: meat, queso fresco cubes, thick medium corn tortillas, refried beans and guacamole."
   ]
+ },
+ {
+  "id": "vegetable-tortilla-stew",
+  "name": "Vegetable tortilla stew",
+  "emoji": "🥘",
+  "order": 2,
+  "photos": [
+   {
+    "id": "1483614689a0124f6928236b168cea8b",
+    "cap": "Stew in the pot, with tortilla chips",
+    "date": "2026-12-10",
+    "text": [
+     "🥘 With chayotes",
+     "🌽 Tortilla chips on the side"
+    ]
+   }
+  ],
+  "info": [
+   "Base: chayote, onion, sweet corn, diced tomatoes and green chiles."
+  ]
  }
 ];
