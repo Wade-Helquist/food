@@ -365,14 +365,15 @@ function renderWeight(docs, nowR) {
     if (prev && prev.pts.map(p => p.date).join() === s.pts.map(p => p.date).join()) { prev.title += " · " + s.title; prev.from = prev.from < s.from ? prev.from : s.from; }
     else shown.push(s); }
   const f1 = v => v == null ? null : v.toFixed(1) + " lb";
-  // Current weight and total change since the start: (last morning minus the starting morning + last night minus the starting night) / 2.
+  // Current weight and total change since the start: the bigger of (last morning minus the starting morning) and (last night minus the starting night).
   // Start = last weigh-in before Round 1 (window.FOOD_BASELINE in data.js); a side with none there starts from the first Round 1 weigh-in.
   const ams = pts.filter(p => p.am != null && roundOf(p.date) >= 1), pms = pts.filter(p => p.pm != null && roundOf(p.date) >= 1), pre = window.FOOD_BASELINE || {};
   const diffs = [];
   [[ams,"am","morning"],[pms,"pm","night"]].forEach(([arr,k,bk]) => { if (!arr.length) return; const last = arr[arr.length-1][k];
     if (num(pre[bk]) != null) diffs.push(last - num(pre[bk])); else if (arr.length > 1) diffs.push(last - arr[0][k]); });
   const lastPt = pts[pts.length-1], curW = lastPt.pm != null ? lastPt.pm : lastPt.am;
-  const change = diffs.length ? Math.round(diffs.reduce((a,b) => a+b, 0) / diffs.length * 100) / 100 : null;
+  // Wade (Dec 11): show the bigger of the two differences, not their average.
+  const change = diffs.length ? Math.round(diffs.reduce((a,b) => Math.abs(b) > Math.abs(a) ? b : a) * 100) / 100 : null;
   const makeStat = () => { const box = el("div","wstat");
     box.append(el("p","wcur","⚖️ Current weight: " + curW.toFixed(1) + " lb"));
     if (change != null) box.append(totalEl(change));
