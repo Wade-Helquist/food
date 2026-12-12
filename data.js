@@ -1760,7 +1760,7 @@ window.FOOD_LOG = [
     {
       "t": "1:04 PM",
       "items": [
-        "Starbucks hot Peppermint Mocha, decaf, about 10 oz (bottom half of a Venti)"
+        "Starbucks hot Peppermint Mocha, about 10 oz (bottom half of a Venti)"
       ]
     }
   ],
