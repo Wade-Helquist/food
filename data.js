@@ -1739,8 +1739,20 @@ window.FOOD_LOG = [
  },
  {
   "date": "2026-12-12",
-  "entries": [],
-  "photos": [],
+  "entries": [
+    {
+      "t": "11:56 AM",
+      "items": [
+        "Brown eggs, 3"
+      ]
+    }
+  ],
+  "photos": [
+   {
+    "id": "e6ff67650cf9da64c39fef731f345423",
+    "t": "11:56 AM"
+   }
+  ],
   "source": "Chat",
   "weight": {
    "morning": 241.6
