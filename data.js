@@ -1613,10 +1613,6 @@ window.FOOD_LOG = [
    }
 ,
    {
-    "id": "1483614689a0124f6928236b168cea8b",
-    "t": "7:57 PM"
-   },
-   {
     "id": "edb136cfcb2b1db1ccb99a4b2b124a39",
     "t": "7:57 PM"
    }
