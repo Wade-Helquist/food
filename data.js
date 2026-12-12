@@ -1753,7 +1753,7 @@ window.FOOD_LOG = [
     {
       "t": "12:37 PM",
       "items": [
-        "Chicken sandwich with steak sauce: about 4 oz sliced chicken, wheat bread, about 1/4 cup shredded Parmesan"
+        "Chicken sandwich with steak sauce: about 4 oz sliced chicken, white bread, about 1/4 cup shredded Parmesan"
       ],
       "est": true
     }
