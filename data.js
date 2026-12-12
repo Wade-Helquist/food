@@ -1749,12 +1749,23 @@ window.FOOD_LOG = [
       "items": [
         "Brown eggs, 3"
       ]
+    },
+    {
+      "t": "12:37 PM",
+      "items": [
+        "Chicken sandwich with steak sauce: about 4 oz sliced chicken, wheat bread, about 1/4 cup shredded Parmesan"
+      ],
+      "est": true
     }
   ],
   "photos": [
    {
     "id": "9e451e666ff3e7dddfae84a30f162129",
     "t": "11:56 AM"
+   },
+   {
+    "id": "d74537458c55f6ef81ee56ee6cee683c",
+    "t": "12:37 PM"
    }
   ],
   "source": "Chat",
