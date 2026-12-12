@@ -1702,7 +1702,7 @@ window.FOOD_LOG = [
     {
       "t": "1:26 AM",
       "items": [
-        "DiGiorno small Rising Crust pizza, 2 slices: 1 ham and pineapple, 1 pepperoni and sausage",
+        "DiGiorno, 2 slices: 1 ham and pineapple, 1 pepperoni and sausage",
         "Cherry Coca-Cola, about 3 oz"
       ],
       "est": true
