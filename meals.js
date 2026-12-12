@@ -64,9 +64,16 @@ window.FOOD_MEALS = [
    {
     "id": "1483614689a0124f6928236b168cea8b",
     "cap": "Base",
-    "date": "2026-12-10",
     "text": [
      "🥘 Base"
+    ]
+   },
+   {
+    "id": "edb136cfcb2b1db1ccb99a4b2b124a39",
+    "cap": "In the bowl, with salmon",
+    "date": "2026-12-10",
+    "text": [
+     "🐟 With salmon"
     ]
    }
   ],
