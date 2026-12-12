@@ -8,3 +8,4 @@ A large-print food diary, one block per day, with meal photos, weigh-ins and wei
 - `comments.js`: public comments setup (HTML Comment Box, no sign-in)
 - `photos/`: meal photos
 - Round 1 and later show one week at a time (weeks start Monday, default this week). At the top: a week drop-down (weeks after this one greyed out) and a day drop-down for days with entries in that week. Previous week and Next week buttons at the bottom.
+- Meals with a Meals tab section: the day entry shows only the meal name (linked) and the amount eaten; the ingredient list lives only on the Meals tab (Wade, Dec 11).
