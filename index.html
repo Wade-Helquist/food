@@ -470,7 +470,9 @@ function renderDays(docs) {
     { const h = el("h2", null, "📅 " + dayName);
       // Day mood by the date (Wade, Dec 12): excellent = excellent day, grin = great day, smile = good day, okay = okay day, off = off day, rough = rough day, tough = tough day, bad = bad day, squiggly = so-so day, sad = not a good day. Old star:true reads as grin.
       { const MOODS = {excellent: ["🌟","Excellent day"], grin: ["🤩","Great day"], smile: ["😊","Good day"], okay: ["😐","Okay day"], off: ["☹️","Off day"], rough: ["😬","Rough day"], tough: ["😢","Tough day"], bad: ["😭","Bad day"], squiggly: ["🥴","So-so day"], sad: ["😞","Not a good day"]};
-        const mk = MOODS[d.mood] || (d.star === true ? MOODS.grin : null);
+        // No face until that day's night weight is in (Wade, Dec 12).
+        const hasNight = d.weight && typeof d.weight === "object" && num(d.weight.night) != null;
+        const mk = hasNight ? (MOODS[d.mood] || (d.star === true ? MOODS.grin : null)) : null;
         if (mk) { const st = el("span","star",mk[0]); st.setAttribute("aria-label",mk[1]); st.append(el("b", null, mk[1])); h.append(st); } }
       head.append(h);
       if (hasNote(d.dayNote)) { const [b, n] = noteBtn(dayName, d.dayNote); h.append(b); head.append(n); } }
