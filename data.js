@@ -1702,7 +1702,7 @@ window.FOOD_LOG = [
     {
       "t": "1:26 AM",
       "items": [
-        "Pizza, DiGiorno small take and bake, thick crust, 2 slices: 1 ham and pineapple, 1 pepperoni and sausage",
+        "DiGiorno small thick take-and-bake pizza, 2 slices: 1 ham and pineapple, 1 pepperoni and sausage",
         "Cherry Coca-Cola, about 3 oz"
       ],
       "est": true
