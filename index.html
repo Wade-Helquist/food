@@ -107,6 +107,8 @@ ol{list-style:none;margin:0;padding:0}
 .wlist{margin:10px 0 0;padding:0;list-style:none;font-size:20px}
 /* meals tab */
 .mealpage .dayhead h2{font-size:30px}
+.wlosshead{font-weight:700;font-size:24px;margin:8px 0 4px}
+.wstat .wchg{display:table;margin:4px 0}
 .wstat{margin:6px 0 10px}
 .wstat p{margin:4px 0;font-weight:700;font-size:26px}
 .wchg{display:inline-block;padding:4px 14px;border-radius:12px;border:2px solid currentColor}
@@ -365,18 +367,19 @@ function renderWeight(docs, nowR) {
     if (prev && prev.pts.map(p => p.date).join() === s.pts.map(p => p.date).join()) { prev.title += " · " + s.title; prev.from = prev.from < s.from ? prev.from : s.from; }
     else shown.push(s); }
   const f1 = v => v == null ? null : v.toFixed(1) + " lb";
-  // Current weight and total change since the start: the bigger of (last morning minus the starting morning) and (last night minus the starting night).
+  // Current weight, then weight loss since the start, morning and night on their own lines (Wade, Dec 12).
   // Start = last weigh-in before Round 1 (window.FOOD_BASELINE in data.js); a side with none there starts from the first Round 1 weigh-in.
   const ams = pts.filter(p => p.am != null && roundOf(p.date) >= 1), pms = pts.filter(p => p.pm != null && roundOf(p.date) >= 1), pre = window.FOOD_BASELINE || {};
-  const diffs = [];
-  [[ams,"am","morning"],[pms,"pm","night"]].forEach(([arr,k,bk]) => { if (!arr.length) return; const last = arr[arr.length-1][k];
-    if (num(pre[bk]) != null) diffs.push(last - num(pre[bk])); else if (arr.length > 1) diffs.push(last - arr[0][k]); });
+  const sides = [];
+  [[ams,"am","morning","Morning"],[pms,"pm","night","Night"]].forEach(([arr,k,bk,label]) => { if (!arr.length) return; const last = arr[arr.length-1][k];
+    const base = num(pre[bk]) != null ? num(pre[bk]) : (arr.length > 1 ? arr[0][k] : null);
+    if (base != null) sides.push([label, Math.round((last - base) * 100) / 100]); });
   const lastPt = pts[pts.length-1], curW = lastPt.pm != null ? lastPt.pm : lastPt.am;
-  // Wade (Dec 11): show the bigger of the two differences, not their average.
-  const change = diffs.length ? Math.round(diffs.reduce((a,b) => Math.abs(b) > Math.abs(a) ? b : a) * 100) / 100 : null;
+  const sideEl = ([label, t]) => el("p","wchg " + (t < 0 ? "loss" : t > 0 ? "gain" : "even"),
+    label + ": " + (t < 0 ? "⬇️ −" : t > 0 ? "⬆️ +" : "") + Math.abs(t).toFixed(2) + " lb");
   const makeStat = () => { const box = el("div","wstat");
     box.append(el("p","wcur","⚖️ Current weight: " + curW.toFixed(1) + " lb"));
-    if (change != null) box.append(totalEl(change));
+    if (sides.length) { box.append(el("p","wlosshead","Weight loss:")); sides.forEach(x => box.append(sideEl(x))); }
     return box; };
   let first = true;
   for (const s of shown) {
