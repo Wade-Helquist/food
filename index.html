@@ -465,8 +465,10 @@ function renderDays(docs) {
     const group = [];
     const sec = el("section","day"), head = el("div","dayhead"); if (ISO.test(d.date || "")) sec.id = "d-" + d.date;
     { const h = el("h2", null, "📅 " + dayName);
-      if (d.star === true) { const st = el("span","star","⭐"); st.setAttribute("aria-label","Good day"); st.append(el("b", null, "Good day")); h.append(st); }
-      if (d.mood === "sad") { const st = el("span","star","😞"); st.setAttribute("aria-label","Not a good day"); st.append(el("b", null, "Not a good day")); h.append(st); }
+      // Day mood by the date (Wade, Dec 12): grin = good day, squiggly = so-so day, sad = not a good day. Old star:true reads as grin.
+      { const MOODS = {grin: ["😁","Good day"], squiggly: ["🥴","So-so day"], sad: ["😞","Not a good day"]};
+        const mk = MOODS[d.mood] || (d.star === true ? MOODS.grin : null);
+        if (mk) { const st = el("span","star",mk[0]); st.setAttribute("aria-label",mk[1]); st.append(el("b", null, mk[1])); h.append(st); } }
       head.append(h);
       if (hasNote(d.dayNote)) { const [b, n] = noteBtn(dayName, d.dayNote); h.append(b); head.append(n); } }
     if (d.source) head.append(el("p","meta","From: " + String(d.source).replace(/^Chat$/,"our chat")));
