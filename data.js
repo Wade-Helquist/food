@@ -1756,6 +1756,12 @@ window.FOOD_LOG = [
         "Chicken sandwich with steak sauce: about 4 oz sliced chicken, white bread, about 1/4 cup shredded Parmesan"
       ],
       "est": true
+    },
+    {
+      "t": "1:04 PM",
+      "items": [
+        "Starbucks hot Peppermint Mocha, regular (Grande, 16 oz), bottom half, about 8 oz"
+      ]
     }
   ],
   "photos": [
