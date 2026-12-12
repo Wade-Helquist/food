@@ -1367,7 +1367,7 @@ window.FOOD_LOG = [
    "morning": 241.8,
    "night": 244
   },
-  "mood": "grin"
+  "mood": "losing"
  },
  {
   "date": "2026-12-08",
@@ -1443,7 +1443,7 @@ window.FOOD_LOG = [
    "morning": 242.4,
    "night": 243.6
   },
-  "mood": "smile"
+  "mood": "losing"
  },
  {
   "date": "2026-12-09",
@@ -1536,7 +1536,7 @@ window.FOOD_LOG = [
    "morning": 242.2,
    "night": 244.0
   },
-  "mood": "smile"
+  "mood": "losing"
  },
  {
   "date": "2026-12-10",
@@ -1623,7 +1623,7 @@ window.FOOD_LOG = [
    "morning": 241.4,
    "night": 243.6
   },
-  "mood": "excellent"
+  "mood": "losing"
  },
  {
   "date": "2026-12-11",
@@ -1735,7 +1735,7 @@ window.FOOD_LOG = [
    }
   ],
   "source": "Chat",
-  "mood": "off",
+  "mood": "slip",
   "weight": {
    "morning": 241.8,
    "night": 243.6
