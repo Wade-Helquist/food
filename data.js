@@ -1680,7 +1680,7 @@ window.FOOD_LOG = [
     {
       "t": "6:40 PM",
       "items": [
-        "Vegetable tortilla stew, about 1 1/2 cups",
+        "Vegetable tortilla stew, 2 cups",
         "Salmon, about 6 oz"
       ],
       "est": true,
