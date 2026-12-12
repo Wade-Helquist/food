@@ -1443,7 +1443,7 @@ window.FOOD_LOG = [
    "morning": 242.4,
    "night": 243.6
   },
-  "mood": "grin"
+  "mood": "smile"
  },
  {
   "date": "2026-12-09",
@@ -1536,7 +1536,7 @@ window.FOOD_LOG = [
    "morning": 242.2,
    "night": 244.0
   },
-  "mood": "excellent"
+  "mood": "grin"
  },
  {
   "date": "2026-12-10",
