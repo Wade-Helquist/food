@@ -1760,7 +1760,7 @@ window.FOOD_LOG = [
     {
       "t": "1:04 PM",
       "items": [
-        "Starbucks hot Peppermint Mocha, regular (Grande, 16 oz), bottom half, about 8 oz"
+        "Starbucks hot Peppermint Mocha, about 8 oz (bottom half of a regular Grande)"
       ]
     }
   ],
