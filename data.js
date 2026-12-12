@@ -1535,7 +1535,8 @@ window.FOOD_LOG = [
   "weight": {
    "morning": 242.2,
    "night": 244.0
-  }
+  },
+  "star": true
  },
  {
   "date": "2026-12-10",
@@ -1621,7 +1622,8 @@ window.FOOD_LOG = [
   "weight": {
    "morning": 241.4,
    "night": 243.6
-  }
+  },
+  "star": true
  },
  {
   "date": "2026-12-11",
@@ -1690,6 +1692,19 @@ window.FOOD_LOG = [
           "meal": "vegetable-tortilla-stew"
         }
       ]
+    },
+    {
+      "t": "~10:30 PM",
+      "items": [
+        "Fresh cheese, 1/2 cup"
+      ]
+    },
+    {
+      "t": "1:26 AM",
+      "items": [
+        "Pizza, 2 slices: 1 ham and pineapple, 1 pepperoni and sausage",
+        "Cherry Coca-Cola, 16.9 oz"
+      ]
     }
   ],
   "photos": [
@@ -1704,9 +1719,18 @@ window.FOOD_LOG = [
    {
     "id": "edb136cfcb2b1db1ccb99a4b2b124a39",
     "t": "6:40 PM"
+   },
+   {
+    "id": "14f8eda5229e736885d24c068511f66e",
+    "t": "1:26 AM"
+   },
+   {
+    "id": "c052568543cf88db66a22afc4a8538a5",
+    "t": "1:26 AM"
    }
   ],
   "source": "Chat",
+  "mood": "sad",
   "weight": {
    "morning": 241.8,
    "night": 243.6
