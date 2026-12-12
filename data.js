@@ -1676,6 +1676,20 @@ window.FOOD_LOG = [
       "items": [
         "Water, 17 oz"
       ]
+    },
+    {
+      "t": "6:40 PM",
+      "items": [
+        "Vegetable tortilla stew, about 1 1/2 cups",
+        "Salmon, about 6 oz"
+      ],
+      "est": true,
+      "links": [
+        {
+          "i": 0,
+          "meal": "vegetable-tortilla-stew"
+        }
+      ]
     }
   ],
   "photos": [
