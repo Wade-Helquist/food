@@ -1767,7 +1767,7 @@ window.FOOD_LOG = [
       "t": "6:42 PM",
       "items": [
         "Grilled steak, about 6 oz",
-        "Mexican rice, about 1 cup",
+        "Mexican rice, about 1/3 cup",
         "Pinto beans, about 1 cup"
       ],
       "est": true
@@ -1788,6 +1788,10 @@ window.FOOD_LOG = [
    },
    {
     "id": "96320e446ef0f2d0d36922978dc22641",
+    "t": "6:42 PM"
+   },
+   {
+    "id": "a952238ffa03be591d84f26a88eb6106",
     "t": "6:42 PM"
    }
   ],
