@@ -1771,6 +1771,12 @@ window.FOOD_LOG = [
         "Pinto beans, about 1 cup"
       ],
       "est": true
+    },
+    {
+      "t": "7:40 PM",
+      "items": [
+        "Water, 64 oz (half gallon, finished)"
+      ]
     }
   ],
   "photos": [
@@ -1793,6 +1799,10 @@ window.FOOD_LOG = [
    {
     "id": "a952238ffa03be591d84f26a88eb6106",
     "t": "6:42 PM"
+   },
+   {
+    "id": "29641be8cfd6a8d836973b9eeef51cd9",
+    "t": "7:40 PM"
    }
   ],
   "source": "Chat",
