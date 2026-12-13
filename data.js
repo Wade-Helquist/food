@@ -1789,12 +1789,22 @@ window.FOOD_LOG = [
       "items": [
         "Brown eggs, 3"
       ]
+    },
+    {
+      "t": "3:58 PM",
+      "items": [
+        "White bread, 1 slice, with Vaggsång lingonberry spread"
+      ]
     }
   ],
   "photos": [
    {
     "id": "9e451e666ff3e7dddfae84a30f162129",
     "t": "9:25 AM"
+   },
+   {
+    "id": "dc524bc4dc24e34d6d3c8a16cc498290",
+    "t": "3:58 PM"
    }
   ],
   "source": "Chat",
