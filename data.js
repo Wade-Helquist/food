@@ -1762,6 +1762,15 @@ window.FOOD_LOG = [
       "items": [
         "Starbucks hot Peppermint Mocha, about 10 oz (bottom half of a Venti)"
       ]
+    },
+    {
+      "t": "6:42 PM",
+      "items": [
+        "Grilled steak, about 6 oz",
+        "Mexican rice, about 1 cup",
+        "Pinto beans, about 1 cup"
+      ],
+      "est": true
     }
   ],
   "photos": [
@@ -1776,6 +1785,10 @@ window.FOOD_LOG = [
    {
     "id": "4c2c230667c28cd8464c81cbc6158789",
     "t": "1:04 PM"
+   },
+   {
+    "id": "96320e446ef0f2d0d36922978dc22641",
+    "t": "6:42 PM"
    }
   ],
   "source": "Chat",
