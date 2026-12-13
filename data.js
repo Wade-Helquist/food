@@ -1741,6 +1741,12 @@ window.FOOD_LOG = [
       "items": [
         "Water, 64 oz (half gallon, finished)"
       ]
+    },
+    {
+      "t": "11:35 PM",
+      "items": [
+        "Shredded Parmesan, a handful"
+      ]
     }
   ],
   "photos": [
