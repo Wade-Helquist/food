@@ -221,7 +221,7 @@ window.FOOD_LOG = [
    },
    {
     "items": [
-     "Large salad, about 2 lb (looked like Caesar)"
+     "Large salad, 2 lb (looked like Caesar)"
     ],
     "t": "3:00 PM"
    },
@@ -481,7 +481,7 @@ window.FOOD_LOG = [
    },
    {
     "items": [
-     "3 ice cream bites, about 2 oz"
+     "3 ice cream bites"
     ],
     "t": "~8:30 AM"
    },
@@ -492,11 +492,10 @@ window.FOOD_LOG = [
     "t": "Midday"
    },
    {
-    "est": true,
     "items": [
      "Jimmy John's beef & cheddar, toasted",
      "Salt & vinegar chips",
-     "Small Coke, ~22 oz (est., restaurant size not confirmed)"
+     "Small Coke"
     ],
     "t": "~12:00 PM"
    },
@@ -513,10 +512,9 @@ window.FOOD_LOG = [
     "t": "6:14 PM"
    },
    {
-    "est": true,
     "items": [
      "Honey Bunches of Oats, 3 cups",
-     "Milk, ~12 oz (est.)"
+     "Milk"
     ],
     "t": "~10:00 PM"
    },
@@ -591,26 +589,23 @@ window.FOOD_LOG = [
     "t": "12:00 PM"
    },
    {
-    "est": true,
     "items": [
-     "Thin-cut beef steak in garlic pan sauce, ~6 to 8 oz",
-     "Pan-fried potato slices, ~1 medium",
-     "White rice, ~1 cup"
+     "Thin-cut beef steak in garlic pan sauce",
+     "Pan-fried potato slices",
+     "White rice"
     ],
     "t": "6:13 PM"
    }
   ],
-  "note": "6:13 PM portions estimated from a photo.",
   "source": "Chat"
  },
  {
   "date": "2026-11-14",
   "entries": [
    {
-    "est": true,
     "items": [
      "Raising Cane's Box Combo: 4 chicken fingers, crinkle-cut fries, 3 Cane's sauces, coleslaw, Texas toast",
-     "Regular Coke, ~22 oz (est.)"
+     "Regular Coke"
     ],
     "t": "11:30 AM"
    },
@@ -808,28 +803,25 @@ window.FOOD_LOG = [
   "date": "2026-11-21",
   "entries": [
    {
-    "est": true,
     "items": [
-     "3 medium-small tandoori chicken legs, ~6 oz meat",
-     "2 small onion pakoras, ~1 oz each",
-     "White basmati rice, ~1 1/2 cups",
-     "Cooked onions in curry sauce with a dried red chili, ~3/4 cup"
+     "3 tandoori chicken legs",
+     "2 onion pakoras",
+     "White basmati rice",
+     "Cooked onions in curry sauce with a dried red chili"
     ],
     "meal": "Breakfast and late lunch",
     "t": "1:12 PM"
    },
    {
-    "est": true,
     "items": [
-     "Milk, ~10 oz"
+     "Milk"
     ],
     "meal": "Breakfast and late lunch",
     "t": "1:18 PM"
    },
    {
-    "est": true,
     "items": [
-     "1 onion pakora, ~2 oz"
+     "1 onion pakora"
     ],
     "meal": "Breakfast and late lunch",
     "t": "1:38 PM"
@@ -848,27 +840,24 @@ window.FOOD_LOG = [
     "t": "3:36 PM"
    },
    {
-    "est": true,
     "items": [
-     "Albóndigas soup: 3 meatballs (~6 oz meat), ~3/4 cup potato, 1 carrot piece, ~1/3 cup broth",
+     "Albóndigas soup: 3 meatballs, potato, 1 carrot piece, broth",
      "2 corn tortillas"
     ],
     "meal": "Early dinner at mother-in-law's",
     "t": "4:46 PM"
    },
    {
-    "est": true,
     "items": [
-     "Pork rinds, ~12 pieces, ~1 oz",
+     "Pork rinds",
      "Water, 16.9 oz bottle"
     ],
     "meal": "Early dinner at mother-in-law's",
     "t": "4:53 PM"
    },
    {
-    "est": true,
     "items": [
-     "Dessert: chocolate cream pie with chocolate crust and whipped cream, ~4 oz"
+     "Dessert: chocolate cream pie with chocolate crust and whipped cream"
     ],
     "t": "4:59 PM"
    },
@@ -880,9 +869,8 @@ window.FOOD_LOG = [
     "t": "5:20 PM"
    },
    {
-    "est": true,
     "items": [
-     "Garlic naan, about half a piece, ~2 oz"
+     "Garlic naan, half a piece"
     ],
     "t": "9:39 PM"
    },
@@ -933,33 +921,29 @@ window.FOOD_LOG = [
   "date": "2026-11-22",
   "entries": [
    {
-    "est": true,
     "items": [
      "2 lengua tacos and 1 asada taco, each on 2 small corn tortillas (6 tortillas)",
      "Monster Energy Zero Sugar, 16 oz can",
-     "Grilled onion, ~1/2 cup"
+     "Grilled onion"
     ],
     "t": "11:58 AM"
    },
    {
-    "est": true,
     "items": [
-     "Cheddar, 4 cubes, ~1 oz"
+     "Cheddar, 4 cubes"
     ],
     "t": "1:32 PM"
    },
    {
-    "est": true,
     "items": [
-     "Cheddar, 4 cubes, ~1 oz"
+     "Cheddar, 4 cubes"
     ],
     "t": "1:53 PM"
    },
    {
-    "est": true,
     "items": [
-     "Layered chocolate and vanilla cake with chocolate frosting, ~5 oz",
-     "Flavored gelatin, ~3/4 cup"
+     "Layered chocolate and vanilla cake with chocolate frosting",
+     "Flavored gelatin"
     ],
     "t": "4:22 PM"
    },
@@ -971,11 +955,10 @@ window.FOOD_LOG = [
     "t": "5:54 PM"
    },
    {
-    "est": true,
     "items": [
-     "Wrap on a flour tortilla: deli turkey ~3 oz, white cheese ~1 1/2 oz, spinach ~1/2 cup, roasted red pepper ~1 oz, thin cream cheese spread",
-     "Red Barn apple juice, ~10 oz",
-     "Tortilla chips, 14 (~2 oz): 11 with Member's Mark chicken salad (~2/3 cup), 3 plain"
+     "Wrap on a flour tortilla: deli turkey, white cheese, spinach, roasted red pepper, cream cheese spread",
+     "Red Barn apple juice",
+     "Tortilla chips, 14: 11 with Member's Mark chicken salad, 3 plain"
     ],
     "t": "7:23 PM"
    }
@@ -1022,9 +1005,8 @@ window.FOOD_LOG = [
   "date": "2026-11-23",
   "entries": [
    {
-    "est": true,
     "items": [
-     "1 oatmeal raisin cookie, ~2 oz"
+     "1 oatmeal raisin cookie"
     ],
     "t": "10:38 AM"
    }
@@ -1041,9 +1023,8 @@ window.FOOD_LOG = [
   "date": "2026-11-25",
   "entries": [
    {
-    "est": true,
     "items": [
-     "Potato salad, ~1 1/4 cups"
+     "Potato salad"
     ],
     "t": "8:21 AM"
    }
@@ -1103,10 +1084,9 @@ window.FOOD_LOG = [
     "t": "No time"
    },
    {
-    "est": true,
     "items": [
-     "Honey flakes and oats cereal, ~3 cups",
-     "Milk, ~16 oz"
+     "Honey flakes and oats cereal",
+     "Milk"
     ],
     "t": "3:07 PM"
    },
@@ -1136,22 +1116,20 @@ window.FOOD_LOG = [
     "t": "10:16 AM"
    },
    {
-    "est": true,
     "items": [
-     "Greek yogurt with mango cream, ~2/3 cup"
+     "Greek yogurt with mango cream"
     ],
     "t": "10:59 AM"
    },
    {
     "items": [
-     "Sandwich: 2 slices wheat bread, ~2 oz Black Forest ham, 2 Tbsp mayonnaise"
+     "Sandwich: 2 slices wheat bread, 2 oz Black Forest ham, 2 Tbsp mayonnaise"
     ],
     "t": "~11:45 AM"
    },
    {
-    "est": true,
     "items": [
-     "Eggnog, ~8 oz"
+     "Eggnog"
     ],
     "t": "12:49 PM"
    },
@@ -1249,7 +1227,7 @@ window.FOOD_LOG = [
    {
     "items": [
      "3 medium tofu fresh rolls with peanut butter sauce",
-     "Egg roll bites, about 6 pieces (about 1 1/2 medium egg rolls): mixed kinds, hard shell with beef and soft egg wrap",
+     "Egg roll bites: mixed kinds, hard shell with beef and soft egg wrap",
      "Beef strips (in the same medium-large bowl)",
      "Soda, half of a large cup"
     ],
@@ -1290,7 +1268,7 @@ window.FOOD_LOG = [
    },
    {
     "items": [
-     "Apple, 1 medium (palm-sized, about 3 in across)"
+     "Apple, 1"
     ],
     "t": "11:46 AM"
    },
@@ -1325,7 +1303,6 @@ window.FOOD_LOG = [
     "t": "3:30 PM"
    },
    {
-    "est": true,
     "items": [
      "Ham sandwich: 2 slices ham",
      "Multigrain bread, 2 slices",
@@ -1457,9 +1434,8 @@ window.FOOD_LOG = [
     {
       "t": "2:00 PM",
       "items": [
-        "Rotisserie chicken sandwich: about 3 oz rotisserie chicken (some skin on), 2 slices white bread"
-      ],
-      "est": true
+        "Rotisserie chicken sandwich: rotisserie chicken (some skin on), 2 slices white bread"
+      ]
     },
     {
       "t": "2:08 PM",
@@ -1470,23 +1446,20 @@ window.FOOD_LOG = [
     {
       "t": "3:47 PM",
       "items": [
-        "Persimmons, 2 medium"
-      ],
-      "est": true
+        "Persimmons, 2"
+      ]
     },
     {
       "t": "6:22 PM",
       "items": [
-        "Rotisserie chicken: 1 drumstick with skin, about 3 oz breast meat"
-      ],
-      "est": true
+        "Rotisserie chicken: 1 drumstick with skin, breast meat"
+      ]
     },
     {
       "t": "7:03 PM",
       "items": [
-        "Red apple, 1 large"
-      ],
-      "est": true
+        "Red apple, 1"
+      ]
     },
     {
       "t": "7:16 PM",
@@ -1562,18 +1535,16 @@ window.FOOD_LOG = [
     {
       "t": "1:46 PM",
       "items": [
-        "Chicken sandwich: about 4 oz pulled rotisserie chicken breast, 2 slices white bread, about 1 tbsp mayo"
-      ],
-      "est": true
+        "Chicken sandwich: pulled rotisserie chicken breast, 2 slices white bread, mayo"
+      ]
     },
     {
       "t": "3:29 PM",
       "items": [
         "Pear, 1, diced",
-        "Mango yogurt, about 3/4 cup",
+        "Mango yogurt",
         "Lingonberry jam, 1 tbsp"
-      ],
-      "est": true
+      ]
     },
     {
       "t": "~5:00 PM",
@@ -1585,10 +1556,9 @@ window.FOOD_LOG = [
     {
       "t": "7:57 PM",
       "items": [
-        "Vegetable tortilla stew, about 1 1/2 cups",
-        "Salmon, about 6 oz"
+        "Vegetable tortilla stew",
+        "Salmon"
       ],
-      "est": true,
       "links": [
         {
           "i": 0,
@@ -1649,9 +1619,8 @@ window.FOOD_LOG = [
     {
       "t": "1:25 PM",
       "items": [
-        "Chicken sandwich: about 5 oz shredded roast chicken (some skin), 2 slices white bread, about 1 tbsp mayo"
-      ],
-      "est": true
+        "Chicken sandwich: shredded roast chicken (some skin), 2 slices white bread, mayo"
+      ]
     },
     {
       "t": "~3:00 PM",
@@ -1663,9 +1632,8 @@ window.FOOD_LOG = [
       "t": "3:30 PM",
       "items": [
         "Pears, 2, diced",
-        "Mango Greek yogurt, about 1 cup"
-      ],
-      "est": true
+        "Mango Greek yogurt"
+      ]
     },
     {
       "t": "4:33 PM",
@@ -1683,9 +1651,8 @@ window.FOOD_LOG = [
       "t": "6:40 PM",
       "items": [
         "Vegetable tortilla stew, 2 cups",
-        "Salmon, about 6 oz"
+        "Salmon"
       ],
-      "est": true,
       "links": [
         {
           "i": 0,
@@ -1703,9 +1670,8 @@ window.FOOD_LOG = [
       "t": "1:26 AM",
       "items": [
         "DiGiorno, 2 slices: 1 ham and pineapple, 1 pepperoni and sausage",
-        "Cherry Coca-Cola, about 3 oz"
-      ],
-      "est": true
+        "Cherry Coca-Cola, just the top part of the bottle"
+      ]
     }
   ],
   "photos": [
@@ -1753,9 +1719,8 @@ window.FOOD_LOG = [
     {
       "t": "12:37 PM",
       "items": [
-        "Chicken sandwich with steak sauce: about 4 oz sliced chicken, white bread, about 1/4 cup shredded Parmesan"
-      ],
-      "est": true
+        "Chicken sandwich with steak sauce: sliced chicken, white bread, shredded Parmesan"
+      ]
     },
     {
       "t": "1:04 PM",
@@ -1766,11 +1731,10 @@ window.FOOD_LOG = [
     {
       "t": "6:42 PM",
       "items": [
-        "Grilled steak, about 6 oz",
-        "Mexican rice, about 1/3 cup",
-        "Pinto beans, about 1 cup"
-      ],
-      "est": true
+        "Grilled steak",
+        "Mexican rice",
+        "Pinto beans"
+      ]
     },
     {
       "t": "7:40 PM",
