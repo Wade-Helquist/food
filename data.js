@@ -1811,6 +1811,12 @@ window.FOOD_LOG = [
         "6:07 PM: 1/2 bottle (32 oz)",
         "6:26 PM: 1/2 bottle (32 oz)"
       ]
+    },
+    {
+      "t": "7:59 PM",
+      "items": [
+        "Champurrado (Mexican drink), 10 oz, in the blue mug"
+      ]
     }
   ],
   "photos": [
@@ -1830,6 +1836,10 @@ window.FOOD_LOG = [
     "id": "29641be8cfd6a8d836973b9eeef51cd9",
     "t": "6:07 PM",
     "i": 0
+   },
+   {
+    "id": "7eb5a45d4fd23323e506c9cdfa0285e0",
+    "t": "7:59 PM"
    }
   ],
   "source": "Chat",
