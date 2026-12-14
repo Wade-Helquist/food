@@ -1862,12 +1862,23 @@ window.FOOD_LOG = [
       "items": [
         "Black coffee, 17 oz (1 tbsp instant coffee)"
       ]
+    },
+    {
+      "t": "2:30 PM",
+      "items": [
+        "Vegetable stew with steak",
+        "Propel, 17 oz"
+      ]
     }
   ],
   "photos": [
    {
     "id": "667bc643b4920bd426017ef723c623da",
     "t": "9:54 AM"
+   },
+   {
+    "id": "842f5c4b1cdb414a512adafd2f7e3c47",
+    "t": "2:30 PM"
    }
   ],
   "source": "Chat",
