@@ -1807,7 +1807,13 @@ window.FOOD_LOG = [
     {
       "t": "6:07 PM",
       "items": [
-        "Grape Propel flavored water, 32 oz"
+        "Grape Propel, 3 sticks, in 32 oz water"
+      ]
+    },
+    {
+      "t": "6:26 PM",
+      "items": [
+        "Water, 32 oz"
       ]
     }
   ],
@@ -1823,6 +1829,14 @@ window.FOOD_LOG = [
    {
     "id": "96320e446ef0f2d0d36922978dc22641",
     "t": "5:30 PM"
+   },
+   {
+    "id": "29641be8cfd6a8d836973b9eeef51cd9",
+    "t": "6:07 PM"
+   },
+   {
+    "id": "29641be8cfd6a8d836973b9eeef51cd9",
+    "t": "6:26 PM"
    }
   ],
   "source": "Chat",
