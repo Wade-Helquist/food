@@ -1875,6 +1875,12 @@ window.FOOD_LOG = [
       "items": [
         "Berry sandwich, 1, with Vaggsång lingonberry spread"
       ]
+    },
+    {
+      "t": "4:32 PM",
+      "items": [
+        "Persimmon, 1"
+      ]
     }
   ],
   "photos": [
@@ -1889,6 +1895,10 @@ window.FOOD_LOG = [
    {
     "id": "5278f6fcb115c4802b0124c6fbbc6707",
     "t": "3:36 PM"
+   },
+   {
+    "id": "9272301e2c88e58c4230e6666cc01a89",
+    "t": "4:32 PM"
    }
   ],
   "source": "Chat",
