@@ -1797,6 +1797,14 @@ window.FOOD_LOG = [
       ]
     },
     {
+      "t": "5:30 PM",
+      "items": [
+        "Grilled steak",
+        "Mexican rice",
+        "Pinto beans"
+      ]
+    },
+    {
       "t": "6:07 PM",
       "items": [
         "Grape Propel flavored water, 32 oz"
@@ -1811,6 +1819,10 @@ window.FOOD_LOG = [
    {
     "id": "dc524bc4dc24e34d6d3c8a16cc498290",
     "t": "3:58 PM"
+   },
+   {
+    "id": "96320e446ef0f2d0d36922978dc22641",
+    "t": "5:30 PM"
    }
   ],
   "source": "Chat",
