@@ -1807,13 +1807,9 @@ window.FOOD_LOG = [
     {
       "t": "6:07 PM",
       "items": [
-        "Grape Propel, 3 sticks, in 32 oz water"
-      ]
-    },
-    {
-      "t": "6:26 PM",
-      "items": [
-        "Water, 32 oz"
+        "64 oz water jug with 3 sticks of grape Propel",
+        "6:07 PM: 1/2 bottle (32 oz)",
+        "6:26 PM: 1/2 bottle (32 oz)"
       ]
     }
   ],
@@ -1832,11 +1828,8 @@ window.FOOD_LOG = [
    },
    {
     "id": "29641be8cfd6a8d836973b9eeef51cd9",
-    "t": "6:07 PM"
-   },
-   {
-    "id": "29641be8cfd6a8d836973b9eeef51cd9",
-    "t": "6:26 PM"
+    "t": "6:07 PM",
+    "i": 0
    }
   ],
   "source": "Chat",
