@@ -272,16 +272,18 @@ function render(docs) {
     b.onclick = () => { current = "weight"; try { location.hash = "weight"; } catch (err) {} render(allDocs); }; bar.append(b); }
   { const b = el("button","tab","🍽️ Meals"); b.type = "button"; b.setAttribute("role","tab"); b.setAttribute("aria-selected", String(current === "meals"));
     b.onclick = () => { current = "meals"; try { location.hash = "meals"; } catch (err) {} render(allDocs); }; bar.append(b); }
-  // Week picker (Round 1 on): weeks start on Monday; the shown week defaults to this week. Weeks after this one can't be picked yet.
+  // Week picker (Round 1 on): opens on the last 7 days (Wade, Dec 14); weeks start on Monday. Weeks after this one can't be picked yet.
   { const jump = document.getElementById("jump"); jump.replaceChildren();
     if (typeof current === "number" && current >= 1) {
       const weeks = roundWeeks(current), today = todayIso(), open = weeks.filter(w => w <= today);
-      if (!curWeek || !weeks.includes(curWeek)) curWeek = open.includes(weekOf(today)) ? weekOf(today) : (open[open.length-1] || weeks[0]);
+      const hasLast7 = roundOf(today) === current;
+      if (!curWeek || (curWeek === LAST7 ? !hasLast7 : !weeks.includes(curWeek))) curWeek = hasLast7 ? LAST7 : (open[open.length-1] || weeks[0]);
       const wsel = el("select"); wsel.id = "jumpweek"; wsel.setAttribute("aria-label","Week");
+      if (hasLast7) { const o = el("option",null,"Last 7 days"); o.value = LAST7; wsel.append(o); }
       weeks.forEach(w => { const o = el("option",null,"Week of " + shortDay(w)); o.value = w; if (w > today) o.disabled = true; wsel.append(o); });
       wsel.value = curWeek;
-      wsel.onchange = () => { if (!open.includes(wsel.value)) { wsel.value = curWeek; return; } goWeek(wsel.value); };
-      const end = isoAdd(curWeek, 6), wdays = [...new Set(docs.filter(d => ISO.test(d.date || "") && d.date >= curWeek && d.date <= end).map(d => d.date))].sort();
+      wsel.onchange = () => { if (!(wsel.value === LAST7 && hasLast7) && !open.includes(wsel.value)) { wsel.value = curWeek; return; } goWeek(wsel.value); };
+      const [start, end] = shownRange(curWeek), wdays = [...new Set(docs.filter(d => ISO.test(d.date || "") && d.date >= start && d.date <= end).map(d => d.date))].sort();
       const dsel = el("select"); dsel.id = "jumpday"; dsel.setAttribute("aria-label","Day");
       { const o = el("option",null,"Day"); o.value = ""; dsel.append(o); }
       wdays.forEach(iso => { const o = el("option",null,new Date(isoT(iso)).toLocaleDateString("en-US",{weekday:"long",month:"short",day:"numeric",timeZone:"UTC"})); o.value = iso; dsel.append(o); });
@@ -299,16 +301,19 @@ function render(docs) {
     document.getElementById("summary").textContent = ""; document.getElementById("gaps").hidden = true; return;
   }
   if (current >= 1) {
-    const end = isoAdd(curWeek, 6), week = mine.filter(d => d.date >= curWeek && d.date <= end);
+    const [start, end] = shownRange(curWeek), week = mine.filter(d => d.date >= start && d.date <= end);
     if (week.length) renderDays(week);
     else { document.getElementById("days").replaceChildren(el("div","empty","Nothing logged this week yet."));
       document.getElementById("summary").textContent = ""; document.getElementById("gaps").hidden = true; }
-    const weeks = roundWeeks(current), today = todayIso(), i = weeks.indexOf(curWeek), nav = el("div","wknav");
+    const weeks = roundWeeks(current), today = todayIso(), i = curWeek === LAST7 ? weeks.indexOf(weekOf(isoAdd(today, -7))) + 1 : weeks.indexOf(curWeek), nav = el("div","wknav");
     if (i > 0) { const b = el("button","wkbtn","⬅️ Previous week"); b.type = "button"; b.onclick = () => goWeek(weeks[i-1]); nav.append(b); }
-    if (i >= 0 && i < weeks.length - 1 && weeks[i+1] <= today) { const b = el("button","wkbtn next","Next week ➡️"); b.type = "button"; b.onclick = () => goWeek(weeks[i+1]); nav.append(b); }
+    if (curWeek !== LAST7 && i >= 0 && i < weeks.length - 1 && weeks[i+1] <= today) { const b = el("button","wkbtn next","Next week ➡️"); b.type = "button"; b.onclick = () => goWeek(weeks[i+1]); nav.append(b); }
     if (nav.childNodes.length) document.getElementById("days").append(nav);
   } else renderDays(mine);
 }
+// The shown range: "last7" = today and the 6 days before; otherwise the Monday-start week.
+const LAST7 = "last7";
+const shownRange = w => w === LAST7 ? [isoAdd(todayIso(), -6), todayIso()] : [w, isoAdd(w, 6)];
 // Weeks: Monday of the week holding iso; the Mondays that start each week of round r (the first and last week may be cut by the round's ends).
 const weekOf = iso => { const t = isoT(iso); return isoAdd(iso, -((new Date(t).getUTCDay() + 6) % 7)); };
 function roundWeeks(r) { const s = new Date(R1 + (r-1)*90*DAY).toISOString().slice(0,10), e = isoAdd(s, 89), out = [];
