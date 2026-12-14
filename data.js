@@ -1869,6 +1869,12 @@ window.FOOD_LOG = [
         "Vegetable stew with steak",
         "Propel, 17 oz"
       ]
+    },
+    {
+      "t": "3:36 PM",
+      "items": [
+        "Berry sandwich, 1, with Vaggsång lingonberry spread"
+      ]
     }
   ],
   "photos": [
@@ -1879,6 +1885,10 @@ window.FOOD_LOG = [
    {
     "id": "842f5c4b1cdb414a512adafd2f7e3c47",
     "t": "2:30 PM"
+   },
+   {
+    "id": "5278f6fcb115c4802b0124c6fbbc6707",
+    "t": "3:36 PM"
    }
   ],
   "source": "Chat",
