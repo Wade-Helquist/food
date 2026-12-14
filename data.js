@@ -1858,7 +1858,7 @@ window.FOOD_LOG = [
       ]
     },
     {
-      "t": "~10:15 AM",
+      "t": "~11:15 AM",
       "items": [
         "Black coffee, 17 oz (1 tbsp instant coffee)"
       ]
