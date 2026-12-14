@@ -1856,6 +1856,12 @@ window.FOOD_LOG = [
       "items": [
         "Brown eggs, 2"
       ]
+    },
+    {
+      "t": "~10:15 AM",
+      "items": [
+        "Black coffee, 17 oz (1 tbsp instant coffee)"
+      ]
     }
   ],
   "photos": [
