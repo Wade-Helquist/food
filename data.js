@@ -1795,6 +1795,12 @@ window.FOOD_LOG = [
       "items": [
         "White bread, 1 slice, with Vaggsång lingonberry spread"
       ]
+    },
+    {
+      "t": "6:07 PM",
+      "items": [
+        "Grape Propel flavored water, 32 oz"
+      ]
     }
   ],
   "photos": [
