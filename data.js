@@ -1607,7 +1607,7 @@ window.FOOD_LOG = [
     {
       "t": "11:40 AM",
       "items": [
-        "Brown eggs, 3"
+        "Boiled brown eggs, 3"
       ]
     },
     {
@@ -1713,7 +1713,7 @@ window.FOOD_LOG = [
     {
       "t": "11:56 AM",
       "items": [
-        "Brown eggs, 3"
+        "Boiled brown eggs, 3"
       ]
     },
     {
@@ -1787,7 +1787,7 @@ window.FOOD_LOG = [
     {
       "t": "9:25 AM",
       "items": [
-        "Brown eggs, 3"
+        "Boiled brown eggs, 3"
       ]
     },
     {
@@ -1854,7 +1854,7 @@ window.FOOD_LOG = [
     {
       "t": "9:54 AM",
       "items": [
-        "Brown eggs, 2"
+        "Boiled brown eggs, 2"
       ]
     },
     {
