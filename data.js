@@ -1891,7 +1891,7 @@ window.FOOD_LOG = [
     {
       "t": "9:59 PM",
       "items": [
-        "Chip cookie, 1"
+        "Chip cookie, 1/2"
       ]
     }
   ],
