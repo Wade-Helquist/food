@@ -1881,6 +1881,12 @@ window.FOOD_LOG = [
       "items": [
         "Persimmon, 1"
       ]
+    },
+    {
+      "t": "6:55 PM",
+      "items": [
+        "Small tortillas, 4, with pinto beans, a little chicken, a sprinkle of guacamole and grated Parmesan cheese"
+      ]
     }
   ],
   "photos": [
@@ -1899,6 +1905,10 @@ window.FOOD_LOG = [
    {
     "id": "9272301e2c88e58c4230e6666cc01a89",
     "t": "4:32 PM"
+   },
+   {
+    "id": "c93988657dcaf716a9240279d0665ffa",
+    "t": "6:55 PM"
    }
   ],
   "source": "Chat",
