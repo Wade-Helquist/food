@@ -1893,6 +1893,13 @@ window.FOOD_LOG = [
       "items": [
         "Chip cookie, 1/2"
       ]
+    },
+    {
+      "t": "10:58 PM",
+      "items": [
+        "Boiled brown eggs, 2",
+        "Water, 32 oz"
+      ]
     }
   ],
   "photos": [
@@ -1919,6 +1926,16 @@ window.FOOD_LOG = [
    {
     "id": "5dab170d732ea463ffaccaca596a9faa",
     "t": "9:59 PM"
+   },
+   {
+    "id": "72868c0fde70eec60d80647dfdc1aa20",
+    "t": "10:58 PM",
+    "i": 0
+   },
+   {
+    "id": "79cbd26059b9a7283347b32fe1207f44",
+    "t": "10:58 PM",
+    "i": 1
    }
   ],
   "source": "Chat",
