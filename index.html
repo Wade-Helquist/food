@@ -64,6 +64,7 @@ ol{list-style:none;margin:0;padding:0}
 .pics img{width:100%;height:100%;object-fit:cover;display:block}
 .extra{padding:14px 18px 18px;border-top:2px solid var(--line)}
 .extra h3{font-size:21px;margin:0 0 4px}
+.topnote{margin:10px 0 0;font-weight:700;font-size:24px;line-height:1.3}
 .daynote{padding:14px 18px 16px;border-top:2px solid var(--line);color:var(--soft)}
 .empty{padding:24px;text-align:center;border:2px dashed var(--line);border-radius:14px}
 /* full-screen photo viewer */
@@ -503,6 +504,8 @@ function renderDays(docs) {
         if (!DRINK.test(t)) return; const m = /(\d+(?:\.\d+)?)\s*oz\b/i.exec(t);
         if (m) { oz += parseFloat(m[1]); any = true; } else if (/coffee|water/i.test(t)) { oz += 17; any = true; } }); });
       if (any) head.append(el("p","weight","💧 Total liquid: " + (Math.round(oz * 10) / 10) + " oz")); }
+    // Note at the top of the day, in Wade's words (Dec 15).
+    if (typeof d.topNote === "string" && d.topNote.trim()) head.append(el("p","topnote","📝 " + d.topNote.trim()));
     sec.append(head);
     const entries = Array.isArray(d.entries) ? d.entries : [];
     const dayPhotos = (Array.isArray(d.photos) ? d.photos : []).map(p => ({p, src: srcOf(p), used:false})).filter(x => x.src);

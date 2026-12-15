@@ -1952,14 +1952,25 @@ window.FOOD_LOG = [
       "items": [
         "Black coffee, 17 oz (1 tbsp instant coffee)"
       ]
+    },
+    {
+      "t": "3:47 PM",
+      "items": [
+        "Crackers, 8, with IKEA lingonberry spread"
+      ]
     }
   ],
   "photos": [
    {
     "id": "209e80921bc2e39cb51b8eb230db470f",
     "t": "10:49 AM"
+   },
+   {
+    "id": "9c16dd7cefa0e11b67589231d1099653",
+    "t": "3:47 PM"
    }
   ],
+  "topNote": "Eating light today",
   "source": "Chat",
   "weight": {
    "morning": 240.6
