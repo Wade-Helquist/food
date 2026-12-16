@@ -2015,7 +2015,7 @@ window.FOOD_LOG = [
     {
       "t": "12:15 PM",
       "items": [
-        "Crackers, 10, with IKEA lingonberry spread"
+        "Crackers, 10, with jam (IKEA jar)"
       ]
     }
   ],
