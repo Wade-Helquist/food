@@ -2005,12 +2005,22 @@ window.FOOD_LOG = [
       "items": [
         "Black coffee, 17 oz (1 tbsp instant coffee)"
       ]
+    },
+    {
+      "t": "11:20 AM",
+      "items": [
+        "Large mandarins, 3"
+      ]
     }
   ],
   "photos": [
    {
     "id": "209e80921bc2e39cb51b8eb230db470f",
     "t": "7:00 AM"
+   },
+   {
+    "id": "08160f764fcceeffdaaa9ca8e69a2ac1",
+    "t": "11:20 AM"
    }
   ],
   "source": "Chat",
