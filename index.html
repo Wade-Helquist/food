@@ -91,7 +91,6 @@ ol{list-style:none;margin:0;padding:0}
 .wtable th,.wtable td{padding:10px 8px;border-bottom:2px solid var(--line);text-align:left}
 .wtable th{font-size:20px;color:var(--soft)} .wtable .wemo{text-align:center;width:1%} .wtable .wval{font-weight:700;text-align:right}
 .ms{display:inline-block;margin:8px 0 2px;padding:6px 16px;border-radius:999px;font-weight:700;font-size:24px;background:light-dark(#fff4cc,#3a2f00);border:2px solid light-dark(#c99a00,#ffd54f)}
-.msrow{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
 .ms.ms5{font-size:32px;padding:10px 22px;border-width:3px}
 .ms.ms25{font-size:42px;padding:14px 28px;border-width:4px;background:light-dark(#ffe082,#5a4500)}
 .toploss{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;width:100%;font:inherit;font-weight:700;font-size:24px;text-align:left;padding:12px 18px;margin:4px 0 12px;border-radius:14px;border:2px solid var(--accent);background:var(--card);color:var(--ink);cursor:pointer}
@@ -280,7 +279,7 @@ function overallLoss(docs) {
   return out;
 }
 // Weight-loss milestones (Wade, Dec 16): each day's loss = the greater of its morning loss (vs the first Round 1 morning)
-// and its night loss (vs the Dec 6 night start). The day that loss first reaches a new whole pound gets a badge, one for every pound it passes (Wade, Dec 16).
+// and its night loss (vs the Dec 6 night start). The day that loss first reaches a new whole pound gets a badge (the highest one if it jumps several).
 function milestones(docs) {
   const pre = window.FOOD_BASELINE || {}, today = todayIso(), out = {};
   const ds = docs.filter(d => ISO.test(d.date || "") && d.date <= today && roundOf(d.date) >= 1 && d.weight && typeof d.weight === "object").sort((a,b) => a.date.localeCompare(b.date));
@@ -289,7 +288,7 @@ function milestones(docs) {
     if (mBase == null && am != null) mBase = am; if (nBase == null && pm != null) nBase = pm;
     const loss = Math.max(am != null && mBase != null ? mBase - am : -Infinity, pm != null && nBase != null ? nBase - pm : -Infinity);
     const lb = Math.floor(Math.round(loss * 100) / 100);
-    if (lb > best) { out[d.date] = []; for (let n = best + 1; n <= lb; n++) out[d.date].push(n); best = lb; } });
+    if (lb > best) { best = lb; out[d.date] = lb; } });
   return out;
 }
 function render(docs) {
@@ -590,8 +589,7 @@ function renderDays(docs) {
         if (mk) { const st = el("span","star",mk[0]); st.setAttribute("aria-label",mk[1]); st.append(el("b", null, mk[1])); h.append(st); } }
       head.append(h);
       if (hasNote(d.dayNote)) { const [b, n] = noteBtn(dayName, d.dayNote); h.append(b); head.append(n); } }
-    if (MILESTONES[d.date]) { const row = el("div","msrow");
-      MILESTONES[d.date].forEach(n => row.append(el("p", "ms" + (n % 25 === 0 ? " ms25" : n % 5 === 0 ? " ms5" : ""), (n % 25 === 0 ? "🏆 " : n % 5 === 0 ? "🥇 " : "🏅 ") + n + " lb lost!"))); head.append(row); }
+    if (MILESTONES[d.date]) { const n = MILESTONES[d.date]; head.append(el("p", "ms" + (n % 25 === 0 ? " ms25" : n % 5 === 0 ? " ms5" : ""), (n % 25 === 0 ? "🏆 " : n % 5 === 0 ? "🥇 " : "🏅 ") + n + " lb lost!")); }
     if (d.source) head.append(el("p","meta","From: " + String(d.source).replace(/^Chat$/,"our chat")));
     // Weight for the day, shown under the date: {morning, night} in lb.
     const w = d.weight && typeof d.weight === "object" ? d.weight : null;
