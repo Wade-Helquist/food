@@ -283,12 +283,18 @@ function overallLoss(docs) {
 function milestones(docs) {
   const pre = window.FOOD_BASELINE || {}, today = todayIso(), out = {};
   const ds = docs.filter(d => ISO.test(d.date || "") && d.date <= today && roundOf(d.date) >= 1 && d.weight && typeof d.weight === "object").sort((a,b) => a.date.localeCompare(b.date));
-  let mBase = num(pre.morning), nBase = num(pre.night), best = 0;
+  let mBase = num(pre.morning), nBase = num(pre.night), best = 0; const seen = [], skip = [];
   ds.forEach(d => { const am = num(d.weight.morning), pm = num(d.weight.night);
     if (mBase == null && am != null) mBase = am; if (nBase == null && pm != null) nBase = pm;
     const loss = Math.max(am != null && mBase != null ? mBase - am : -Infinity, pm != null && nBase != null ? nBase - pm : -Infinity);
     const lb = Math.floor(Math.round(loss * 100) / 100);
-    if (lb > best) { best = lb; out[d.date] = lb; } });
+    if (lb > best) { const skipped = []; for (let n = best + 1; n < lb; n++) skipped.push(n); best = lb; out[d.date] = lb; seen.length && skipped.length && skip.push({skipped, before: d.date}); }
+    seen.push({date: d.date, loss: Math.round(loss * 100) / 100}); });
+  // A pound skipped in one jump goes on the day before that jump, after the last badge, whose loss came closest under it (Wade, Dec 16: "the first one that is almost 2").
+  skip.forEach(({skipped, before}) => { skipped.slice().reverse().forEach(n => {
+    const lastBadge = Object.keys(out).filter(k => k < before).sort().pop() || "";
+    const c = seen.filter(x => x.date > lastBadge && x.date < before && !out[x.date] && x.loss < n).sort((a,b) => b.loss - a.loss || a.date.localeCompare(b.date))[0];
+    if (c) out[c.date] = n; }); });
   return out;
 }
 function render(docs) {
