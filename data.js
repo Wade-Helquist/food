@@ -1999,8 +1999,20 @@ window.FOOD_LOG = [
  },
  {
   "date": "2026-12-16",
-  "entries": [],
-  "photos": [],
+  "entries": [
+    {
+      "t": "7:00 AM",
+      "items": [
+        "Black coffee, 17 oz (1 tbsp instant coffee)"
+      ]
+    }
+  ],
+  "photos": [
+   {
+    "id": "209e80921bc2e39cb51b8eb230db470f",
+    "t": "7:00 AM"
+   }
+  ],
   "source": "Chat",
   "weight": {
    "morning": 239.4
