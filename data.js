@@ -2011,6 +2011,12 @@ window.FOOD_LOG = [
       "items": [
         "Large mandarins, 3"
       ]
+    },
+    {
+      "t": "12:15 PM",
+      "items": [
+        "Crackers, 10, with IKEA lingonberry spread"
+      ]
     }
   ],
   "photos": [
@@ -2021,6 +2027,10 @@ window.FOOD_LOG = [
    {
     "id": "08160f764fcceeffdaaa9ca8e69a2ac1",
     "t": "11:20 AM"
+   },
+   {
+    "id": "47374d4e4613df298d3a149050ee530e",
+    "t": "12:15 PM"
    }
   ],
   "source": "Chat",
