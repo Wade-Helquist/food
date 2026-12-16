@@ -331,10 +331,10 @@ function render(docs) {
     else { document.getElementById("days").replaceChildren(el("div","empty","Nothing logged this week yet."));
       document.getElementById("summary").textContent = ""; document.getElementById("gaps").hidden = true; }
     // Last 7 days shows the overall graph (all weigh-ins) on top; a week shows its own week (Wade, Dec 16).
-    // Last 7 days: the overall graph (all weigh-ins) on top, the last-7-days graph at the bottom; a week shows its own week on top (Wade, Dec 16).
+    // On every view (Last 7 days or a week): that view's own graph first, then the overall graph, then the food (Wade, Dec 16).
     { const days = document.getElementById("days");
-      const wc = curWeek === LAST7 ? weekWeight(docs, null, todayIso(), "all") : weekWeight(docs, start, end, "week"); if (wc) days.prepend(wc);
-      if (curWeek === LAST7) { const w7 = weekWeight(docs, start, end, "last7"); if (w7) days.append(w7); } }
+      const own = weekWeight(docs, start, end, curWeek === LAST7 ? "last7" : "week"), all = weekWeight(docs, null, todayIso(), "all");
+      if (all) days.prepend(all); if (own) days.prepend(own); }
     const weeks = roundWeeks(current), today = todayIso(), i = curWeek === LAST7 ? weeks.indexOf(weekOf(isoAdd(today, -7))) + 1 : weeks.indexOf(curWeek), nav = el("div","wknav");
     if (i > 0) { const b = el("button","wkbtn","⬅️ Previous week"); b.type = "button"; b.onclick = () => goWeek(weeks[i-1]); nav.append(b); }
     if (curWeek !== LAST7 && i >= 0 && i < weeks.length - 1 && weeks[i+1] <= today) { const b = el("button","wkbtn next","Next week ➡️"); b.type = "button"; b.onclick = () => goWeek(weeks[i+1]); nav.append(b); }
