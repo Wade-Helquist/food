@@ -382,18 +382,20 @@ function weightChart(points, from, to) {
   });
   return svg;
 }
-// Weight chart at the top of a week, or of the Last 7 days view (Wade, Dec 16): morning and night lines,
-// and loss for each = latest weigh-in of that kind in the range vs the same kind 7 days before it,
-// or the earliest one inside those 7 days (the Dec 6 night baseline counts).
+// Weight graph for one range: the overall graph (all weigh-ins, from the Dec 6 night start), the last 7 days, or one week (Wade, Dec 16).
+// Each graph's loss is its own: first to last weigh-in of that kind inside the graph's range.
 function weekWeight(docs, start, end, mode) {
-  const today = todayIso(), to = end < today ? end : today;
-  const all = docs.filter(d => ISO.test(d.date || "") && d.weight && typeof d.weight === "object" && d.date <= today)
-    .map(d => ({date: d.date, am: num(d.weight.morning), pm: num(d.weight.night)})).filter(p => p.am != null || p.pm != null)
-    .sort((a,b) => a.date.localeCompare(b.date));
+  const today = todayIso(), to = end < today ? end : today, pre = window.FOOD_BASELINE || {};
+  let all = docs.filter(d => ISO.test(d.date || "") && d.weight && typeof d.weight === "object" && d.date <= today)
+    .map(d => ({date: d.date, am: num(d.weight.morning), pm: num(d.weight.night)})).filter(p => p.am != null || p.pm != null);
+  if (pre.date && (num(pre.morning) != null || num(pre.night) != null)) { const ex = all.find(p => p.date === pre.date);
+    if (ex) { if (ex.am == null) ex.am = num(pre.morning); if (ex.pm == null) ex.pm = num(pre.night); }
+    else all.push({date: pre.date, am: num(pre.morning), pm: num(pre.night)}); }
+  all.sort((a,b) => a.date.localeCompare(b.date));
   if (start == null && all.length) start = all[0].date;
   const pts = all.filter(p => p.date >= start && p.date <= to);
   if (!pts.length) return null;
-  const pre = window.FOOD_BASELINE || {}, f1 = v => v == null ? null : v.toFixed(1) + " lb";
+  const f1 = v => v == null ? null : v.toFixed(1) + " lb";
   const sec = el("section","chart weekchart");
   const title = mode === "all" ? "All weigh-ins" : mode === "last7" ? "Last 7 days" : "Week of " + shortDay(start);
   if (mode === "all") sec.id = "overallchart";
@@ -401,16 +403,11 @@ function weekWeight(docs, start, end, mode) {
   const box = el("div","wstat");
   if (mode === "all") { const lp = pts[pts.length-1]; box.append(el("p","wcur","⚖️ Current weight: " + (lp.pm != null ? lp.pm : lp.am).toFixed(1) + " lb")); }
   const lines = [];
-  [["am","morning","Morning"],["pm","night","Night"]].forEach(([k,bk,label]) => {
-    const mine = pts.filter(p => p[k] != null); if (!mine.length) return;
-    const lastP = mine[mine.length-1], from7 = isoAdd(lastP.date, -7);
-    const pool = all.filter(p => p[k] != null).map(p => ({date: p.date, v: p[k]}));
-    if (num(pre[bk]) != null && pre.date && !pool.some(p => p.date === pre.date)) pool.push({date: pre.date, v: num(pre[bk])});
-    pool.sort((a,b) => a.date.localeCompare(b.date));
-    const ref = pool.find(p => p.date === from7) || pool.find(p => p.date > from7 && p.date < lastP.date);
-    if (ref) { const t = Math.round((lastP[k] - ref.v) * 100) / 100;
-      lines.push(el("p","wchg " + (t < 0 ? "loss" : t > 0 ? "gain" : "even"), label + ": " + (t < 0 ? "⬇️ −" : t > 0 ? "⬆️ +" : "") + Math.abs(t).toFixed(2) + " lb")); } });
-  if (lines.length && mode !== "all") { box.append(el("p","wlosshead", mode === "last7" ? "Weight loss, last 7 days:" : "Weight loss, this week:")); lines.forEach(l => box.append(l)); }
+  [["am","Morning"],["pm","Night"]].forEach(([k,label]) => {
+    const mine = pts.filter(p => p[k] != null); if (mine.length < 2) return;
+    const t = Math.round((mine[mine.length-1][k] - mine[0][k]) * 100) / 100;
+    lines.push(el("p","wchg " + (t < 0 ? "loss" : t > 0 ? "gain" : "even"), label + ": " + (t < 0 ? "⬇️ −" : t > 0 ? "⬆️ +" : "") + Math.abs(t).toFixed(2) + " lb")); });
+  if (lines.length) { box.append(el("p","wlosshead", mode === "all" ? "Weight loss, all time:" : mode === "last7" ? "Weight loss, last 7 days:" : "Weight loss, this week:")); lines.forEach(l => box.append(l)); }
   if (box.childNodes.length) sec.append(box);
   const svg = weightChart(pts, start, to), last = pts[pts.length-1];
   svg.setAttribute("aria-label", title + `: latest ${shortDay(last.date)}: ` + [f1(last.am) && f1(last.am) + " morning", f1(last.pm) && f1(last.pm) + " night"].filter(Boolean).join(", "));
