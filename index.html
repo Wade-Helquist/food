@@ -90,6 +90,9 @@ ol{list-style:none;margin:0;padding:0}
 .wtable{width:100%;border-collapse:collapse;font-size:24px}
 .wtable th,.wtable td{padding:10px 8px;border-bottom:2px solid var(--line);text-align:left}
 .wtable th{font-size:20px;color:var(--soft)} .wtable .wemo{text-align:center;width:1%} .wtable .wval{font-weight:700;text-align:right}
+.ms{display:inline-block;margin:8px 0 2px;padding:6px 16px;border-radius:999px;font-weight:700;font-size:24px;background:light-dark(#fff4cc,#3a2f00);border:2px solid light-dark(#c99a00,#ffd54f)}
+.ms.ms5{font-size:32px;padding:10px 22px;border-width:3px}
+.ms.ms25{font-size:42px;padding:14px 28px;border-width:4px;background:light-dark(#ffe082,#5a4500)}
 .toploss{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;width:100%;font:inherit;font-weight:700;font-size:24px;text-align:left;padding:12px 18px;margin:4px 0 12px;border-radius:14px;border:2px solid var(--accent);background:var(--card);color:var(--ink);cursor:pointer}
 .toploss[aria-pressed=true]{outline:3px solid var(--accent);outline-offset:2px}
 .toploss .tlv.loss{color:light-dark(#137333,#6fdc8c)} .toploss .tlv.gain{color:light-dark(#b3261e,#ff8a80)}
@@ -265,7 +268,7 @@ const todayIso = () => { try { return new Date().toLocaleDateString("en-CA",{tim
 const hashDay = () => { const m = /^#(?:e|d)-(\d{4}-\d{2}-\d{2})/.exec(location.hash); return m ? m[1] : null; };
 const fromHash = () => { const eh = /^#e-(\d{4}-\d{2}-\d{2})-\d+$/.exec(location.hash) || /^#d-(\d{4}-\d{2}-\d{2})$/.exec(location.hash); if (eh) return roundOf(eh[1]); if (location.hash === "#weight") return "weight"; if (location.hash === "#meals" || /^#meal-[a-z0-9-]+$/.test(location.hash)) return "meals"; const m = /^#round-(\d+)$/.exec(location.hash); return m ? Number(m[1]) : null; };
 const roundName = r => "Round " + r;
-let allDocs = [], allMeals = [], current = null, curWeek = null;
+let allDocs = [], allMeals = [], current = null, curWeek = null, MILESTONES = {};
 // All-time loss: latest Round 1 weigh-in of each kind vs the last one before Round 1 (window.FOOD_BASELINE).
 function overallLoss(docs) {
   const today = todayIso(), pre = window.FOOD_BASELINE || {}, out = [];
@@ -275,7 +278,21 @@ function overallLoss(docs) {
     if (base != null) out.push([label, Math.round((arr[arr.length-1] - base) * 100) / 100]); });
   return out;
 }
+// Weight-loss milestones (Wade, Dec 16): each day's loss = the greater of its morning loss (vs the first Round 1 morning)
+// and its night loss (vs the Dec 6 night start). The day that loss first reaches a new whole pound gets a badge (the highest one if it jumps several).
+function milestones(docs) {
+  const pre = window.FOOD_BASELINE || {}, today = todayIso(), out = {};
+  const ds = docs.filter(d => ISO.test(d.date || "") && d.date <= today && roundOf(d.date) >= 1 && d.weight && typeof d.weight === "object").sort((a,b) => a.date.localeCompare(b.date));
+  let mBase = num(pre.morning), nBase = num(pre.night), best = 0;
+  ds.forEach(d => { const am = num(d.weight.morning), pm = num(d.weight.night);
+    if (mBase == null && am != null) mBase = am; if (nBase == null && pm != null) nBase = pm;
+    const loss = Math.max(am != null && mBase != null ? mBase - am : -Infinity, pm != null && nBase != null ? nBase - pm : -Infinity);
+    const lb = Math.floor(Math.round(loss * 100) / 100);
+    if (lb > best) { best = lb; out[d.date] = lb; } });
+  return out;
+}
 function render(docs) {
+  MILESTONES = milestones(docs);
   allDocs = docs;
   const nowR = roundOf(todayIso());
   const rounds = new Set([0, 1, nowR, ...docs.map(d => roundOf(d.date))]);
@@ -572,6 +589,7 @@ function renderDays(docs) {
         if (mk) { const st = el("span","star",mk[0]); st.setAttribute("aria-label",mk[1]); st.append(el("b", null, mk[1])); h.append(st); } }
       head.append(h);
       if (hasNote(d.dayNote)) { const [b, n] = noteBtn(dayName, d.dayNote); h.append(b); head.append(n); } }
+    if (MILESTONES[d.date]) { const n = MILESTONES[d.date]; head.append(el("p", "ms" + (n % 25 === 0 ? " ms25" : n % 5 === 0 ? " ms5" : ""), (n % 25 === 0 ? "🏆 " : n % 5 === 0 ? "🥇 " : "🏅 ") + n + " lb lost!")); }
     if (d.source) head.append(el("p","meta","From: " + String(d.source).replace(/^Chat$/,"our chat")));
     // Weight for the day, shown under the date: {morning, night} in lb.
     const w = d.weight && typeof d.weight === "object" ? d.weight : null;
