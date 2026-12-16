@@ -323,7 +323,8 @@ function render(docs) {
     if (week.length) renderDays(week);
     else { document.getElementById("days").replaceChildren(el("div","empty","Nothing logged this week yet."));
       document.getElementById("summary").textContent = ""; document.getElementById("gaps").hidden = true; }
-    { const wc = weekWeight(docs, start, end, curWeek === LAST7); if (wc) document.getElementById("days").prepend(wc); }
+    // Last 7 days shows the overall graph (all weigh-ins) on top; a week shows its own week (Wade, Dec 16).
+    { const wc = curWeek === LAST7 ? weekWeight(docs, null, todayIso(), true) : weekWeight(docs, start, end, false); if (wc) document.getElementById("days").prepend(wc); }
     const weeks = roundWeeks(current), today = todayIso(), i = curWeek === LAST7 ? weeks.indexOf(weekOf(isoAdd(today, -7))) + 1 : weeks.indexOf(curWeek), nav = el("div","wknav");
     if (i > 0) { const b = el("button","wkbtn","⬅️ Previous week"); b.type = "button"; b.onclick = () => goWeek(weeks[i-1]); nav.append(b); }
     if (curWeek !== LAST7 && i >= 0 && i < weeks.length - 1 && weeks[i+1] <= today) { const b = el("button","wkbtn next","Next week ➡️"); b.type = "button"; b.onclick = () => goWeek(weeks[i+1]); nav.append(b); }
@@ -379,11 +380,12 @@ function weekWeight(docs, start, end, isLast7) {
   const all = docs.filter(d => ISO.test(d.date || "") && d.weight && typeof d.weight === "object" && d.date <= today)
     .map(d => ({date: d.date, am: num(d.weight.morning), pm: num(d.weight.night)})).filter(p => p.am != null || p.pm != null)
     .sort((a,b) => a.date.localeCompare(b.date));
+  if (start == null && all.length) start = all[0].date;
   const pts = all.filter(p => p.date >= start && p.date <= to);
   if (!pts.length) return null;
   const pre = window.FOOD_BASELINE || {}, f1 = v => v == null ? null : v.toFixed(1) + " lb";
   const sec = el("section","chart weekchart");
-  sec.append(el("h2", null, "📈 " + (isLast7 ? "Last 7 days" : "Week of " + shortDay(start))));
+  sec.append(el("h2", null, "📈 " + (isLast7 ? "All weigh-ins" : "Week of " + shortDay(start))));
   const box = el("div","wstat");
   if (isLast7) { const lp = pts[pts.length-1]; box.append(el("p","wcur","⚖️ Current weight: " + (lp.pm != null ? lp.pm : lp.am).toFixed(1) + " lb")); }
   const lines = [];
@@ -396,10 +398,10 @@ function weekWeight(docs, start, end, isLast7) {
     const ref = pool.find(p => p.date === from7) || pool.find(p => p.date > from7 && p.date < lastP.date);
     if (ref) { const t = Math.round((lastP[k] - ref.v) * 100) / 100;
       lines.push(el("p","wchg " + (t < 0 ? "loss" : t > 0 ? "gain" : "even"), label + ": " + (t < 0 ? "⬇️ −" : t > 0 ? "⬆️ +" : "") + Math.abs(t).toFixed(2) + " lb")); } });
-  if (lines.length) { box.append(el("p","wlosshead", isLast7 ? "Weight loss, last 7 days:" : "Weight loss, this week:")); lines.forEach(l => box.append(l)); }
+  if (lines.length && !isLast7) { box.append(el("p","wlosshead", isLast7 ? "Weight loss, last 7 days:" : "Weight loss, this week:")); lines.forEach(l => box.append(l)); }
   if (box.childNodes.length) sec.append(box);
   const svg = weightChart(pts, start, to), last = pts[pts.length-1];
-  svg.setAttribute("aria-label", (isLast7 ? "Last 7 days" : "Week of " + shortDay(start)) + `: latest ${shortDay(last.date)}: ` + [f1(last.am) && f1(last.am) + " morning", f1(last.pm) && f1(last.pm) + " night"].filter(Boolean).join(", "));
+  svg.setAttribute("aria-label", (isLast7 ? "All weigh-ins" : "Week of " + shortDay(start)) + `: latest ${shortDay(last.date)}: ` + [f1(last.am) && f1(last.am) + " morning", f1(last.pm) && f1(last.pm) + " night"].filter(Boolean).join(", "));
   sec.append(svg);
   const lg = el("p","legend"); lg.append(el("span","am","Morning"), el("span","pm","Night")); sec.append(lg);
   return sec;
