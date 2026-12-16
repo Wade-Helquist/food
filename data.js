@@ -2023,7 +2023,7 @@ window.FOOD_LOG = [
       "items": [
         "Coffee, 17 oz (1 tbsp instant coffee)",
         "Vegetable stew with shredded Parmesan",
-        "Crackers, 2"
+        "Crackers, 6"
       ]
     }
   ],
