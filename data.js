@@ -1964,6 +1964,12 @@ window.FOOD_LOG = [
       "items": [
         "Small tortillas, 4, with refried beans, chunk chicken and guacamole"
       ]
+    },
+    {
+      "t": "10:16 PM",
+      "items": [
+        "Cacao drink: 100% pure cacao and cinnamon (2 ingredients)"
+      ]
     }
   ],
   "photos": [
@@ -1978,6 +1984,10 @@ window.FOOD_LOG = [
    {
     "id": "3adb5151bc1e475b3c9f6cb711ec68f7",
     "t": "6:51 PM"
+   },
+   {
+    "id": "655a5ac5726296eda5c4f2a7b207dcfd",
+    "t": "10:16 PM"
    }
   ],
   "topNote": "Eating light today",
