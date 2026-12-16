@@ -2017,6 +2017,14 @@ window.FOOD_LOG = [
       "items": [
         "Crackers, 10, with jam (IKEA jar)"
       ]
+    },
+    {
+      "t": "2:54 PM",
+      "items": [
+        "Coffee, 17 oz (1 tbsp instant coffee)",
+        "Vegetable stew with shredded Parmesan",
+        "Crackers, 2"
+      ]
     }
   ],
   "photos": [
@@ -2031,6 +2039,10 @@ window.FOOD_LOG = [
    {
     "id": "47374d4e4613df298d3a149050ee530e",
     "t": "12:15 PM"
+   },
+   {
+    "id": "c5ca4d3d70aa772afbc00efacc71a5a2",
+    "t": "2:54 PM"
    }
   ],
   "source": "Chat",
