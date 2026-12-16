@@ -1958,6 +1958,12 @@ window.FOOD_LOG = [
       "items": [
         "Crackers, 8, with IKEA lingonberry spread"
       ]
+    },
+    {
+      "t": "6:51 PM",
+      "items": [
+        "Small tortillas, 4, with refried beans, chunk chicken and guacamole"
+      ]
     }
   ],
   "photos": [
