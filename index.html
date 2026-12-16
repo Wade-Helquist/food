@@ -385,19 +385,23 @@ function renderWeight(docs, nowR) {
     if (num(pre[bk]) != null && pre.date && !pool.some(p => p.date === pre.date)) pool.push({date: pre.date, v: num(pre[bk])});
     pool.sort((a,b) => a.date.localeCompare(b.date));
     const ref7 = pool.find(p => p.date === from7) || pool.find(p => p.date > from7 && p.date < lastD);
-    if (ref7) sides.push([label + ", 7 days", Math.round((last - ref7.v) * 100) / 100]);
-    if (base != null) sides.push([label + ", all time", Math.round((last - base) * 100) / 100]); });
+    if (ref7) sides.push([label, Math.round((last - ref7.v) * 100) / 100, "w"]);
+    if (base != null) sides.push([label, Math.round((last - base) * 100) / 100, "all"]); });
   const lastPt = pts[pts.length-1], curW = lastPt.pm != null ? lastPt.pm : lastPt.am;
   const sideEl = ([label, t]) => el("p","wchg " + (t < 0 ? "loss" : t > 0 ? "gain" : "even"),
     label + ": " + (t < 0 ? "⬇️ −" : t > 0 ? "⬆️ +" : "") + Math.abs(t).toFixed(2) + " lb");
+  // 7-day loss sits with the 7-day chart, all-time loss with the last chart (Wade, Dec 15).
+  const lossBox = (kind, head) => { const xs = sides.filter(x => x[2] === kind); if (!xs.length) return null;
+    const box = el("div","wstat"); box.append(el("p","wlosshead",head)); xs.forEach(x => box.append(sideEl(x))); return box; };
   const makeStat = () => { const box = el("div","wstat");
     box.append(el("p","wcur","⚖️ Current weight: " + curW.toFixed(1) + " lb"));
-    if (sides.length) { box.append(el("p","wlosshead","Weight loss:")); sides.forEach(x => box.append(sideEl(x))); }
+    const w7 = lossBox("w", "Weight loss, last 7 days:"); if (w7) [...w7.childNodes].forEach(n => box.append(n));
     return box; };
   let first = true;
-  for (const s of shown) {
+  for (const [si, s] of shown.entries()) {
     const sec = el("section","chart"); sec.append(el("h2", null, "📈 " + s.title));
     if (first) { sec.append(makeStat()); first = false; }
+    if (si === shown.length - 1) { const at = lossBox("all", "Weight loss, all time:"); if (at) sec.append(at); }
     sec.append(el("p","meta", shortDay(s.from) + (s.from !== s.to ? " to " + shortDay(s.to) : "") + " · " + s.pts.length + (s.pts.length === 1 ? " day weighed" : " days weighed")));
     if (!s.pts.length) { sec.append(el("p", null, "No weigh-ins in this stretch yet.")); main.append(sec); continue; }
     const svg = weightChart(s.pts, s.from, s.to);
