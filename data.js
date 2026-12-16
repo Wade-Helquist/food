@@ -1993,7 +1993,8 @@ window.FOOD_LOG = [
   "topNote": "Eating light today",
   "source": "Chat",
   "weight": {
-   "morning": 240.6
+   "morning": 240.6,
+   "night": 240.6
   }
  },
  {
