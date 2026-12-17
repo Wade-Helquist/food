@@ -301,7 +301,7 @@ const roundName = r => "Round " + r;
 let allDocs = [], allMeals = [], current = null, curWeek = null, MILESTONES = {};
 // Add button (Wade, Dec 17): posts food (text + photo) or a weigh-in to the Cloudflare Worker in /worker, which commits it to this repo.
 // The GitHub key and the passcode live only in the Worker's secrets. The button shows once ADD_URL is set.
-const ADD_URL = "";
+const ADD_URL = "https://food.wadeut.workers.dev/";
 (function setupAdd() {
   const $ = id => document.getElementById(id), btn = $("addbtn"), dlg = $("adddlg");
   if (!ADD_URL || !btn || !dlg) return;
