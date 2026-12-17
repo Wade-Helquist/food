@@ -2071,8 +2071,25 @@ window.FOOD_LOG = [
  },
  {
   "date": "2026-12-17",
-  "entries": [],
-  "photos": [],
+  "entries": [
+   {
+    "t": "9:45 PM",
+    "items": [
+     "Black coffee, 17 oz (1 tbsp instant coffee)",
+     "Boiled brown eggs, 2"
+    ]
+   }
+  ],
+  "photos": [
+   {
+    "id": "209e80921bc2e39cb51b8eb230db470f",
+    "t": "9:45 PM"
+   },
+   {
+    "id": "667bc643b4920bd426017ef723c623da",
+    "t": "9:45 PM"
+   }
+  ],
   "source": "Chat",
   "weight": {
    "morning": 240.8
