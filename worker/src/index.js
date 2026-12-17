@@ -2,7 +2,7 @@
 // POST JSON {passcode, kind:"food"|"weight", day:"today"|"yesterday",
 // text, photo (base64 JPEG, already shrunk by the page), weight, which:"morning"|"night"}.
 // It commits the change to the repo with one commit; GitHub Pages then rebuilds the site.
-import { parseDataJs, buildDataJs, denverNow, addDays, addFood, addWeight, removeEntry, removeWeight, pickedTime, addFoodRows } from "./log.js";
+import { parseDataJs, buildDataJs, denverNow, addDays, addFood, addWeight, removeEntry, removeWeight, pickedTime, addFoodRows, editEntry } from "./log.js";
 
 const json = (obj, status, headers) => new Response(JSON.stringify(obj), { status, headers: { ...headers, "Content-Type": "application/json" } });
 const hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
@@ -35,7 +35,7 @@ async function handle(req, env0) {
   // Opening the address in a browser shows which settings the saver can see: names and yes/no only, never values.
   if (req.method === "GET") {
     const names = Object.keys(env0 || {}).sort().join(", ") || "none";
-    const body = `Food saver is running (version 2026-12-17d).\nGITHUB_TOKEN: ${env.GITHUB_TOKEN ? "found" : "MISSING"}\nPASSCODE: ${env.PASSCODE ? "found" : "MISSING"}\nSettings it can see: ${names}\nUse the Add button on the site to post.`;
+    const body = `Food saver is running (version 2026-12-17e).\nGITHUB_TOKEN: ${env.GITHUB_TOKEN ? "found" : "MISSING"}\nPASSCODE: ${env.PASSCODE ? "found" : "MISSING"}\nSettings it can see: ${names}\nUse the Add button on the site to post.`;
     return new Response(body, { status: 200, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
   }
   {
@@ -95,6 +95,11 @@ async function handle(req, env0) {
               return { item: name && q > 0 && q < 1000 ? `${name}, ${Math.round(q * 100) / 100}` : name, name, photoId: r && r.pic && r.pic._id || null }; }), !!pt);
           else addFood(parts.log, iso, t, b.text, [...new Set(pics.map(p => p.id).filter(Boolean))], !!pt);
           what = `food at ${t}`; }
+        else if (b.kind === "edit") {
+          if (!okDate) throw new Error("Pick a day.");
+          if (b.target === "weight") { addWeight(parts.log, iso, b.which, b.weight); what = `edit ${b.which} weight ${b.weight}`; }
+          else { const nt = pickedTime(b.time); editEntry(parts.log, iso, Number(b.idx), b.t, b.first, b.items, nt); what = `edit entry at ${nt || b.t}`; }
+        }
         else if (b.kind === "delete") {
           if (!okDate) throw new Error("Pick a day.");
           if (b.target === "weight") { removeWeight(parts.log, iso, b.which); what = `delete ${b.which} weight`; }
@@ -111,7 +116,7 @@ async function handle(req, env0) {
       }
       const t = await gh(`/git/trees`, { method: "POST", body: JSON.stringify({ base_tree: commit.data.tree.sha, tree }) });
       if (!t.ok) return json({ ok: false, error: "GitHub error." }, 502, cors);
-      const c = await gh(`/git/commits`, { method: "POST", body: JSON.stringify({ message: `${b.kind === "delete" ? "Delete" : "Add"} from site: ${iso} ${what}`, tree: t.data.sha, parents: [head], author: { name: "Wade Helquist", email: "57277913+Wade-Helquist@users.noreply.github.com" } }) });
+      const c = await gh(`/git/commits`, { method: "POST", body: JSON.stringify({ message: `${b.kind === "delete" ? "Delete" : b.kind === "edit" ? "Edit" : "Add"} from site: ${iso} ${what}`, tree: t.data.sha, parents: [head], author: { name: "Wade Helquist", email: "57277913+Wade-Helquist@users.noreply.github.com" } }) });
       if (!c.ok) return json({ ok: false, error: "GitHub error." }, 502, cors);
       const up = await gh(`/git/refs/heads/${branch}`, { method: "PATCH", body: JSON.stringify({ sha: c.data.sha, force: false }) });
       // The changed day and the photo ids go back so the page can show the change at once (Wade, Dec 17: "It doesn't update fast").

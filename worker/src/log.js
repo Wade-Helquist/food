@@ -122,3 +122,25 @@ export function addFoodRows(log, iso, time, rows, ordered = false) {
     const p = { id: r.photoId, t: time, i }; if (r.name) p.name = r.name; d.photos.push(p); });
   return d;
 }
+// Change an entry's words and time (Wade, Dec 17: "Include a way to edit text"). Checks it is the same entry the page showed.
+// An emptied line is dropped; a photo that went with a dropped line then goes with the whole meal.
+export function editEntry(log, iso, idx, t, first, items, newTime) {
+  const d = log.find(x => x.date === iso); if (!d) throw new Error("Day not found.");
+  const e = Array.isArray(d.entries) ? d.entries[idx] : null;
+  if (!e || String(e.t) !== String(t) || String((e.items || [])[0]) !== String(first)) throw new Error("That entry changed. Refresh the page and try again.");
+  if (!Array.isArray(items) || items.length !== (e.items || []).length) throw new Error("That entry changed. Refresh the page and try again.");
+  const keep = [], map = {};
+  items.forEach((x, i) => { const s = String(x == null ? "" : x).replace(/\s+/g, " ").trim().slice(0, 300); if (s) { map[i] = keep.length; keep.push(s); } });
+  if (!keep.length) throw new Error("Nothing left. Use Delete to remove it.");
+  const oldT = String(e.t), shared = d.entries.some((x, k) => k !== idx && String(x.t) === oldT);
+  const mine = Array.isArray(d.photos) ? d.photos.filter(p => p && typeof p === "object" && String(p.t) === oldT) : [];
+  mine.forEach(p => { if (Number.isInteger(p.i)) { if (map[p.i] == null) delete p.i; else p.i = map[p.i]; } });
+  e.items = keep;
+  if (newTime && newTime !== oldT) {
+    e.t = newTime; if (!shared) mine.forEach(p => { p.t = newTime; });
+    const m = timeMinutes(newTime); if (m != null) { d.entries.splice(idx, 1);
+      const at = d.entries.findIndex(x => { const v = timeMinutes(x.t); return v != null && v > m; });
+      if (at < 0) d.entries.push(e); else d.entries.splice(at, 0, e); }
+  }
+  return d;
+}

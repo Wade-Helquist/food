@@ -173,7 +173,7 @@ a.meallink:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
   <dialog class="adddlg" id="adddlg" aria-label="Add">
     <form id="addform" method="dialog">
       <h2>➕ Add</h2>
-      <label>What <select id="addkind"><option value="food">🍽️ Food</option><option value="weight">⚖️ Weight</option><option value="delete">🗑️ Delete</option></select></label>
+      <label>What <select id="addkind"><option value="food">🍽️ Food</option><option value="weight">⚖️ Weight</option><option value="edit">✏️ Edit</option><option value="delete">🗑️ Delete</option></select></label>
       <label>Day <select id="addday"></select></label>
       <div id="addfood">
         <div id="additems"></div>
@@ -184,6 +184,12 @@ a.meallink:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
         <div class="sitegrid" id="addsitegrid" hidden></div>
         <input id="addcam" type="file" accept="image/*" capture="environment" hidden>
         <input id="addphoto" type="file" accept="image/*" hidden>
+      </div>
+      <div id="addedit" hidden>
+        <label>Edit <select id="editwhat"></select></label>
+        <div id="edititems"></div>
+        <label id="edittimewrap">🕒 Time <input id="edittime" type="time"></label>
+        <label id="editwwrap" hidden>Weight (lb) <input id="editw" type="number" inputmode="decimal" step="0.1" min="80" max="600"></label>
       </div>
       <div id="adddel" hidden>
         <label>Delete <select id="delwhat"></select></label>
@@ -348,21 +354,31 @@ const ADD_URL = "https://food.wadeut.workers.dev/";
     if (pick && !days.includes(pick)) days.push(pick); days.sort().reverse();
     sel.replaceChildren(...days.map(iso => { const o = el("option", null, dayLabel(iso)); o.value = iso; return o; })); sel.value = pick || todayIso(); };
   // Delete (Wade, Dec 17): pick any entry or weigh-in of the chosen day, listed by time. Asks again before deleting.
-  let delOpts = [];
-  const fillDel = () => { const iso = $("addday").value, d = allDocs.find(x => x.date === iso), out = [];
+  let delOpts = [], editOpts = [];
+  const dayOpts = () => { const iso = $("addday").value, d = allDocs.find(x => x.date === iso), out = [];
     if (d) { const w = d.weight && typeof d.weight === "object" ? d.weight : {};
-      if (num(w.morning) != null) out.push({v: "w:morning", target: "weight", which: "morning", label: "☀️ Morning weight " + num(w.morning).toFixed(1)});
+      if (num(w.morning) != null) out.push({v: "w:morning", target: "weight", which: "morning", lb: num(w.morning), label: "☀️ Morning weight " + num(w.morning).toFixed(1)});
       (Array.isArray(d.entries) ? d.entries : []).forEach((e, i) => { const items = e.items || [];
-        out.push({v: "e:" + i, target: "entry", idx: i, t: e.t, first: items[0], label: "🕒 " + (e.t || "No time") + " · " + String(items[0] || "").slice(0, 50) + (items.length > 1 ? " +" + (items.length - 1) : "")}); });
-      if (num(w.night) != null) out.push({v: "w:night", target: "weight", which: "night", label: "🌙 Night weight " + num(w.night).toFixed(1)}); }
-    delOpts = out;
+        out.push({v: "e:" + i, target: "entry", idx: i, t: e.t, first: items[0], items: items.slice(), label: "🕒 " + (e.t || "No time") + " · " + String(items[0] || "").slice(0, 50) + (items.length > 1 ? " +" + (items.length - 1) : "")}); });
+      if (num(w.night) != null) out.push({v: "w:night", target: "weight", which: "night", lb: num(w.night), label: "🌙 Night weight " + num(w.night).toFixed(1)}); }
+    return out; };
+  const optEls = out => out.length ? out.map(x => { const o = el("option", null, x.label); o.value = x.v; return o; }) : [el("option", null, "Nothing logged that day")];
+  const fillDel = () => { const out = delOpts = dayOpts();
     $("delwhat").replaceChildren(...(out.length ? out.map(x => { const o = el("option", null, x.label); o.value = x.v; return o; }) : [el("option", null, "Nothing logged that day")])); };
-  const show = () => { const k = $("addkind").value; $("addfood").hidden = k !== "food"; $("addweight").hidden = k !== "weight"; $("adddel").hidden = k !== "delete";
-    $("addsave").textContent = k === "delete" ? "🗑️ Delete" : "Save"; if (k === "delete") fillDel(); };
+  // Edit (Wade, Dec 17): change the words of any entry of the day, its time, or a weigh-in. Each line can be changed; an emptied line is dropped.
+  const to24 = t => { const m = /^(\d{1,2}):(\d{2})\s*([AP]M)$/i.exec(String(t || "").trim()); if (!m) return ""; let h = Number(m[1]) % 12; if (m[3].toUpperCase() === "PM") h += 12; return String(h).padStart(2, "0") + ":" + m[2]; };
+  const fillEditOne = () => { const x = editOpts.find(o => o.v === $("editwhat").value), box = $("edititems");
+    $("editwwrap").hidden = !(x && x.target === "weight"); $("edittimewrap").hidden = !(x && x.target === "entry");
+    box.replaceChildren(...(x && x.target === "entry" ? x.items.map((it, i) => { const l = el("label", null, "Line " + (i + 1)); const t = el("textarea","editline"); t.rows = 2; t.value = String(it); l.append(t); return l; }) : []));
+    $("edittime").value = x && x.target === "entry" ? to24(x.t) : ""; $("editw").value = x && x.target === "weight" ? x.lb.toFixed(1) : ""; };
+  const fillEdit = () => { const out = editOpts = dayOpts(); $("editwhat").replaceChildren(...optEls(out)); fillEditOne(); };
+  $("editwhat").onchange = fillEditOne;
+  const show = () => { const k = $("addkind").value; $("addfood").hidden = k !== "food"; $("addweight").hidden = k !== "weight"; $("adddel").hidden = k !== "delete"; $("addedit").hidden = k !== "edit";
+    $("addsave").textContent = k === "delete" ? "🗑️ Delete" : "Save"; if (k === "delete") fillDel(); if (k === "edit") fillEdit(); };
   $("addkind").onchange = show;
   // Water with a food post (Wade, Dec 17): 10, 17, 32, 64 oz or another amount; logged as its own item, "Water, N oz".
   $("addwater").onchange = () => { $("addwaterotherwrap").hidden = $("addwater").value !== "other"; };
-  $("addday").onchange = () => { if ($("addkind").value === "delete") fillDel(); };
+  $("addday").onchange = () => { if ($("addkind").value === "delete") fillDel(); if ($("addkind").value === "edit") fillEdit(); };
   // Food as item rows (Wade, Dec 17): each row has a name, a quantity and its own photo (📷 take, 🖼️ choose or 🗂️ a site photo).
   // ➕ Add item adds rows. A photo is saved with its row's name, and picking that site photo later fills the name back in.
   let rows = [], active = 0;
@@ -444,6 +460,13 @@ const ADD_URL = "https://food.wadeut.workers.dev/";
       if (!x) { msg.textContent = "Nothing to delete."; return; }
       if (!window.confirm("Delete this?\n\n" + dayLabel(body.date) + ": " + x.label)) return;
       body.target = x.target; if (x.target === "weight") body.which = x.which; else { body.idx = x.idx; body.t = x.t; body.first = x.first; } }
+    else if (kind === "edit") { const x = editOpts.find(o => o.v === $("editwhat").value);
+      if (!x) { msg.textContent = "Nothing to edit."; return; }
+      body.target = x.target;
+      if (x.target === "weight") { body.which = x.which; body.weight = $("editw").value; if (!body.weight) { msg.textContent = "Add the weight."; return; } }
+      else { body.idx = x.idx; body.t = x.t; body.first = x.first; body.items = [...document.querySelectorAll("#edititems .editline")].map(t => t.value);
+        if ($("edittime").value && $("edittime").value !== to24(x.t)) body.time = $("edittime").value;
+        if (!body.items.some(v => v.trim())) { msg.textContent = "Nothing left. Use Delete to remove it."; return; } } }
     else if (kind === "food") { if ($("addtime").value) body.time = $("addtime").value;
       const wv = $("addwater").value === "other" ? $("addwaterother").value : $("addwater").value; use = rows.filter(r => r.name.trim() || r.pic);
       if (wv) { const oz = Math.round(Number(wv) * 10) / 10; if (!(oz > 0 && oz <= 200)) { msg.textContent = "Water amount looks wrong."; return; } }
@@ -462,7 +485,8 @@ const ADD_URL = "https://food.wadeut.workers.dev/";
           if (Array.isArray(j.ids)) newPics.forEach((pc, k) => { const id = j.ids[k]; if (pc && pc.file && typeof id === "string" && /^[0-9a-f]{32}$/.test(id)) LOCAL_PICS[id] = pc.url; });
           const docs = allDocs.slice(), at = docs.findIndex(d => d && d.date === body.date); if (at >= 0) docs[at] = j.day; else docs.push(j.day);
           try { render(docs); } catch (e) {} }
-        msg.textContent = kind === "delete" ? "✅ Deleted." : "✅ Saved" + (j.time ? " at " + j.time : "") + ".";
+        msg.textContent = kind === "delete" ? "✅ Deleted." : kind === "edit" ? "✅ Changed." : "✅ Saved" + (j.time ? " at " + j.time : "") + ".";
+        if (kind === "edit") { const keep = $("editwhat").value; fillEdit(); if (editOpts.some(o => o.v === keep)) { $("editwhat").value = keep; fillEditOne(); } }
         if (kind === "delete") { const o = $("delwhat").selectedOptions[0]; if (o) o.remove(); delOpts = delOpts.filter(z => z.v !== (o && o.value)); }
         $("addtime").value = ""; $("addwater").value = ""; $("addwaterother").value = ""; $("addwaterotherwrap").hidden = true; rows = [newRow()]; drawRows(); $("addsitegrid").hidden = true; $("addw").value = ""; }
       else msg.textContent = "⚠️ " + (j.error || ("Not saved: the saver answered " + r.status + " but is not running the food code yet. Check its latest build in Cloudflare."));
@@ -859,10 +883,10 @@ function renderDays(docs) {
     const left = dayPhotos.filter(x => !x.used).map(x => ({src:x.src, cap: dayName + ", photo"}));
     if (left.length) { photoCount += left.length; const ex = el("div","extra"); ex.append(el("h3",null,"📸 More photos from this day"), picRow(left, group)); sec.append(ex); }
     if (d.note && !(w && /^Weight:/i.test(String(d.note)))) sec.append(el("div","daynote", String(d.note)));
-    // Add and Delete for this day, above its comments (Wade, Dec 17).
+    // Add, Edit and Delete for this day, above its comments (Wade, Dec 17).
     if (ADD_URL && ISO.test(d.date || "") && d.date <= todayIso() && window.openAdd) { const row = el("div","dayadd");
-      const a = el("button","abtn","➕ Add"), x = el("button","abtn","🗑️ Delete"); a.type = x.type = "button";
-      a.onclick = () => window.openAdd(d.date, "food"); x.onclick = () => window.openAdd(d.date, "delete"); row.append(a, x); sec.append(row); }
+      const a = el("button","abtn","➕ Add"), ed = el("button","abtn","✏️ Edit"), x = el("button","abtn","🗑️ Delete"); a.type = ed.type = x.type = "button";
+      a.onclick = () => window.openAdd(d.date, "food"); ed.onclick = () => window.openAdd(d.date, "edit"); x.onclick = () => window.openAdd(d.date, "delete"); row.append(a, ed, x); sec.append(row); }
     if (COMMENTS && ISO.test(d.date || "")) sec.append(commentsRow(d.date, dayName));
     main.append(sec);
   }
