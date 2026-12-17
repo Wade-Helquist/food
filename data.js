@@ -2035,7 +2035,7 @@ window.FOOD_LOG = [
     {
       "t": "10:30 PM",
       "items": [
-        "Propel water, 62 oz"
+        "Propel water, 62 oz (finished)"
       ]
     }
   ],
