@@ -2082,6 +2082,12 @@ window.FOOD_LOG = [
      "Black coffee, 17 oz (1 tbsp instant coffee)",
      "Boiled brown eggs, 2"
     ]
+   },
+   {
+    "t": "12:32 PM",
+    "items": [
+     "Propel Water, 32 oz"
+    ]
    }
   ],
   "photos": [
@@ -2092,6 +2098,12 @@ window.FOOD_LOG = [
    {
     "id": "667bc643b4920bd426017ef723c623da",
     "t": "9:45 AM"
+   },
+   {
+    "id": "79cbd26059b9a7283347b32fe1207f44",
+    "t": "12:32 PM",
+    "i": 0,
+    "name": "Propel Water, 32 oz"
    }
   ],
   "source": "Chat",
