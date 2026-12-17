@@ -63,6 +63,7 @@ ol{list-style:none;margin:0;padding:0}
 .pics button{padding:0;border:2px solid var(--line);border-radius:10px;background:var(--chip);cursor:pointer;width:132px;height:132px;overflow:hidden}
 .pics button:focus-visible,.btn:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
 .pics img{width:100%;height:100%;object-fit:cover;display:block}
+.pics button.single{background:light-dark(#f2f2f2,#1c1c1c)}.pics button.single img{width:62%;height:62%;margin:19%;object-fit:contain;border-radius:8px}
 .extra{padding:14px 18px 18px;border-top:2px solid var(--line)}
 .extra h3{font-size:21px;margin:0 0 4px}
 .topnote{margin:10px 0 0;font-weight:700;font-size:24px;line-height:1.3}
@@ -318,6 +319,8 @@ function picRow(items, group) {
   const row = el("div", "pics");
   items.forEach(it => { const i = group.push(it) - 1; const b = el("button"); b.type = "button"; b.setAttribute("aria-label", "Open photo: " + it.cap); b.title = "Click to enlarge";
     const img = el("img"); img.src = it.src; img.alt = it.cap; img.loading = "lazy"; img.decoding = "async"; b.append(img);
+    // A single-item photo cut from a bigger picture is shown a little smaller in its square, so it matches the others (Wade, Dec 17).
+    const idm = /photos\/([0-9a-f]{32})\.jpg$/.exec(it.src || ""); if (idm && Array.isArray(window.PHOTO_LIBRARY) && window.PHOTO_LIBRARY.some(x => x && x.id === idm[1])) b.classList.add("single");
     b.onclick = () => openViewer(group, i, b); row.append(b); });
   return row;
 }
@@ -833,10 +836,13 @@ function renderDays(docs) {
       const its = Array.isArray(e.items) ? e.items : [];
       // A photo with i (item number from 0) sits beside that food; one without i sits beside the whole meal.
       const whole = [], byItem = its.map(() => []);
-      const add = p => { const s = srcOf(p); if (!s) return; const k = p && typeof p === "object" ? Number(p.i) : NaN;
+      const inOrder = [];
+      const add = p => { const s = srcOf(p); if (!s) return; inOrder.push(s); const k = p && typeof p === "object" ? Number(p.i) : NaN;
         (Number.isInteger(k) && k >= 0 && k < its.length ? byItem[k] : whole).push(s); };
       (Array.isArray(e.photos) ? e.photos : []).forEach(add);
       dayPhotos.forEach(x => { if (!x.used && typeof x.p === "object" && x.p.t && String(x.p.t) === String(e.t)) { x.used = true; add(x.p); } });
+      // If some of the meal's photos go with one item and some with the whole meal, keep them all in one column, in order (Wade, Dec 17).
+      if (whole.length && byItem.some(a => a.length)) { whole.splice(0, whole.length, ...inOrder); byItem.forEach(a => a.splice(0)); }
       const cap = dayName + ", " + (e.t || "no time");
       const lines = el("div","lines");
       its.forEach((it,i) => { const p = el("p", null, e.feel ? "💭 " : emo(String(it)));
