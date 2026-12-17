@@ -419,7 +419,7 @@ const ADD_URL = "https://food.wadeut.workers.dev/";
         msg.textContent = kind === "delete" ? "✅ Deleted. The site updates in about a minute." : "✅ Saved" + (j.time ? " at " + j.time : "") + ". It shows here in about a minute.";
         if (kind === "delete") { const o = $("delwhat").selectedOptions[0]; if (o) o.remove(); delOpts = delOpts.filter(z => z.v !== (o && o.value)); }
         $("addtext").value = ""; $("addtime").value = ""; $("addwater").value = ""; $("addwaterother").value = ""; $("addwaterotherwrap").hidden = true; $("addphoto").value = ""; $("addcam").value = ""; picks = []; drawPicks(); $("addsitegrid").hidden = true; $("addw").value = ""; }
-      else msg.textContent = "⚠️ " + (j.error || ("Not saved (saver answered " + r.status + ")."));
+      else msg.textContent = "⚠️ " + (j.error || ("Not saved: the saver answered " + r.status + " but is not running the food code yet. Check its latest build in Cloudflare."));
     } catch (e) {
       // Tell apart "can't reach the saver at all" from "it answers but is not running the food code" (no reply header).
       let reach = false; try { await fetch(ADD_URL, {mode: "no-cors"}); reach = true; } catch (e2) {}

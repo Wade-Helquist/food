@@ -1,0 +1,12 @@
+# Cloudflare Worker "food" (food.wadeut.workers.dev): saves posts from the site's ➕ Add form.
+# Same settings as worker/wrangler.toml, so it builds right whether Cloudflare's root directory is the repo or "worker".
+# Secrets (set in Cloudflare only, never here): GITHUB_TOKEN, PASSCODE.
+name = "food"
+main = "worker/src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[vars]
+ALLOW_ORIGIN = "https://wade-helquist.app,http://wade-helquist.app,https://wade-helquist.github.io"
+REPO = "Wade-Helquist/food"
+BRANCH = "main"
