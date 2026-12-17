@@ -214,8 +214,7 @@ a.meallink:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
   <div class="stage"><img id="vimg" alt=""></div>
 </div>
 
-<script src="data.js"></script>
-<script src="meals.js"></script>
+<script>/* Fresh copy of the log on every visit (GitHub Pages caches files for 10 minutes). */ document.write('<script src="data.js?v=' + Date.now() + '"><\/script><script src="meals.js?v=' + Date.now() + '"><\/script>');</script>
 <script src="comments.js"></script>
 <script>
 {
@@ -409,6 +408,14 @@ const ADD_URL = "https://food.wadeut.workers.dev/";
     const c = document.createElement("canvas"); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k); c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
     const blob = await new Promise(r => c.toBlob(r, "image/jpeg", 0.82)); const buf = new Uint8Array(await blob.arrayBuffer()); let s = "";
     for (let i = 0; i < buf.length; i += 0x8000) s += String.fromCharCode(...buf.subarray(i, i + 0x8000)); return btoa(s); };
+  // After a save, check for the new log every 15 seconds (up to 3 minutes) and redraw the page when it lands (Wade, Dec 17).
+  let watching = null;
+  const watchForUpdate = () => { const before = JSON.stringify(allDocs); let tries = 0; clearInterval(watching);
+    watching = setInterval(() => { if (++tries > 12) { clearInterval(watching); return; }
+      const sc = document.createElement("script"); sc.src = "data.js?v=" + Date.now();
+      sc.onload = () => { sc.remove(); if (Array.isArray(window.FOOD_LOG) && JSON.stringify(window.FOOD_LOG) !== before) { clearInterval(watching); render(window.FOOD_LOG);
+        const m = $("addmsg"); if (m && /^✅/.test(m.textContent)) m.textContent = "✅ Saved, and it's on the site now."; } };
+      sc.onerror = () => sc.remove(); document.head.append(sc); }, 15000); };
   $("addsave").onclick = async () => {
     const msg = $("addmsg"), save = $("addsave"), kind = $("addkind").value, body = {passcode: $("addpass").value, kind, date: $("addday").value};
     if (kind === "delete") { const x = delOpts.find(o => o.v === $("delwhat").value);
@@ -425,7 +432,7 @@ const ADD_URL = "https://food.wadeut.workers.dev/";
     else { body.weight = $("addw").value; body.which = $("addwhich").value; if (!body.weight) { msg.textContent = "Add the weight."; return; } }
     save.disabled = true; msg.textContent = "Saving…";
     try { const r = await fetch(ADD_URL, {method: "POST", headers: {"Content-Type": "text/plain;charset=UTF-8"}, body: JSON.stringify(body)}); const j = await r.json().catch(() => ({}));
-      if (r.ok && j.ok) { try { localStorage.setItem("foodAddPass", body.passcode); } catch (e) {}
+      if (r.ok && j.ok) { try { localStorage.setItem("foodAddPass", body.passcode); } catch (e) {} watchForUpdate();
         msg.textContent = kind === "delete" ? "✅ Deleted. The site updates in about a minute." : "✅ Saved" + (j.time ? " at " + j.time : "") + ". It shows here in about a minute.";
         if (kind === "delete") { const o = $("delwhat").selectedOptions[0]; if (o) o.remove(); delOpts = delOpts.filter(z => z.v !== (o && o.value)); }
         $("addtext").value = ""; $("addtime").value = ""; $("addwater").value = ""; $("addwaterother").value = ""; $("addwaterotherwrap").hidden = true; $("addphoto").value = ""; $("addcam").value = ""; picks = []; drawPicks(); $("addsitegrid").hidden = true; $("addw").value = ""; }

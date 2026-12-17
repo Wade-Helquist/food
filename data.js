@@ -2073,7 +2073,7 @@ window.FOOD_LOG = [
   "date": "2026-12-17",
   "entries": [
    {
-    "t": "9:45 PM",
+    "t": "9:45 AM",
     "items": [
      "Black coffee, 17 oz (1 tbsp instant coffee)",
      "Boiled brown eggs, 2"
@@ -2083,11 +2083,11 @@ window.FOOD_LOG = [
   "photos": [
    {
     "id": "209e80921bc2e39cb51b8eb230db470f",
-    "t": "9:45 PM"
+    "t": "9:45 AM"
    },
    {
     "id": "667bc643b4920bd426017ef723c623da",
-    "t": "9:45 PM"
+    "t": "9:45 AM"
    }
   ],
   "source": "Chat",

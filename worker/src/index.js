@@ -81,6 +81,9 @@ async function handle(req, env0) {
       try {
         if (b.kind === "weight") { addWeight(parts.log, iso, b.which, b.weight); what = `${b.which} weight ${b.weight}`; }
         else if (b.kind === "food") { const pt = pickedTime(b.time), t = pt || now.time;
+          // A picked time later than now on today is a slip (Wade's first post: 9:45 PM picked at noon), so ask again.
+          if (pt && iso === now.date) { const mins = x => { const m = /(\d{1,2}):(\d{2})\s*([AP]M)/.exec(x); return (Number(m[1]) % 12 + (m[3] === "PM" ? 12 : 0)) * 60 + Number(m[2]); };
+            if (mins(pt) > mins(now.time) + 5) throw new Error(`${pt} hasn't happened yet today. Check AM or PM.`); }
           const onSite = new Set(); parts.log.forEach(d => (Array.isArray(d.photos) ? d.photos : []).forEach(p => onSite.add(typeof p === "string" ? p : p && p.id)));
           if (pics.some(p => !p.bytes && !onSite.has(p.id))) throw new Error("That photo is not on the site.");
           addFood(parts.log, iso, t, b.text, [...new Set(pics.map(p => p.id))], !!pt); what = `food at ${t}`; }
