@@ -24,7 +24,20 @@ export default {
       return new Response(JSON.stringify({ ok: false, error: "Saver error: " + String(e && e.message || e).slice(0, 200) }), { status: 500, headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": origin, "Vary": "Origin" } }); }
   }
 };
-async function handle(req, env) {
+// Find a setting by name, ignoring case, spaces and dashes (GITHUB_TOKEN, github-token, Passcode ...).
+function setting(env, name) {
+  const want = name.toLowerCase().replace(/[^a-z0-9]/g, "");
+  for (const k of Object.keys(env || {})) if (k.toLowerCase().replace(/[^a-z0-9]/g, "") === want && typeof env[k] === "string" && env[k].trim()) return env[k].trim();
+  return null;
+}
+async function handle(req, env0) {
+  const env = { ...env0, GITHUB_TOKEN: setting(env0, "GITHUB_TOKEN"), PASSCODE: setting(env0, "PASSCODE") };
+  // Opening the address in a browser shows which settings the saver can see: names and yes/no only, never values.
+  if (req.method === "GET") {
+    const names = Object.keys(env0 || {}).sort().join(", ") || "none";
+    const body = `Food saver is running (version 2026-12-17b).\nGITHUB_TOKEN: ${env.GITHUB_TOKEN ? "found" : "MISSING"}\nPASSCODE: ${env.PASSCODE ? "found" : "MISSING"}\nSettings it can see: ${names}\nUse the Add button on the site to post.`;
+    return new Response(body, { status: 200, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
+  }
   {
     // The site can open as http or https (and on github.io), so answer the one that asked if it is on the list.
     const list = String(env.ALLOW_ORIGIN || "https://wade-helquist.app").split(",").map(x => x.trim()).filter(Boolean);
