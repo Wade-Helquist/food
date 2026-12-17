@@ -157,6 +157,8 @@ a.meallink:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
       <label>Day <select id="addday"></select></label>
       <div id="addfood">
         <label>Food <textarea id="addtext" rows="3"></textarea></label>
+        <label>💧 Water <select id="addwater"><option value="">None</option><option value="10">10 oz</option><option value="17">17 oz</option><option value="32">32 oz</option><option value="64">64 oz</option><option value="other">Other</option></select></label>
+        <label id="addwaterotherwrap" hidden>💧 Water oz <input id="addwaterother" type="number" inputmode="decimal" step="0.5" min="1" max="200"></label>
         <label>🕒 Time <input id="addtime" type="time"></label>
         <label>📷 Photo <input id="addphoto" type="file" accept="image/*"></label>
         <img id="addprev" alt="" hidden>
@@ -329,6 +331,8 @@ const ADD_URL = "https://food.wadeut.workers.dev/";
   const show = () => { const k = $("addkind").value; $("addfood").hidden = k !== "food"; $("addweight").hidden = k !== "weight"; $("adddel").hidden = k !== "delete";
     $("addsave").textContent = k === "delete" ? "🗑️ Delete" : "Save"; if (k === "delete") fillDel(); };
   $("addkind").onchange = show;
+  // Water with a food post (Wade, Dec 17): 10, 17, 32, 64 oz or another amount; logged as its own item, "Water, N oz".
+  $("addwater").onchange = () => { $("addwaterotherwrap").hidden = $("addwater").value !== "other"; };
   $("addday").onchange = () => { if ($("addkind").value === "delete") fillDel(); };
   $("addphoto").onchange = () => { const f = $("addphoto").files[0], im = $("addprev"); if (f) { im.src = URL.createObjectURL(f); im.hidden = false; } else im.hidden = true; };
   const open = (iso, kind) => { $("addmsg").textContent = ""; try { $("addpass").value = localStorage.getItem("foodAddPass") || ""; } catch (e) {}
@@ -349,7 +353,10 @@ const ADD_URL = "https://food.wadeut.workers.dev/";
       if (!window.confirm("Delete this?\n\n" + dayLabel(body.date) + ": " + x.label)) return;
       body.target = x.target; if (x.target === "weight") body.which = x.which; else { body.idx = x.idx; body.t = x.t; body.first = x.first; } }
     else if (kind === "food") { body.text = $("addtext").value; if ($("addtime").value) body.time = $("addtime").value; const f = $("addphoto").files[0];
-      if (!body.text.trim() && !f) { msg.textContent = "Add food or a photo."; return; }
+      const wv = $("addwater").value === "other" ? $("addwaterother").value : $("addwater").value;
+      if (wv) { const oz = Math.round(Number(wv) * 10) / 10; if (!(oz > 0 && oz <= 200)) { msg.textContent = "Water amount looks wrong."; return; }
+        body.text = (body.text.trim() ? body.text.trim() + "\n" : "") + "Water, " + oz + " oz"; }
+      if (!body.text.trim() && !f) { msg.textContent = "Add food, water or a photo."; return; }
       if (f) { msg.textContent = "📷 Getting the photo ready…"; try { body.photo = await shrink(f); } catch (e) { msg.textContent = "Could not read that photo."; return; } } }
     else { body.weight = $("addw").value; body.which = $("addwhich").value; if (!body.weight) { msg.textContent = "Add the weight."; return; } }
     save.disabled = true; msg.textContent = "Saving…";
@@ -357,7 +364,7 @@ const ADD_URL = "https://food.wadeut.workers.dev/";
       if (r.ok && j.ok) { try { localStorage.setItem("foodAddPass", body.passcode); } catch (e) {}
         msg.textContent = kind === "delete" ? "✅ Deleted. The site updates in about a minute." : "✅ Saved" + (j.time ? " at " + j.time : "") + ". It shows here in about a minute.";
         if (kind === "delete") { const o = $("delwhat").selectedOptions[0]; if (o) o.remove(); delOpts = delOpts.filter(z => z.v !== (o && o.value)); }
-        $("addtext").value = ""; $("addtime").value = ""; $("addphoto").value = ""; $("addprev").hidden = true; $("addw").value = ""; }
+        $("addtext").value = ""; $("addtime").value = ""; $("addwater").value = ""; $("addwaterother").value = ""; $("addwaterotherwrap").hidden = true; $("addphoto").value = ""; $("addprev").hidden = true; $("addw").value = ""; }
       else msg.textContent = "⚠️ " + (j.error || "Not saved.");
     } catch (e) { msg.textContent = "⚠️ Not saved. Check your connection."; }
     save.disabled = false; };
