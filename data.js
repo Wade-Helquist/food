@@ -29,7 +29,7 @@ window.FOOD_LOG = [
    },
    {
     "items": [
-     "2 ramen"
+     "Ramen, 2"
     ],
     "t": "6:30 PM"
    },
@@ -41,7 +41,7 @@ window.FOOD_LOG = [
    },
    {
     "items": [
-     "1 tostada shell (snacking)"
+     "Tostada shell (snacking), 1"
     ],
     "t": "7:00 PM"
    },
@@ -66,7 +66,7 @@ window.FOOD_LOG = [
    },
    {
     "items": [
-     "5 small gummy candies"
+     "Small gummy candies, 5"
     ],
     "t": "9:45 AM"
    },
@@ -78,13 +78,13 @@ window.FOOD_LOG = [
    },
    {
     "items": [
-     "2 chicken tamales"
+     "Chicken tamales, 2"
     ],
     "t": "11:30 AM"
    },
    {
     "items": [
-     "1 small torta"
+     "Small torta, 1"
     ],
     "t": "6:00 PM"
    },
@@ -114,7 +114,7 @@ window.FOOD_LOG = [
    },
    {
     "items": [
-     "4 soft-boiled eggs"
+     "Soft-boiled eggs, 4"
     ],
     "t": "8:30 AM"
    },
@@ -151,13 +151,13 @@ window.FOOD_LOG = [
   "entries": [
    {
     "items": [
-     "2 soft-boiled eggs"
+     "Soft-boiled eggs, 2"
     ],
     "t": "8:00 AM"
    },
    {
     "items": [
-     "2 soft-boiled eggs"
+     "Soft-boiled eggs, 2"
     ],
     "t": "9:45 AM"
    },
@@ -182,7 +182,7 @@ window.FOOD_LOG = [
    {
     "items": [
      "2 slices wheat bread, 1 oz mozzarella, 2 tomato slices",
-     "5 baby carrots"
+     "Baby carrots, 5"
     ],
     "t": "6:30 PM"
    },
@@ -350,13 +350,13 @@ window.FOOD_LOG = [
   "entries": [
    {
     "items": [
-     "5 ice cream bites"
+     "Ice cream bites, 5"
     ],
     "t": "7:37 AM"
    },
    {
     "items": [
-     "6 ice cream bites"
+     "Ice cream bites, 6"
     ],
     "t": "9:26 AM"
    },
@@ -368,7 +368,7 @@ window.FOOD_LOG = [
    },
    {
     "items": [
-     "6 ice cream bites"
+     "Ice cream bites, 6"
     ],
     "t": "1:45 PM"
    },
@@ -404,7 +404,7 @@ window.FOOD_LOG = [
    },
    {
     "items": [
-     "5 dates"
+     "Dates, 5"
     ],
     "t": "~7:00 AM"
    },
@@ -430,7 +430,7 @@ window.FOOD_LOG = [
    },
    {
     "items": [
-     "3 dates"
+     "Dates, 3"
     ],
     "t": "10:00 PM"
    }
@@ -461,8 +461,8 @@ window.FOOD_LOG = [
    {
     "items": [
      "Chicken soup: 1/2 chayote, 1/4 potato, 2 chicken drumsticks, a carrot piece",
-     "2 tostada shells",
-     "1 small cookie",
+     "Tostada shells, 2",
+     "Small cookie, 1",
      "Coca-Cola, 10 oz"
     ],
     "t": "8:37 PM"
@@ -475,13 +475,13 @@ window.FOOD_LOG = [
   "entries": [
    {
     "items": [
-     "4 boiled eggs"
+     "Boiled eggs, 4"
     ],
     "t": "~7:00 AM"
    },
    {
     "items": [
-     "3 ice cream bites"
+     "Ice cream bites, 3"
     ],
     "t": "~8:30 AM"
    },
@@ -501,7 +501,7 @@ window.FOOD_LOG = [
    },
    {
     "items": [
-     "2 hard-boiled eggs"
+     "Hard-boiled eggs, 2"
     ],
     "t": "5:45 PM"
    },
@@ -533,7 +533,7 @@ window.FOOD_LOG = [
   "entries": [
    {
     "items": [
-     "3 boiled eggs"
+     "Boiled eggs, 3"
     ],
     "t": "8:57 AM"
    },
@@ -570,7 +570,7 @@ window.FOOD_LOG = [
    {
     "items": [
      "Milk, 24 oz",
-     "4 dates"
+     "Dates, 4"
     ],
     "t": "10:30 PM"
    }
@@ -582,7 +582,7 @@ window.FOOD_LOG = [
   "entries": [
    {
     "items": [
-     "5 boiled eggs",
+     "Boiled eggs, 5",
      "Coffee with honey",
      "Milk, 20 oz"
     ],
@@ -705,14 +705,14 @@ window.FOOD_LOG = [
   "entries": [
    {
     "items": [
-     "4 eggs",
+     "Eggs, 4",
      "Coffee with stevia and creamer"
     ],
     "t": "Morning"
    },
    {
     "items": [
-     "4 eggs",
+     "Eggs, 4",
      "Monster"
     ],
     "t": "Afternoon"
@@ -720,7 +720,7 @@ window.FOOD_LOG = [
    {
     "items": [
      "2 fresh pork chops (read from handwriting)",
-     "2 small potatoes",
+     "Small potatoes, 2",
      "Coffee"
     ],
     "t": "Dinner"
@@ -765,13 +765,13 @@ window.FOOD_LOG = [
    },
    {
     "items": [
-     "1 medium potato"
+     "Medium potato, 1"
     ],
     "t": "2:17 PM"
    },
    {
     "items": [
-     "3 boiled eggs"
+     "Boiled eggs, 3"
     ],
     "t": "~3:00 PM"
    },
@@ -804,8 +804,8 @@ window.FOOD_LOG = [
   "entries": [
    {
     "items": [
-     "3 tandoori chicken legs",
-     "2 onion pakoras",
+     "Tandoori chicken legs, 3",
+     "Onion pakoras, 2",
      "White basmati rice",
      "Cooked onions in curry sauce with a dried red chili"
     ],
@@ -821,7 +821,7 @@ window.FOOD_LOG = [
    },
    {
     "items": [
-     "1 onion pakora"
+     "Onion pakora, 1"
     ],
     "meal": "Breakfast and late lunch",
     "t": "1:38 PM"
@@ -842,7 +842,7 @@ window.FOOD_LOG = [
    {
     "items": [
      "Albóndigas soup: 3 meatballs, potato, 1 carrot piece, broth",
-     "2 corn tortillas"
+     "Corn tortillas, 2"
     ],
     "meal": "Early dinner at mother-in-law's",
     "t": "4:46 PM"
@@ -1009,7 +1009,7 @@ window.FOOD_LOG = [
   "entries": [
    {
     "items": [
-     "1 oatmeal raisin cookie"
+     "Oatmeal raisin cookie, 1"
     ],
     "t": "10:38 AM"
    }
@@ -1076,13 +1076,13 @@ window.FOOD_LOG = [
    },
    {
     "items": [
-     "1 cupcake"
+     "Cupcake, 1"
     ],
     "t": "No time"
    },
    {
     "items": [
-     "3 chicken drumsticks"
+     "Chicken drumsticks, 3"
     ],
     "t": "No time"
    },
@@ -1114,7 +1114,7 @@ window.FOOD_LOG = [
   "entries": [
    {
     "items": [
-     "2 mandarin oranges (clementines)"
+     "Mandarin oranges (clementines), 2"
     ],
     "t": "10:16 AM"
    },
@@ -1138,13 +1138,13 @@ window.FOOD_LOG = [
    },
    {
     "items": [
-     "4 eggs"
+     "Eggs, 4"
     ],
     "t": "Evening"
    },
    {
     "items": [
-     "1 banana"
+     "Banana, 1"
     ],
     "t": "Evening"
    },
@@ -1210,7 +1210,7 @@ window.FOOD_LOG = [
   "entries": [
    {
     "items": [
-     "1 pumpkin chocolate chip cookie"
+     "Pumpkin chocolate chip cookie, 1"
     ],
     "t": "7:52 AM"
    },
@@ -1238,7 +1238,7 @@ window.FOOD_LOG = [
    },
    {
     "items": [
-     "1 pumpkin chocolate chip cookie",
+     "Pumpkin chocolate chip cookie, 1",
      "1 small glass of milk"
     ],
     "t": "9:30 PM"
@@ -1283,7 +1283,7 @@ window.FOOD_LOG = [
    },
    {
     "items": [
-     "Boiled eggs, 2 large"
+     "Boiled white eggs, 2 large"
     ],
     "t": "12:47 PM"
    },
@@ -1354,7 +1354,7 @@ window.FOOD_LOG = [
   "entries": [
    {
     "items": [
-     "Boiled eggs, 3 large"
+     "Boiled white eggs, 3 large"
     ],
     "t": "11:44 AM"
    },
@@ -2117,7 +2117,7 @@ window.FOOD_LOG = [
    {
     "items": [
      "2 oz cheese",
-     "2 soft-boiled eggs"
+     "Soft-boiled eggs, 2"
     ],
     "t": "11:15"
    }
