@@ -3,6 +3,8 @@
 name = "food-add"
 main = "src/index.js"
 compatibility_date = "2026-12-01"
+# Turn on the free food-add.<account>.workers.dev address.
+workers_dev = true
 
 [vars]
 ALLOW_ORIGIN = "https://wade-helquist.app"
