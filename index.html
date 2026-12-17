@@ -103,6 +103,11 @@ ol{list-style:none;margin:0;padding:0}
 .adddlg select,.adddlg textarea,.adddlg input{display:block;width:100%;box-sizing:border-box;font:inherit;font-size:22px;margin-top:4px;padding:8px 10px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
 .adddlg img{display:block;max-width:100%;max-height:260px;margin:8px 0;border-radius:10px}
 .addmsg{font-weight:700;min-height:1.4em}
+.picks{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.pickone{position:relative;width:96px;height:96px}
+.pickone img{width:100%;height:100%;object-fit:cover;border-radius:8px;display:block}
+.pickx{position:absolute;top:-8px;right:-8px;width:36px;height:36px;border-radius:50%;border:2px solid var(--bg);background:var(--red);color:#fff;font-size:18px;font-weight:700;cursor:pointer;line-height:1}
+.sitepic.on img{outline:4px solid var(--accent);outline-offset:-4px}
 .sitegrid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;max-height:50vh;overflow-y:auto;margin:6px 0 10px}
 .sitepic{padding:0;border:0;background:none;cursor:pointer;aspect-ratio:1/1}
 .sitepic img{width:100%;height:100%;object-fit:cover;display:block;border-radius:4px}
@@ -166,9 +171,9 @@ a.meallink:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
         <label>🕒 Time <input id="addtime" type="time"></label>
         <div class="addpics"><button class="abtn" id="addcambtn" type="button">📷 Take photo</button><button class="abtn" id="addgalbtn" type="button">🖼️ Choose photo</button><button class="abtn" id="addsitebtn" type="button">🗂️ Site photos</button></div>
         <div class="sitegrid" id="addsitegrid" hidden></div>
+        <div class="picks" id="addpicks" hidden></div>
         <input id="addcam" type="file" accept="image/*" capture="environment" hidden>
-        <input id="addphoto" type="file" accept="image/*" hidden>
-        <img id="addprev" alt="" hidden>
+        <input id="addphoto" type="file" accept="image/*" multiple hidden>
       </div>
       <div id="adddel" hidden>
         <label>Delete <select id="delwhat"></select></label>
@@ -341,19 +346,33 @@ const ADD_URL = "https://food.wadeut.workers.dev/";
   // Water with a food post (Wade, Dec 17): 10, 17, 32, 64 oz or another amount; logged as its own item, "Water, N oz".
   $("addwater").onchange = () => { $("addwaterotherwrap").hidden = $("addwater").value !== "other"; };
   $("addday").onchange = () => { if ($("addkind").value === "delete") fillDel(); };
-  // Photo (Wade, Dec 17): take one with the camera or choose one from the phone; the last one picked is used.
-  let pickedFile = null, reuseId = null;
-  const onPick = inp => () => { const f = inp.files[0], im = $("addprev"); if (f) { pickedFile = f; reuseId = null; $("addsitegrid").hidden = true; im.src = URL.createObjectURL(f); im.hidden = false; } };
-  // Site photos (Wade, Dec 17): every photo already on the site, newest first, as a grid of squares; tap one to use it again.
+  // Photos (Wade, Dec 17): take, choose (several at once) or reuse site photos; every pick adds to the set, ✕ removes one.
+  // A site photo also adds the text of the entry it was used with before, one line each (he can edit it).
+  let picks = [];
+  const drawPicks = () => { const box = $("addpicks"); box.replaceChildren(...picks.map((p, i) => { const w = el("div","pickone"), im = el("img"); im.src = p.url; im.alt = "";
+      const x = el("button","pickx","✕"); x.type = "button"; x.setAttribute("aria-label","Remove photo"); x.onclick = () => { picks.splice(i, 1); drawPicks(); markGrid(); }; w.append(im, x); return w; }));
+    box.hidden = !picks.length; };
+  const markGrid = () => $("addsitegrid").querySelectorAll(".sitepic").forEach(b => b.classList.toggle("on", picks.some(p => p.site === b.dataset.id)));
+  const onPick = inp => () => { [...inp.files].forEach(f => picks.push({file: f, url: URL.createObjectURL(f)})); inp.value = ""; drawPicks(); };
+  $("addcam").onchange = onPick($("addcam")); $("addphoto").onchange = onPick($("addphoto"));
+  $("addcambtn").onclick = () => $("addcam").click(); $("addgalbtn").onclick = () => $("addphoto").click();
+  const usedWith = id => { for (const d of allDocs.filter(x => ISO.test(x.date || "")).sort((a,b) => b.date.localeCompare(a.date))) {
+      const p = (Array.isArray(d.photos) ? d.photos : []).find(q => (typeof q === "string" ? q : q && q.id) === id); if (!p || typeof p !== "object") continue;
+      const e = (Array.isArray(d.entries) ? d.entries : []).find(x => String(x.t) === String(p.t)); if (!e) continue;
+      const its = Array.isArray(e.items) ? e.items : []; return Number.isInteger(p.i) && its[p.i] != null ? [its[p.i]] : its; } return []; };
   $("addsitebtn").onclick = () => { const g = $("addsitegrid");
     if (!g.hidden) { g.hidden = true; return; }
     const seen = new Set(), ids = [];
     allDocs.filter(d => ISO.test(d.date || "")).sort((a,b) => b.date.localeCompare(a.date)).forEach(d =>
       (Array.isArray(d.photos) ? d.photos : []).slice().reverse().forEach(p => { const id = typeof p === "string" ? p : p && p.id;
         if (typeof id === "string" && /^[0-9a-f]{32}$/.test(id) && !seen.has(id)) { seen.add(id); ids.push(id); } }));
-    g.replaceChildren(...ids.map(id => { const b = el("button","sitepic"); b.type = "button"; const im = el("img"); im.src = "photos/" + id + ".jpg"; im.alt = ""; im.loading = "lazy"; b.append(im);
-      b.onclick = () => { reuseId = id; pickedFile = null; $("addphoto").value = ""; $("addcam").value = ""; const pv = $("addprev"); pv.src = im.src; pv.hidden = false; g.hidden = true; }; return b; }));
-    g.hidden = false; };
+    g.replaceChildren(...ids.map(id => { const b = el("button","sitepic"); b.type = "button"; b.dataset.id = id; const im = el("img"); im.src = "photos/" + id + ".jpg"; im.alt = ""; im.loading = "lazy"; b.append(im);
+      b.onclick = () => { const at = picks.findIndex(p => p.site === id);
+        if (at >= 0) picks.splice(at, 1);
+        else { picks.push({site: id, url: im.src}); const ta = $("addtext"), have = ta.value.split(/\n/).map(x => x.trim());
+          const add = usedWith(id).filter(t => t && !have.includes(String(t).trim())); if (add.length) ta.value = (ta.value.trim() ? ta.value.trim() + "\n" : "") + add.join("\n"); }
+        drawPicks(); markGrid(); }; return b; }));
+    markGrid(); g.hidden = false; };
   $("addcam").onchange = onPick($("addcam")); $("addphoto").onchange = onPick($("addphoto"));
   $("addcambtn").onclick = () => $("addcam").click(); $("addgalbtn").onclick = () => $("addphoto").click();
   const open = (iso, kind) => { $("addmsg").textContent = ""; try { $("addpass").value = localStorage.getItem("foodAddPass") || ""; } catch (e) {}
@@ -373,19 +392,20 @@ const ADD_URL = "https://food.wadeut.workers.dev/";
       if (!x) { msg.textContent = "Nothing to delete."; return; }
       if (!window.confirm("Delete this?\n\n" + dayLabel(body.date) + ": " + x.label)) return;
       body.target = x.target; if (x.target === "weight") body.which = x.which; else { body.idx = x.idx; body.t = x.t; body.first = x.first; } }
-    else if (kind === "food") { body.text = $("addtext").value; if ($("addtime").value) body.time = $("addtime").value; const f = pickedFile; if (!f && reuseId) body.reusePhoto = reuseId;
+    else if (kind === "food") { body.text = $("addtext").value; if ($("addtime").value) body.time = $("addtime").value;
       const wv = $("addwater").value === "other" ? $("addwaterother").value : $("addwater").value;
       if (wv) { const oz = Math.round(Number(wv) * 10) / 10; if (!(oz > 0 && oz <= 200)) { msg.textContent = "Water amount looks wrong."; return; }
         body.text = (body.text.trim() ? body.text.trim() + "\n" : "") + "Water, " + oz + " oz"; }
-      if (!body.text.trim() && !f && !reuseId) { msg.textContent = "Add food, water or a photo."; return; }
-      if (f) { msg.textContent = "📷 Getting the photo ready…"; try { body.photo = await shrink(f); } catch (e) { msg.textContent = "Could not read that photo."; return; } } }
+      if (!body.text.trim() && !picks.length) { msg.textContent = "Add food, water or a photo."; return; }
+      if (picks.length) { msg.textContent = "📷 Getting the photos ready…"; body.pics = [];
+        try { for (const p of picks) body.pics.push(p.site ? {site: p.site} : {new: await shrink(p.file)}); } catch (e) { msg.textContent = "Could not read a photo."; return; } } }
     else { body.weight = $("addw").value; body.which = $("addwhich").value; if (!body.weight) { msg.textContent = "Add the weight."; return; } }
     save.disabled = true; msg.textContent = "Saving…";
     try { const r = await fetch(ADD_URL, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)}); const j = await r.json().catch(() => ({}));
       if (r.ok && j.ok) { try { localStorage.setItem("foodAddPass", body.passcode); } catch (e) {}
         msg.textContent = kind === "delete" ? "✅ Deleted. The site updates in about a minute." : "✅ Saved" + (j.time ? " at " + j.time : "") + ". It shows here in about a minute.";
         if (kind === "delete") { const o = $("delwhat").selectedOptions[0]; if (o) o.remove(); delOpts = delOpts.filter(z => z.v !== (o && o.value)); }
-        $("addtext").value = ""; $("addtime").value = ""; $("addwater").value = ""; $("addwaterother").value = ""; $("addwaterotherwrap").hidden = true; $("addphoto").value = ""; $("addcam").value = ""; pickedFile = null; reuseId = null; $("addsitegrid").hidden = true; $("addprev").hidden = true; $("addw").value = ""; }
+        $("addtext").value = ""; $("addtime").value = ""; $("addwater").value = ""; $("addwaterother").value = ""; $("addwaterotherwrap").hidden = true; $("addphoto").value = ""; $("addcam").value = ""; picks = []; drawPicks(); $("addsitegrid").hidden = true; $("addw").value = ""; }
       else msg.textContent = "⚠️ " + (j.error || "Not saved.");
     } catch (e) { msg.textContent = "⚠️ Not saved. Check your connection."; }
     save.disabled = false; };

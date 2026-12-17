@@ -41,15 +41,17 @@ async function handle(req, env) {
     // Day: a date from the form (today or earlier, from Oct 2026), else today / yesterday.
     const now = denverNow(), okDate = typeof b.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(b.date) && b.date <= now.date && b.date >= "2026-10-01";
     const iso = okDate ? b.date : b.day === "yesterday" ? addDays(now.date, -1) : now.date;
-    let photoBytes = null, photoId = null;
-    if (b.kind === "food" && typeof b.photo === "string" && b.photo) {
-      photoBytes = b64ToBytes(b.photo);
-      if (photoBytes.length > 4_000_000) return json({ ok: false, error: "Photo is too big." }, 413, cors);
-      if (!(photoBytes[0] === 0xff && photoBytes[1] === 0xd8)) return json({ ok: false, error: "Photo must be a JPEG." }, 400, cors);
-      photoId = hex(await crypto.subtle.digest("SHA-256", photoBytes)).slice(0, 32);
+    // Photos, in the order he picked them (Wade, Dec 17: more than one): {new: base64 JPEG} uploads, {site: id} reuses a photo already in the log.
+    const picsIn = b.kind !== "food" ? [] : Array.isArray(b.pics) ? b.pics : [b.photo ? { new: b.photo } : null, b.reusePhoto ? { site: b.reusePhoto } : null].filter(Boolean);
+    if (picsIn.length > 8) return json({ ok: false, error: "Up to 8 photos." }, 400, cors);
+    const pics = [];
+    for (const p of picsIn) {
+      if (p && typeof p.new === "string" && p.new) { const bytes = b64ToBytes(p.new);
+        if (bytes.length > 4_000_000) return json({ ok: false, error: "Photo is too big." }, 413, cors);
+        if (!(bytes[0] === 0xff && bytes[1] === 0xd8)) return json({ ok: false, error: "Photo must be a JPEG." }, 400, cors);
+        pics.push({ id: hex(await crypto.subtle.digest("SHA-256", bytes)).slice(0, 32), bytes }); }
+      else if (p && typeof p.site === "string" && /^[0-9a-f]{32}$/.test(p.site)) pics.push({ id: p.site, bytes: null });
     }
-    // A photo already on the site, used again: no upload, it must already be in the log.
-    const reuse = b.kind === "food" && !photoBytes && typeof b.reusePhoto === "string" && /^[0-9a-f]{32}$/.test(b.reusePhoto) ? b.reusePhoto : null;
     const repo = env.REPO || "Wade-Helquist/food", branch = env.BRANCH || "main";
     const gh = async (path, init = {}) => {
       const r = await fetch(`https://api.github.com/repos/${repo}${path}`, { ...init, headers: { "Authorization": `Bearer ${env.GITHUB_TOKEN}`, "Accept": "application/vnd.github+json", "User-Agent": "food-add-worker", "X-GitHub-Api-Version": "2022-11-28", ...(init.body ? { "Content-Type": "application/json" } : {}) } });
@@ -66,8 +68,9 @@ async function handle(req, env) {
       try {
         if (b.kind === "weight") { addWeight(parts.log, iso, b.which, b.weight); what = `${b.which} weight ${b.weight}`; }
         else if (b.kind === "food") { const pt = pickedTime(b.time), t = pt || now.time;
-          if (reuse && !parts.log.some(d => Array.isArray(d.photos) && d.photos.some(p => (typeof p === "string" ? p : p && p.id) === reuse))) throw new Error("That photo is not on the site.");
-          addFood(parts.log, iso, t, b.text, photoId || reuse, !!pt); what = `food at ${t}`; }
+          const onSite = new Set(); parts.log.forEach(d => (Array.isArray(d.photos) ? d.photos : []).forEach(p => onSite.add(typeof p === "string" ? p : p && p.id)));
+          if (pics.some(p => !p.bytes && !onSite.has(p.id))) throw new Error("That photo is not on the site.");
+          addFood(parts.log, iso, t, b.text, [...new Set(pics.map(p => p.id))], !!pt); what = `food at ${t}`; }
         else if (b.kind === "delete") {
           if (!okDate) throw new Error("Pick a day.");
           if (b.target === "weight") { removeWeight(parts.log, iso, b.which); what = `delete ${b.which} weight`; }
@@ -76,11 +79,11 @@ async function handle(req, env) {
         else return json({ ok: false, error: "Pick Food or Weight." }, 400, cors);
       } catch (e) { return json({ ok: false, error: e.message }, 400, cors); }
       const tree = [{ path: "data.js", mode: "100644", type: "blob", content: buildDataJs(parts) }];
-      if (photoBytes) {
-        let s = ""; for (let i = 0; i < photoBytes.length; i += 0x8000) s += String.fromCharCode(...photoBytes.subarray(i, i + 0x8000));
+      for (const p of pics) { if (!p.bytes || tree.some(x => x.path === `photos/${p.id}.jpg`)) continue;
+        let s = ""; for (let i = 0; i < p.bytes.length; i += 0x8000) s += String.fromCharCode(...p.bytes.subarray(i, i + 0x8000));
         const blob = await gh(`/git/blobs`, { method: "POST", body: JSON.stringify({ content: btoa(s), encoding: "base64" }) });
         if (!blob.ok) return json({ ok: false, error: "Could not save the photo." }, 502, cors);
-        tree.push({ path: `photos/${photoId}.jpg`, mode: "100644", type: "blob", sha: blob.data.sha });
+        tree.push({ path: `photos/${p.id}.jpg`, mode: "100644", type: "blob", sha: blob.data.sha });
       }
       const t = await gh(`/git/trees`, { method: "POST", body: JSON.stringify({ base_tree: commit.data.tree.sha, tree }) });
       if (!t.ok) return json({ ok: false, error: "GitHub error." }, 502, cors);

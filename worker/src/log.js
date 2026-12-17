@@ -49,16 +49,17 @@ export function timeMinutes(t) {
 }
 // Food: each line of what he typed is one item; the photo (if any) sits beside the whole entry.
 // A picked time puts the entry in time order; "now" adds it at the end.
-export function addFood(log, iso, time, text, photoId, ordered = false) {
+export function addFood(log, iso, time, text, photoIds, ordered = false) {
+  const ids = (Array.isArray(photoIds) ? photoIds : photoIds ? [photoIds] : []).filter(Boolean);
   const items = String(text || "").split(/\r?\n/).map(s => s.trim()).filter(Boolean).slice(0, 20).map(s => s.slice(0, 300));
-  if (!items.length && !photoId) throw new Error("Nothing to add");
+  if (!items.length && !ids.length) throw new Error("Nothing to add");
   if (!items.length) items.push("Photo");
   const d = dayDoc(log, iso);
   if (!Array.isArray(d.entries)) d.entries = [];
   const entry = { t: time, items }, mine = timeMinutes(time);
   const at = ordered && mine != null ? d.entries.findIndex(e => { const v = timeMinutes(e.t); return v != null && v > mine; }) : -1;
   if (at < 0) d.entries.push(entry); else d.entries.splice(at, 0, entry);
-  if (photoId) { if (!Array.isArray(d.photos)) d.photos = []; d.photos.push({ id: photoId, t: time }); }
+  if (ids.length) { if (!Array.isArray(d.photos)) d.photos = []; ids.forEach(id => d.photos.push({ id, t: time })); }
   return d;
 }
 
