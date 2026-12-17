@@ -976,7 +976,8 @@ window.FOOD_LOG = [
    {
     "i": 0,
     "id": "4de0094a020dec5b60a8d6f2fc85db58",
-    "t": "7:23 PM"
+    "t": "7:23 PM",
+    "name": "Wrap on a flour tortilla"
    },
    {
     "i": 1,
@@ -986,12 +987,14 @@ window.FOOD_LOG = [
    {
     "i": 2,
     "id": "d73ddfdee0a0f88cb1e1b791eeec5ec7",
-    "t": "7:23 PM"
+    "t": "7:23 PM",
+    "name": "Member's Mark chicken salad"
    },
    {
     "i": 2,
     "id": "fa6c476a03483b61f59a2bf4305dfb11",
-    "t": "7:23 PM"
+    "t": "7:23 PM",
+    "name": "Tortilla chips"
    },
    {
     "i": 2,
@@ -1766,7 +1769,8 @@ window.FOOD_LOG = [
    },
    {
     "id": "a952238ffa03be591d84f26a88eb6106",
-    "t": "6:42 PM"
+    "t": "6:42 PM",
+    "name": "Mexican rice"
    },
    {
     "id": "29641be8cfd6a8d836973b9eeef51cd9",
@@ -2124,3 +2128,97 @@ window.FOOD_LOG = [
 ];
 // Last weigh-in before Round 1, the start for total weight change on the Weight tab: Dec 6 night, 244.4 lb (his night weight). No morning weight before Dec 7 was logged.
 window.FOOD_BASELINE = {"night": 244.4, "date": "2026-12-06"};
+
+// Single-item photos cropped from older pictures that showed several items. Old entries keep their old pictures.
+window.PHOTO_LIBRARY = [
+ {
+  "id": "498449ac9d01051b820bcaab9f38309d",
+  "name": "Coffee",
+  "from": "c5ca4d3d70aa772afbc00efacc71a5a2"
+ },
+ {
+  "id": "acbb40426b850586f6f0f3ca17fa8864",
+  "name": "Propel",
+  "from": "842f5c4b1cdb414a512adafd2f7e3c47"
+ },
+ {
+  "id": "26efd2603021d1f8aa351482e1015114",
+  "name": "Vegetable stew with steak",
+  "from": "842f5c4b1cdb414a512adafd2f7e3c47"
+ },
+ {
+  "id": "91d92743bc7765b3d8984d7e693f5e00",
+  "name": "Ham sandwich",
+  "from": "2377c36fabde8c872d1e92cecf9886c6"
+ },
+ {
+  "id": "54d9108738a9cb7a2531dd6cd253eab5",
+  "name": "Black coffee",
+  "from": "2377c36fabde8c872d1e92cecf9886c6"
+ },
+ {
+  "id": "8e1b70569fb245aa21c0d40051b6240c",
+  "name": "Water",
+  "from": "f15523f7139c4d17c1daf4c53496cdd4"
+ },
+ {
+  "id": "56862d9de2eb3d223b0a8b92fdeba8aa",
+  "name": "Pork rinds",
+  "from": "f15523f7139c4d17c1daf4c53496cdd4"
+ },
+ {
+  "id": "3d44c0a35e4d3bfe4e9ba83a1ac2e30a",
+  "name": "Monster Energy Zero Sugar",
+  "from": "51428fe1832ca6f98ac04545e1d1f9b1"
+ },
+ {
+  "id": "bd5a65f9ead70b56c729644cf4ab0639",
+  "name": "Grilled onion",
+  "from": "51428fe1832ca6f98ac04545e1d1f9b1"
+ },
+ {
+  "id": "34ecc42ff9f214c9770501872b9ff6fb",
+  "name": "Albóndigas soup",
+  "from": "4425fc04b679c23a5af954d0a092c737"
+ },
+ {
+  "id": "7e79dedb86bc91d740418d9123eb7930",
+  "name": "Corn tortillas",
+  "from": "4425fc04b679c23a5af954d0a092c737"
+ },
+ {
+  "id": "6a935ecebbbe0182ff9ceaf9beabf695",
+  "name": "Tandoori chicken legs",
+  "from": "86299c982dfec3ad96664a05819defdc"
+ },
+ {
+  "id": "9aa64d84a78f90e0b53543ea3d168f95",
+  "name": "White basmati rice",
+  "from": "86299c982dfec3ad96664a05819defdc"
+ },
+ {
+  "id": "cb081958b77ed15c09616e6d7a4b0338",
+  "name": "DiGiorno pizza",
+  "from": "14f8eda5229e736885d24c068511f66e"
+ },
+ {
+  "id": "ffe2b8478ead91c76bd627ab678414cc",
+  "name": "Red Barn apple juice",
+  "from": "4ffc8cd54dacb2d34262315fe1028b3f"
+ },
+ {
+  "id": "3728006c07b82b4f3b2b5d3f93d23a49",
+  "name": "Grilled steak",
+  "from": "96320e446ef0f2d0d36922978dc22641"
+ },
+ {
+  "id": "c76705ae4cc339c470633d45da2c8d63",
+  "name": "Mexican rice",
+  "from": "96320e446ef0f2d0d36922978dc22641"
+ },
+ {
+  "id": "7d1c99cf16f76b6b6d278ceedf390431",
+  "name": "Pinto beans",
+  "from": "96320e446ef0f2d0d36922978dc22641"
+ }
+];

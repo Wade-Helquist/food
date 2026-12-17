@@ -358,7 +358,8 @@ const ADD_URL = "https://food.wadeut.workers.dev/";
   // ➕ Add item adds rows. A photo is saved with its row's name, and picking that site photo later fills the name back in.
   let rows = [], active = 0;
   const newRow = () => ({name: "", qty: "", pic: null});
-  const photoName = id => { let best = null;
+  const lib = () => Array.isArray(window.PHOTO_LIBRARY) ? window.PHOTO_LIBRARY.filter(x => x && /^[0-9a-f]{32}$/.test(x.id || "")) : [];
+  const photoName = id => { let best = null; const L = lib().find(x => x.id === id); if (L && L.name) return L.name;
     for (const d of allDocs.filter(x => ISO.test(x.date || "")).sort((a,b) => b.date.localeCompare(a.date))) {
       for (const p of (Array.isArray(d.photos) ? d.photos : [])) { if (!p || typeof p !== "object" || p.id !== id) continue;
         if (p.name) return p.name;
@@ -390,6 +391,9 @@ const ADD_URL = "https://food.wadeut.workers.dev/";
     allDocs.filter(d => ISO.test(d.date || "")).sort((a,b) => b.date.localeCompare(a.date)).forEach(d =>
       (Array.isArray(d.photos) ? d.photos : []).slice().reverse().forEach(p => { const id = typeof p === "string" ? p : p && p.id;
         if (typeof id === "string" && /^[0-9a-f]{32}$/.test(id)) { if (!uses[id]) { uses[id] = 0; ids.push(id); } uses[id]++; } }));
+    // Single-item crops (Wade, Dec 17): each counts the uses of the picture it was cut from, plus its own; that picture leaves the grid.
+    const cut = new Set(); lib().forEach(x => { cut.add(x.from); if (!uses[x.id]) { uses[x.id] = 0; ids.push(x.id); } uses[x.id] += uses[x.from] || 0; });
+    for (let k = ids.length - 1; k >= 0; k--) if (cut.has(ids[k])) ids.splice(k, 1);
     ids.sort((a, b) => uses[b] - uses[a]);
     g.replaceChildren(...ids.map(id => { const b = el("button","sitepic"); b.type = "button"; b.dataset.id = id; const im = el("img"); im.src = "photos/" + id + ".jpg"; im.alt = ""; im.loading = "lazy";
       const nm = photoName(id); b.setAttribute("aria-label", (nm || "Photo") + ", used " + uses[id] + (uses[id] === 1 ? " time" : " times"));
