@@ -402,6 +402,8 @@ function weightChart(points, from, to) {
   [["am","var(--am)"],["pm","var(--pm)"]].forEach(([k,c]) => {
     const pts = points.filter(p => p[k] != null);
     if (pts.length > 1) svg.append(sv("polyline", {points: pts.map(p => `${x(p.date)},${y(p[k])}`).join(" "), fill:"none", stroke:c, "stroke-width":4, "stroke-linejoin":"round", "stroke-linecap":"round"}));
+    // A major jump (weight.morningRed / weight.nightRed, Wade Dec 17): red line up to it from the weigh-in before, and a red dot.
+    pts.forEach((p, i) => { if (i > 0 && p[k + "Red"]) svg.append(sv("line", {x1:x(pts[i-1].date), y1:y(pts[i-1][k]), x2:x(p.date), y2:y(p[k]), stroke:"var(--red)", "stroke-width":5, "stroke-linecap":"round"})); });
     pts.forEach(p => svg.append(sv("circle", {cx:x(p.date), cy:y(p[k]), r: p[k + "Red"] ? 9 : 7, fill: p[k + "Red"] ? "var(--red)" : c})));
   });
   return svg;
@@ -453,7 +455,7 @@ function renderWeightTable(docs) {
   const tb = el("tbody");
   rows.forEach(r => { const tr = el("tr");
     tr.append(el("td", null, new Date(isoT(r.date)).toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric",timeZone:"UTC"})),
-      el("td","wemo", r.k ? "🌙" : "☀️"), el("td", null, r.k ? "Night" : "Morning"), el("td","wval" + (r.red ? " wred" : ""), r.v.toFixed(1) + " lb"));
+      el("td","wemo", r.k ? "🌙" : "☀️"), el("td", null, r.k ? "Night" : "Morning"), el("td","wval", r.v.toFixed(1) + " lb"));
     tb.append(tr); });
   tbl.append(tb); sec.append(tbl); main.append(sec);
   document.getElementById("summary").textContent = `${rows.length} weigh-ins.`;
@@ -604,8 +606,7 @@ function renderDays(docs) {
     if (w) { const p = el("p","weight","⚖️ Weight: "), notes = []; let first = true;
       [["morning", w.morning, w.morningNote], ["night", w.night, w.nightNote]].forEach(([k,v,c]) => { const s = fmtW(v); if (!s) return;
         if (!first) p.append(document.createTextNode(", ")); first = false;
-        // A weigh-in Wade flags red shows in red (Wade, Dec 17: weight.morningRed / weight.nightRed).
-        if (w[k + "Red"] === true) p.append(el("span","wred", s + " " + k)); else p.append(document.createTextNode(s + " " + k));
+        p.append(document.createTextNode(s + " " + k));
         if (hasNote(c)) { const [b, n] = noteBtn(k + " weight", c); p.append(b); notes.push(n); } });
       if (!first) { head.append(p); notes.forEach(n => head.append(n));
         } }
