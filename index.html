@@ -112,7 +112,8 @@ ol{list-style:none;margin:0;padding:0}
 .pickx{position:absolute;top:-8px;right:-8px;width:36px;height:36px;border-radius:50%;border:2px solid var(--bg);background:var(--red);color:#fff;font-size:18px;font-weight:700;cursor:pointer;line-height:1}
 .sitepic.on img{outline:4px solid var(--accent);outline-offset:-4px}
 .sitegrid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;max-height:50vh;overflow-y:auto;margin:6px 0 10px}
-.sitepic{padding:0;border:0;background:none;cursor:pointer;aspect-ratio:1/1}
+.sitepic{position:relative;padding:0;border:0;background:none;cursor:pointer;aspect-ratio:1/1}
+.sitepic .uses{position:absolute;right:3px;bottom:3px;padding:1px 7px;border-radius:999px;background:rgba(0,0,0,.72);color:#fff;font-size:16px;font-weight:700}
 .sitepic img{width:100%;height:100%;object-fit:cover;display:block;border-radius:4px}
 .addpics{display:flex;gap:12px;flex-wrap:wrap;margin:10px 0}
 .addbtns{display:flex;gap:12px;justify-content:flex-end}
@@ -371,11 +372,14 @@ const ADD_URL = "https://food.wadeut.workers.dev/";
       const its = Array.isArray(e.items) ? e.items : []; return Number.isInteger(p.i) && its[p.i] != null ? [its[p.i]] : its; } return []; };
   $("addsitebtn").onclick = () => { const g = $("addsitegrid");
     if (!g.hidden) { g.hidden = true; return; }
-    const seen = new Set(), ids = [];
+    // Most used first (Wade, Dec 17), with the number of times on each square; ties go newest first.
+    const ids = [], uses = {};
     allDocs.filter(d => ISO.test(d.date || "")).sort((a,b) => b.date.localeCompare(a.date)).forEach(d =>
       (Array.isArray(d.photos) ? d.photos : []).slice().reverse().forEach(p => { const id = typeof p === "string" ? p : p && p.id;
-        if (typeof id === "string" && /^[0-9a-f]{32}$/.test(id) && !seen.has(id)) { seen.add(id); ids.push(id); } }));
-    g.replaceChildren(...ids.map(id => { const b = el("button","sitepic"); b.type = "button"; b.dataset.id = id; const im = el("img"); im.src = "photos/" + id + ".jpg"; im.alt = ""; im.loading = "lazy"; b.append(im);
+        if (typeof id === "string" && /^[0-9a-f]{32}$/.test(id)) { if (!uses[id]) { uses[id] = 0; ids.push(id); } uses[id]++; } }));
+    ids.sort((a, b) => uses[b] - uses[a]);
+    g.replaceChildren(...ids.map(id => { const b = el("button","sitepic"); b.type = "button"; b.dataset.id = id; const im = el("img"); im.src = "photos/" + id + ".jpg"; im.alt = ""; im.loading = "lazy";
+      const n = el("span","uses", "×" + uses[id]); b.setAttribute("aria-label", "Used " + uses[id] + (uses[id] === 1 ? " time" : " times")); b.append(im, n);
       b.onclick = () => { const at = picks.findIndex(p => p.site === id);
         if (at >= 0) picks.splice(at, 1);
         else { const have = new Set(picks.flatMap(p => p.texts || []).map(t => String(t).trim()));
