@@ -17,8 +17,18 @@ function b64ToBytes(b64) { const s = atob(b64); const out = new Uint8Array(s.len
 function b64ToUtf8(b64) { return new TextDecoder().decode(b64ToBytes(b64.replace(/\s/g, ""))); }
 
 export default {
+  // Any unexpected error still answers with the site's CORS header, so the page shows the reason instead of "check your connection".
   async fetch(req, env) {
-    const allow = env.ALLOW_ORIGIN || "https://wade-helquist.app";
+    try { return await handle(req, env); }
+    catch (e) { const origin = req.headers.get("Origin") || "*";
+      return new Response(JSON.stringify({ ok: false, error: "Saver error: " + String(e && e.message || e).slice(0, 200) }), { status: 500, headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": origin, "Vary": "Origin" } }); }
+  }
+};
+async function handle(req, env) {
+  {
+    // The site can open as http or https (and on github.io), so answer the one that asked if it is on the list.
+    const list = String(env.ALLOW_ORIGIN || "https://wade-helquist.app").split(",").map(x => x.trim()).filter(Boolean);
+    const origin = req.headers.get("Origin") || "", allow = list.includes(origin) ? origin : list[0];
     const cors = { "Access-Control-Allow-Origin": allow, "Access-Control-Allow-Methods": "POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type", "Vary": "Origin" };
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
     if (req.method !== "POST") return json({ ok: false, error: "Use the Add button on the site." }, 405, cors);
@@ -78,4 +88,4 @@ export default {
     }
     return json({ ok: false, error: "Busy, try again." }, 409, cors);
   }
-};
+}
