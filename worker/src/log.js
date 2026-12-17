@@ -105,3 +105,20 @@ export function isLastWeight(log, iso, which) {
   if (!days.length || days[0].date !== iso) return false;
   return which === (days[0].weight.night != null ? "night" : "morning");
 }
+
+// Food as item rows (Wade, Dec 17): each row is one item ("name" or "name, qty") with its own photo beside it.
+// rows: [{ item: "Boiled eggs, 2", photoId?: "...", name?: "Boiled eggs" }]. The photo keeps the row's name for reuse later.
+export function addFoodRows(log, iso, time, rows, ordered = false) {
+  const clean = (rows || []).map(r => ({ item: String(r.item || "").trim().slice(0, 300), photoId: r.photoId || null, name: String(r.name || "").trim().slice(0, 120) }))
+    .filter(r => r.item || r.photoId).slice(0, 20);
+  if (!clean.length) throw new Error("Nothing to add");
+  clean.forEach(r => { if (!r.item) r.item = "Photo"; });
+  const d = dayDoc(log, iso);
+  if (!Array.isArray(d.entries)) d.entries = [];
+  const entry = { t: time, items: clean.map(r => r.item) }, mine = timeMinutes(time);
+  const at = ordered && mine != null ? d.entries.findIndex(e => { const v = timeMinutes(e.t); return v != null && v > mine; }) : -1;
+  if (at < 0) d.entries.push(entry); else d.entries.splice(at, 0, entry);
+  clean.forEach((r, i) => { if (!r.photoId) return; if (!Array.isArray(d.photos)) d.photos = [];
+    const p = { id: r.photoId, t: time, i }; if (r.name) p.name = r.name; d.photos.push(p); });
+  return d;
+}
