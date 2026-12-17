@@ -2132,6 +2132,25 @@ window.FOOD_BASELINE = {"night": 244.4, "date": "2026-12-06"};
 // Single-item photos cropped from older pictures that showed several items. Old entries keep their old pictures.
 window.PHOTO_LIBRARY = [
  {
+  "id": "ff5b8445e18d8c6847c8894ff467540f",
+  "name": "Boiled brown egg",
+  "from": [
+   "9e451e666ff3e7dddfae84a30f162129",
+   "667bc643b4920bd426017ef723c623da",
+   "72868c0fde70eec60d80647dfdc1aa20"
+  ],
+  "byQty": true
+ },
+ {
+  "id": "7cc390f0700f4ebeecf1776d059c6408",
+  "name": "Boiled white egg",
+  "from": [
+   "e4113df52175b5832c9e16ce094129ea",
+   "e6ff67650cf9da64c39fef731f345423"
+  ],
+  "byQty": true
+ },
+ {
   "id": "498449ac9d01051b820bcaab9f38309d",
   "name": "Coffee",
   "from": "c5ca4d3d70aa772afbc00efacc71a5a2"

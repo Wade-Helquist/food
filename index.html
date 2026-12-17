@@ -392,7 +392,16 @@ const ADD_URL = "https://food.wadeut.workers.dev/";
       (Array.isArray(d.photos) ? d.photos : []).slice().reverse().forEach(p => { const id = typeof p === "string" ? p : p && p.id;
         if (typeof id === "string" && /^[0-9a-f]{32}$/.test(id)) { if (!uses[id]) { uses[id] = 0; ids.push(id); } uses[id]++; } }));
     // Single-item crops (Wade, Dec 17): each counts the uses of the picture it was cut from, plus its own; that picture leaves the grid.
-    const cut = new Set(); lib().forEach(x => { cut.add(x.from); if (!uses[x.id]) { uses[x.id] = 0; ids.push(x.id); } uses[x.id] += uses[x.from] || 0; });
+    // An item counted by quantity (eggs, Wade Dec 17) adds up the number logged with it each time, not the number of meals.
+    const qtyOf = s => { const m = /,\s*(\d+(?:\.\d+)?)\s*(?:\D*)$/.exec(s) || /^(\d+(?:\.\d+)?)\s/.exec(s); return m ? Number(m[1]) : 1; };
+    const byQty = x => { let n = 0, srcs = new Set([].concat(x.from || []));
+      allDocs.forEach(d => { const ph = Array.isArray(d.photos) ? d.photos : [], es = Array.isArray(d.entries) ? d.entries : [];
+        es.forEach(e => { const its = Array.isArray(e.items) ? e.items : [], mine = ph.filter(p => p && typeof p === "object" && String(p.t) === String(e.t));
+          const own = mine.find(p => p.id === x.id && Number.isInteger(p.i)); if (own) { n += qtyOf(String(its[own.i] || "")); return; }
+          if (mine.some(p => srcs.has(p.id))) { const it = its.find(z => /egg/i.test(z)); if (it) n += qtyOf(it); } }); });
+      return n; };
+    const cut = new Set(); lib().forEach(x => { [].concat(x.from || []).forEach(f => cut.add(f)); if (!uses[x.id]) { uses[x.id] = 0; ids.push(x.id); }
+      if (x.byQty) uses[x.id] = byQty(x); else [].concat(x.from || []).forEach(f => { uses[x.id] += uses[f] || 0; }); });
     for (let k = ids.length - 1; k >= 0; k--) if (cut.has(ids[k])) ids.splice(k, 1);
     ids.sort((a, b) => uses[b] - uses[a]);
     g.replaceChildren(...ids.map(id => { const b = el("button","sitepic"); b.type = "button"; b.dataset.id = id; const im = el("img"); im.src = "photos/" + id + ".jpg"; im.alt = ""; im.loading = "lazy";
