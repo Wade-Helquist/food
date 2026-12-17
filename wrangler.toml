@@ -5,6 +5,8 @@ name = "food"
 main = "worker/src/index.js"
 compatibility_date = "2026-12-01"
 workers_dev = true
+# Keep settings added in the Cloudflare dashboard (even as Text) when a new build deploys.
+keep_vars = true
 
 [vars]
 ALLOW_ORIGIN = "https://wade-helquist.app,http://wade-helquist.app,https://wade-helquist.github.io"
