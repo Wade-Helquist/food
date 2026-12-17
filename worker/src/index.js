@@ -2,7 +2,7 @@
 // POST JSON {passcode, kind:"food"|"weight", day:"today"|"yesterday",
 // text, photo (base64 JPEG, already shrunk by the page), weight, which:"morning"|"night"}.
 // It commits the change to the repo with one commit; GitHub Pages then rebuilds the site.
-import { parseDataJs, buildDataJs, denverNow, addDays, addFood, addWeight, removeEntry, removeWeight, isLastEntry, isLastWeight } from "./log.js";
+import { parseDataJs, buildDataJs, denverNow, addDays, addFood, addWeight, removeEntry, removeWeight, isLastEntry, isLastWeight, pickedTime } from "./log.js";
 
 const json = (obj, status, headers) => new Response(JSON.stringify(obj), { status, headers: { ...headers, "Content-Type": "application/json" } });
 const hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
@@ -51,7 +51,7 @@ export default {
       let what;
       try {
         if (b.kind === "weight") { addWeight(parts.log, iso, b.which, b.weight); what = `${b.which} weight ${b.weight}`; }
-        else if (b.kind === "food") { addFood(parts.log, iso, now.time, b.text, photoId); what = `food at ${now.time}`; }
+        else if (b.kind === "food") { const pt = pickedTime(b.time), t = pt || now.time; addFood(parts.log, iso, t, b.text, photoId, !!pt); what = `food at ${t}`; }
         else if (b.kind === "delete") {
           if (!/^\d{4}-\d{2}-\d{2}$/.test(String(b.date))) throw new Error("Pick a day.");
           if (b.target === "weight") { if (!isLastWeight(parts.log, b.date, b.which)) throw new Error("Only the last weight can be deleted. Refresh and try again.");
@@ -73,7 +73,7 @@ export default {
       const c = await gh(`/git/commits`, { method: "POST", body: JSON.stringify({ message: `${b.kind === "delete" ? "Delete from site: " + b.date : "Add from site: " + iso} ${what}`, tree: t.data.sha, parents: [head], author: { name: "Wade Helquist", email: "57277913+Wade-Helquist@users.noreply.github.com" } }) });
       if (!c.ok) return json({ ok: false, error: "GitHub error." }, 502, cors);
       const up = await gh(`/git/refs/heads/${branch}`, { method: "PATCH", body: JSON.stringify({ sha: c.data.sha, force: false }) });
-      if (up.ok) return json({ ok: true, date: b.kind === "delete" ? b.date : iso, time: now.time }, 200, cors);
+      if (up.ok) return json({ ok: true, date: b.kind === "delete" ? b.date : iso, time: (b.kind === "food" && pickedTime(b.time)) || now.time }, 200, cors);
       if (up.status !== 422) return json({ ok: false, error: "GitHub error." }, 502, cors);
     }
     return json({ ok: false, error: "Busy, try again." }, 409, cors);

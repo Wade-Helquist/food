@@ -156,6 +156,7 @@ a.meallink:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
       <label id="adddaywrap">Day <select id="addday"><option value="today">Today</option><option value="yesterday">Yesterday</option></select></label>
       <div id="addfood">
         <label>Food <textarea id="addtext" rows="3"></textarea></label>
+        <label>🕒 Time <input id="addtime" type="time"></label>
         <label>📷 Photo <input id="addphoto" type="file" accept="image/*"></label>
         <img id="addprev" alt="" hidden>
       </div>
@@ -341,7 +342,7 @@ const ADD_URL = "https://food.wadeut.workers.dev/";
       body.date = x.date; delete body.day;
       if (x.v === "w") { body.target = "weight"; body.which = x.which; }
       else { body.target = "entry"; body.idx = x.idx; body.t = x.t; body.first = x.first; } }
-    else if (kind === "food") { body.text = $("addtext").value; const f = $("addphoto").files[0];
+    else if (kind === "food") { body.text = $("addtext").value; if ($("addtime").value) body.time = $("addtime").value; const f = $("addphoto").files[0];
       if (!body.text.trim() && !f) { msg.textContent = "Add food or a photo."; return; }
       if (f) { msg.textContent = "📷 Getting the photo ready…"; try { body.photo = await shrink(f); } catch (e) { msg.textContent = "Could not read that photo."; return; } } }
     else { body.weight = $("addw").value; body.which = $("addwhich").value; if (!body.weight) { msg.textContent = "Add the weight."; return; } }
@@ -350,7 +351,7 @@ const ADD_URL = "https://food.wadeut.workers.dev/";
       if (r.ok && j.ok) { try { localStorage.setItem("foodAddPass", body.passcode); } catch (e) {}
         msg.textContent = kind === "delete" ? "✅ Deleted. The site updates in about a minute." : "✅ Saved" + (j.time ? " at " + j.time : "") + ". It shows here in about a minute.";
         if (kind === "delete") { const o = $("delwhat").selectedOptions[0]; if (o) o.remove(); lastOpts = lastOpts.filter(z => z.v !== body.target[0]); }
-        $("addtext").value = ""; $("addphoto").value = ""; $("addprev").hidden = true; $("addw").value = ""; }
+        $("addtext").value = ""; $("addtime").value = ""; $("addphoto").value = ""; $("addprev").hidden = true; $("addw").value = ""; }
       else msg.textContent = "⚠️ " + (j.error || "Not saved.");
     } catch (e) { msg.textContent = "⚠️ Not saved. Check your connection."; }
     save.disabled = false; };

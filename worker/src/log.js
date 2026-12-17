@@ -35,14 +35,29 @@ export function dayDoc(log, iso) {
   return d;
 }
 
+// "18:05" from a time picker -> "6:05 PM". Anything else -> null.
+export function pickedTime(hhmm) {
+  const m = /^(\d{1,2}):(\d{2})$/.exec(String(hhmm || "")); if (!m) return null;
+  const h = Number(m[1]), mi = Number(m[2]); if (h > 23 || mi > 59) return null;
+  return `${h % 12 || 12}:${m[2]} ${h < 12 ? "AM" : "PM"}`;
+}
+// Minutes after midnight for "6:05 PM" or "~11:15 AM" (times before 4 AM count as late night, after the day's others).
+export function timeMinutes(t) {
+  const m = /(\d{1,2}):(\d{2})\s*([AP]M)/i.exec(String(t || "")); if (!m) return null;
+  let h = Number(m[1]) % 12; if (m[3].toUpperCase() === "PM") h += 12;
+  const v = h * 60 + Number(m[2]); return v < 240 ? v + 1440 : v;
+}
 // Food: each line of what he typed is one item; the photo (if any) sits beside the whole entry.
-export function addFood(log, iso, time, text, photoId) {
+// A picked time puts the entry in time order; "now" adds it at the end.
+export function addFood(log, iso, time, text, photoId, ordered = false) {
   const items = String(text || "").split(/\r?\n/).map(s => s.trim()).filter(Boolean).slice(0, 20).map(s => s.slice(0, 300));
   if (!items.length && !photoId) throw new Error("Nothing to add");
   if (!items.length) items.push("Photo");
   const d = dayDoc(log, iso);
   if (!Array.isArray(d.entries)) d.entries = [];
-  d.entries.push({ t: time, items });
+  const entry = { t: time, items }, mine = timeMinutes(time);
+  const at = ordered && mine != null ? d.entries.findIndex(e => { const v = timeMinutes(e.t); return v != null && v > mine; }) : -1;
+  if (at < 0) d.entries.push(entry); else d.entries.splice(at, 0, entry);
   if (photoId) { if (!Array.isArray(d.photos)) d.photos = []; d.photos.push({ id: photoId, t: time }); }
   return d;
 }
