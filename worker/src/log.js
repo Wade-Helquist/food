@@ -57,3 +57,35 @@ export function addWeight(log, iso, which, lb) {
   d.weight[which] = v;
   return d;
 }
+
+// Delete one entry (checked against its time and first item, so a stale page can't remove the wrong one).
+// Its photos go too when no other entry that day has the same time. Photo files stay in the repo.
+export function removeEntry(log, iso, idx, t, first) {
+  const d = log.find(x => x.date === iso); if (!d) throw new Error("Day not found.");
+  const e = Array.isArray(d.entries) ? d.entries[idx] : null;
+  if (!e || String(e.t) !== String(t) || String((e.items || [])[0]) !== String(first)) throw new Error("That entry changed. Refresh the page and try again.");
+  d.entries.splice(idx, 1);
+  if (!d.entries.some(x => String(x.t) === String(t)) && Array.isArray(d.photos)) d.photos = d.photos.filter(p => !(p && typeof p === "object" && String(p.t) === String(t)));
+  return d;
+}
+// Delete the morning or night weight of a day.
+export function removeWeight(log, iso, which) {
+  if (which !== "morning" && which !== "night") throw new Error("Pick morning or night.");
+  const d = log.find(x => x.date === iso);
+  if (!d || !d.weight || d.weight[which] == null) throw new Error("No " + which + " weight that day.");
+  delete d.weight[which];
+  if (!Object.keys(d.weight).some(k => k === "morning" || k === "night")) delete d.weight;
+  return d;
+}
+
+// Wade, Dec 17: "Last entry only". The entry must be the newest one in the log (last entry of the newest day that has entries),
+// and the weight the newest weigh-in (night before morning on the newest day with a weight).
+export function isLastEntry(log, iso, idx) {
+  const days = log.filter(d => ISO.test(d.date || "") && Array.isArray(d.entries) && d.entries.length).sort((a, b) => b.date.localeCompare(a.date));
+  return !!days.length && days[0].date === iso && Number(idx) === days[0].entries.length - 1;
+}
+export function isLastWeight(log, iso, which) {
+  const days = log.filter(d => ISO.test(d.date || "") && d.weight && typeof d.weight === "object" && (d.weight.morning != null || d.weight.night != null)).sort((a, b) => b.date.localeCompare(a.date));
+  if (!days.length || days[0].date !== iso) return false;
+  return which === (days[0].weight.night != null ? "night" : "morning");
+}

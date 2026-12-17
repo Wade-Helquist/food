@@ -1,7 +1,8 @@
-// Add endpoint for Wade's food log. POST JSON {passcode, kind:"food"|"weight", day:"today"|"yesterday",
+// Add endpoint for Wade's food log. Also kind:"delete" with date and target:"entry" (idx, t, first item) or "weight" (which).
+// POST JSON {passcode, kind:"food"|"weight", day:"today"|"yesterday",
 // text, photo (base64 JPEG, already shrunk by the page), weight, which:"morning"|"night"}.
 // It commits the change to the repo with one commit; GitHub Pages then rebuilds the site.
-import { parseDataJs, buildDataJs, denverNow, addDays, addFood, addWeight } from "./log.js";
+import { parseDataJs, buildDataJs, denverNow, addDays, addFood, addWeight, removeEntry, removeWeight, isLastEntry, isLastWeight } from "./log.js";
 
 const json = (obj, status, headers) => new Response(JSON.stringify(obj), { status, headers: { ...headers, "Content-Type": "application/json" } });
 const hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
@@ -51,6 +52,13 @@ export default {
       try {
         if (b.kind === "weight") { addWeight(parts.log, iso, b.which, b.weight); what = `${b.which} weight ${b.weight}`; }
         else if (b.kind === "food") { addFood(parts.log, iso, now.time, b.text, photoId); what = `food at ${now.time}`; }
+        else if (b.kind === "delete") {
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(String(b.date))) throw new Error("Pick a day.");
+          if (b.target === "weight") { if (!isLastWeight(parts.log, b.date, b.which)) throw new Error("Only the last weight can be deleted. Refresh and try again.");
+            removeWeight(parts.log, b.date, b.which); what = `delete ${b.which} weight`; }
+          else { if (!isLastEntry(parts.log, b.date, b.idx)) throw new Error("Only the last entry can be deleted. Refresh and try again.");
+            removeEntry(parts.log, b.date, Number(b.idx), b.t, b.first); what = `delete entry at ${b.t}`; }
+        }
         else return json({ ok: false, error: "Pick Food or Weight." }, 400, cors);
       } catch (e) { return json({ ok: false, error: e.message }, 400, cors); }
       const tree = [{ path: "data.js", mode: "100644", type: "blob", content: buildDataJs(parts) }];
@@ -62,10 +70,10 @@ export default {
       }
       const t = await gh(`/git/trees`, { method: "POST", body: JSON.stringify({ base_tree: commit.data.tree.sha, tree }) });
       if (!t.ok) return json({ ok: false, error: "GitHub error." }, 502, cors);
-      const c = await gh(`/git/commits`, { method: "POST", body: JSON.stringify({ message: `Add from site: ${iso} ${what}`, tree: t.data.sha, parents: [head], author: { name: "Wade Helquist", email: "57277913+Wade-Helquist@users.noreply.github.com" } }) });
+      const c = await gh(`/git/commits`, { method: "POST", body: JSON.stringify({ message: `${b.kind === "delete" ? "Delete from site: " + b.date : "Add from site: " + iso} ${what}`, tree: t.data.sha, parents: [head], author: { name: "Wade Helquist", email: "57277913+Wade-Helquist@users.noreply.github.com" } }) });
       if (!c.ok) return json({ ok: false, error: "GitHub error." }, 502, cors);
       const up = await gh(`/git/refs/heads/${branch}`, { method: "PATCH", body: JSON.stringify({ sha: c.data.sha, force: false }) });
-      if (up.ok) return json({ ok: true, date: iso, time: now.time }, 200, cors);
+      if (up.ok) return json({ ok: true, date: b.kind === "delete" ? b.date : iso, time: now.time }, 200, cors);
       if (up.status !== 422) return json({ ok: false, error: "GitHub error." }, 502, cors);
     }
     return json({ ok: false, error: "Busy, try again." }, 409, cors);

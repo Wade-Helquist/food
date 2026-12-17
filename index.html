@@ -152,12 +152,15 @@ a.meallink:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
   <dialog class="adddlg" id="adddlg" aria-label="Add">
     <form id="addform" method="dialog">
       <h2>➕ Add</h2>
-      <label>What <select id="addkind"><option value="food">🍽️ Food</option><option value="weight">⚖️ Weight</option></select></label>
-      <label>Day <select id="addday"><option value="today">Today</option><option value="yesterday">Yesterday</option></select></label>
+      <label>What <select id="addkind"><option value="food">🍽️ Food</option><option value="weight">⚖️ Weight</option><option value="delete">🗑️ Delete</option></select></label>
+      <label id="adddaywrap">Day <select id="addday"><option value="today">Today</option><option value="yesterday">Yesterday</option></select></label>
       <div id="addfood">
         <label>Food <textarea id="addtext" rows="3"></textarea></label>
         <label>📷 Photo <input id="addphoto" type="file" accept="image/*"></label>
         <img id="addprev" alt="" hidden>
+      </div>
+      <div id="adddel" hidden>
+        <label>Delete <select id="delwhat"></select></label>
       </div>
       <div id="addweight" hidden>
         <label>Weight (lb) <input id="addw" type="number" inputmode="decimal" step="0.1" min="80" max="600"></label>
@@ -306,7 +309,20 @@ const ADD_URL = "https://food.wadeut.workers.dev/";
   const $ = id => document.getElementById(id), btn = $("addbtn"), dlg = $("adddlg");
   if (!ADD_URL || !btn || !dlg) return;
   btn.hidden = false;
-  const show = () => { const food = $("addkind").value === "food"; $("addfood").hidden = !food; $("addweight").hidden = food; };
+  const show = () => { const k = $("addkind").value; $("addfood").hidden = k !== "food"; $("addweight").hidden = k !== "weight"; $("adddel").hidden = k !== "delete";
+    $("adddaywrap").hidden = k === "delete"; $("addsave").textContent = k === "delete" ? "🗑️ Delete" : "Save"; if (k === "delete") fillDates(); };
+  // Delete (Wade, Dec 17: "Last entry only"): only the newest food entry or the newest weigh-in can be deleted. Asks again before deleting.
+  const lastThings = () => { const dated = allDocs.filter(d => ISO.test(d.date || "") && d.date <= todayIso()).sort((a,b) => b.date.localeCompare(a.date)), out = [];
+    const fd = dated.find(d => Array.isArray(d.entries) && d.entries.length);
+    if (fd) { const i = fd.entries.length - 1, e = fd.entries[i], items = e.items || [];
+      out.push({v: "e", date: fd.date, idx: i, t: e.t, first: items[0], label: "🍽️ Last food: " + shortDay(fd.date) + ", " + (e.t || "no time") + " · " + String(items[0] || "").slice(0, 50) + (items.length > 1 ? " +" + (items.length - 1) : "")}); }
+    const wd = dated.find(d => d.weight && typeof d.weight === "object" && (num(d.weight.morning) != null || num(d.weight.night) != null));
+    if (wd) { const which = num(wd.weight.night) != null ? "night" : "morning";
+      out.push({v: "w", date: wd.date, which, label: "⚖️ Last weight: " + shortDay(wd.date) + ", " + which + " " + num(wd.weight[which]).toFixed(1)}); }
+    return out; };
+  let lastOpts = [];
+  const fillDates = () => { lastOpts = lastThings();
+    $("delwhat").replaceChildren(...lastOpts.map(x => { const o = el("option", null, x.label); o.value = x.v; return o; })); };
   $("addkind").onchange = show;
   $("addphoto").onchange = () => { const f = $("addphoto").files[0], im = $("addprev"); if (f) { im.src = URL.createObjectURL(f); im.hidden = false; } else im.hidden = true; };
   btn.onclick = () => { $("addmsg").textContent = ""; try { $("addpass").value = localStorage.getItem("foodAddPass") || ""; } catch (e) {}
@@ -319,14 +335,21 @@ const ADD_URL = "https://food.wadeut.workers.dev/";
     for (let i = 0; i < buf.length; i += 0x8000) s += String.fromCharCode(...buf.subarray(i, i + 0x8000)); return btoa(s); };
   $("addsave").onclick = async () => {
     const msg = $("addmsg"), save = $("addsave"), kind = $("addkind").value, body = {passcode: $("addpass").value, kind, day: $("addday").value};
-    if (kind === "food") { body.text = $("addtext").value; const f = $("addphoto").files[0];
+    if (kind === "delete") { const x = lastOpts.find(o => o.v === $("delwhat").value);
+      if (!x) { msg.textContent = "Nothing to delete."; return; }
+      if (!window.confirm("Delete this?\n\n" + x.label)) return;
+      body.date = x.date; delete body.day;
+      if (x.v === "w") { body.target = "weight"; body.which = x.which; }
+      else { body.target = "entry"; body.idx = x.idx; body.t = x.t; body.first = x.first; } }
+    else if (kind === "food") { body.text = $("addtext").value; const f = $("addphoto").files[0];
       if (!body.text.trim() && !f) { msg.textContent = "Add food or a photo."; return; }
       if (f) { msg.textContent = "📷 Getting the photo ready…"; try { body.photo = await shrink(f); } catch (e) { msg.textContent = "Could not read that photo."; return; } } }
     else { body.weight = $("addw").value; body.which = $("addwhich").value; if (!body.weight) { msg.textContent = "Add the weight."; return; } }
     save.disabled = true; msg.textContent = "Saving…";
     try { const r = await fetch(ADD_URL, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)}); const j = await r.json().catch(() => ({}));
       if (r.ok && j.ok) { try { localStorage.setItem("foodAddPass", body.passcode); } catch (e) {}
-        msg.textContent = "✅ Saved" + (j.time ? " at " + j.time : "") + ". It shows here in about a minute.";
+        msg.textContent = kind === "delete" ? "✅ Deleted. The site updates in about a minute." : "✅ Saved" + (j.time ? " at " + j.time : "") + ". It shows here in about a minute.";
+        if (kind === "delete") { const o = $("delwhat").selectedOptions[0]; if (o) o.remove(); lastOpts = lastOpts.filter(z => z.v !== body.target[0]); }
         $("addtext").value = ""; $("addphoto").value = ""; $("addprev").hidden = true; $("addw").value = ""; }
       else msg.textContent = "⚠️ " + (j.error || "Not saved.");
     } catch (e) { msg.textContent = "⚠️ Not saved. Check your connection."; }
