@@ -48,6 +48,8 @@ async function handle(req, env) {
       if (!(photoBytes[0] === 0xff && photoBytes[1] === 0xd8)) return json({ ok: false, error: "Photo must be a JPEG." }, 400, cors);
       photoId = hex(await crypto.subtle.digest("SHA-256", photoBytes)).slice(0, 32);
     }
+    // A photo already on the site, used again: no upload, it must already be in the log.
+    const reuse = b.kind === "food" && !photoBytes && typeof b.reusePhoto === "string" && /^[0-9a-f]{32}$/.test(b.reusePhoto) ? b.reusePhoto : null;
     const repo = env.REPO || "Wade-Helquist/food", branch = env.BRANCH || "main";
     const gh = async (path, init = {}) => {
       const r = await fetch(`https://api.github.com/repos/${repo}${path}`, { ...init, headers: { "Authorization": `Bearer ${env.GITHUB_TOKEN}`, "Accept": "application/vnd.github+json", "User-Agent": "food-add-worker", "X-GitHub-Api-Version": "2022-11-28", ...(init.body ? { "Content-Type": "application/json" } : {}) } });
@@ -63,7 +65,9 @@ async function handle(req, env) {
       let what;
       try {
         if (b.kind === "weight") { addWeight(parts.log, iso, b.which, b.weight); what = `${b.which} weight ${b.weight}`; }
-        else if (b.kind === "food") { const pt = pickedTime(b.time), t = pt || now.time; addFood(parts.log, iso, t, b.text, photoId, !!pt); what = `food at ${t}`; }
+        else if (b.kind === "food") { const pt = pickedTime(b.time), t = pt || now.time;
+          if (reuse && !parts.log.some(d => Array.isArray(d.photos) && d.photos.some(p => (typeof p === "string" ? p : p && p.id) === reuse))) throw new Error("That photo is not on the site.");
+          addFood(parts.log, iso, t, b.text, photoId || reuse, !!pt); what = `food at ${t}`; }
         else if (b.kind === "delete") {
           if (!okDate) throw new Error("Pick a day.");
           if (b.target === "weight") { removeWeight(parts.log, iso, b.which); what = `delete ${b.which} weight`; }
