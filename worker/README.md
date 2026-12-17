@@ -1,4 +1,4 @@
-# food-add Worker
+# food Worker (Cloudflare: food.wadeut.workers.dev)
 
 Lets Wade add food (text + photo) or a weigh-in from the site's ➕ Add button.
 The page posts to this Worker; the Worker checks the passcode, then commits the change
