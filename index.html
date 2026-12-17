@@ -94,6 +94,7 @@ ol{list-style:none;margin:0;padding:0}
 .ms.ms5{font-size:32px;padding:10px 22px;border-width:3px}
 .ms.ms25{font-size:42px;padding:14px 28px;border-width:4px;background:light-dark(#ffe082,#5a4500)}
 .wred{color:var(--red)!important}
+.dayadd{display:flex;gap:12px;flex-wrap:wrap;padding:12px 18px 4px;border-top:2px solid var(--line)}
 .addbar{display:flex;justify-content:flex-end;margin:-4px 0 8px}
 .adddlg{width:min(560px,94vw);border:2px solid var(--accent);border-radius:16px;background:var(--card);color:var(--ink);padding:18px 20px;font-size:22px}
 .adddlg::backdrop{background:rgba(0,0,0,.6)}
@@ -153,7 +154,7 @@ a.meallink:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
     <form id="addform" method="dialog">
       <h2>➕ Add</h2>
       <label>What <select id="addkind"><option value="food">🍽️ Food</option><option value="weight">⚖️ Weight</option><option value="delete">🗑️ Delete</option></select></label>
-      <label id="adddaywrap">Day <select id="addday"><option value="today">Today</option><option value="yesterday">Yesterday</option></select></label>
+      <label>Day <select id="addday"></select></label>
       <div id="addfood">
         <label>Food <textarea id="addtext" rows="3"></textarea></label>
         <label>🕒 Time <input id="addtime" type="time"></label>
@@ -310,38 +311,43 @@ const ADD_URL = "https://food.wadeut.workers.dev/";
   const $ = id => document.getElementById(id), btn = $("addbtn"), dlg = $("adddlg");
   if (!ADD_URL || !btn || !dlg) return;
   btn.hidden = false;
+  const dayLabel = iso => iso === todayIso() ? "Today" : iso === isoAdd(todayIso(), -1) ? "Yesterday" : new Date(isoT(iso)).toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric",timeZone:"UTC"});
+  // Day: the last 7 days, plus the day whose button opened the form (Wade, Dec 17: add to or fix any earlier day).
+  const fillDays = pick => { const sel = $("addday"), days = []; for (let i = 0; i < 7; i++) days.push(isoAdd(todayIso(), -i));
+    if (pick && !days.includes(pick)) days.push(pick); days.sort().reverse();
+    sel.replaceChildren(...days.map(iso => { const o = el("option", null, dayLabel(iso)); o.value = iso; return o; })); sel.value = pick || todayIso(); };
+  // Delete (Wade, Dec 17): pick any entry or weigh-in of the chosen day, listed by time. Asks again before deleting.
+  let delOpts = [];
+  const fillDel = () => { const iso = $("addday").value, d = allDocs.find(x => x.date === iso), out = [];
+    if (d) { const w = d.weight && typeof d.weight === "object" ? d.weight : {};
+      if (num(w.morning) != null) out.push({v: "w:morning", target: "weight", which: "morning", label: "☀️ Morning weight " + num(w.morning).toFixed(1)});
+      (Array.isArray(d.entries) ? d.entries : []).forEach((e, i) => { const items = e.items || [];
+        out.push({v: "e:" + i, target: "entry", idx: i, t: e.t, first: items[0], label: "🕒 " + (e.t || "No time") + " · " + String(items[0] || "").slice(0, 50) + (items.length > 1 ? " +" + (items.length - 1) : "")}); });
+      if (num(w.night) != null) out.push({v: "w:night", target: "weight", which: "night", label: "🌙 Night weight " + num(w.night).toFixed(1)}); }
+    delOpts = out;
+    $("delwhat").replaceChildren(...(out.length ? out.map(x => { const o = el("option", null, x.label); o.value = x.v; return o; }) : [el("option", null, "Nothing logged that day")])); };
   const show = () => { const k = $("addkind").value; $("addfood").hidden = k !== "food"; $("addweight").hidden = k !== "weight"; $("adddel").hidden = k !== "delete";
-    $("adddaywrap").hidden = k === "delete"; $("addsave").textContent = k === "delete" ? "🗑️ Delete" : "Save"; if (k === "delete") fillDates(); };
-  // Delete (Wade, Dec 17: "Last entry only"): only the newest food entry or the newest weigh-in can be deleted. Asks again before deleting.
-  const lastThings = () => { const dated = allDocs.filter(d => ISO.test(d.date || "") && d.date <= todayIso()).sort((a,b) => b.date.localeCompare(a.date)), out = [];
-    const fd = dated.find(d => Array.isArray(d.entries) && d.entries.length);
-    if (fd) { const i = fd.entries.length - 1, e = fd.entries[i], items = e.items || [];
-      out.push({v: "e", date: fd.date, idx: i, t: e.t, first: items[0], label: "🍽️ Last food: " + shortDay(fd.date) + ", " + (e.t || "no time") + " · " + String(items[0] || "").slice(0, 50) + (items.length > 1 ? " +" + (items.length - 1) : "")}); }
-    const wd = dated.find(d => d.weight && typeof d.weight === "object" && (num(d.weight.morning) != null || num(d.weight.night) != null));
-    if (wd) { const which = num(wd.weight.night) != null ? "night" : "morning";
-      out.push({v: "w", date: wd.date, which, label: "⚖️ Last weight: " + shortDay(wd.date) + ", " + which + " " + num(wd.weight[which]).toFixed(1)}); }
-    return out; };
-  let lastOpts = [];
-  const fillDates = () => { lastOpts = lastThings();
-    $("delwhat").replaceChildren(...lastOpts.map(x => { const o = el("option", null, x.label); o.value = x.v; return o; })); };
+    $("addsave").textContent = k === "delete" ? "🗑️ Delete" : "Save"; if (k === "delete") fillDel(); };
   $("addkind").onchange = show;
+  $("addday").onchange = () => { if ($("addkind").value === "delete") fillDel(); };
   $("addphoto").onchange = () => { const f = $("addphoto").files[0], im = $("addprev"); if (f) { im.src = URL.createObjectURL(f); im.hidden = false; } else im.hidden = true; };
-  btn.onclick = () => { $("addmsg").textContent = ""; try { $("addpass").value = localStorage.getItem("foodAddPass") || ""; } catch (e) {}
+  const open = (iso, kind) => { $("addmsg").textContent = ""; try { $("addpass").value = localStorage.getItem("foodAddPass") || ""; } catch (e) {}
     const h = Number(new Intl.DateTimeFormat("en-US",{timeZone:"America/Denver",hour:"numeric",hour12:false}).format(new Date()));
-    $("addwhich").value = h < 14 ? "morning" : "night"; show(); dlg.showModal ? dlg.showModal() : dlg.setAttribute("open",""); };
+    $("addwhich").value = h < 14 ? "morning" : "night"; fillDays(iso); $("addkind").value = kind || "food"; show();
+    dlg.showModal ? dlg.showModal() : dlg.setAttribute("open",""); };
+  window.openAdd = open;
+  btn.onclick = () => open(null, "food");
   $("addcancel").onclick = () => dlg.close ? dlg.close() : dlg.removeAttribute("open");
   const shrink = async f => { const bmp = await createImageBitmap(f, {imageOrientation: "from-image"}); const k = Math.min(1, 1200 / Math.max(bmp.width, bmp.height));
     const c = document.createElement("canvas"); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k); c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
     const blob = await new Promise(r => c.toBlob(r, "image/jpeg", 0.82)); const buf = new Uint8Array(await blob.arrayBuffer()); let s = "";
     for (let i = 0; i < buf.length; i += 0x8000) s += String.fromCharCode(...buf.subarray(i, i + 0x8000)); return btoa(s); };
   $("addsave").onclick = async () => {
-    const msg = $("addmsg"), save = $("addsave"), kind = $("addkind").value, body = {passcode: $("addpass").value, kind, day: $("addday").value};
-    if (kind === "delete") { const x = lastOpts.find(o => o.v === $("delwhat").value);
+    const msg = $("addmsg"), save = $("addsave"), kind = $("addkind").value, body = {passcode: $("addpass").value, kind, date: $("addday").value};
+    if (kind === "delete") { const x = delOpts.find(o => o.v === $("delwhat").value);
       if (!x) { msg.textContent = "Nothing to delete."; return; }
-      if (!window.confirm("Delete this?\n\n" + x.label)) return;
-      body.date = x.date; delete body.day;
-      if (x.v === "w") { body.target = "weight"; body.which = x.which; }
-      else { body.target = "entry"; body.idx = x.idx; body.t = x.t; body.first = x.first; } }
+      if (!window.confirm("Delete this?\n\n" + dayLabel(body.date) + ": " + x.label)) return;
+      body.target = x.target; if (x.target === "weight") body.which = x.which; else { body.idx = x.idx; body.t = x.t; body.first = x.first; } }
     else if (kind === "food") { body.text = $("addtext").value; if ($("addtime").value) body.time = $("addtime").value; const f = $("addphoto").files[0];
       if (!body.text.trim() && !f) { msg.textContent = "Add food or a photo."; return; }
       if (f) { msg.textContent = "📷 Getting the photo ready…"; try { body.photo = await shrink(f); } catch (e) { msg.textContent = "Could not read that photo."; return; } } }
@@ -350,7 +356,7 @@ const ADD_URL = "https://food.wadeut.workers.dev/";
     try { const r = await fetch(ADD_URL, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)}); const j = await r.json().catch(() => ({}));
       if (r.ok && j.ok) { try { localStorage.setItem("foodAddPass", body.passcode); } catch (e) {}
         msg.textContent = kind === "delete" ? "✅ Deleted. The site updates in about a minute." : "✅ Saved" + (j.time ? " at " + j.time : "") + ". It shows here in about a minute.";
-        if (kind === "delete") { const o = $("delwhat").selectedOptions[0]; if (o) o.remove(); lastOpts = lastOpts.filter(z => z.v !== body.target[0]); }
+        if (kind === "delete") { const o = $("delwhat").selectedOptions[0]; if (o) o.remove(); delOpts = delOpts.filter(z => z.v !== (o && o.value)); }
         $("addtext").value = ""; $("addtime").value = ""; $("addphoto").value = ""; $("addprev").hidden = true; $("addw").value = ""; }
       else msg.textContent = "⚠️ " + (j.error || "Not saved.");
     } catch (e) { msg.textContent = "⚠️ Not saved. Check your connection."; }
@@ -739,6 +745,10 @@ function renderDays(docs) {
     const left = dayPhotos.filter(x => !x.used).map(x => ({src:x.src, cap: dayName + ", photo"}));
     if (left.length) { photoCount += left.length; const ex = el("div","extra"); ex.append(el("h3",null,"📸 More photos from this day"), picRow(left, group)); sec.append(ex); }
     if (d.note && !(w && /^Weight:/i.test(String(d.note)))) sec.append(el("div","daynote", String(d.note)));
+    // Add and Delete for this day, above its comments (Wade, Dec 17).
+    if (ADD_URL && ISO.test(d.date || "") && d.date <= todayIso() && window.openAdd) { const row = el("div","dayadd");
+      const a = el("button","abtn","➕ Add"), x = el("button","abtn","🗑️ Delete"); a.type = x.type = "button";
+      a.onclick = () => window.openAdd(d.date, "food"); x.onclick = () => window.openAdd(d.date, "delete"); row.append(a, x); sec.append(row); }
     if (COMMENTS && ISO.test(d.date || "")) sec.append(commentsRow(d.date, dayName));
     main.append(sec);
   }
