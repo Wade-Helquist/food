@@ -2101,6 +2101,12 @@ window.FOOD_LOG = [
     "items": [
      "Propel Water, 32 oz"
     ]
+   },
+   {
+    "t": "3:24 PM",
+    "items": [
+     "Yams"
+    ]
    }
   ],
   "photos": [
@@ -2119,6 +2125,12 @@ window.FOOD_LOG = [
     "t": "12:32 PM",
     "i": 0,
     "name": "Propel Water, 32 oz"
+   },
+   {
+    "id": "51fbfdfe63445c68e993d86d187f33e5",
+    "t": "3:24 PM",
+    "i": 0,
+    "name": "Yams"
    }
   ],
   "source": "Chat",
