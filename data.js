@@ -2029,7 +2029,7 @@ window.FOOD_LOG = [
     {
       "t": "6:25 PM",
       "items": [
-        "Toasted roll sandwich with ham, melted white cheese and avocado"
+        "Toasted bolillo sandwich with ham, melted white cheese and avocado"
       ]
     }
   ],
