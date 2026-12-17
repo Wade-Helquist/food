@@ -1330,8 +1330,10 @@ window.FOOD_LOG = [
     "t": "11:46 AM"
    },
    {
-    "id": "e4113df52175b5832c9e16ce094129ea",
-    "t": "12:47 PM"
+    "id": "7cc390f0700f4ebeecf1776d059c6408",
+    "t": "12:47 PM",
+    "name": "Boiled white egg",
+    "i": 0
    },
    {
     "id": "222c8a7b9ddf1dc90c179c7ad3f36457",
@@ -1395,8 +1397,10 @@ window.FOOD_LOG = [
   "note": "Weight: 242.4 lb morning, 243.6 lb night",
   "photos": [
    {
-    "id": "e6ff67650cf9da64c39fef731f345423",
-    "t": "11:44 AM"
+    "id": "7cc390f0700f4ebeecf1776d059c6408",
+    "t": "11:44 AM",
+    "name": "Boiled white egg",
+    "i": 0
    },
    {
     "i": 0,
@@ -1677,8 +1681,10 @@ window.FOOD_LOG = [
   ],
   "photos": [
    {
-    "id": "9e451e666ff3e7dddfae84a30f162129",
-    "t": "11:40 AM"
+    "id": "ff5b8445e18d8c6847c8894ff467540f",
+    "t": "11:40 AM",
+    "name": "Boiled brown egg",
+    "i": 0
    },
    {
     "id": "1ee2b26c1ba8661ca4c654b437e86e58",
@@ -1752,8 +1758,10 @@ window.FOOD_LOG = [
   ],
   "photos": [
    {
-    "id": "9e451e666ff3e7dddfae84a30f162129",
-    "t": "11:56 AM"
+    "id": "ff5b8445e18d8c6847c8894ff467540f",
+    "t": "11:56 AM",
+    "name": "Boiled brown egg",
+    "i": 0
    },
    {
     "id": "d74537458c55f6ef81ee56ee6cee683c",
@@ -1823,8 +1831,10 @@ window.FOOD_LOG = [
   ],
   "photos": [
    {
-    "id": "9e451e666ff3e7dddfae84a30f162129",
-    "t": "9:25 AM"
+    "id": "ff5b8445e18d8c6847c8894ff467540f",
+    "t": "9:25 AM",
+    "name": "Boiled brown egg",
+    "i": 0
    },
    {
     "id": "dc524bc4dc24e34d6d3c8a16cc498290",
@@ -1906,8 +1916,10 @@ window.FOOD_LOG = [
   ],
   "photos": [
    {
-    "id": "667bc643b4920bd426017ef723c623da",
-    "t": "9:54 AM"
+    "id": "ff5b8445e18d8c6847c8894ff467540f",
+    "t": "9:54 AM",
+    "name": "Boiled brown egg",
+    "i": 0
    },
    {
     "id": "842f5c4b1cdb414a512adafd2f7e3c47",
@@ -1930,9 +1942,10 @@ window.FOOD_LOG = [
     "t": "9:59 PM"
    },
    {
-    "id": "72868c0fde70eec60d80647dfdc1aa20",
+    "id": "ff5b8445e18d8c6847c8894ff467540f",
     "t": "10:58 PM",
-    "i": 0
+    "i": 0,
+    "name": "Boiled brown egg"
    },
    {
     "id": "79cbd26059b9a7283347b32fe1207f44",
@@ -2096,8 +2109,10 @@ window.FOOD_LOG = [
     "t": "9:45 AM"
    },
    {
-    "id": "667bc643b4920bd426017ef723c623da",
-    "t": "9:45 AM"
+    "id": "ff5b8445e18d8c6847c8894ff467540f",
+    "t": "9:45 AM",
+    "name": "Boiled brown egg",
+    "i": 1
    },
    {
     "id": "79cbd26059b9a7283347b32fe1207f44",
@@ -2146,20 +2161,13 @@ window.PHOTO_LIBRARY = [
  {
   "id": "ff5b8445e18d8c6847c8894ff467540f",
   "name": "Boiled brown egg",
-  "from": [
-   "9e451e666ff3e7dddfae84a30f162129",
-   "667bc643b4920bd426017ef723c623da",
-   "72868c0fde70eec60d80647dfdc1aa20"
-  ],
+  "from": [],
   "byQty": true
  },
  {
   "id": "7cc390f0700f4ebeecf1776d059c6408",
   "name": "Boiled white egg",
-  "from": [
-   "e4113df52175b5832c9e16ce094129ea",
-   "e6ff67650cf9da64c39fef731f345423"
-  ],
+  "from": [],
   "byQty": true
  },
  {

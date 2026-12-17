@@ -35,7 +35,7 @@ async function handle(req, env0) {
   // Opening the address in a browser shows which settings the saver can see: names and yes/no only, never values.
   if (req.method === "GET") {
     const names = Object.keys(env0 || {}).sort().join(", ") || "none";
-    const body = `Food saver is running (version 2026-12-17c).\nGITHUB_TOKEN: ${env.GITHUB_TOKEN ? "found" : "MISSING"}\nPASSCODE: ${env.PASSCODE ? "found" : "MISSING"}\nSettings it can see: ${names}\nUse the Add button on the site to post.`;
+    const body = `Food saver is running (version 2026-12-17d).\nGITHUB_TOKEN: ${env.GITHUB_TOKEN ? "found" : "MISSING"}\nPASSCODE: ${env.PASSCODE ? "found" : "MISSING"}\nSettings it can see: ${names}\nUse the Add button on the site to post.`;
     return new Response(body, { status: 200, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
   }
   {
@@ -114,7 +114,8 @@ async function handle(req, env0) {
       const c = await gh(`/git/commits`, { method: "POST", body: JSON.stringify({ message: `${b.kind === "delete" ? "Delete" : "Add"} from site: ${iso} ${what}`, tree: t.data.sha, parents: [head], author: { name: "Wade Helquist", email: "57277913+Wade-Helquist@users.noreply.github.com" } }) });
       if (!c.ok) return json({ ok: false, error: "GitHub error." }, 502, cors);
       const up = await gh(`/git/refs/heads/${branch}`, { method: "PATCH", body: JSON.stringify({ sha: c.data.sha, force: false }) });
-      if (up.ok) return json({ ok: true, date: iso, time: (b.kind === "food" && pickedTime(b.time)) || now.time }, 200, cors);
+      // The changed day and the photo ids go back so the page can show the change at once (Wade, Dec 17: "It doesn't update fast").
+      if (up.ok) return json({ ok: true, date: iso, time: (b.kind === "food" && pickedTime(b.time)) || now.time, day: parts.log.find(d => d && d.date === iso) || null, ids: pics.map(p => p.id) }, 200, cors);
       if (up.status !== 422) return json({ ok: false, error: "GitHub error." }, 502, cors);
     }
     return json({ ok: false, error: "Busy, try again." }, 409, cors);
