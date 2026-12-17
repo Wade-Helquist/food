@@ -103,6 +103,7 @@ ol{list-style:none;margin:0;padding:0}
 .adddlg select,.adddlg textarea,.adddlg input{display:block;width:100%;box-sizing:border-box;font:inherit;font-size:22px;margin-top:4px;padding:8px 10px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
 .adddlg img{display:block;max-width:100%;max-height:260px;margin:8px 0;border-radius:10px}
 .addmsg{font-weight:700;min-height:1.4em}
+.ozbadge{margin-left:auto;font-size:18px;white-space:nowrap}
 .addons{list-style:none;padding:0;margin:6px 0}
 .addons li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 10px;margin:4px 0;border:2px solid var(--line);border-radius:10px;font-weight:700}
 .pickx.small{position:static;flex:none}
@@ -350,6 +351,10 @@ const ADD_URL = "https://food.wadeut.workers.dev/";
   $("addkind").onchange = show;
   // Water with a food post (Wade, Dec 17): 10, 17, 32, 64 oz or another amount; logged as its own item, "Water, N oz".
   $("addwater").onchange = () => { $("addwaterotherwrap").hidden = $("addwater").value !== "other"; };
+  const waterNow = () => { const v = $("addwater").value === "other" ? $("addwaterother").value : $("addwater").value; return v ? Number(v) : null; };
+  const setWater = oz => { if (oz == null) { $("addwater").value = ""; $("addwaterother").value = ""; }
+    else if ([10, 17, 32, 64].includes(oz)) { $("addwater").value = String(oz); $("addwaterother").value = ""; }
+    else { $("addwater").value = "other"; $("addwaterother").value = String(oz); } $("addwater").onchange(); };
   $("addday").onchange = () => { if ($("addkind").value === "delete") fillDel(); };
   // Photos (Wade, Dec 17): take, choose (several at once) or reuse site photos; every pick adds to the set, ✕ removes one.
   // A site photo also adds the text of the entry it was used with before, one line each (he can edit it).
@@ -359,7 +364,8 @@ const ADD_URL = "https://food.wadeut.workers.dev/";
     box.hidden = !picks.length;
     // Site photos' old text shows as its own lines here (Wade, Dec 17), not in his box; ✕ drops a line, unselecting the photo drops its lines.
     const ul = $("addaddons"), lines = [];
-    picks.forEach(p => (p.texts || []).forEach((t, j) => { const li = el("li", null, String(t)), x = el("button","pickx small","✕"); x.type = "button"; x.setAttribute("aria-label","Remove line");
+    picks.forEach(p => (p.texts || []).forEach((t, j) => { const li = el("li", null, String(t)), x = el("button","pickx small","✕"), oz = /(\d+(?:\.\d+)?)\s*oz\b/i.exec(String(t));
+      if (oz && DRINK.test(String(t))) li.firstChild.after(el("span","ozbadge","💧 " + oz[1] + " oz")); x.type = "button"; x.setAttribute("aria-label","Remove line");
       x.onclick = () => { p.texts.splice(j, 1); drawPicks(); }; li.append(x); lines.push(li); }));
     ul.replaceChildren(...lines); ul.hidden = !lines.length; };
   const markGrid = () => $("addsitegrid").querySelectorAll(".sitepic").forEach(b => b.classList.toggle("on", picks.some(p => p.site === b.dataset.id)));
@@ -381,9 +387,13 @@ const ADD_URL = "https://food.wadeut.workers.dev/";
     g.replaceChildren(...ids.map(id => { const b = el("button","sitepic"); b.type = "button"; b.dataset.id = id; const im = el("img"); im.src = "photos/" + id + ".jpg"; im.alt = ""; im.loading = "lazy";
       const n = el("span","uses", "×" + uses[id]); b.setAttribute("aria-label", "Used " + uses[id] + (uses[id] === 1 ? " time" : " times")); b.append(im, n);
       b.onclick = () => { const at = picks.findIndex(p => p.site === id);
-        if (at >= 0) picks.splice(at, 1);
-        else { const have = new Set(picks.flatMap(p => p.texts || []).map(t => String(t).trim()));
-          picks.push({site: id, url: im.src, texts: usedWith(id).map(t => String(t).trim()).filter(t => t && !have.has(t))}); }
+        // Water (Wade, Dec 17): plain water from the photo's old entry goes into the 💧 Water box (cleared again when the photo is unselected);
+        // other drinks stay as their own lines and count toward the day's water as before.
+        if (at >= 0) { const old = picks.splice(at, 1)[0]; if (old.water != null && waterNow() === old.water) setWater(null); }
+        else { const have = new Set(picks.flatMap(p => p.texts || []).map(t => String(t).trim())), pick = {site: id, url: im.src, texts: []};
+          usedWith(id).map(t => String(t).trim()).filter(t => t && !have.has(t)).forEach(t => { const m = /^water\b.*?(\d+(?:\.\d+)?)\s*oz\b/i.exec(t);
+            if (m && pick.water == null && waterNow() == null) { pick.water = Number(m[1]); setWater(pick.water); } else pick.texts.push(t); });
+          picks.push(pick); }
         drawPicks(); markGrid(); }; return b; }));
     markGrid(); g.hidden = false; };
   $("addcam").onchange = onPick($("addcam")); $("addphoto").onchange = onPick($("addphoto"));
