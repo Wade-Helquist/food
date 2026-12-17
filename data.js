@@ -1425,54 +1425,54 @@ window.FOOD_LOG = [
  {
   "date": "2026-12-09",
   "entries": [
-    {
-      "t": "12:30 PM",
-      "items": [
-        "Black coffee, 10 oz (1 tbsp instant coffee)"
-      ]
-    },
-    {
-      "t": "2:00 PM",
-      "items": [
-        "Rotisserie chicken sandwich: rotisserie chicken (some skin on), 2 slices white bread"
-      ]
-    },
-    {
-      "t": "2:08 PM",
-      "items": [
-        "Propel drink, 10 oz"
-      ]
-    },
-    {
-      "t": "3:47 PM",
-      "items": [
-        "Persimmons, 2"
-      ]
-    },
-    {
-      "t": "6:22 PM",
-      "items": [
-        "Rotisserie chicken: 1 drumstick with skin, breast meat"
-      ]
-    },
-    {
-      "t": "7:03 PM",
-      "items": [
-        "Red apple, 1"
-      ]
-    },
-    {
-      "t": "7:16 PM",
-      "items": [
-        "Chopped steak tacos, 3, with black olives"
-      ],
-      "links": [
-        {
-          "i": 0,
-          "meal": "chopped-steak-tacos"
-        }
-      ]
-    }
+   {
+    "t": "12:30 PM",
+    "items": [
+     "Black coffee, 10 oz (1 tbsp instant coffee)"
+    ]
+   },
+   {
+    "t": "2:00 PM",
+    "items": [
+     "Rotisserie chicken sandwich: rotisserie chicken (some skin on), 2 slices white bread"
+    ]
+   },
+   {
+    "t": "2:08 PM",
+    "items": [
+     "Propel drink, 10 oz"
+    ]
+   },
+   {
+    "t": "3:47 PM",
+    "items": [
+     "Persimmons, 2"
+    ]
+   },
+   {
+    "t": "6:22 PM",
+    "items": [
+     "Rotisserie chicken: 1 drumstick with skin, breast meat"
+    ]
+   },
+   {
+    "t": "7:03 PM",
+    "items": [
+     "Red apple, 1"
+    ]
+   },
+   {
+    "t": "7:16 PM",
+    "items": [
+     "Chopped steak tacos, 3, with black olives"
+    ],
+    "links": [
+     {
+      "i": 0,
+      "meal": "chopped-steak-tacos"
+     }
+    ]
+   }
   ],
   "photos": [
    {
@@ -1507,71 +1507,70 @@ window.FOOD_LOG = [
   "source": "Chat",
   "weight": {
    "morning": 242.2,
-   "night": 244.0
+   "night": 244
   },
   "mood": "losing"
  },
  {
   "date": "2026-12-10",
   "entries": [
-    {
-      "t": "~9:00 AM",
-      "items": [
-        "Black coffee, 17 oz (1 tbsp instant coffee)"
-      ]
-    },
-    {
-      "t": "~11:00 AM",
-      "items": [
-        "Water, 17 oz"
-      ]
-    },
-    {
-      "t": "12:52 PM",
-      "items": [
-        "Water, 17 oz"
-      ]
-    },
-    {
-      "t": "1:46 PM",
-      "items": [
-        "Chicken sandwich: pulled rotisserie chicken breast, 2 slices white bread, mayo"
-      ]
-    },
-    {
-      "t": "3:29 PM",
-      "items": [
-        "Pear, 1, diced",
-        "Mango yogurt",
-        "Lingonberry jam, 1 tbsp"
-      ]
-    },
-    {
-      "t": "~5:00 PM",
-      "items": [
-        "Water, 17 oz"
-      ]
-    }
-,
-    {
-      "t": "7:57 PM",
-      "items": [
-        "Vegetable tortilla stew",
-        "Salmon"
-      ],
-      "links": [
-        {
-          "i": 0,
-          "meal": "vegetable-tortilla-stew"
-        }
-      ]
-    },
-    {
-      "t": "8:17 PM",
-      "items": [
-        "Water, 17 oz"
-      ]
-    }
+   {
+    "t": "~9:00 AM",
+    "items": [
+     "Black coffee, 17 oz (1 tbsp instant coffee)"
+    ]
+   },
+   {
+    "t": "~11:00 AM",
+    "items": [
+     "Water, 17 oz"
+    ]
+   },
+   {
+    "t": "12:52 PM",
+    "items": [
+     "Water, 17 oz"
+    ]
+   },
+   {
+    "t": "1:46 PM",
+    "items": [
+     "Chicken sandwich: pulled rotisserie chicken breast, 2 slices white bread, mayo"
+    ]
+   },
+   {
+    "t": "3:29 PM",
+    "items": [
+     "Pear, 1, diced",
+     "Mango yogurt",
+     "Lingonberry jam, 1 tbsp"
+    ]
+   },
+   {
+    "t": "~5:00 PM",
+    "items": [
+     "Water, 17 oz"
+    ]
+   },
+   {
+    "t": "7:57 PM",
+    "items": [
+     "Vegetable tortilla stew",
+     "Salmon"
+    ],
+    "links": [
+     {
+      "i": 0,
+      "meal": "vegetable-tortilla-stew"
+     }
+    ]
+   },
+   {
+    "t": "8:17 PM",
+    "items": [
+     "Water, 17 oz"
+    ]
+   }
   ],
   "photos": [
    {
@@ -1581,8 +1580,7 @@ window.FOOD_LOG = [
    {
     "id": "869e22f8d2ec630fc4a1864cf9a384f8",
     "t": "3:29 PM"
-   }
-,
+   },
    {
     "id": "edb136cfcb2b1db1ccb99a4b2b124a39",
     "t": "7:57 PM"
@@ -1598,81 +1596,81 @@ window.FOOD_LOG = [
  {
   "date": "2026-12-11",
   "entries": [
-    {
-      "t": "10:10 AM",
-      "items": [
-        "Black coffee, 17 oz (1 tbsp instant coffee)"
-      ]
-    },
-    {
-      "t": "11:40 AM",
-      "items": [
-        "Boiled brown eggs, 3"
-      ]
-    },
-    {
-      "t": "~1:00 PM",
-      "items": [
-        "Black coffee, 17 oz (1 tbsp instant coffee)"
-      ]
-    },
-    {
-      "t": "1:25 PM",
-      "items": [
-        "Chicken sandwich: shredded roast chicken (some skin), 2 slices white bread, mayo"
-      ]
-    },
-    {
-      "t": "~3:00 PM",
-      "items": [
-        "Water, 17 oz"
-      ]
-    },
-    {
-      "t": "3:30 PM",
-      "items": [
-        "Pears, 2, diced",
-        "Mango Greek yogurt"
-      ]
-    },
-    {
-      "t": "4:33 PM",
-      "items": [
-        "Water, 17 oz"
-      ]
-    },
-    {
-      "t": "5:09 PM",
-      "items": [
-        "Water, 17 oz"
-      ]
-    },
-    {
-      "t": "6:40 PM",
-      "items": [
-        "Vegetable tortilla stew, 2 cups",
-        "Salmon"
-      ],
-      "links": [
-        {
-          "i": 0,
-          "meal": "vegetable-tortilla-stew"
-        }
-      ]
-    },
-    {
-      "t": "~10:30 PM",
-      "items": [
-        "Fresh cheese, 1/2 cup"
-      ]
-    },
-    {
-      "t": "1:26 AM",
-      "items": [
-        "DiGiorno, 2 slices: 1 ham and pineapple, 1 pepperoni and sausage",
-        "Cherry Coca-Cola, just the top part of the bottle"
-      ]
-    }
+   {
+    "t": "10:10 AM",
+    "items": [
+     "Black coffee, 17 oz (1 tbsp instant coffee)"
+    ]
+   },
+   {
+    "t": "11:40 AM",
+    "items": [
+     "Boiled brown eggs, 3"
+    ]
+   },
+   {
+    "t": "~1:00 PM",
+    "items": [
+     "Black coffee, 17 oz (1 tbsp instant coffee)"
+    ]
+   },
+   {
+    "t": "1:25 PM",
+    "items": [
+     "Chicken sandwich: shredded roast chicken (some skin), 2 slices white bread, mayo"
+    ]
+   },
+   {
+    "t": "~3:00 PM",
+    "items": [
+     "Water, 17 oz"
+    ]
+   },
+   {
+    "t": "3:30 PM",
+    "items": [
+     "Pears, 2, diced",
+     "Mango Greek yogurt"
+    ]
+   },
+   {
+    "t": "4:33 PM",
+    "items": [
+     "Water, 17 oz"
+    ]
+   },
+   {
+    "t": "5:09 PM",
+    "items": [
+     "Water, 17 oz"
+    ]
+   },
+   {
+    "t": "6:40 PM",
+    "items": [
+     "Vegetable tortilla stew, 2 cups",
+     "Salmon"
+    ],
+    "links": [
+     {
+      "i": 0,
+      "meal": "vegetable-tortilla-stew"
+     }
+    ]
+   },
+   {
+    "t": "~10:30 PM",
+    "items": [
+     "Fresh cheese, 1/2 cup"
+    ]
+   },
+   {
+    "t": "1:26 AM",
+    "items": [
+     "DiGiorno, 2 slices: 1 ham and pineapple, 1 pepperoni and sausage",
+     "Cherry Coca-Cola, just the top part of the bottle"
+    ]
+   }
   ],
   "photos": [
    {
@@ -1710,44 +1708,44 @@ window.FOOD_LOG = [
  {
   "date": "2026-12-12",
   "entries": [
-    {
-      "t": "11:56 AM",
-      "items": [
-        "Boiled brown eggs, 3"
-      ]
-    },
-    {
-      "t": "12:37 PM",
-      "items": [
-        "Chicken sandwich with steak sauce: sliced chicken, white bread, shredded Parmesan"
-      ]
-    },
-    {
-      "t": "1:04 PM",
-      "items": [
-        "Starbucks hot Peppermint Mocha, about 10 oz (bottom half of a Venti)"
-      ]
-    },
-    {
-      "t": "6:42 PM",
-      "items": [
-        "Grilled steak",
-        "Mexican rice",
-        "Pinto beans"
-      ]
-    },
-    {
-      "t": "7:40 PM",
-      "items": [
-        "Water, 64 oz (half gallon, finished)"
-      ]
-    },
-    {
-      "t": "11:35 PM",
-      "items": [
-        "Shredded Parmesan, a handful"
-      ]
-    }
+   {
+    "t": "11:56 AM",
+    "items": [
+     "Boiled brown eggs, 3"
+    ]
+   },
+   {
+    "t": "12:37 PM",
+    "items": [
+     "Chicken sandwich with steak sauce: sliced chicken, white bread, shredded Parmesan"
+    ]
+   },
+   {
+    "t": "1:04 PM",
+    "items": [
+     "Starbucks hot Peppermint Mocha, about 10 oz (bottom half of a Venti)"
+    ]
+   },
+   {
+    "t": "6:42 PM",
+    "items": [
+     "Grilled steak",
+     "Mexican rice",
+     "Pinto beans"
+    ]
+   },
+   {
+    "t": "7:40 PM",
+    "items": [
+     "Water, 64 oz (half gallon, finished)"
+    ]
+   },
+   {
+    "t": "11:35 PM",
+    "items": [
+     "Shredded Parmesan, a handful"
+    ]
+   }
   ],
   "photos": [
    {
@@ -1784,40 +1782,40 @@ window.FOOD_LOG = [
  {
   "date": "2026-12-13",
   "entries": [
-    {
-      "t": "9:25 AM",
-      "items": [
-        "Boiled brown eggs, 3"
-      ]
-    },
-    {
-      "t": "3:58 PM",
-      "items": [
-        "White bread, 1 slice, with Vaggsång lingonberry spread"
-      ]
-    },
-    {
-      "t": "5:30 PM",
-      "items": [
-        "Grilled steak",
-        "Mexican rice",
-        "Pinto beans"
-      ]
-    },
-    {
-      "t": "6:07 PM",
-      "items": [
-        "64 oz water jug with 3 sticks of grape Propel",
-        "6:07 PM: 1/2 bottle (32 oz)",
-        "6:26 PM: 1/2 bottle (32 oz)"
-      ]
-    },
-    {
-      "t": "7:59 PM",
-      "items": [
-        "Champurrado (Mexican drink), 10 oz, in the blue mug"
-      ]
-    }
+   {
+    "t": "9:25 AM",
+    "items": [
+     "Boiled brown eggs, 3"
+    ]
+   },
+   {
+    "t": "3:58 PM",
+    "items": [
+     "White bread, 1 slice, with Vaggsång lingonberry spread"
+    ]
+   },
+   {
+    "t": "5:30 PM",
+    "items": [
+     "Grilled steak",
+     "Mexican rice",
+     "Pinto beans"
+    ]
+   },
+   {
+    "t": "6:07 PM",
+    "items": [
+     "64 oz water jug with 3 sticks of grape Propel",
+     "6:07 PM: 1/2 bottle (32 oz)",
+     "6:26 PM: 1/2 bottle (32 oz)"
+    ]
+   },
+   {
+    "t": "7:59 PM",
+    "items": [
+     "Champurrado (Mexican drink), 10 oz, in the blue mug"
+    ]
+   }
   ],
   "photos": [
    {
@@ -1845,62 +1843,62 @@ window.FOOD_LOG = [
   "source": "Chat",
   "weight": {
    "morning": 241.6,
-   "night": 243.0
+   "night": 243
   }
  },
  {
   "date": "2026-12-14",
   "entries": [
-    {
-      "t": "9:54 AM",
-      "items": [
-        "Boiled brown eggs, 2"
-      ]
-    },
-    {
-      "t": "~11:15 AM",
-      "items": [
-        "Black coffee, 17 oz (1 tbsp instant coffee)"
-      ]
-    },
-    {
-      "t": "2:30 PM",
-      "items": [
-        "Vegetable stew with steak",
-        "Propel, 17 oz"
-      ]
-    },
-    {
-      "t": "3:36 PM",
-      "items": [
-        "Berry sandwich, 1, with Vaggsång lingonberry spread"
-      ]
-    },
-    {
-      "t": "4:32 PM",
-      "items": [
-        "Persimmon, 1"
-      ]
-    },
-    {
-      "t": "6:55 PM",
-      "items": [
-        "Small tortillas, 4, with pinto beans, a little chicken, a sprinkle of guacamole and grated Parmesan cheese"
-      ]
-    },
-    {
-      "t": "9:59 PM",
-      "items": [
-        "Chip cookie, 1/2"
-      ]
-    },
-    {
-      "t": "10:58 PM",
-      "items": [
-        "Boiled brown eggs, 2",
-        "Water, 32 oz"
-      ]
-    }
+   {
+    "t": "9:54 AM",
+    "items": [
+     "Boiled brown eggs, 2"
+    ]
+   },
+   {
+    "t": "~11:15 AM",
+    "items": [
+     "Black coffee, 17 oz (1 tbsp instant coffee)"
+    ]
+   },
+   {
+    "t": "2:30 PM",
+    "items": [
+     "Vegetable stew with steak",
+     "Propel, 17 oz"
+    ]
+   },
+   {
+    "t": "3:36 PM",
+    "items": [
+     "Berry sandwich, 1, with Vaggsång lingonberry spread"
+    ]
+   },
+   {
+    "t": "4:32 PM",
+    "items": [
+     "Persimmon, 1"
+    ]
+   },
+   {
+    "t": "6:55 PM",
+    "items": [
+     "Small tortillas, 4, with pinto beans, a little chicken, a sprinkle of guacamole and grated Parmesan cheese"
+    ]
+   },
+   {
+    "t": "9:59 PM",
+    "items": [
+     "Chip cookie, 1/2"
+    ]
+   },
+   {
+    "t": "10:58 PM",
+    "items": [
+     "Boiled brown eggs, 2",
+     "Water, 32 oz"
+    ]
+   }
   ],
   "photos": [
    {
@@ -1947,30 +1945,30 @@ window.FOOD_LOG = [
  {
   "date": "2026-12-15",
   "entries": [
-    {
-      "t": "10:49 AM",
-      "items": [
-        "Black coffee, 17 oz (1 tbsp instant coffee)"
-      ]
-    },
-    {
-      "t": "3:47 PM",
-      "items": [
-        "Crackers, 8, with IKEA lingonberry spread"
-      ]
-    },
-    {
-      "t": "6:51 PM",
-      "items": [
-        "Small tortillas, 4, with refried beans, chunk chicken and guacamole"
-      ]
-    },
-    {
-      "t": "10:16 PM",
-      "items": [
-        "Cacao drink: 100% pure cacao and cinnamon (2 ingredients)"
-      ]
-    }
+   {
+    "t": "10:49 AM",
+    "items": [
+     "Black coffee, 17 oz (1 tbsp instant coffee)"
+    ]
+   },
+   {
+    "t": "3:47 PM",
+    "items": [
+     "Crackers, 8, with IKEA lingonberry spread"
+    ]
+   },
+   {
+    "t": "6:51 PM",
+    "items": [
+     "Small tortillas, 4, with refried beans, chunk chicken and guacamole"
+    ]
+   },
+   {
+    "t": "10:16 PM",
+    "items": [
+     "Cacao drink: 100% pure cacao and cinnamon (2 ingredients)"
+    ]
+   }
   ],
   "photos": [
    {
@@ -2000,44 +1998,44 @@ window.FOOD_LOG = [
  {
   "date": "2026-12-16",
   "entries": [
-    {
-      "t": "7:00 AM",
-      "items": [
-        "Black coffee, 17 oz (1 tbsp instant coffee)"
-      ]
-    },
-    {
-      "t": "11:20 AM",
-      "items": [
-        "Large mandarins, 3"
-      ]
-    },
-    {
-      "t": "12:15 PM",
-      "items": [
-        "Crackers, 10, with jam (IKEA jar)"
-      ]
-    },
-    {
-      "t": "2:54 PM",
-      "items": [
-        "Coffee, 17 oz (1 tbsp instant coffee)",
-        "Vegetable stew with shredded Parmesan",
-        "Crackers, 6"
-      ]
-    },
-    {
-      "t": "6:25 PM",
-      "items": [
-        "Toasted bolillo sandwich with ham, melted white cheese and avocado"
-      ]
-    },
-    {
-      "t": "10:30 PM",
-      "items": [
-        "Propel water, 62 oz (finished)"
-      ]
-    }
+   {
+    "t": "7:00 AM",
+    "items": [
+     "Black coffee, 17 oz (1 tbsp instant coffee)"
+    ]
+   },
+   {
+    "t": "11:20 AM",
+    "items": [
+     "Large mandarins, 3"
+    ]
+   },
+   {
+    "t": "12:15 PM",
+    "items": [
+     "Crackers, 10, with jam (IKEA jar)"
+    ]
+   },
+   {
+    "t": "2:54 PM",
+    "items": [
+     "Coffee, 17 oz (1 tbsp instant coffee)",
+     "Vegetable stew with shredded Parmesan",
+     "Crackers, 6"
+    ]
+   },
+   {
+    "t": "6:25 PM",
+    "items": [
+     "Toasted bolillo sandwich with ham, melted white cheese and avocado"
+    ]
+   },
+   {
+    "t": "10:30 PM",
+    "items": [
+     "Propel water, 62 oz (finished)"
+    ]
+   }
   ],
   "photos": [
    {

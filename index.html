@@ -85,7 +85,7 @@ ol{list-style:none;margin:0;padding:0}
 @media(max-width:560px){.withpic{gap:10px}.withpic>.pics{width:112px}.withpic>.pics button{width:112px;height:112px}}
 /* round tabs at the top */
 .tabs{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 10px}
-.tab{font:inherit;font-weight:700;font-size:21px;min-height:56px;padding:8px 22px;border-radius:12px;border:2px solid var(--accent);background:var(--card);color:var(--accent);cursor:pointer}
+.tab,.abtn{font:inherit;font-weight:700;font-size:21px;min-height:56px;padding:8px 22px;border-radius:12px;border:2px solid var(--accent);background:var(--card);color:var(--accent);cursor:pointer}
 .tab[aria-selected=true]{background:var(--accent);color:var(--bg)}
 .wtable{width:100%;border-collapse:collapse;font-size:24px}
 .wtable th,.wtable td{padding:10px 8px;border-bottom:2px solid var(--line);text-align:left}
@@ -94,6 +94,15 @@ ol{list-style:none;margin:0;padding:0}
 .ms.ms5{font-size:32px;padding:10px 22px;border-width:3px}
 .ms.ms25{font-size:42px;padding:14px 28px;border-width:4px;background:light-dark(#ffe082,#5a4500)}
 .wred{color:var(--red)!important}
+.addbar{display:flex;justify-content:flex-end;margin:-4px 0 8px}
+.adddlg{width:min(560px,94vw);border:2px solid var(--accent);border-radius:16px;background:var(--card);color:var(--ink);padding:18px 20px;font-size:22px}
+.adddlg::backdrop{background:rgba(0,0,0,.6)}
+.adddlg h2{margin:0 0 10px}
+.adddlg label{display:block;font-weight:700;margin:10px 0}
+.adddlg select,.adddlg textarea,.adddlg input{display:block;width:100%;box-sizing:border-box;font:inherit;font-size:22px;margin-top:4px;padding:8px 10px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.adddlg img{display:block;max-width:100%;max-height:260px;margin:8px 0;border-radius:10px}
+.addmsg{font-weight:700;min-height:1.4em}
+.addbtns{display:flex;gap:12px;justify-content:flex-end}
 .toploss{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;width:100%;font:inherit;font-weight:700;font-size:24px;text-align:left;padding:12px 18px;margin:4px 0 12px;border-radius:14px;border:2px solid var(--accent);background:var(--card);color:var(--ink);cursor:pointer}
 .toploss[aria-pressed=true]{outline:3px solid var(--accent);outline-offset:2px}
 .toploss .tlv.loss{color:light-dark(#137333,#6fdc8c)} .toploss .tlv.gain{color:light-dark(#b3261e,#ff8a80)}
@@ -139,6 +148,26 @@ a.meallink:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
 <body>
 <div class="wrap">
   <button class="toploss" id="toploss" type="button" hidden></button>
+  <div class="addbar"><button class="abtn" id="addbtn" type="button" hidden>➕ Add</button></div>
+  <dialog class="adddlg" id="adddlg" aria-label="Add">
+    <form id="addform" method="dialog">
+      <h2>➕ Add</h2>
+      <label>What <select id="addkind"><option value="food">🍽️ Food</option><option value="weight">⚖️ Weight</option></select></label>
+      <label>Day <select id="addday"><option value="today">Today</option><option value="yesterday">Yesterday</option></select></label>
+      <div id="addfood">
+        <label>Food <textarea id="addtext" rows="3"></textarea></label>
+        <label>📷 Photo <input id="addphoto" type="file" accept="image/*"></label>
+        <img id="addprev" alt="" hidden>
+      </div>
+      <div id="addweight" hidden>
+        <label>Weight (lb) <input id="addw" type="number" inputmode="decimal" step="0.1" min="80" max="600"></label>
+        <label>When <select id="addwhich"><option value="morning">☀️ Morning</option><option value="night">🌙 Night</option></select></label>
+      </div>
+      <label>Passcode <input id="addpass" type="password" autocomplete="current-password"></label>
+      <p class="addmsg" id="addmsg" role="status"></p>
+      <div class="addbtns"><button class="abtn" id="addsave" type="button">Save</button><button class="abtn" id="addcancel" type="button">Close</button></div>
+    </form>
+  </dialog>
   <h1>🍽️ Tim's Project 75 lb Weight Loss Challenge</h1>
   <div class="tabs" id="tabs" role="tablist" aria-label="Rounds"></div>
   <div class="jump" id="jump"></div>
@@ -270,6 +299,39 @@ const hashDay = () => { const m = /^#(?:e|d)-(\d{4}-\d{2}-\d{2})/.exec(location.
 const fromHash = () => { const eh = /^#e-(\d{4}-\d{2}-\d{2})-\d+$/.exec(location.hash) || /^#d-(\d{4}-\d{2}-\d{2})$/.exec(location.hash); if (eh) return roundOf(eh[1]); if (location.hash === "#weight") return "weight"; if (location.hash === "#meals" || /^#meal-[a-z0-9-]+$/.test(location.hash)) return "meals"; const m = /^#round-(\d+)$/.exec(location.hash); return m ? Number(m[1]) : null; };
 const roundName = r => "Round " + r;
 let allDocs = [], allMeals = [], current = null, curWeek = null, MILESTONES = {};
+// Add button (Wade, Dec 17): posts food (text + photo) or a weigh-in to the Cloudflare Worker in /worker, which commits it to this repo.
+// The GitHub key and the passcode live only in the Worker's secrets. The button shows once ADD_URL is set.
+const ADD_URL = "";
+(function setupAdd() {
+  const $ = id => document.getElementById(id), btn = $("addbtn"), dlg = $("adddlg");
+  if (!ADD_URL || !btn || !dlg) return;
+  btn.hidden = false;
+  const show = () => { const food = $("addkind").value === "food"; $("addfood").hidden = !food; $("addweight").hidden = food; };
+  $("addkind").onchange = show;
+  $("addphoto").onchange = () => { const f = $("addphoto").files[0], im = $("addprev"); if (f) { im.src = URL.createObjectURL(f); im.hidden = false; } else im.hidden = true; };
+  btn.onclick = () => { $("addmsg").textContent = ""; try { $("addpass").value = localStorage.getItem("foodAddPass") || ""; } catch (e) {}
+    const h = Number(new Intl.DateTimeFormat("en-US",{timeZone:"America/Denver",hour:"numeric",hour12:false}).format(new Date()));
+    $("addwhich").value = h < 14 ? "morning" : "night"; show(); dlg.showModal ? dlg.showModal() : dlg.setAttribute("open",""); };
+  $("addcancel").onclick = () => dlg.close ? dlg.close() : dlg.removeAttribute("open");
+  const shrink = async f => { const bmp = await createImageBitmap(f, {imageOrientation: "from-image"}); const k = Math.min(1, 1200 / Math.max(bmp.width, bmp.height));
+    const c = document.createElement("canvas"); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k); c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+    const blob = await new Promise(r => c.toBlob(r, "image/jpeg", 0.82)); const buf = new Uint8Array(await blob.arrayBuffer()); let s = "";
+    for (let i = 0; i < buf.length; i += 0x8000) s += String.fromCharCode(...buf.subarray(i, i + 0x8000)); return btoa(s); };
+  $("addsave").onclick = async () => {
+    const msg = $("addmsg"), save = $("addsave"), kind = $("addkind").value, body = {passcode: $("addpass").value, kind, day: $("addday").value};
+    if (kind === "food") { body.text = $("addtext").value; const f = $("addphoto").files[0];
+      if (!body.text.trim() && !f) { msg.textContent = "Add food or a photo."; return; }
+      if (f) { msg.textContent = "📷 Getting the photo ready…"; try { body.photo = await shrink(f); } catch (e) { msg.textContent = "Could not read that photo."; return; } } }
+    else { body.weight = $("addw").value; body.which = $("addwhich").value; if (!body.weight) { msg.textContent = "Add the weight."; return; } }
+    save.disabled = true; msg.textContent = "Saving…";
+    try { const r = await fetch(ADD_URL, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)}); const j = await r.json().catch(() => ({}));
+      if (r.ok && j.ok) { try { localStorage.setItem("foodAddPass", body.passcode); } catch (e) {}
+        msg.textContent = "✅ Saved" + (j.time ? " at " + j.time : "") + ". It shows here in about a minute.";
+        $("addtext").value = ""; $("addphoto").value = ""; $("addprev").hidden = true; $("addw").value = ""; }
+      else msg.textContent = "⚠️ " + (j.error || "Not saved.");
+    } catch (e) { msg.textContent = "⚠️ Not saved. Check your connection."; }
+    save.disabled = false; };
+})();
 // All-time loss: latest Round 1 weigh-in of each kind vs the last one before Round 1 (window.FOOD_BASELINE).
 function overallLoss(docs) {
   const today = todayIso(), pre = window.FOOD_BASELINE || {}, out = [];
