@@ -103,6 +103,7 @@ ol{list-style:none;margin:0;padding:0}
 .adddlg select,.adddlg textarea,.adddlg input{display:block;width:100%;box-sizing:border-box;font:inherit;font-size:22px;margin-top:4px;padding:8px 10px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
 .adddlg img{display:block;max-width:100%;max-height:260px;margin:8px 0;border-radius:10px}
 .addmsg{font-weight:700;min-height:1.4em}
+.addpics{display:flex;gap:12px;flex-wrap:wrap;margin:10px 0}
 .addbtns{display:flex;gap:12px;justify-content:flex-end}
 .toploss{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;width:100%;font:inherit;font-weight:700;font-size:24px;text-align:left;padding:12px 18px;margin:4px 0 12px;border-radius:14px;border:2px solid var(--accent);background:var(--card);color:var(--ink);cursor:pointer}
 .toploss[aria-pressed=true]{outline:3px solid var(--accent);outline-offset:2px}
@@ -160,7 +161,9 @@ a.meallink:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
         <label>💧 Water <select id="addwater"><option value="">None</option><option value="10">10 oz</option><option value="17">17 oz</option><option value="32">32 oz</option><option value="64">64 oz</option><option value="other">Other</option></select></label>
         <label id="addwaterotherwrap" hidden>💧 Water oz <input id="addwaterother" type="number" inputmode="decimal" step="0.5" min="1" max="200"></label>
         <label>🕒 Time <input id="addtime" type="time"></label>
-        <label>📷 Photo <input id="addphoto" type="file" accept="image/*"></label>
+        <div class="addpics"><button class="abtn" id="addcambtn" type="button">📷 Take photo</button><button class="abtn" id="addgalbtn" type="button">🖼️ Choose photo</button></div>
+        <input id="addcam" type="file" accept="image/*" capture="environment" hidden>
+        <input id="addphoto" type="file" accept="image/*" hidden>
         <img id="addprev" alt="" hidden>
       </div>
       <div id="adddel" hidden>
@@ -334,7 +337,11 @@ const ADD_URL = "https://food.wadeut.workers.dev/";
   // Water with a food post (Wade, Dec 17): 10, 17, 32, 64 oz or another amount; logged as its own item, "Water, N oz".
   $("addwater").onchange = () => { $("addwaterotherwrap").hidden = $("addwater").value !== "other"; };
   $("addday").onchange = () => { if ($("addkind").value === "delete") fillDel(); };
-  $("addphoto").onchange = () => { const f = $("addphoto").files[0], im = $("addprev"); if (f) { im.src = URL.createObjectURL(f); im.hidden = false; } else im.hidden = true; };
+  // Photo (Wade, Dec 17): take one with the camera or choose one from the phone; the last one picked is used.
+  let pickedFile = null;
+  const onPick = inp => () => { const f = inp.files[0], im = $("addprev"); if (f) { pickedFile = f; im.src = URL.createObjectURL(f); im.hidden = false; } };
+  $("addcam").onchange = onPick($("addcam")); $("addphoto").onchange = onPick($("addphoto"));
+  $("addcambtn").onclick = () => $("addcam").click(); $("addgalbtn").onclick = () => $("addphoto").click();
   const open = (iso, kind) => { $("addmsg").textContent = ""; try { $("addpass").value = localStorage.getItem("foodAddPass") || ""; } catch (e) {}
     const h = Number(new Intl.DateTimeFormat("en-US",{timeZone:"America/Denver",hour:"numeric",hour12:false}).format(new Date()));
     $("addwhich").value = h < 14 ? "morning" : "night"; fillDays(iso); $("addkind").value = kind || "food"; show();
@@ -352,7 +359,7 @@ const ADD_URL = "https://food.wadeut.workers.dev/";
       if (!x) { msg.textContent = "Nothing to delete."; return; }
       if (!window.confirm("Delete this?\n\n" + dayLabel(body.date) + ": " + x.label)) return;
       body.target = x.target; if (x.target === "weight") body.which = x.which; else { body.idx = x.idx; body.t = x.t; body.first = x.first; } }
-    else if (kind === "food") { body.text = $("addtext").value; if ($("addtime").value) body.time = $("addtime").value; const f = $("addphoto").files[0];
+    else if (kind === "food") { body.text = $("addtext").value; if ($("addtime").value) body.time = $("addtime").value; const f = pickedFile;
       const wv = $("addwater").value === "other" ? $("addwaterother").value : $("addwater").value;
       if (wv) { const oz = Math.round(Number(wv) * 10) / 10; if (!(oz > 0 && oz <= 200)) { msg.textContent = "Water amount looks wrong."; return; }
         body.text = (body.text.trim() ? body.text.trim() + "\n" : "") + "Water, " + oz + " oz"; }
@@ -364,7 +371,7 @@ const ADD_URL = "https://food.wadeut.workers.dev/";
       if (r.ok && j.ok) { try { localStorage.setItem("foodAddPass", body.passcode); } catch (e) {}
         msg.textContent = kind === "delete" ? "✅ Deleted. The site updates in about a minute." : "✅ Saved" + (j.time ? " at " + j.time : "") + ". It shows here in about a minute.";
         if (kind === "delete") { const o = $("delwhat").selectedOptions[0]; if (o) o.remove(); delOpts = delOpts.filter(z => z.v !== (o && o.value)); }
-        $("addtext").value = ""; $("addtime").value = ""; $("addwater").value = ""; $("addwaterother").value = ""; $("addwaterotherwrap").hidden = true; $("addphoto").value = ""; $("addprev").hidden = true; $("addw").value = ""; }
+        $("addtext").value = ""; $("addtime").value = ""; $("addwater").value = ""; $("addwaterother").value = ""; $("addwaterotherwrap").hidden = true; $("addphoto").value = ""; $("addcam").value = ""; pickedFile = null; $("addprev").hidden = true; $("addw").value = ""; }
       else msg.textContent = "⚠️ " + (j.error || "Not saved.");
     } catch (e) { msg.textContent = "⚠️ Not saved. Check your connection."; }
     save.disabled = false; };
