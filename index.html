@@ -125,6 +125,9 @@ ol{list-style:none;margin:0;padding:0}
 .addpics{display:flex;gap:12px;flex-wrap:wrap;margin:10px 0}
 .addbtns{display:flex;gap:12px;justify-content:flex-end}
 .toploss{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;width:100%;font:inherit;font-weight:700;font-size:24px;text-align:left;padding:12px 18px;margin:4px 0 12px;border-radius:14px;border:2px solid var(--accent);background:var(--card);color:var(--ink);cursor:pointer}
+.toploss .tlavg,.toploss .tlrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;width:100%}
+.toploss .tlavg{font-size:32px;font-weight:900;padding-bottom:8px;margin-bottom:4px;border-bottom:2px solid var(--line)}
+.toploss .tlav.am{color:var(--am)}.toploss .tlav.pm{color:var(--pm)}
 .toploss[aria-pressed=true]{outline:3px solid var(--accent);outline-offset:2px}
 .toploss .tlv.loss{color:light-dark(#137333,#6fdc8c)} .toploss .tlv.gain{color:light-dark(#b3261e,#ff8a80)}
 .jump{margin:4px 0 12px;display:flex;flex-wrap:wrap;align-items:center;gap:10px}
@@ -145,6 +148,7 @@ ol{list-style:none;margin:0;padding:0}
 .legend{display:flex;flex-wrap:wrap;gap:8px 22px;margin:10px 0 0;font-weight:700;font-size:21px}
 .legend span::before{content:"";display:inline-block;width:18px;height:18px;border-radius:50%;margin-right:8px;vertical-align:-2px;background:currentColor}
 .legend .am{color:var(--am)}.legend .pm{color:var(--pm)}
+.legend .avg::before{width:32px;height:0;border-radius:0;background:none;border-top:5px solid currentColor;vertical-align:5px}.legend .pm.avg::before{border-top-style:dashed}
 .wlist{margin:10px 0 0;padding:0;list-style:none;font-size:20px}
 /* meals tab */
 .mealpage .dayhead h2{font-size:30px}
@@ -498,6 +502,15 @@ const ADD_URL = "https://food.wadeut.workers.dev/";
     save.disabled = false; };
 })();
 // All-time loss: latest Round 1 weigh-in of each kind vs the last one before Round 1 (window.FOOD_BASELINE).
+// Latest 3-day average of each kind (Wade, Dec 18): the last weigh-in and the two before it, Dec 6 night start included.
+function latestAvg3(docs) {
+  const today = todayIso(), pre = window.FOOD_BASELINE || {}, out = [];
+  const ds = docs.filter(d => ISO.test(d.date || "") && d.weight && typeof d.weight === "object" && d.date <= today).sort((a,b) => a.date.localeCompare(b.date));
+  [["morning","Morning"],["night","Night"]].forEach(([k,label]) => { const arr = ds.map(d => ({date: d.date, v: num(d.weight[k])})).filter(x => x.v != null);
+    if (pre.date && num(pre[k]) != null && !arr.some(x => x.date === pre.date)) { arr.push({date: pre.date, v: num(pre[k])}); arr.sort((a,b) => a.date.localeCompare(b.date)); }
+    if (arr.length >= 3) { const l = arr.slice(-3); out.push([label, Math.round((l[0].v + l[1].v + l[2].v) / 3 * 10) / 10]); } });
+  return out;
+}
 function overallLoss(docs) {
   const today = todayIso(), pre = window.FOOD_BASELINE || {}, out = [];
   const pts = docs.filter(d => ISO.test(d.date || "") && d.weight && typeof d.weight === "object" && d.date <= today && roundOf(d.date) >= 1).sort((a,b) => a.date.localeCompare(b.date));
@@ -538,8 +551,11 @@ function render(docs) {
     b.onclick = () => { current = r; try { location.hash = "round-" + r; } catch (err) {} render(allDocs); }; bar.append(b); });
   // Overall weight loss, morning and night, above everything on every view; a click opens the weight graphs (Wade, Dec 16). It replaces the Weight tab.
   { const b = document.getElementById("toploss"), lo = overallLoss(docs);
-    if (lo.length) { b.replaceChildren(el("span","tlhead","📈 Weight loss:"));
-      lo.forEach(([label, t]) => b.append(el("span","tlv " + (t < 0 ? "loss" : t > 0 ? "gain" : "even"), label + " " + (t < 0 ? "⬇️ −" : t > 0 ? "⬆️ +" : "") + Math.abs(t).toFixed(2) + " lb")));
+    if (lo.length) { b.replaceChildren();
+      const av = latestAvg3(docs);
+      if (av.length) { const r = el("span","tlavg"); r.append(el("span","tlhead","📊 3-day average:")); av.forEach(([label, v]) => r.append(el("span","tlav " + (label === "Morning" ? "am" : "pm"), (label === "Morning" ? "☀️ " : "🌙 ") + v.toFixed(1) + " lb"))); b.append(r); }
+      const lr = el("span","tlrow"); lr.append(el("span","tlhead","📈 Weight loss:"));
+      lo.forEach(([label, t]) => lr.append(el("span","tlv " + (t < 0 ? "loss" : t > 0 ? "gain" : "even"), label + " " + (t < 0 ? "⬇️ −" : t > 0 ? "⬆️ +" : "") + Math.abs(t).toFixed(2) + " lb"))); b.append(lr);
       b.hidden = false;
       b.onclick = () => { current = nowR; curWeek = LAST7; try { history.replaceState(null, "", "#round-" + nowR); } catch (err) {} render(allDocs);
         const t = document.getElementById("overallchart"); if (t && t.scrollIntoView) t.scrollIntoView({block:"start"}); }; } else b.hidden = true; }
@@ -612,7 +628,7 @@ const sv = (tag, attrs, text) => { const n = document.createElementNS(SVGNS, tag
 function weightChart(points, from, to) {
   const W = 480, H = 280, L = 62, R = 14, T = 14, B = 44;
   const svg = sv("svg", {viewBox:`0 0 ${W} ${H}`, role:"img"});
-  const vals = points.flatMap(p => [p.am, p.pm]).filter(v => v != null);
+  const vals = points.flatMap(p => [p.am, p.pm, p.amAvg, p.pmAvg]).filter(v => v != null);
   let lo = Math.min(...vals), hi = Math.max(...vals);
   if (hi - lo < 4) { const mid = (hi + lo) / 2; lo = mid - 2; hi = mid + 2; } else { lo -= 0.5; hi += 0.5; }
   lo = Math.floor(lo); hi = Math.ceil(hi);
@@ -626,12 +642,16 @@ function weightChart(points, from, to) {
   }
   const xl = span ? [from, to] : [from];
   xl.forEach((d,i) => svg.append(sv("text", {x:x(d), y:H-12, "text-anchor": span ? (i ? "end" : "start") : "middle", "font-size":17}, shortDay(d))));
+  const avgOn = points.some(p => p.amAvg != null || p.pmAvg != null);
   [["am","var(--am)"],["pm","var(--pm)"]].forEach(([k,c]) => {
     const pts = points.filter(p => p[k] != null);
-    if (pts.length > 1) svg.append(sv("polyline", {points: pts.map(p => `${x(p.date)},${y(p[k])}`).join(" "), fill:"none", stroke:c, "stroke-width":4, "stroke-linejoin":"round", "stroke-linecap":"round"}));
+    // With 3-day averages shown, the daily line is faint so the average stands out.
+    if (pts.length > 1) svg.append(sv("polyline", {points: pts.map(p => `${x(p.date)},${y(p[k])}`).join(" "), fill:"none", stroke:c, "stroke-width": avgOn ? 2 : 4, "stroke-opacity": avgOn ? 0.4 : 1, "stroke-linejoin":"round", "stroke-linecap":"round"}));
+    const av = points.filter(p => p[k + "Avg"] != null);
+    if (av.length > 1) svg.append(sv("polyline", {points: av.map(p => `${x(p.date)},${y(p[k + "Avg"])}`).join(" "), fill:"none", stroke:c, "stroke-width":5, "stroke-dasharray": k === "pm" ? "14 8" : "none", "stroke-linejoin":"round", "stroke-linecap":"round"}));
     // A major jump (weight.morningRed / weight.nightRed, Wade Dec 17): red line up to it from the weigh-in before, and a red dot.
     pts.forEach((p, i) => { if (i > 0 && p[k + "Red"]) svg.append(sv("line", {x1:x(pts[i-1].date), y1:y(pts[i-1][k]), x2:x(p.date), y2:y(p[k]), stroke:"var(--red)", "stroke-width":5, "stroke-linecap":"round"})); });
-    pts.forEach(p => svg.append(sv("circle", {cx:x(p.date), cy:y(p[k]), r: p[k + "Red"] ? 9 : 7, fill: p[k + "Red"] ? "var(--red)" : c})));
+    pts.forEach(p => svg.append(sv("circle", {cx:x(p.date), cy:y(p[k]), r: p[k + "Red"] ? 9 : avgOn ? 5 : 7, fill: p[k + "Red"] ? "var(--red)" : c, "fill-opacity": p[k + "Red"] || !avgOn ? 1 : 0.5})));
   });
   return svg;
 }
@@ -645,6 +665,9 @@ function weekWeight(docs, start, end, mode) {
     if (ex) { if (ex.am == null) ex.am = num(pre.morning); if (ex.pm == null) ex.pm = num(pre.night); }
     else all.push({date: pre.date, am: num(pre.morning), pm: num(pre.night)}); }
   all.sort((a,b) => a.date.localeCompare(b.date));
+  // 3-day average (Wade, Dec 18): each weigh-in with the two before it of the same kind, from all weigh-ins, so a week's first days use earlier ones.
+  ["am","pm"].forEach(k => { const mine = all.filter(p => p[k] != null);
+    mine.forEach((p, j) => { if (j >= 2) p[k + "Avg"] = Math.round((mine[j][k] + mine[j-1][k] + mine[j-2][k]) / 3 * 10) / 10; }); });
   if (start == null && all.length) start = all[0].date;
   const pts = all.filter(p => p.date >= start && p.date <= to);
   if (!pts.length) return null;
@@ -665,7 +688,9 @@ function weekWeight(docs, start, end, mode) {
   const svg = weightChart(pts, start, to), last = pts[pts.length-1];
   svg.setAttribute("aria-label", title + `: latest ${shortDay(last.date)}: ` + [f1(last.am) && f1(last.am) + " morning", f1(last.pm) && f1(last.pm) + " night"].filter(Boolean).join(", "));
   sec.append(svg);
-  const lg = el("p","legend"); lg.append(el("span","am","Morning"), el("span","pm","Night")); sec.append(lg);
+  const lg = el("p","legend"); lg.append(el("span","am","Morning"), el("span","pm","Night"));
+  if (pts.some(p => p.amAvg != null || p.pmAvg != null)) lg.append(el("span","am avg","Morning 3-day avg"), el("span","pm avg","Night 3-day avg"));
+  sec.append(lg);
   return sec;
 }
 function renderWeightTable(docs) {
