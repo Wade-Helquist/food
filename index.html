@@ -691,20 +691,19 @@ function weekWeight(docs, start, end, mode) {
   if (mode === "all") sec.id = "overallchart";
   sec.append(el("h2", null, "📈 " + title));
   const box = el("div","wstat");
-  if (mode === "all") { const lp = pts[pts.length-1]; box.append(el("p","wcur","⚖️ Current weight: " + (lp.pm != null ? lp.pm : lp.am).toFixed(1) + " lb")); }
   const lines = [];
   [["am","Morning"],["pm","Night"]].forEach(([k,label]) => {
     // Each chart's loss uses the 3-day average (Wade, Dec 18: one heavy weigh-in shouldn't wipe out the trend): its last 3-day point minus its first.
     const mine = pts.filter(p => p[k + "Avg"] != null); if (mine.length < 2) return;
     const t = Math.round((mine[mine.length-1][k + "Avg"] - mine[0][k + "Avg"]) * 100) / 100;
     lines.push(el("p","wchg " + (t < 0 ? "loss" : t > 0 ? "gain" : "even"), label + ": " + (t < 0 ? "⬇️ −" : t > 0 ? "⬆️ +" : "") + Math.abs(t).toFixed(2) + " lb")); });
-  if (lines.length) { box.append(el("p","wlosshead", mode === "all" ? "Weight loss, all time:" : mode === "last7" ? "Weight loss, last 7 days:" : "Weight loss, this week:")); lines.forEach(l => box.append(l)); }
+  // Only the all-time chart keeps its heading (Wade, Dec 18 marked the others and the current weight for removal).
+  if (lines.length) { if (mode === "all") box.append(el("p","wlosshead", "Weight loss, all time:")); lines.forEach(l => box.append(l)); }
   if (box.childNodes.length) sec.append(box);
   const svg = weightChart(pts, start, to2), last = pts[pts.length-1];
   svg.setAttribute("aria-label", title + `: latest ${shortDay(last.date)}: ` + [f1(last.am) && f1(last.am) + " morning", f1(last.pm) && f1(last.pm) + " night"].filter(Boolean).join(", "));
   sec.append(svg);
   const lg = el("p","legend"); lg.append(el("span","am","Morning"), el("span","pm","Night"));
-  if (pts.some(p => p.amAvg != null || p.pmAvg != null)) lg.append(el("span","am avg","Morning 3-day avg"), el("span","pm avg","Night 3-day avg"));
   sec.append(lg);
   return sec;
 }
