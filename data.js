@@ -2097,12 +2097,6 @@ window.FOOD_LOG = [
     ]
    },
    {
-    "t": "12:32 PM",
-    "items": [
-     "Propel Water, 32 oz"
-    ]
-   },
-   {
     "t": "3:24 PM",
     "items": [
      "Yams"
@@ -2125,12 +2119,6 @@ window.FOOD_LOG = [
     "t": "9:45 AM",
     "name": "Boiled brown egg",
     "i": 1
-   },
-   {
-    "id": "79cbd26059b9a7283347b32fe1207f44",
-    "t": "12:32 PM",
-    "i": 0,
-    "name": "Propel Water, 32 oz"
    },
    {
     "id": "51fbfdfe63445c68e993d86d187f33e5",
