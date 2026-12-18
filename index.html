@@ -618,7 +618,7 @@ function render(docs) {
   }
   if (current >= 1) {
     const [start, end] = shownRange(curWeek), week = mine.filter(d => d.date >= start && d.date <= end);
-    // Today always gets its day box, even before anything is logged, so its Add button is there (Wade, Dec 18, 7:59 AM).
+    // Today always gets its day box, even before anything is logged, so its Add button is there (Wade, Dec 18).
     { const t = todayIso(); if (t >= start && t <= end && roundOf(t) === current && !week.some(d => d.date === t)) week.push({date: t, entries: [], photos: []}); }
     if (week.length) renderDays(week);
     else { document.getElementById("days").replaceChildren(el("div","empty","Nothing logged this week yet."));
