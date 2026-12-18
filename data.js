@@ -2117,7 +2117,13 @@ window.FOOD_LOG = [
    {
     "t": "8:30 PM",
     "items": [
-     "Vegetable stew with ham and fresh white cheese (corn, tomato, potato, green squash)"
+     "Vegetable tortilla stew with ham and fresh cheese"
+    ],
+    "links": [
+     {
+      "i": 0,
+      "meal": "vegetable-tortilla-stew"
+     }
     ]
    }
   ],
@@ -2154,7 +2160,7 @@ window.FOOD_LOG = [
     "id": "b5e1195cff720be0bb5bf0353df1257e",
     "t": "8:30 PM",
     "i": 0,
-    "name": "Vegetable stew with ham and fresh white cheese"
+    "name": "Vegetable tortilla stew with ham and fresh cheese"
    }
   ],
   "source": "Chat",

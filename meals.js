@@ -75,6 +75,14 @@ window.FOOD_MEALS = [
     "text": [
      "🐟 With salmon"
     ]
+   },
+   {
+    "id": "b5e1195cff720be0bb5bf0353df1257e",
+    "cap": "In the bowl, with ham and fresh cheese",
+    "date": "2026-12-17",
+    "text": [
+     "🍖 With ham and fresh cheese"
+    ]
    }
   ],
   "info": [
