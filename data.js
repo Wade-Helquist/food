@@ -2210,6 +2210,15 @@ window.FOOD_LOG = [
     "items": [
      "Black coffee, 17 oz (1 tbsp instant coffee)"
     ]
+   },
+   {
+    "t": "3:05 PM",
+    "items": [
+     "Propel water (finished), 62 oz"
+    ],
+    "liq": [
+     0
+    ]
    }
   ],
   "photos": [
