@@ -2197,7 +2197,7 @@ window.FOOD_LOG = [
    {
     "t": "9:37 AM",
     "items": [
-     "Mandarin orange, 1"
+     "Mandarin orange, 2"
     ]
    }
   ],
