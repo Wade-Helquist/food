@@ -556,12 +556,17 @@ function render(docs) {
     b.setAttribute("aria-selected", String(r === current));
     b.onclick = () => { current = r; try { location.hash = "round-" + r; } catch (err) {} render(allDocs); }; bar.append(b); });
   // 3-day average boxes at the very top (Wade, Dec 18: "Keep the boxes as is from example"): label, big number, change since the first 3-day average.
-  { const box = document.getElementById("topavg"), av = latestAvg3(docs);
-    box.replaceChildren(...av.map(([label, v, first, since]) => { const c = el("div","avgbox"), d = Math.round((v - first) * 10) / 10;
-      c.append(el("div","avglabel", label + " 3-day avg"), el("div","avgnum", v.toFixed(1)),
-        el("div","avgchg " + (d < 0 ? "loss" : d > 0 ? "gain" : "even"), (d > 0 ? "+" : d < 0 ? "−" : "") + Math.abs(d).toFixed(1) + " since " + shortDay(since)));
+  // Top boxes (Wade, Dec 18: "At top insted do lowest weight and what day morning and night"): lowest regular weigh-in of each kind, and its day.
+  { const box = document.getElementById("topavg"), today = todayIso(), lows = [];
+    [["morning","Morning"],["night","Night"]].forEach(([k,label]) => { let best = null;
+      docs.forEach(d => { if (!ISO.test(d.date || "") || d.date > today || !d.weight || typeof d.weight !== "object") return; const v = num(d.weight[k]);
+        if (v != null && (!best || v < best.v || (v === best.v && d.date < best.date))) best = {v, date: d.date}; });
+      if (best) lows.push([label, best]); });
+    box.replaceChildren(...lows.map(([label, b]) => { const c = el("div","avgbox");
+      c.append(el("div","avglabel", (label === "Morning" ? "☀️ " : "🌙 ") + label + " lowest"), el("div","avgnum", b.v.toFixed(1)),
+        el("div","avgchg loss", new Date(isoT(b.date)).toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric",timeZone:"UTC"})));
       return c; }));
-    box.hidden = !av.length; }
+    box.hidden = !lows.length; }
   // Overall weight loss, morning and night, above everything on every view; a click opens the weight graphs (Wade, Dec 16). It replaces the Weight tab.
   { const b = document.getElementById("toploss"), lo = overallLoss(docs);
     if (lo.length) { b.replaceChildren();
