@@ -2205,6 +2205,12 @@ window.FOOD_LOG = [
     "items": [
      "Tacos - fresh cheese, ham, organic low cal salsa"
     ]
+   },
+   {
+    "t": "12:44 PM",
+    "items": [
+     "Taco - tortilla small, fresh cheese, ham, low cal organic salsa, 4"
+    ]
    }
   ],
   "photos": [
@@ -2225,6 +2231,12 @@ window.FOOD_LOG = [
     "t": "12:42 PM",
     "i": 0,
     "name": "Tacos - fresh cheese, ham, organic low cal salsa"
+   },
+   {
+    "id": "787994516a27c37509906948cbb45d29",
+    "t": "12:44 PM",
+    "i": 0,
+    "name": "Taco - tortilla small, fresh cheese, ham, low cal organic salsa"
    }
   ],
   "source": "Chat"
