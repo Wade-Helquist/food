@@ -1164,8 +1164,10 @@ window.FOOD_LOG = [
   "note": "Dark layer at the bottom of the yogurt glass: not answered yet.",
   "photos": [
    {
-    "id": "868cb2d6d4cb44fdadf1b4fe7118380d",
-    "t": "10:16 AM"
+    "id": "392d29ae6365b721019f28270e98a5bd",
+    "t": "10:16 AM",
+    "name": "Mandarin orange",
+    "i": 0
    },
    {
     "id": "5d116cd17694513083f266ad5610b620",
@@ -2060,8 +2062,10 @@ window.FOOD_LOG = [
     "t": "7:00 AM"
    },
    {
-    "id": "08160f764fcceeffdaaa9ca8e69a2ac1",
-    "t": "11:20 AM"
+    "id": "392d29ae6365b721019f28270e98a5bd",
+    "t": "11:20 AM",
+    "name": "Mandarin orange",
+    "i": 0
    },
    {
     "id": "47374d4e4613df298d3a149050ee530e",
@@ -2189,6 +2193,12 @@ window.FOOD_LOG = [
     "items": [
      "Boiled white egg, 2"
     ]
+   },
+   {
+    "t": "9:37 AM",
+    "items": [
+     "Mandarin orange, 1"
+    ]
    }
   ],
   "photos": [
@@ -2197,6 +2207,12 @@ window.FOOD_LOG = [
     "t": "8:11 AM",
     "i": 0,
     "name": "Boiled white egg"
+   },
+   {
+    "id": "392d29ae6365b721019f28270e98a5bd",
+    "t": "9:37 AM",
+    "i": 0,
+    "name": "Mandarin orange"
    }
   ],
   "source": "Chat"
@@ -2233,6 +2249,12 @@ window.FOOD_BASELINE = {"night": 244.4, "date": "2026-12-06"};
 
 // Single-item photos cropped from older pictures that showed several items. Old entries keep their old pictures.
 window.PHOTO_LIBRARY = [
+ {
+  "id": "392d29ae6365b721019f28270e98a5bd",
+  "name": "Mandarin orange",
+  "from": [],
+  "byQty": true
+ },
  {
   "id": "ff5b8445e18d8c6847c8894ff467540f",
   "name": "Boiled brown egg",
