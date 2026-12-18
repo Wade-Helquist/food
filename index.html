@@ -125,9 +125,12 @@ ol{list-style:none;margin:0;padding:0}
 .addpics{display:flex;gap:12px;flex-wrap:wrap;margin:10px 0}
 .addbtns{display:flex;gap:12px;justify-content:flex-end}
 .toploss{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;width:100%;font:inherit;font-weight:700;font-size:24px;text-align:left;padding:12px 18px;margin:4px 0 12px;border-radius:14px;border:2px solid var(--accent);background:var(--card);color:var(--ink);cursor:pointer}
-.toploss .tlavg,.toploss .tlrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;width:100%}
-.toploss .tlavg{font-size:32px;font-weight:900;padding-bottom:8px;margin-bottom:4px;border-bottom:2px solid var(--line)}
-.toploss .tlav.am{color:var(--am)}.toploss .tlav.pm{color:var(--pm)}
+.toploss .tlrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;width:100%}
+.topavg{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:4px 0 10px}
+.avgbox{background:light-dark(#eeeeee,#262626);border-radius:12px;padding:12px 16px}
+.avglabel{font-size:18px;color:var(--soft)}
+.avgnum{font-size:44px;font-weight:800;line-height:1.15}
+.avgchg{font-size:18px;font-weight:700}.avgchg.loss{color:light-dark(#137333,#6fdc8c)}.avgchg.gain{color:light-dark(#b3261e,#ff8a80)}
 .toploss[aria-pressed=true]{outline:3px solid var(--accent);outline-offset:2px}
 .toploss .tlv.loss{color:light-dark(#137333,#6fdc8c)} .toploss .tlv.gain{color:light-dark(#b3261e,#ff8a80)}
 .jump{margin:4px 0 12px;display:flex;flex-wrap:wrap;align-items:center;gap:10px}
@@ -172,6 +175,7 @@ a.meallink:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
 </head>
 <body>
 <div class="wrap">
+  <div class="topavg" id="topavg" hidden></div>
   <button class="toploss" id="toploss" type="button" hidden></button>
   <div class="addbar"><button class="abtn" id="addbtn" type="button" hidden>➕ Add</button></div>
   <dialog class="adddlg" id="adddlg" aria-label="Add">
@@ -508,7 +512,8 @@ function latestAvg3(docs) {
   const ds = docs.filter(d => ISO.test(d.date || "") && d.weight && typeof d.weight === "object" && d.date <= today).sort((a,b) => a.date.localeCompare(b.date));
   [["morning","Morning"],["night","Night"]].forEach(([k,label]) => { const arr = ds.map(d => ({date: d.date, v: num(d.weight[k])})).filter(x => x.v != null);
     if (pre.date && num(pre[k]) != null && !arr.some(x => x.date === pre.date)) { arr.push({date: pre.date, v: num(pre[k])}); arr.sort((a,b) => a.date.localeCompare(b.date)); }
-    if (arr.length >= 3) { const l = arr.slice(-3); out.push([label, Math.round((l[0].v + l[1].v + l[2].v) / 3 * 10) / 10]); } });
+    if (arr.length >= 3) { const a = j => Math.round((arr[j].v + arr[j-1].v + arr[j-2].v) / 3 * 10) / 10, n = arr.length - 1;
+      out.push([label, a(n), a(2), arr[2].date]); } });
   return out;
 }
 function overallLoss(docs) {
@@ -549,11 +554,16 @@ function render(docs) {
   [...rounds].sort((a,b) => a-b).forEach(r => { const b = el("button","tab",roundName(r)); b.type = "button"; b.setAttribute("role","tab");
     b.setAttribute("aria-selected", String(r === current));
     b.onclick = () => { current = r; try { location.hash = "round-" + r; } catch (err) {} render(allDocs); }; bar.append(b); });
+  // 3-day average boxes at the very top (Wade, Dec 18: "Keep the boxes as is from example"): label, big number, change since the first 3-day average.
+  { const box = document.getElementById("topavg"), av = latestAvg3(docs);
+    box.replaceChildren(...av.map(([label, v, first, since]) => { const c = el("div","avgbox"), d = Math.round((v - first) * 10) / 10;
+      c.append(el("div","avglabel", label + " 3-day avg"), el("div","avgnum", v.toFixed(1)),
+        el("div","avgchg " + (d < 0 ? "loss" : d > 0 ? "gain" : "even"), (d > 0 ? "+" : d < 0 ? "−" : "") + Math.abs(d).toFixed(1) + " since " + shortDay(since)));
+      return c; }));
+    box.hidden = !av.length; }
   // Overall weight loss, morning and night, above everything on every view; a click opens the weight graphs (Wade, Dec 16). It replaces the Weight tab.
   { const b = document.getElementById("toploss"), lo = overallLoss(docs);
     if (lo.length) { b.replaceChildren();
-      const av = latestAvg3(docs);
-      if (av.length) { const r = el("span","tlavg"); r.append(el("span","tlhead","📊 3-day average:")); av.forEach(([label, v]) => r.append(el("span","tlav " + (label === "Morning" ? "am" : "pm"), (label === "Morning" ? "☀️ " : "🌙 ") + v.toFixed(1) + " lb"))); b.append(r); }
       const lr = el("span","tlrow"); lr.append(el("span","tlhead","📈 Weight loss:"));
       lo.forEach(([label, t]) => lr.append(el("span","tlv " + (t < 0 ? "loss" : t > 0 ? "gain" : "even"), label + " " + (t < 0 ? "⬇️ −" : t > 0 ? "⬆️ +" : "") + Math.abs(t).toFixed(2) + " lb"))); b.append(lr);
       b.hidden = false;
