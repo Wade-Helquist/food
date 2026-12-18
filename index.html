@@ -701,7 +701,7 @@ function weekWeight(docs, start, end, mode) {
   const sec = el("section","chart weekchart");
   const title = mode === "all" ? "All weigh-ins" : mode === "last7" ? "Last 7 days" : "Week of " + shortDay(start);
   if (mode === "all") sec.id = "overallchart";
-  sec.append(el("h2", null, "📈 " + title));
+  sec.append(el("h2", null, "📈 " + title + " (3-day avg)"));
   const box = el("div","wstat");
   const lines = [];
   [["am","Morning"],["pm","Night"]].forEach(([k,label]) => {
