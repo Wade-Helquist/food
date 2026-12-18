@@ -2182,6 +2182,26 @@ window.FOOD_LOG = [
   }
  },
  {
+  "date": "2026-12-18",
+  "entries": [
+   {
+    "t": "8:11 AM",
+    "items": [
+     "Boiled white egg, 2"
+    ]
+   }
+  ],
+  "photos": [
+   {
+    "id": "7cc390f0700f4ebeecf1776d059c6408",
+    "t": "8:11 AM",
+    "i": 0,
+    "name": "Boiled white egg"
+   }
+  ],
+  "source": "Chat"
+ },
+ {
   "date": "undated",
   "entries": [
    {
