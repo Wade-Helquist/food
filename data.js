@@ -2205,6 +2205,12 @@ window.FOOD_LOG = [
     "items": [
      "Taco - tortilla small, fresh cheese, ham, low cal organic salsa, 4"
     ]
+   },
+   {
+    "t": "1:23 PM",
+    "items": [
+     "Black coffee, 17 oz (1 tbsp instant coffee)"
+    ]
    }
   ],
   "photos": [
@@ -2225,6 +2231,12 @@ window.FOOD_LOG = [
     "t": "12:44 PM",
     "i": 0,
     "name": "Taco - tortilla small, fresh cheese, ham, low cal organic salsa"
+   },
+   {
+    "id": "209e80921bc2e39cb51b8eb230db470f",
+    "t": "1:23 PM",
+    "i": 0,
+    "name": "Black coffee, 17 oz (1 tbsp instant coffee)"
    }
   ],
   "source": "Chat"
