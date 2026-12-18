@@ -2199,6 +2199,12 @@ window.FOOD_LOG = [
     "items": [
      "Mandarin orange, 2"
     ]
+   },
+   {
+    "t": "12:42 PM",
+    "items": [
+     "Tacos - fresh cheese, ham, organic low cal salsa"
+    ]
    }
   ],
   "photos": [
@@ -2213,6 +2219,12 @@ window.FOOD_LOG = [
     "t": "9:37 AM",
     "i": 0,
     "name": "Mandarin orange"
+   },
+   {
+    "id": "787994516a27c37509906948cbb45d29",
+    "t": "12:42 PM",
+    "i": 0,
+    "name": "Tacos - fresh cheese, ham, organic low cal salsa"
    }
   ],
   "source": "Chat"
