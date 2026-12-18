@@ -2113,6 +2113,12 @@ window.FOOD_LOG = [
     "items": [
      "Propel Water, 32 oz"
     ]
+   },
+   {
+    "t": "8:30 PM",
+    "items": [
+     "Vegetable stew with ham and fresh white cheese (corn, tomato, potato, green squash)"
+    ]
    }
   ],
   "photos": [
@@ -2143,6 +2149,12 @@ window.FOOD_LOG = [
     "t": "12:30 PM",
     "i": 0,
     "name": "Propel water, 62 oz (finished)"
+   },
+   {
+    "id": "b5e1195cff720be0bb5bf0353df1257e",
+    "t": "8:30 PM",
+    "i": 0,
+    "name": "Vegetable stew with ham and fresh white cheese"
    }
   ],
   "source": "Chat",
