@@ -509,7 +509,7 @@ const ADD_URL = "https://food.wadeut.workers.dev/";
     save.disabled = false; };
 })();
 // All-time loss: latest Round 1 weigh-in of each kind vs the last one before Round 1 (window.FOOD_BASELINE).
-// Latest 3-day average of each kind (Wade, Dec 18): the last weigh-in and the two before it, Dec 6 night start included.
+// Latest 3-day average of each kind (Wade, Dec 18, 7:59 AM). the last weigh-in and the two before it, Dec 6 night start included.
 function latestAvg3(docs) {
   const today = todayIso(), pre = window.FOOD_BASELINE || {}, out = [];
   const ds = docs.filter(d => ISO.test(d.date || "") && d.weight && typeof d.weight === "object" && d.date <= today).sort((a,b) => a.date.localeCompare(b.date));
@@ -618,7 +618,7 @@ function render(docs) {
   }
   if (current >= 1) {
     const [start, end] = shownRange(curWeek), week = mine.filter(d => d.date >= start && d.date <= end);
-    // Today always gets its day box, even before anything is logged, so its Add button is there (Wade, Dec 18).
+    // Today always gets its day box, even before anything is logged, so its Add button is there (Wade, Dec 18, 7:59 AM).
     { const t = todayIso(); if (t >= start && t <= end && roundOf(t) === current && !week.some(d => d.date === t)) week.push({date: t, entries: [], photos: []}); }
     if (week.length) renderDays(week);
     else { document.getElementById("days").replaceChildren(el("div","empty","Nothing logged this week yet."));
@@ -691,11 +691,11 @@ function weekWeight(docs, start, end, mode) {
     if (ex) { if (ex.am == null) ex.am = num(pre.morning); if (ex.pm == null) ex.pm = num(pre.night); }
     else all.push({date: pre.date, am: num(pre.morning), pm: num(pre.night)}); }
   all.sort((a,b) => a.date.localeCompare(b.date));
-  // 3-day average (Wade, Dec 18): each weigh-in with the two before it of the same kind, from all weigh-ins, so a week's first days use earlier ones.
+  // 3-day average (Wade, Dec 18, 7:59 AM). each weigh-in with the two before it of the same kind, from all weigh-ins, so a week's first days use earlier ones.
   ["am","pm"].forEach(k => { const mine = all.filter(p => p[k] != null);
     mine.forEach((p, j) => { if (j >= 2) p[k + "Avg"] = Math.round((mine[j][k] + mine[j-1][k] + mine[j-2][k]) / 3 * 10) / 10; }); });
   if (start == null && all.length) start = all[0].date;
-  // Last 7 days graph: always the last 7 days that have a weigh-in, so it has 7 points even before today's weigh-in (Wade, Dec 18).
+  // Last 7 days graph: always the last 7 days that have a weigh-in, so it has 7 points even before today's weigh-in (Wade, Dec 18, 7:59 AM).
   let to2 = to; if (mode === "last7") { const ws = all.filter(p => p.date <= today); if (ws.length) { start = ws[Math.max(0, ws.length - 7)].date; to2 = ws[ws.length - 1].date; } }
   const pts = all.filter(p => p.date >= start && p.date <= to2);
   if (!pts.length) return null;
