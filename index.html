@@ -567,7 +567,7 @@ function render(docs) {
       if (base == null) { const f = docs.filter(d => ISO.test(d.date || "") && roundOf(d.date) >= 1 && d.weight && num(d.weight[k]) != null).sort((a,b) => a.date.localeCompare(b.date))[0]; if (f) base = num(f.weight[k]); }
       if (best) lows.push([label, best, base]); });
     box.replaceChildren(...lows.map(([label, b, base]) => { const c = el("div","avgbox"), down = base != null ? Math.round((base - b.v) * 10) / 10 : null;
-      // The lbs down is the big number (Wade, Dec 18); the lowest weight and its day sit smaller under it.
+      // The lbs down is the big number (Wade, Dec 18 7:42 AM); the lowest weight and its day sit smaller under it.
       c.append(el("div","avglabel", (label === "Morning" ? "☀️ " : "🌙 ") + label));
       if (down != null && down > 0) c.append(el("div","avgnum avgdown", "⬇️ " + down.toFixed(1) + " lb down"));
       c.append(el("div","avgchg", "Lowest " + b.v.toFixed(1) + " · " + new Date(isoT(b.date)).toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric",timeZone:"UTC"})));
