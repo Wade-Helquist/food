@@ -752,7 +752,7 @@ window.FOOD_LOG = [
    },
    {
     "items": [
-     "Large coffee (17 oz) with creamer and stevia"
+     "Large coffee with creamer and stevia, 17 oz"
     ],
     "t": "8:32 AM"
    },
@@ -1734,7 +1734,7 @@ window.FOOD_LOG = [
    {
     "t": "1:04 PM",
     "items": [
-     "Starbucks hot Peppermint Mocha, about 10 oz (bottom half of a Venti)"
+     "Starbucks hot Peppermint Mocha, ~10 oz (bottom half of a Venti)"
     ]
    },
    {
@@ -1819,9 +1819,8 @@ window.FOOD_LOG = [
    {
     "t": "6:07 PM",
     "items": [
-     "64 oz water jug with 3 sticks of grape Propel",
-     "6:07 PM: 1/2 bottle (32 oz)",
-     "6:26 PM: 1/2 bottle (32 oz)"
+     "Water with 3 sticks of grape Propel, 32 oz (1/2 jug, 6:07 PM)",
+     "Water with 3 sticks of grape Propel, 32 oz (1/2 jug, 6:26 PM)"
     ]
    },
    {

@@ -106,7 +106,7 @@ ol{list-style:none;margin:0;padding:0}
 .addmsg{font-weight:700;min-height:1.4em}
 .itemrow{border:2px solid var(--line);border-radius:12px;padding:8px 10px;margin:8px 0}
 .itop{display:flex;gap:10px;align-items:flex-end}
-.itop .inl{flex:1;margin:4px 0}.itop .iql{width:5.5em;margin:4px 0}
+.itop{flex-wrap:wrap}.itop .inl{flex:1 1 100%;margin:4px 0}.itop .iql{width:5.5em;margin:4px 0}.itop .iul{width:7em;margin:4px 0}
 .itop .pickx.small{margin-bottom:10px}
 .ipics{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px}
 .abtn.small{min-height:48px;padding:4px 14px;font-size:24px}
@@ -332,6 +332,10 @@ document.addEventListener("keydown", e => { if (!viewer.classList.contains("open
 function qtySplit(t) { const m = /^(.+?),\s*(\d+(?:\.\d+)?)(\s+(?:large|medium|small))?((?:,|:)\s.*)?$/.exec(t); if (!m) return null;
   const n = Number(m[2]), name = m[1] + (m[3] ? "," + m[3] : "") + (m[4] || "");
   return n === 1 ? {n: null, name} : {n: m[2], name}; }
+// A drink's oz goes in the same badge as a count (Wade, Dec 18): "Water, 32 oz" shows as [32 oz] Water.
+function ozSplit(t, liq) { const m = /^(.+?),\s*(~?\d+(?:\.\d+)?)\s*oz\b(.*)$/i.exec(t); if (!m || !(liq || DRINK.test(m[1]))) return null;
+  let rest = m[3].trim(); if (rest.startsWith(",")) rest = " " + rest.replace(/^,\s*/, ""); else if (rest && !rest.startsWith("(")) rest = " (" + rest + ")"; else if (rest) rest = " " + rest;
+  return {n: m[2], name: m[1] + rest}; }
 function picRow(items, group) {
   const row = el("div", "pics");
   items.forEach(it => { const i = group.push(it) - 1; const b = el("button"); b.type = "button"; b.setAttribute("aria-label", "Open photo: " + it.cap); b.title = "Click to enlarge";
@@ -393,7 +397,7 @@ const ADD_URL = "https://food.wadeut.workers.dev/";
   // Food as item rows (Wade, Dec 17): each row has a name, a quantity and its own photo (📷 take, 🖼️ choose or 🗂️ a site photo).
   // ➕ Add item adds rows. A photo is saved with its row's name, and picking that site photo later fills the name back in.
   let rows = [], active = 0;
-  const newRow = () => ({name: "", qty: "", pic: null});
+  const newRow = () => ({name: "", qty: "", unit: "", pic: null});
   const lib = () => Array.isArray(window.PHOTO_LIBRARY) ? window.PHOTO_LIBRARY.filter(x => x && /^[0-9a-f]{32}$/.test(x.id || "")) : [];
   const photoName = id => { let best = null; const L = lib().find(x => x.id === id); if (L && L.name) return L.name;
     for (const d of allDocs.filter(x => ISO.test(x.date || "")).sort((a,b) => b.date.localeCompare(a.date))) {
@@ -409,7 +413,11 @@ const ADD_URL = "https://food.wadeut.workers.dev/";
     box.replaceChildren(...rows.map((r, i) => { const row = el("div","itemrow");
       const name = el("input","iname"); name.type = "text"; name.value = r.name; name.setAttribute("aria-label","Item " + (i + 1)); name.oninput = () => { r.name = name.value; };
       const qty = el("input","iqty"); qty.type = "number"; qty.inputMode = "decimal"; qty.min = "0"; qty.step = "any"; qty.value = r.qty; qty.setAttribute("aria-label","Quantity"); qty.oninput = () => { r.qty = qty.value; };
-      const top = el("div","itop"); const nl = el("label","inl","Item"); nl.append(name); const ql = el("label","iql","Qty"); ql.append(qty); top.append(nl, ql);
+      // Count or liquid (Wade, Dec 18): a liquid's amount is in oz and shows in the same badge as a count.
+      const kind = el("select","iunit"); [["","Count"],["oz","💧 oz"]].forEach(([v,t]) => { const o = el("option", null, t); o.value = v; kind.append(o); }); kind.value = r.unit || "";
+      kind.setAttribute("aria-label","Count or liquid oz"); kind.onchange = () => { r.unit = kind.value; ql.firstChild.textContent = r.unit === "oz" ? "Oz" : "Qty"; };
+      const top = el("div","itop"); const nl = el("label","inl","Item"); nl.append(name); const ql = el("label","iql", r.unit === "oz" ? "Oz" : "Qty"); ql.append(qty);
+      const kl = el("label","iul","Type"); kl.append(kind); top.append(nl, ql, kl);
       if (rows.length > 1) { const x = el("button","pickx small","✕"); x.type = "button"; x.setAttribute("aria-label","Remove item"); x.onclick = () => { rows.splice(i, 1); drawRows(); }; top.append(x); }
       const pics = el("div","ipics");
       if (r.pic) { const w = el("div","pickone"), im = el("img"); im.src = r.pic.url; im.alt = ""; const x = el("button","pickx","✕"); x.type = "button"; x.setAttribute("aria-label","Remove photo");
@@ -443,7 +451,7 @@ const ADD_URL = "https://food.wadeut.workers.dev/";
     g.replaceChildren(...ids.map(id => { const b = el("button","sitepic"); b.type = "button"; b.dataset.id = id; const im = el("img"); im.src = srcOf(id); im.alt = ""; im.loading = "lazy";
       const nm = photoName(id); b.setAttribute("aria-label", (nm || "Photo") + ", used " + uses[id] + (uses[id] === 1 ? " time" : " times"));
       b.append(im, el("span","uses", "×" + uses[id]), el("span","pname", nm));
-      b.onclick = () => { const r = rows[active]; if (!r) return; r.pic = {site: id, url: im.src}; if (!r.name.trim()) r.name = nm; g.hidden = true; drawRows(); }; return b; }));
+      b.onclick = () => { const r = rows[active]; if (!r) return; r.pic = {site: id, url: im.src}; if (!r.name.trim()) r.name = nm; if (!r.unit && DRINK.test(nm)) r.unit = "oz"; g.hidden = true; drawRows(); }; return b; }));
     rowEl.after(g); g.hidden = false; };
   const open = (iso, kind) => { $("addmsg").textContent = ""; try { $("addpass").value = localStorage.getItem("foodAddPass") || ""; } catch (e) {}
     const h = Number(new Intl.DateTimeFormat("en-US",{timeZone:"America/Denver",hour:"numeric",hour12:false}).format(new Date()));
@@ -484,9 +492,9 @@ const ADD_URL = "https://food.wadeut.workers.dev/";
       if (!use.length && !wv) { msg.textContent = "Add an item, water or a photo."; return; }
       if (use.some(r => r.pic)) msg.textContent = "📷 Getting the photos ready…";
       body.rows = [];
-      try { for (const r of use) body.rows.push({text: r.name.trim(), qty: r.qty, pic: r.pic ? (r.pic.site ? {site: r.pic.site} : {new: await shrink(r.pic.file)}) : null}); }
+      try { for (const r of use) body.rows.push({text: r.name.trim(), qty: r.qty, unit: r.unit === "oz" ? "oz" : "", pic: r.pic ? (r.pic.site ? {site: r.pic.site} : {new: await shrink(r.pic.file)}) : null}); }
       catch (e) { msg.textContent = "Could not read a photo."; return; }
-      if (wv) body.rows.push({text: "Water, " + Math.round(Number(wv) * 10) / 10 + " oz"}); }
+      if (wv) body.rows.push({text: "Water", qty: String(Math.round(Number(wv) * 10) / 10), unit: "oz"}); }
     else { body.weight = $("addw").value; body.which = $("addwhich").value; if (!body.weight) { msg.textContent = "Add the weight."; return; } }
     save.disabled = true; msg.textContent = "Saving…";
     try { const r = await fetch(ADD_URL, {method: "POST", headers: {"Content-Type": "text/plain;charset=UTF-8"}, body: JSON.stringify(body)}); const j = await r.json().catch(() => ({}));
@@ -924,7 +932,9 @@ function renderDays(docs) {
         const lk = (Array.isArray(e.links) ? e.links : []).find(l => l && Number(l.i) === i && typeof l.meal === "string" && /^[a-z0-9-]+$/.test(l.meal));
         if (lk) { const a = el("a","meallink", String(it)); a.href = "#meal-" + lk.meal;
           a.onclick = ev => { ev.preventDefault(); current = "meals"; try { location.hash = "meal-" + lk.meal; } catch (err) {} render(allDocs); toMeal(lk.meal); };
-          p.append(a); } else { const q = qtySplit(String(it)); if (q) { if (q.n) p.append(el("span","qty","×" + q.n)); p.append(document.createTextNode(q.name)); } else p.append(document.createTextNode(String(it))); }
+          p.append(a); } else { const z = ozSplit(String(it), Array.isArray(e.liq) && e.liq.includes(i)), q = z ? null : qtySplit(String(it));
+            if (z) p.append(el("span","qty oz", z.n + " oz"), document.createTextNode(z.name));
+            else if (q) { if (q.n) p.append(el("span","qty","×" + q.n)); p.append(document.createTextNode(q.name)); } else p.append(document.createTextNode(String(it))); }
         if (i === its.length - 1) { if (e.est) p.append(el("span","tag est","estimated")); if (e.feel) p.append(el("span","tag feel","how I felt")); }
         if (byItem[i].length) { photoCount += byItem[i].length; const row = el("div","withpic"); row.append(picRow(byItem[i].map(s => ({src:s, cap: cap + ": " + String(it)})), group), p); lines.append(row); }
         else lines.append(p); });

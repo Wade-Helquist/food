@@ -35,7 +35,7 @@ async function handle(req, env0) {
   // Opening the address in a browser shows which settings the saver can see: names and yes/no only, never values.
   if (req.method === "GET") {
     const names = Object.keys(env0 || {}).sort().join(", ") || "none";
-    const body = `Food saver is running (version 2026-12-17e).\nGITHUB_TOKEN: ${env.GITHUB_TOKEN ? "found" : "MISSING"}\nPASSCODE: ${env.PASSCODE ? "found" : "MISSING"}\nSettings it can see: ${names}\nUse the Add button on the site to post.`;
+    const body = `Food saver is running (version 2026-12-18a).\nGITHUB_TOKEN: ${env.GITHUB_TOKEN ? "found" : "MISSING"}\nPASSCODE: ${env.PASSCODE ? "found" : "MISSING"}\nSettings it can see: ${names}\nUse the Add button on the site to post.`;
     return new Response(body, { status: 200, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
   }
   {
@@ -91,8 +91,9 @@ async function handle(req, env0) {
           // Single-item photos cropped from older pictures (window.PHOTO_LIBRARY in data.js) can be picked too.
           for (const m of String(parts.after).matchAll(/"id":\s*"([0-9a-f]{32})"/g)) onSite.add(m[1]);
           if (pics.some(p => p.id && !p.bytes && !onSite.has(p.id))) throw new Error("That photo is not on the site.");
-          if (rowsIn) addFoodRows(parts.log, iso, t, rowsIn.map(r => { const name = String(r && r.text || "").trim(), q = Number(r && r.qty);
-              return { item: name && q > 0 && q < 1000 ? `${name}, ${Math.round(q * 100) / 100}` : name, name, photoId: r && r.pic && r.pic._id || null }; }), !!pt);
+          if (rowsIn) addFoodRows(parts.log, iso, t, rowsIn.map(r => { const name = String(r && r.text || "").trim(), q = Number(r && r.qty), oz = r && r.unit === "oz";
+              const n = Math.round(q * 100) / 100, item = name && q > 0 && q < 1000 ? `${name}, ${n}${oz ? " oz" : ""}` : name;
+              return { item, name, liq: oz || /^Water, \d/.test(name), photoId: r && r.pic && r.pic._id || null }; }), !!pt);
           else addFood(parts.log, iso, t, b.text, [...new Set(pics.map(p => p.id).filter(Boolean))], !!pt);
           what = `food at ${t}`; }
         else if (b.kind === "edit") {
