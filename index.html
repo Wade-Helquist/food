@@ -127,7 +127,7 @@ ol{list-style:none;margin:0;padding:0}
 .toploss{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;width:100%;font:inherit;font-weight:700;font-size:30px;text-align:left;padding:12px 18px;margin:4px 0 12px;border-radius:14px;border:2px solid var(--accent);background:var(--card);color:var(--ink);cursor:pointer}
 .toploss .tlv{font-size:34px;font-weight:900}
 .toploss .tlrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;width:100%}
-.topavg{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:4px 0 10px}
+.topavg{cursor:pointer;display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:4px 0 10px}
 .avgbox{background:light-dark(#eeeeee,#262626);border-radius:12px;padding:12px 16px}
 .avglabel{font-size:18px;color:var(--soft)}
 .avgnum{font-size:44px;font-weight:800;line-height:1.15}
@@ -567,7 +567,8 @@ function render(docs) {
     if (lo.length) { b.replaceChildren();
       const lr = el("span","tlrow"); lr.append(el("span","tlhead","📈 Weight loss:"));
       lo.forEach(([label, t]) => lr.append(el("span","tlv " + (t < 0 ? "loss" : t > 0 ? "gain" : "even"), label + " " + (t < 0 ? "⬇️ −" : t > 0 ? "⬆️ +" : "") + Math.abs(t).toFixed(2) + " lb"))); b.append(lr);
-      b.hidden = false;
+      // Removed from view (Wade, Dec 18: "Remove top overal"); the 3-day boxes above now open the graphs instead.
+      b.hidden = true; document.getElementById("topavg").onclick =
       b.onclick = () => { current = nowR; curWeek = LAST7; try { history.replaceState(null, "", "#round-" + nowR); } catch (err) {} render(allDocs);
         const t = document.getElementById("overallchart"); if (t && t.scrollIntoView) t.scrollIntoView({block:"start"}); }; } else b.hidden = true; }
   // Weight tab: every weigh-in in one table, newest first, no graph (Wade, Dec 16).
