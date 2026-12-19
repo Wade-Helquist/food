@@ -2292,7 +2292,7 @@ window.FOOD_LOG = [
    {
     "t": "10:35 AM",
     "items": [
-     "Half bolio left over, 0.5"
+     "Torta left over, 0.5"
     ]
    }
   ],
