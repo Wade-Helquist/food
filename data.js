@@ -2303,6 +2303,12 @@ window.FOOD_LOG = [
     "liq": [
      0
     ]
+   },
+   {
+    "t": "11:33 AM",
+    "items": [
+     "Tacos-  eggs, salsa, fresh cheese"
+    ]
    }
   ],
   "photos": [
@@ -2317,6 +2323,12 @@ window.FOOD_LOG = [
     "t": "11:05 AM",
     "i": 0,
     "name": "Black coffee, 17 oz (1 tbsp instant coffee)"
+   },
+   {
+    "id": "4f64931511479b890c2f9bb16b2f7503",
+    "t": "11:33 AM",
+    "i": 0,
+    "name": "Tacos-  eggs, salsa, fresh cheese"
    }
   ],
   "source": "Chat",
