@@ -2309,6 +2309,15 @@ window.FOOD_LOG = [
     "items": [
      "Tacos-  eggs, salsa, fresh cheese"
     ]
+   },
+   {
+    "t": "12:39 PM",
+    "items": [
+     "Propel Water, 32 oz"
+    ],
+    "liq": [
+     0
+    ]
    }
   ],
   "photos": [
@@ -2329,6 +2338,12 @@ window.FOOD_LOG = [
     "t": "11:33 AM",
     "i": 0,
     "name": "Tacos-  eggs, salsa, fresh cheese"
+   },
+   {
+    "id": "79cbd26059b9a7283347b32fe1207f44",
+    "t": "12:39 PM",
+    "i": 0,
+    "name": "Propel Water, 32 oz"
    }
   ],
   "source": "Chat",
