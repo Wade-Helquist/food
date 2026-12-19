@@ -2225,6 +2225,12 @@ window.FOOD_LOG = [
     "items": [
      "Corn Chicken Casserol /w cornflakes, Sala, avacado"
     ]
+   },
+   {
+    "t": "7:58 PM",
+    "items": [
+     "Torta - Ham, Fresh cheese,  mayo (already ate half)"
+    ]
    }
   ],
   "photos": [
@@ -2263,6 +2269,12 @@ window.FOOD_LOG = [
     "t": "6:46 PM",
     "i": 0,
     "name": "Corn Chicken Casserol /w cornflakes, Sala, avacado"
+   },
+   {
+    "id": "a9f3e45dbe84f3e61d45859b8030437c",
+    "t": "7:58 PM",
+    "i": 0,
+    "name": "Torta - Ham, Fresh cheese,  mayo (already ate half)"
    }
   ],
   "source": "Chat",
