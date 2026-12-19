@@ -2294,6 +2294,15 @@ window.FOOD_LOG = [
     "items": [
      "Torta left over, 0.5"
     ]
+   },
+   {
+    "t": "11:05 AM",
+    "items": [
+     "Black coffee, 17 oz (1 tbsp instant coffee)"
+    ],
+    "liq": [
+     0
+    ]
    }
   ],
   "photos": [
@@ -2302,6 +2311,12 @@ window.FOOD_LOG = [
     "t": "10:35 AM",
     "i": 0,
     "name": "Half bolio left over"
+   },
+   {
+    "id": "209e80921bc2e39cb51b8eb230db470f",
+    "t": "11:05 AM",
+    "i": 0,
+    "name": "Black coffee, 17 oz (1 tbsp instant coffee)"
    }
   ],
   "source": "Chat",
