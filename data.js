@@ -2265,7 +2265,13 @@ window.FOOD_LOG = [
     "name": "Corn Chicken Casserol /w cornflakes, Sala, avacado"
    }
   ],
-  "source": "Chat"
+  "source": "Chat",
+  "weight": {
+   "morningCarried": {
+    "lb": 240.8,
+    "from": "2026-12-17"
+   }
+  }
  },
  {
   "date": "undated",

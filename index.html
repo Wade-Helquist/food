@@ -892,7 +892,11 @@ function renderDays(docs) {
     const w = d.weight && typeof d.weight === "object" ? d.weight : null;
     const fmtW = v => typeof v === "number" && isFinite(v) ? v.toFixed(1) + " lb" : (typeof v === "string" && v.trim() ? v.trim() : null);
     if (w) { const p = el("p","weight","⚖️ Weight: "), notes = []; let first = true;
-      [["morning", w.morning, w.morningNote], ["night", w.night, w.nightNote]].forEach(([k,v,c]) => { const s = fmtW(v); if (!s) return;
+      [["morning", w.morning, w.morningNote, w.morningCarried], ["night", w.night, w.nightNote, w.nightCarried]].forEach(([k,v,c,cv]) => { const s = fmtW(v);
+        // No weigh-in that time of day: the day before's weight carried over, in red, so it doesn't read as a real weigh-in (Wade, Dec 18).
+        // It is shown only here; graphs, lowest boxes and badges never use it.
+        if (!s) { if (cv && typeof cv === "object" && num(cv.lb) != null) { if (!first) p.append(document.createTextNode(", ")); first = false;
+          p.append(el("span","wred", num(cv.lb).toFixed(1) + " lb " + k + (ISO.test(cv.from || "") ? " (from " + shortDay(cv.from) + ")" : ""))); } return; }
         if (!first) p.append(document.createTextNode(", ")); first = false;
         p.append(document.createTextNode(s + " " + k));
         if (hasNote(c)) { const [b, n] = noteBtn(k + " weight", c); p.append(b); notes.push(n); } });
