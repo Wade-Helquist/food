@@ -2210,6 +2210,15 @@ window.FOOD_LOG = [
     "items": [
      "Black coffee, 17 oz (1 tbsp instant coffee)"
     ]
+   },
+   {
+    "t": "3:05 PM",
+    "items": [
+     "Propel water, 62 oz (finished)"
+    ],
+    "liq": [
+     0
+    ]
    }
   ],
   "photos": [
@@ -2236,6 +2245,12 @@ window.FOOD_LOG = [
     "t": "1:23 PM",
     "i": 0,
     "name": "Black coffee, 17 oz (1 tbsp instant coffee)"
+   },
+   {
+    "id": "29641be8cfd6a8d836973b9eeef51cd9",
+    "t": "3:05 PM",
+    "i": 0,
+    "name": "Propel water, 62 oz (finished)"
    }
   ],
   "source": "Chat"
