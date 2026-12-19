@@ -2219,6 +2219,12 @@ window.FOOD_LOG = [
     "liq": [
      0
     ]
+   },
+   {
+    "t": "6:46 PM",
+    "items": [
+     "Corn Chicken Casserol /w cornflakes, Sala, avacado"
+    ]
    }
   ],
   "photos": [
@@ -2251,6 +2257,12 @@ window.FOOD_LOG = [
     "t": "3:05 PM",
     "i": 0,
     "name": "Propel water, 62 oz (finished)"
+   },
+   {
+    "id": "c1542e1c1b6702a07cec6c9f972df21b",
+    "t": "6:46 PM",
+    "i": 0,
+    "name": "Corn Chicken Casserol /w cornflakes, Sala, avacado"
    }
   ],
   "source": "Chat"
