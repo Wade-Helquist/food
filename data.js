@@ -2282,7 +2282,8 @@ window.FOOD_LOG = [
    "morningCarried": {
     "lb": 240.8,
     "from": "2026-12-17"
-   }
+   },
+   "night": 242
   }
  },
  {
