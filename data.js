@@ -2288,8 +2288,22 @@ window.FOOD_LOG = [
  },
  {
   "date": "2026-12-19",
-  "entries": [],
-  "photos": [],
+  "entries": [
+   {
+    "t": "10:35 AM",
+    "items": [
+     "Half bolio left over, 0.5"
+    ]
+   }
+  ],
+  "photos": [
+   {
+    "id": "13371af99f56326a6325c9e01408e88d",
+    "t": "10:35 AM",
+    "i": 0,
+    "name": "Half bolio left over"
+   }
+  ],
   "source": "Chat",
   "weight": {
    "morning": 240.4
