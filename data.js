@@ -2223,7 +2223,13 @@ window.FOOD_LOG = [
    {
     "t": "6:46 PM",
     "items": [
-     "Corn Chicken Casserol /w cornflakes, Sala, avacado"
+     "Corn chicken casserole"
+    ],
+    "links": [
+     {
+      "i": 0,
+      "meal": "corn-chicken-casserole"
+     }
     ]
    },
    {
@@ -2268,7 +2274,7 @@ window.FOOD_LOG = [
     "id": "c1542e1c1b6702a07cec6c9f972df21b",
     "t": "6:46 PM",
     "i": 0,
-    "name": "Corn Chicken Casserol /w cornflakes, Sala, avacado"
+    "name": "Corn chicken casserole"
    },
    {
     "id": "a9f3e45dbe84f3e61d45859b8030437c",

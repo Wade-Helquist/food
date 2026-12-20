@@ -88,5 +88,24 @@ window.FOOD_MEALS = [
   "info": [
    "Base: chayote, tortilla chips, green onion, corn and tomatoes."
   ]
+ },
+ {
+  "id": "corn-chicken-casserole",
+  "name": "Corn chicken casserole",
+  "emoji": "🌽",
+  "order": 3,
+  "photos": [
+   {
+    "id": "c1542e1c1b6702a07cec6c9f972df21b",
+    "cap": "In the bowl",
+    "date": "2026-12-18",
+    "text": [
+     "🌽 Corn chicken casserole"
+    ]
+   }
+  ],
+  "info": [
+   "Base: corn, chicken, cornflakes, salsa and avocado."
+  ]
  }
 ];
