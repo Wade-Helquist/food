@@ -2345,6 +2345,12 @@ window.FOOD_LOG = [
     "items": [
      "Hawaiian Haystacks"
     ]
+   },
+   {
+    "t": "6:45 PM",
+    "items": [
+     "Holiday only seconds"
+    ]
    }
   ],
   "photos": [
@@ -2395,6 +2401,12 @@ window.FOOD_LOG = [
     "t": "6:44 PM",
     "i": 0,
     "name": "Hawaiian Haystacks"
+   },
+   {
+    "id": "d933cf1dba7c35004bf84d19dd96b0a6",
+    "t": "6:45 PM",
+    "i": 0,
+    "name": "Holiday only seconds"
    }
   ],
   "source": "Chat",
