@@ -2327,6 +2327,12 @@ window.FOOD_LOG = [
     "liq": [
      0
     ]
+   },
+   {
+    "t": "6:35 PM",
+    "items": [
+     "Christmas party"
+    ]
    }
   ],
   "photos": [
@@ -2359,6 +2365,12 @@ window.FOOD_LOG = [
     "t": "4:55 PM",
     "i": 0,
     "name": "Propel Water, 32 oz"
+   },
+   {
+    "id": "a2c35e7c26c42131f05c33b083230c8f",
+    "t": "6:35 PM",
+    "i": 0,
+    "name": "Christmas party"
    }
   ],
   "source": "Chat",
