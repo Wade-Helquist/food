@@ -2339,6 +2339,12 @@ window.FOOD_LOG = [
     "items": [
      "Not my food"
     ]
+   },
+   {
+    "t": "6:44 PM",
+    "items": [
+     "Hawaiian Haystacks"
+    ]
    }
   ],
   "photos": [
@@ -2383,6 +2389,12 @@ window.FOOD_LOG = [
     "t": "6:40 PM",
     "i": 0,
     "name": "Not my food"
+   },
+   {
+    "id": "126633877bf67f022893d3cbab444050",
+    "t": "6:44 PM",
+    "i": 0,
+    "name": "Hawaiian Haystacks"
    }
   ],
   "source": "Chat",
