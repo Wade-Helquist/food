@@ -2351,6 +2351,12 @@ window.FOOD_LOG = [
     "items": [
      "Holiday only seconds"
     ]
+   },
+   {
+    "t": "8:15 PM",
+    "items": [
+     "Chocolate malt ball, 3"
+    ]
    }
   ],
   "photos": [
