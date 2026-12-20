@@ -2231,6 +2231,12 @@ window.FOOD_LOG = [
     "items": [
      "Torta - Ham, Fresh cheese,  mayo (already ate half)"
     ]
+   },
+   {
+    "t": "6:28 PM",
+    "items": [
+     "Hawaiian Haystacks"
+    ]
    }
   ],
   "photos": [
@@ -2275,6 +2281,12 @@ window.FOOD_LOG = [
     "t": "7:58 PM",
     "i": 0,
     "name": "Torta - Ham, Fresh cheese,  mayo (already ate half)"
+   },
+   {
+    "id": "126633877bf67f022893d3cbab444050",
+    "t": "6:28 PM",
+    "i": 0,
+    "name": "Hawaiian Haystacks"
    }
   ],
   "source": "Chat",
