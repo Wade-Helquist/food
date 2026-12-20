@@ -102,6 +102,14 @@ window.FOOD_MEALS = [
     "text": [
      "🌽 Corn chicken casserole"
     ]
+   },
+   {
+    "id": "83e683bbffd8ad07415bc80b972012e4",
+    "cap": "With tostadas",
+    "date": "2026-12-20",
+    "text": [
+     "🌮 With tostadas"
+    ]
    }
   ],
   "info": [

@@ -2432,6 +2432,18 @@ window.FOOD_LOG = [
     "liq": [
      0
     ]
+   },
+   {
+    "t": "3:05 PM",
+    "items": [
+     "Corn chicken casserole with tostadas, 3"
+    ],
+    "links": [
+     {
+      "i": 0,
+      "meal": "corn-chicken-casserole"
+     }
+    ]
    }
   ],
   "photos": [
@@ -2440,6 +2452,12 @@ window.FOOD_LOG = [
     "t": "12:41 PM",
     "i": 0,
     "name": "Black coffee, 17 oz (1 tbsp instant coffee)"
+   },
+   {
+    "id": "83e683bbffd8ad07415bc80b972012e4",
+    "t": "3:05 PM",
+    "i": 0,
+    "name": "Corn chicken casserole with tostadas"
    }
   ],
   "source": "Chat",
