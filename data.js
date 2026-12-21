@@ -2444,6 +2444,12 @@ window.FOOD_LOG = [
       "meal": "corn-chicken-casserole"
      }
     ]
+   },
+   {
+    "t": "5:33 PM",
+    "items": [
+     "Quesadilla, 2"
+    ]
    }
   ],
   "photos": [
@@ -2458,6 +2464,12 @@ window.FOOD_LOG = [
     "t": "3:05 PM",
     "i": 0,
     "name": "Corn chicken casserole with tostadas"
+   },
+   {
+    "id": "ce17766d7628a7c325ada18c6a046258",
+    "t": "5:33 PM",
+    "i": 0,
+    "name": "Quesadilla"
    }
   ],
   "source": "Chat",
