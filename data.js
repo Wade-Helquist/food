@@ -2537,6 +2537,12 @@ window.FOOD_LOG = [
     "items": [
      "Mandarin oranges, 2"
     ]
+   },
+   {
+    "t": "12:39 PM",
+    "items": [
+     "Can of pork and beans, 0.5"
+    ]
    }
   ],
   "photos": [
@@ -2557,6 +2563,12 @@ window.FOOD_LOG = [
     "t": "11:52 AM",
     "i": 0,
     "name": "Mandarin oranges"
+   },
+   {
+    "id": "215058d23787f517864a3cd9648d55cd",
+    "t": "12:39 PM",
+    "i": 0,
+    "name": "Can of pork and beans"
    }
   ],
   "source": "Chat",
