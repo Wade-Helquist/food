@@ -2459,15 +2459,6 @@ window.FOOD_LOG = [
     "liq": [
      0
     ]
-   },
-   {
-    "t": "9:00 PM",
-    "items": [
-     "Flour quesadilla, 10 oz"
-    ],
-    "liq": [
-     0
-    ]
    }
   ],
   "photos": [
@@ -2494,12 +2485,6 @@ window.FOOD_LOG = [
     "t": "7:30 PM",
     "i": 0,
     "name": "Propel water, 62 oz (finished)"
-   },
-   {
-    "id": "655a5ac5726296eda5c4f2a7b207dcfd",
-    "t": "9:00 PM",
-    "i": 0,
-    "name": "Flour quesadilla"
    }
   ],
   "source": "Chat",
