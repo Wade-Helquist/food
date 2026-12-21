@@ -2516,8 +2516,22 @@ window.FOOD_LOG = [
  },
  {
   "date": "2026-12-21",
-  "entries": [],
-  "photos": [],
+  "entries": [
+   {
+    "t": "10:02 AM",
+    "items": [
+     "Quesadilla, 1"
+    ]
+   }
+  ],
+  "photos": [
+   {
+    "id": "b9f0a03dd99b935ba9e88bebd4a1dc9c",
+    "t": "10:02 AM",
+    "i": 0,
+    "name": "Quesadilla"
+   }
+  ],
   "source": "Chat",
   "weight": {
    "morning": 238.4
