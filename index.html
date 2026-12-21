@@ -557,9 +557,9 @@ function milestones(docs) {
   // A badge goes on the day that kind of weigh-in first reaches a new step; a jump past several steps shows the highest one.
   const pre = window.FOOD_BASELINE || {}, today = todayIso(), out = {};
   const ds = docs.filter(d => ISO.test(d.date || "") && d.date <= today && roundOf(d.date) >= 1 && d.weight && typeof d.weight === "object").sort((a,b) => a.date.localeCompare(b.date));
-  [["am","morning",0.2,0],["pm","night",0.5,0.1]].forEach(([key,k,step,grace]) => { let base = num(pre[k]), best = 0;
+  [["am","morning",0.2,0],["pm","night",0.2,0]].forEach(([key,k,step,grace]) => { let base = num(pre[k]), best = 0;
     ds.forEach(d => { const v = num(d.weight[k]); if (v == null) return; if (base == null) { base = v; return; }
-      const loss = Math.round((base - v) * 100) / 100, reached = Math.round(Math.floor((loss + grace) / step + 1e-9) * step * 10) / 10; // morning every 0.2 lb ("Do morning by first time to hit heach .2"); night every 0.5, within 0.1 counts (".4 same as .5"), Wade Dec 21
+      const loss = Math.round((base - v) * 100) / 100, reached = Math.round(Math.floor((loss + grace) / step + 1e-9) * step * 10) / 10; // morning every 0.2 lb ("Do morning by first time to hit heach .2"); night every 0.2 too ("Same for night"), Wade Dec 21
       if (reached > best) { best = reached; (out[d.date] = out[d.date] || {})[key] = reached; } }); });
   return out;
 }
