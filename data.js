@@ -2531,6 +2531,12 @@ window.FOOD_LOG = [
     "liq": [
      0
     ]
+   },
+   {
+    "t": "11:52 AM",
+    "items": [
+     "Mandarin oranges, 2"
+    ]
    }
   ],
   "photos": [
@@ -2545,6 +2551,12 @@ window.FOOD_LOG = [
     "t": "10:03 AM",
     "i": 0,
     "name": "Black coffee, 17 oz (1 tbsp instant coffee)"
+   },
+   {
+    "id": "8377fb62607482fe1494ff91eadae76d",
+    "t": "11:52 AM",
+    "i": 0,
+    "name": "Mandarin oranges"
    }
   ],
   "source": "Chat",
