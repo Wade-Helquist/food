@@ -2522,6 +2522,15 @@ window.FOOD_LOG = [
     "items": [
      "Quesadilla, 1"
     ]
+   },
+   {
+    "t": "10:03 AM",
+    "items": [
+     "Black coffee, 17 oz (1 tbsp instant coffee)"
+    ],
+    "liq": [
+     0
+    ]
    }
   ],
   "photos": [
@@ -2530,6 +2539,12 @@ window.FOOD_LOG = [
     "t": "10:02 AM",
     "i": 0,
     "name": "Quesadilla"
+   },
+   {
+    "id": "209e80921bc2e39cb51b8eb230db470f",
+    "t": "10:03 AM",
+    "i": 0,
+    "name": "Black coffee, 17 oz (1 tbsp instant coffee)"
    }
   ],
   "source": "Chat",
