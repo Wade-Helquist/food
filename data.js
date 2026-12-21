@@ -2468,6 +2468,12 @@ window.FOOD_LOG = [
     "liq": [
      0
     ]
+   },
+   {
+    "t": "9:30 PM",
+    "items": [
+     "Quesadilla Medium, 1"
+    ]
    }
   ],
   "photos": [
