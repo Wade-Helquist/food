@@ -2461,18 +2461,18 @@ window.FOOD_LOG = [
     ]
    },
    {
-    "t": "7:24 AM",
+    "t": "9:30 PM",
     "items": [
-     "Cacao 100% Drink, 10 oz"
-    ],
-    "liq": [
-     0
+     "Quesadilla Medium, 1"
     ]
    },
    {
     "t": "9:30 PM",
     "items": [
-     "Quesadilla Medium, 1"
+     "Cacao 100% Drink, 10 oz"
+    ],
+    "liq": [
+     0
     ]
    }
   ],
@@ -2503,7 +2503,7 @@ window.FOOD_LOG = [
    },
    {
     "id": "429ce11914322b45a42fb8c71a4ef893",
-    "t": "7:24 AM",
+    "t": "9:30 PM",
     "i": 0,
     "name": "Cacao 100% Drink, 10 oz"
    }
