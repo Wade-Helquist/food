@@ -2541,7 +2541,7 @@ window.FOOD_LOG = [
    {
     "t": "12:39 PM",
     "items": [
-     "Can of pork and beans, 0.5"
+     "Can of pork and beans, 1"
     ]
    }
   ],
