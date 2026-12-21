@@ -546,7 +546,7 @@ function milestones(docs) {
   const ds = docs.filter(d => ISO.test(d.date || "") && d.date <= today && roundOf(d.date) >= 1 && d.weight && typeof d.weight === "object").sort((a,b) => a.date.localeCompare(b.date));
   [["am","morning",0.5],["pm","night",1]].forEach(([key,k,step]) => { let base = num(pre[k]), best = 0;
     ds.forEach(d => { const v = num(d.weight[k]); if (v == null) return; if (base == null) { base = v; return; }
-      const loss = Math.round((base - v) * 100) / 100, reached = Math.floor(loss / step + 1e-9) * step;
+      const loss = Math.round((base - v) * 100) / 100, reached = Math.round(Math.floor((loss + 0.1) / step + 1e-9) * step * 10) / 10; // within 0.1 lb counts (Wade, Dec 21: ".4 same as .5")
       if (reached > best) { best = reached; (out[d.date] = out[d.date] || {})[key] = reached; } }); });
   return out;
 }
