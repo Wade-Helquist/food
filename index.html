@@ -176,6 +176,9 @@ ol{list-style:none;margin:0;padding:0}
 a.meallink{color:var(--accent);font-weight:700;text-decoration:underline;text-underline-offset:4px}
 a.meallink:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
 @media(prefers-reduced-motion:no-preference){.viewer.open{animation:fade .15s ease-out}@keyframes fade{from{opacity:0}}}
+.lowpulse{transform-box:fill-box;transform-origin:center;animation:lowpulse 2.4s ease-in-out infinite;opacity:.45}
+@keyframes lowpulse{0%,100%{transform:scale(1);opacity:.45}50%{transform:scale(2);opacity:0}}
+@media (prefers-reduced-motion:reduce){.lowpulse{animation:none;transform:scale(1.5);opacity:.3}}
 </style>
 </head>
 <body>
@@ -694,7 +697,12 @@ function weightChart(points, from, to) {
     if (av.length > 1) svg.append(sv("polyline", {points: av.map(p => `${x(p.date)},${y(p[k + "Avg"])}`).join(" "), fill:"none", stroke:c, "stroke-width":5, "stroke-dasharray": k === "pm" ? "14 8" : "none", "stroke-linejoin":"round", "stroke-linecap":"round"}));
     // A major jump (weight.morningRed / weight.nightRed, Wade Dec 17): red line up to it from the weigh-in before, and a red dot.
     pts.forEach((p, i) => { if (i > 0 && p[k + "Red"]) svg.append(sv("line", {x1:x(pts[i-1].date), y1:y(pts[i-1][k]), x2:x(p.date), y2:y(p[k]), stroke:"var(--red)", "stroke-width":5, "stroke-linecap":"round"})); });
-    pts.forEach(p => svg.append(sv("circle", {cx:x(p.date), cy:y(p[k]), r: p[k + "Red"] ? 9 : avgOn ? 5 : 7, fill: p[k + "Red"] ? "var(--red)" : c, "fill-opacity": p[k + "Red"] || !avgOn ? 1 : 0.5})));
+    // New lows (the badge days) get a bigger dot with a white ring; the lowest one of each kind also pulses slowly (Wade, Dec 21).
+    const lowest = Object.keys(MILESTONES).filter(d => MILESTONES[d][k] != null).sort().pop();
+    pts.forEach(p => { const low = !p[k + "Red"] && MILESTONES[p.date] && MILESTONES[p.date][k] != null;
+      if (low && p.date === lowest) svg.append(sv("circle", {cx:x(p.date), cy:y(p[k]), r:11, fill:c, class:"lowpulse"}));
+      svg.append(sv("circle", low ? {cx:x(p.date), cy:y(p[k]), r:10, fill:c, stroke:"#fff", "stroke-width":3, class:"lowdot"}
+        : {cx:x(p.date), cy:y(p[k]), r: p[k + "Red"] ? 9 : avgOn ? 5 : 7, fill: p[k + "Red"] ? "var(--red)" : c, "fill-opacity": p[k + "Red"] || !avgOn ? 1 : 0.5})); });
   });
   return svg;
 }
