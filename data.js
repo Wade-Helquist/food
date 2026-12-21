@@ -2543,6 +2543,13 @@ window.FOOD_LOG = [
     "items": [
      "Can of pork and beans, 1"
     ]
+   },
+   {
+    "t": "2:16 PM",
+    "items": [
+     "Corn chicken casserole",
+     "Handful of corn flakes add in"
+    ]
    }
   ],
   "photos": [
@@ -2569,6 +2576,12 @@ window.FOOD_LOG = [
     "t": "12:39 PM",
     "i": 0,
     "name": "Can of pork and beans"
+   },
+   {
+    "id": "c1542e1c1b6702a07cec6c9f972df21b",
+    "t": "2:16 PM",
+    "i": 0,
+    "name": "Corn chicken casserole"
    }
   ],
   "source": "Chat",
