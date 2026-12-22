@@ -2667,6 +2667,15 @@ window.FOOD_LOG = [
     "items": [
      "Red apple"
     ]
+   },
+   {
+    "t": "2:16 PM",
+    "items": [
+     "Orange juice, 17 oz"
+    ],
+    "liq": [
+     0
+    ]
    }
   ],
   "photos": [
@@ -2687,6 +2696,12 @@ window.FOOD_LOG = [
     "t": "1:08 PM",
     "i": 0,
     "name": "Red apple"
+   },
+   {
+    "id": "a573bb6f3af9f2ef5af8f383e52498ef",
+    "t": "2:16 PM",
+    "i": 0,
+    "name": "Orange juice"
    }
   ],
   "source": "Chat",
