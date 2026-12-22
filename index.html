@@ -725,9 +725,9 @@ function lowsCharts(docs) {
     lows.forEach(p => svg.append(sv("circle", {cx:x(p.date), cy:y(p.v), r:7, fill:c})));
     svg.setAttribute("aria-label", label + " lows: " + lows.map(p => shortDay(p.date) + " " + p.v.toFixed(1) + " lb").join(", "));
     sec.append(svg);
-    // Boxes, 3 per row, one per low point, newest first: day, weight, lbs down (Wade, Dec 22: "Only show the low points ... do boxes 3 per row").
+    // Boxes, 3 per row, one per low point, start first, read left to right, top to bottom: day, weight, lbs down (Wade, Dec 22).
     const grid = el("div","lowboxes");
-    lows.slice().reverse().forEach((p, i, arr) => { const b = el("div","lowbox"), first = i === arr.length - 1;
+    lows.forEach((p, i) => { const b = el("div","lowbox"), first = i === 0;
       b.append(el("div","lbday", new Date(isoT(p.date)).toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric",timeZone:"UTC"})),
         el("div","lbw", p.v.toFixed(1) + " lb"), el("div","lbdown", first ? "Start" : "⬇️ " + (start - p.v).toFixed(1) + " lb"));
       grid.append(b); });
