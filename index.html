@@ -176,8 +176,10 @@ ol{list-style:none;margin:0;padding:0}
 a.meallink{color:var(--accent);font-weight:700;text-decoration:underline;text-underline-offset:4px}
 a.meallink:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
 @media(prefers-reduced-motion:no-preference){.viewer.open{animation:fade .15s ease-out}@keyframes fade{from{opacity:0}}}
-.lowtable tr.low td{font-weight:700}.lowchart.am .lowtable tr.low td{color:var(--am)}.lowchart.pm .lowtable tr.low td{color:var(--pm)}
-.lowtable .wdown{text-align:right;white-space:nowrap}.lowtable .wval{text-align:right}
+.lowboxes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.lowbox{border:3px solid currentColor;border-radius:14px;padding:8px 4px;text-align:center;min-width:0}
+.lowchart.am .lowbox{color:var(--am)}.lowchart.pm .lowbox{color:var(--pm)}
+.lowbox .lbday{font-size:17px;color:var(--soft)}.lowbox .lbw{font-size:21px;font-weight:700;color:var(--ink)}.lowbox .lbdown{font-size:20px;font-weight:700;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -723,13 +725,13 @@ function lowsCharts(docs) {
     lows.forEach(p => svg.append(sv("circle", {cx:x(p.date), cy:y(p.v), r:7, fill:c})));
     svg.setAttribute("aria-label", label + " lows: " + lows.map(p => shortDay(p.date) + " " + p.v.toFixed(1) + " lb").join(", "));
     sec.append(svg);
-    const tbl = el("table","wtable lowtable"), th = el("tr"); ["Day","Weight","Down"].forEach(h => th.append(el("th", null, h)));
-    const thead = el("thead"); thead.append(th); tbl.append(thead); const tb = el("tbody");
-    pts.slice().reverse().forEach((p, i, arr) => { const tr = el("tr", p.low ? "low" : null), first = i === arr.length - 1;
-      tr.append(el("td", null, new Date(isoT(p.date)).toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric",timeZone:"UTC"})),
-        el("td","wval", p.v.toFixed(1) + " lb"), el("td","wdown", first ? "Start" : p.low ? "⬇️ " + (start - p.v).toFixed(1) + " lb" : ""));
-      tb.append(tr); });
-    tbl.append(tb); sec.append(tbl); wrap.append(sec); });
+    // Boxes, 3 per row, one per low point, newest first: day, weight, lbs down (Wade, Dec 22: "Only show the low points ... do boxes 3 per row").
+    const grid = el("div","lowboxes");
+    lows.slice().reverse().forEach((p, i, arr) => { const b = el("div","lowbox"), first = i === arr.length - 1;
+      b.append(el("div","lbday", new Date(isoT(p.date)).toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric",timeZone:"UTC"})),
+        el("div","lbw", p.v.toFixed(1) + " lb"), el("div","lbdown", first ? "Start" : "⬇️ " + (start - p.v).toFixed(1) + " lb"));
+      grid.append(b); });
+    sec.append(grid); wrap.append(sec); });
   return wrap.childNodes.length ? wrap : null;
 }
 // Weight graph for one range: the overall graph (all weigh-ins, from the Dec 6 night start), the last 7 days, or one week (Wade, Dec 16).
