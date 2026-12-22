@@ -2550,12 +2550,6 @@ window.FOOD_LOG = [
      "Corn chicken casserole",
      "Handful of corn flakes add in"
     ]
-   },
-   {
-    "t": "6:37 PM",
-    "items": [
-     "Sauteed onions"
-    ]
    }
   ],
   "photos": [
@@ -2588,12 +2582,6 @@ window.FOOD_LOG = [
     "t": "2:16 PM",
     "i": 0,
     "name": "Corn chicken casserole"
-   },
-   {
-    "id": "f217c13ec85216d274cf09534629f855",
-    "t": "6:37 PM",
-    "i": 0,
-    "name": "Sauteed onions"
    }
   ],
   "source": "Chat",
