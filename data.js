@@ -2655,6 +2655,12 @@ window.FOOD_LOG = [
     "liq": [
      0
     ]
+   },
+   {
+    "t": "1:06 PM",
+    "items": [
+     "Chicken drumsticks, 2"
+    ]
    }
   ],
   "photos": [
@@ -2663,6 +2669,12 @@ window.FOOD_LOG = [
     "t": "10:02 AM",
     "i": 0,
     "name": "Propel Water, 32 oz"
+   },
+   {
+    "id": "d66fd70f888072ff1da792abe8738498",
+    "t": "1:06 PM",
+    "i": 0,
+    "name": "Chicken drumsticks"
    }
   ],
   "source": "Chat",
