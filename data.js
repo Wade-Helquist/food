@@ -2661,6 +2661,12 @@ window.FOOD_LOG = [
     "items": [
      "Chicken drumsticks, 2"
     ]
+   },
+   {
+    "t": "1:08 PM",
+    "items": [
+     "Red apple"
+    ]
    }
   ],
   "photos": [
@@ -2675,6 +2681,12 @@ window.FOOD_LOG = [
     "t": "1:06 PM",
     "i": 0,
     "name": "Chicken drumsticks"
+   },
+   {
+    "id": "86872e806d75aade94863a43d92e05aa",
+    "t": "1:08 PM",
+    "i": 0,
+    "name": "Red apple"
    }
   ],
   "source": "Chat",
