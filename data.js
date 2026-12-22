@@ -2571,6 +2571,15 @@ window.FOOD_LOG = [
     "items": [
      "Beef dumplings in soy sauce, 6"
     ]
+   },
+   {
+    "t": "11:00 PM",
+    "items": [
+     "Cacao 100% Drink, 10 oz"
+    ],
+    "liq": [
+     0
+    ]
    }
   ],
   "photos": [
@@ -2621,6 +2630,12 @@ window.FOOD_LOG = [
     "t": "6:30 PM",
     "i": 0,
     "name": "Propel water, 62 oz (finished)"
+   },
+   {
+    "id": "429ce11914322b45a42fb8c71a4ef893",
+    "t": "11:00 PM",
+    "i": 0,
+    "name": "Cacao 100% Drink, 10 oz"
    }
   ],
   "source": "Chat",
