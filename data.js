@@ -2646,8 +2646,25 @@ window.FOOD_LOG = [
  },
  {
   "date": "2026-12-22",
-  "entries": [],
-  "photos": [],
+  "entries": [
+   {
+    "t": "10:02 AM",
+    "items": [
+     "Propel Water, 32 oz"
+    ],
+    "liq": [
+     0
+    ]
+   }
+  ],
+  "photos": [
+   {
+    "id": "79cbd26059b9a7283347b32fe1207f44",
+    "t": "10:02 AM",
+    "i": 0,
+    "name": "Propel Water, 32 oz"
+   }
+  ],
   "source": "Chat",
   "weight": {
    "morning": 239.2
