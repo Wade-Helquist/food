@@ -2556,6 +2556,12 @@ window.FOOD_LOG = [
     "items": [
      "Sauteed onions in olive oil"
     ]
+   },
+   {
+    "t": "9:01 PM",
+    "items": [
+     "Beef dumplings in soy sauce, 6"
+    ]
    }
   ],
   "photos": [
@@ -2594,6 +2600,12 @@ window.FOOD_LOG = [
     "t": "6:41 PM",
     "i": 0,
     "name": "Sauteed onions in olive oil"
+   },
+   {
+    "id": "ccd450c1630af901efb5e4958cb543eb",
+    "t": "9:01 PM",
+    "i": 0,
+    "name": "Beef dumplings in soy sauce"
    }
   ],
   "source": "Chat",
