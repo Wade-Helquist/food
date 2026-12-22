@@ -2552,6 +2552,15 @@ window.FOOD_LOG = [
     ]
    },
    {
+    "t": "6:30 PM",
+    "items": [
+     "Propel water, 62 oz (finished)"
+    ],
+    "liq": [
+     0
+    ]
+   },
+   {
     "t": "6:41 PM",
     "items": [
      "Sauteed onions in olive oil"
@@ -2606,6 +2615,12 @@ window.FOOD_LOG = [
     "t": "9:01 PM",
     "i": 0,
     "name": "Beef dumplings in soy sauce"
+   },
+   {
+    "id": "29641be8cfd6a8d836973b9eeef51cd9",
+    "t": "6:30 PM",
+    "i": 0,
+    "name": "Propel water, 62 oz (finished)"
    }
   ],
   "source": "Chat",
