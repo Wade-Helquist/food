@@ -2785,6 +2785,15 @@ window.FOOD_LOG = [
     "items": [
      "Yam /w hint of sour cream, 0.5"
     ]
+   },
+   {
+    "t": "4:21 PM",
+    "items": [
+     "Egg nog, 6 oz"
+    ],
+    "liq": [
+     0
+    ]
    }
   ],
   "photos": [
