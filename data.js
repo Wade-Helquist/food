@@ -2657,12 +2657,6 @@ window.FOOD_LOG = [
     ]
    },
    {
-    "t": "12:30 PM",
-    "items": [
-     "Corn chicken casserole"
-    ]
-   },
-   {
     "t": "1:06 PM",
     "items": [
      "Chicken drumsticks, 2"
@@ -2672,6 +2666,12 @@ window.FOOD_LOG = [
     "t": "1:08 PM",
     "items": [
      "Red apple"
+    ]
+   },
+   {
+    "t": "1:30 PM",
+    "items": [
+     "Corn chicken casserole"
     ]
    },
    {
@@ -2727,7 +2727,7 @@ window.FOOD_LOG = [
    },
    {
     "id": "c1542e1c1b6702a07cec6c9f972df21b",
-    "t": "12:30 PM",
+    "t": "1:30 PM",
     "i": 0,
     "name": "Corn chicken casserole"
    }
