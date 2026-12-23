@@ -146,3 +146,29 @@ export function editEntry(log, iso, idx, t, first, items, newTime) {
   }
   return d;
 }
+
+// Edit an entry with item rows, the same rows as Add (Wade, Dec 22: "Make edit identical to the add"). Checks it is the same entry the page showed.
+// The rows replace the entry's items and their photos; a whole-meal photo (no item) stays. A new time moves the entry.
+export function editEntryRows(log, iso, idx, t, first, rows, newTime) {
+  const d = log.find(x => x.date === iso); if (!d) throw new Error("Day not found.");
+  const e = Array.isArray(d.entries) ? d.entries[idx] : null;
+  if (!e || String(e.t) !== String(t) || String((e.items || [])[0]) !== String(first)) throw new Error("That entry changed. Refresh the page and try again.");
+  const clean = (rows || []).map(r => ({ item: String(r.item || "").replace(/\s+/g, " ").trim().slice(0, 300), photoId: r.photoId || null, name: String(r.name || "").trim().slice(0, 120), liq: r.liq === true }))
+    .filter(r => r.item || r.photoId).slice(0, 20);
+  if (!clean.length) throw new Error("Nothing left. Use Delete to remove it.");
+  clean.forEach(r => { if (!r.item) r.item = "Photo"; });
+  const oldT = String(e.t), shared = d.entries.some((x, k) => k !== idx && String(x.t) === oldT), nt = newTime || oldT;
+  if (!Array.isArray(d.photos)) d.photos = [];
+  // Alone at its time: its item photos are replaced by the rows' photos, and its whole-meal photos move with it.
+  if (!shared) { d.photos = d.photos.filter(p => !(p && typeof p === "object" && String(p.t) === oldT && Number.isInteger(p.i)));
+    d.photos.forEach(p => { if (p && typeof p === "object" && String(p.t) === oldT) p.t = nt; }); }
+  e.items = clean.map(r => r.item); if (Array.isArray(e.links)) { e.links = e.links.filter(l => l && Number.isInteger(l.i) && l.i < e.items.length); if (!e.links.length) delete e.links; }
+  const liq = clean.map((r, i) => r.liq ? i : -1).filter(i => i >= 0); if (liq.length) e.liq = liq; else delete e.liq;
+  const have = new Set(d.photos.filter(p => p && typeof p === "object" && String(p.t) === nt).map(p => p.id + ":" + p.i));
+  clean.forEach((r, i) => { if (!r.photoId || have.has(r.photoId + ":" + i)) return; const p = { id: r.photoId, t: nt, i }; if (r.name) p.name = r.name; d.photos.push(p); });
+  if (!d.photos.length) delete d.photos;
+  if (nt !== oldT) { e.t = nt; const m = timeMinutes(nt); if (m != null) { d.entries.splice(idx, 1);
+    const at = d.entries.findIndex(x => { const v = timeMinutes(x.t); return v != null && v > m; });
+    if (at < 0) d.entries.push(e); else d.entries.splice(at, 0, e); } }
+  return d;
+}

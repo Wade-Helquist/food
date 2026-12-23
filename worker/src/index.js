@@ -2,7 +2,7 @@
 // POST JSON {passcode, kind:"food"|"weight", day:"today"|"yesterday",
 // text, photo (base64 JPEG, already shrunk by the page), weight, which:"morning"|"night"}.
 // It commits the change to the repo with one commit; GitHub Pages then rebuilds the site.
-import { parseDataJs, buildDataJs, denverNow, addDays, addFood, addWeight, removeEntry, removeWeight, pickedTime, addFoodRows, editEntry } from "./log.js";
+import { parseDataJs, buildDataJs, denverNow, addDays, addFood, addWeight, removeEntry, removeWeight, pickedTime, addFoodRows, editEntry, editEntryRows } from "./log.js";
 
 const json = (obj, status, headers) => new Response(JSON.stringify(obj), { status, headers: { ...headers, "Content-Type": "application/json" } });
 const hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
@@ -35,7 +35,7 @@ async function handle(req, env0) {
   // Opening the address in a browser shows which settings the saver can see: names and yes/no only, never values.
   if (req.method === "GET") {
     const names = Object.keys(env0 || {}).sort().join(", ") || "none";
-    const body = `Food saver is running (version 2026-12-18a).\nGITHUB_TOKEN: ${env.GITHUB_TOKEN ? "found" : "MISSING"}\nPASSCODE: ${env.PASSCODE ? "found" : "MISSING"}\nSettings it can see: ${names}\nUse the Add button on the site to post.`;
+    const body = `Food saver is running (version 2026-12-22a).\nGITHUB_TOKEN: ${env.GITHUB_TOKEN ? "found" : "MISSING"}\nPASSCODE: ${env.PASSCODE ? "found" : "MISSING"}\nSettings it can see: ${names}\nUse the Add button on the site to post.`;
     return new Response(body, { status: 200, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
   }
   {
@@ -55,8 +55,8 @@ async function handle(req, env0) {
     const now = denverNow(), okDate = typeof b.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(b.date) && b.date <= now.date && b.date >= "2026-10-01";
     const iso = okDate ? b.date : b.day === "yesterday" ? addDays(now.date, -1) : now.date;
     // Photos, in the order he picked them (Wade, Dec 17: more than one): {new: base64 JPEG} uploads, {site: id} reuses a photo already in the log.
-    const rowsIn = b.kind === "food" && Array.isArray(b.rows) ? b.rows.slice(0, 20) : null;
-    const picsIn = b.kind !== "food" ? [] : rowsIn ? rowsIn.map(r => r && r.pic).filter(Boolean) : Array.isArray(b.pics) ? b.pics : [b.photo ? { new: b.photo } : null, b.reusePhoto ? { site: b.reusePhoto } : null].filter(Boolean);
+    const rowsIn = (b.kind === "food" || (b.kind === "edit" && b.target === "entry")) && Array.isArray(b.rows) ? b.rows.slice(0, 20) : null;
+    const picsIn = rowsIn ? rowsIn.map(r => r && r.pic).filter(Boolean) : b.kind !== "food" ? [] : rowsIn ? rowsIn.map(r => r && r.pic).filter(Boolean) : Array.isArray(b.pics) ? b.pics : [b.photo ? { new: b.photo } : null, b.reusePhoto ? { site: b.reusePhoto } : null].filter(Boolean);
     if (picsIn.length > 8) return json({ ok: false, error: "Up to 8 photos." }, 400, cors);
     const pics = [];
     for (const p of picsIn) {
@@ -74,6 +74,14 @@ async function handle(req, env0) {
       const t = await r.text(); let data = null; try { data = t ? JSON.parse(t) : null; } catch {}
       return { ok: r.ok, status: r.status, data };
     };
+    // Photos picked from the site must already be on it; rows become items ("name, qty" or "name, qty oz") as on Add.
+    const checkSitePics = parts => { const onSite = new Set(); parts.log.forEach(d => (Array.isArray(d.photos) ? d.photos : []).forEach(p => onSite.add(typeof p === "string" ? p : p && p.id)));
+      // Single-item photos cropped from older pictures (window.PHOTO_LIBRARY in data.js) can be picked too.
+      for (const m of String(parts.after).matchAll(/"id":\s*"([0-9a-f]{32})"/g)) onSite.add(m[1]);
+      if (pics.some(p => p.id && !p.bytes && !onSite.has(p.id))) throw new Error("That photo is not on the site."); };
+    const rowRecords = () => rowsIn.map(r => { const name = String(r && r.text || "").trim(), q = Number(r && r.qty), oz = r && r.unit === "oz";
+      const n = Math.round(q * 100) / 100, item = name && q > 0 && q < 1000 ? `${name}, ${n}${oz ? " oz" : ""}` : name;
+      return { item, name, liq: oz || /^Water, \d/.test(name), photoId: r && r.pic && r.pic._id || null }; });
     for (let attempt = 0; attempt < 3; attempt++) {
       const ref = await gh(`/git/ref/heads/${branch}`); if (!ref.ok) return json({ ok: false, error: "Could not reach GitHub (" + ref.status + ")." }, 502, cors);
       const head = ref.data.object.sha;
@@ -87,19 +95,17 @@ async function handle(req, env0) {
           // A picked time later than now on today is a slip (Wade's first post: 9:45 PM picked at noon), so ask again.
           if (pt && iso === now.date) { const mins = x => { const m = /(\d{1,2}):(\d{2})\s*([AP]M)/.exec(x); return (Number(m[1]) % 12 + (m[3] === "PM" ? 12 : 0)) * 60 + Number(m[2]); };
             if (mins(pt) > mins(now.time) + 5) throw new Error(`${pt} hasn't happened yet today. Check AM or PM.`); }
-          const onSite = new Set(); parts.log.forEach(d => (Array.isArray(d.photos) ? d.photos : []).forEach(p => onSite.add(typeof p === "string" ? p : p && p.id)));
-          // Single-item photos cropped from older pictures (window.PHOTO_LIBRARY in data.js) can be picked too.
-          for (const m of String(parts.after).matchAll(/"id":\s*"([0-9a-f]{32})"/g)) onSite.add(m[1]);
-          if (pics.some(p => p.id && !p.bytes && !onSite.has(p.id))) throw new Error("That photo is not on the site.");
-          if (rowsIn) addFoodRows(parts.log, iso, t, rowsIn.map(r => { const name = String(r && r.text || "").trim(), q = Number(r && r.qty), oz = r && r.unit === "oz";
-              const n = Math.round(q * 100) / 100, item = name && q > 0 && q < 1000 ? `${name}, ${n}${oz ? " oz" : ""}` : name;
-              return { item, name, liq: oz || /^Water, \d/.test(name), photoId: r && r.pic && r.pic._id || null }; }), !!pt);
+          checkSitePics(parts);
+          if (rowsIn) addFoodRows(parts.log, iso, t, rowRecords(), !!pt);
           else addFood(parts.log, iso, t, b.text, [...new Set(pics.map(p => p.id).filter(Boolean))], !!pt);
           what = `food at ${t}`; }
         else if (b.kind === "edit") {
           if (!okDate) throw new Error("Pick a day.");
           if (b.target === "weight") { addWeight(parts.log, iso, b.which, b.weight); what = `edit ${b.which} weight ${b.weight}`; }
-          else { const nt = pickedTime(b.time); editEntry(parts.log, iso, Number(b.idx), b.t, b.first, b.items, nt); what = `edit entry at ${nt || b.t}`; }
+          else { const nt = pickedTime(b.time);
+            if (rowsIn) { checkSitePics(parts); editEntryRows(parts.log, iso, Number(b.idx), b.t, b.first, rowRecords(), nt); }
+            else editEntry(parts.log, iso, Number(b.idx), b.t, b.first, b.items, nt);
+            what = `edit entry at ${nt || b.t}`; }
         }
         else if (b.kind === "delete") {
           if (!okDate) throw new Error("Pick a day.");
