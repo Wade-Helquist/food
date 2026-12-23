@@ -2759,7 +2759,7 @@ window.FOOD_LOG = [
    {
     "t": "12:22 PM",
     "items": [
-     "Packaged Salad"
+     "Leftover Packaged Salad"
     ]
    },
    {
@@ -2777,12 +2777,6 @@ window.FOOD_LOG = [
   ],
   "photos": [
    {
-    "id": "f86dd32ce2aa8da6f58d497675336f68",
-    "t": "12:22 PM",
-    "i": 0,
-    "name": "Packaged Salad"
-   },
-   {
     "id": "e2ad544cf62474cfdf87066b86b3b00a",
     "t": "12:24 PM",
     "i": 0,
@@ -2793,6 +2787,12 @@ window.FOOD_LOG = [
     "t": "12:39 PM",
     "i": 0,
     "name": "Soft boiled eggs"
+   },
+   {
+    "id": "f86dd32ce2aa8da6f58d497675336f68",
+    "t": "12:22 PM",
+    "i": 0,
+    "name": "Leftover Packaged Salad"
    }
   ],
   "source": "Chat",
