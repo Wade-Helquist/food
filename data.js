@@ -2773,6 +2773,12 @@ window.FOOD_LOG = [
     "items": [
      "Soft boiled eggs, 2"
     ]
+   },
+   {
+    "t": "2:07 PM",
+    "items": [
+     "Orange juice and toast/w jam"
+    ]
    }
   ],
   "photos": [
@@ -2793,6 +2799,12 @@ window.FOOD_LOG = [
     "t": "12:22 PM",
     "i": 0,
     "name": "Leftover Packaged Salad"
+   },
+   {
+    "id": "21b646c39055756f12859bd811b9b51c",
+    "t": "2:07 PM",
+    "i": 0,
+    "name": "Orange juice and toast/w jam"
    }
   ],
   "source": "Chat",
