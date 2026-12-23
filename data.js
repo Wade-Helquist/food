@@ -2826,6 +2826,12 @@ window.FOOD_LOG = [
     "t": "4:09 PM",
     "i": 0,
     "name": "Yam /w hint of sour cream"
+   },
+   {
+    "id": "0f88f5e25a97cbf84bb2b9680ab71c1f",
+    "t": "4:21 PM",
+    "i": 0,
+    "name": "Egg nog"
    }
   ],
   "source": "Chat",
