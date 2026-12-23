@@ -2680,7 +2680,7 @@ window.FOOD_LOG = [
    {
     "t": "5:53 PM",
     "items": [
-     "🍌, fin toast, 🥗, 🥛"
+     "🍌, fin toast, 🥗, 🥛, 8 oz"
     ]
    }
   ],
