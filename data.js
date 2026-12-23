@@ -2767,6 +2767,12 @@ window.FOOD_LOG = [
     "items": [
      "Banana, 0.5"
     ]
+   },
+   {
+    "t": "12:39 PM",
+    "items": [
+     "Soft boiled eggs, 2"
+    ]
    }
   ],
   "photos": [
