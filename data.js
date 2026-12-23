@@ -2779,6 +2779,12 @@ window.FOOD_LOG = [
     "items": [
      "Orange juice and toast/w jam"
     ]
+   },
+   {
+    "t": "4:09 PM",
+    "items": [
+     "Yam /w hint of sour cream"
+    ]
    }
   ],
   "photos": [
@@ -2805,6 +2811,12 @@ window.FOOD_LOG = [
     "t": "2:07 PM",
     "i": 0,
     "name": "Orange juice and toast/w jam"
+   },
+   {
+    "id": "78f8df5c70c40ec509b519c9e81f7970",
+    "t": "4:09 PM",
+    "i": 0,
+    "name": "Yam /w hint of sour cream"
    }
   ],
   "source": "Chat",
