@@ -2680,7 +2680,13 @@ window.FOOD_LOG = [
    {
     "t": "5:53 PM",
     "items": [
-     "🍌, fin toast, 🥗, 🥛, 8 oz"
+     "Banana",
+     "Toast with jam",
+     "Salad",
+     "Milk, 8 oz"
+    ],
+    "liq": [
+     3
     ]
    }
   ],
@@ -2711,9 +2717,7 @@ window.FOOD_LOG = [
    },
    {
     "id": "9318c56a780bbc4f758047bad00be42f",
-    "t": "5:53 PM",
-    "i": 0,
-    "name": "🍌, fin toast, 🥗, 🥛"
+    "t": "5:53 PM"
    }
   ],
   "source": "Chat",
