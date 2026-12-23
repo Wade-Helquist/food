@@ -2650,7 +2650,7 @@ window.FOOD_LOG = [
    {
     "t": "10:02 AM",
     "items": [
-     "Propel Water, 32 oz"
+     "Propel Water, 64 oz"
     ],
     "liq": [
      0
@@ -2707,12 +2707,6 @@ window.FOOD_LOG = [
   ],
   "photos": [
    {
-    "id": "79cbd26059b9a7283347b32fe1207f44",
-    "t": "10:02 AM",
-    "i": 0,
-    "name": "Propel Water, 32 oz"
-   },
-   {
     "id": "d66fd70f888072ff1da792abe8738498",
     "t": "1:06 PM",
     "i": 0,
@@ -2745,6 +2739,12 @@ window.FOOD_LOG = [
     "t": "9:40 PM",
     "i": 0,
     "name": "Propel Water, 32 oz"
+   },
+   {
+    "id": "29641be8cfd6a8d836973b9eeef51cd9",
+    "t": "10:02 AM",
+    "i": 0,
+    "name": "Propel Water"
    }
   ],
   "source": "Chat",
