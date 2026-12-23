@@ -2765,7 +2765,7 @@ window.FOOD_LOG = [
    {
     "t": "12:24 PM",
     "items": [
-     "Photo"
+     "Banana, 0.5"
     ]
    }
   ],
@@ -2779,7 +2779,8 @@ window.FOOD_LOG = [
    {
     "id": "e2ad544cf62474cfdf87066b86b3b00a",
     "t": "12:24 PM",
-    "i": 0
+    "i": 0,
+    "name": "Banana"
    }
   ],
   "source": "Chat",
