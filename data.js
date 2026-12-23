@@ -2783,7 +2783,7 @@ window.FOOD_LOG = [
    {
     "t": "4:09 PM",
     "items": [
-     "Yam /w hint of sour cream"
+     "Yam /w hint of sour cream, 0.5"
     ]
    }
   ],
