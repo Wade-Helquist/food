@@ -2777,7 +2777,10 @@ window.FOOD_LOG = [
    {
     "t": "2:07 PM",
     "items": [
-     "Orange juice and toast/w jam"
+     "Orange juice and toast/w jam, 10 oz"
+    ],
+    "liq": [
+     0
     ]
    },
    {
@@ -2832,12 +2835,6 @@ window.FOOD_LOG = [
     "name": "Leftover Packaged Salad"
    },
    {
-    "id": "21b646c39055756f12859bd811b9b51c",
-    "t": "2:07 PM",
-    "i": 0,
-    "name": "Orange juice and toast/w jam"
-   },
-   {
     "id": "78f8df5c70c40ec509b519c9e81f7970",
     "t": "4:09 PM",
     "i": 0,
@@ -2866,6 +2863,12 @@ window.FOOD_LOG = [
     "t": "8:16 PM",
     "i": 0,
     "name": "Propel Water, 32 oz"
+   },
+   {
+    "id": "21b646c39055756f12859bd811b9b51c",
+    "t": "2:07 PM",
+    "i": 0,
+    "name": "Orange juice and toast/w jam"
    }
   ],
   "source": "Chat",
