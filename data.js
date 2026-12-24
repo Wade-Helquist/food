@@ -2801,6 +2801,15 @@ window.FOOD_LOG = [
      "Soft boiled eggs, 2",
      "Red apple"
     ]
+   },
+   {
+    "t": "8:16 PM",
+    "items": [
+     "Propel Water, 32 oz"
+    ],
+    "liq": [
+     0
+    ]
    }
   ],
   "photos": [
@@ -2851,6 +2860,12 @@ window.FOOD_LOG = [
     "t": "7:00 PM",
     "i": 1,
     "name": "Red apple"
+   },
+   {
+    "id": "79cbd26059b9a7283347b32fe1207f44",
+    "t": "8:16 PM",
+    "i": 0,
+    "name": "Propel Water, 32 oz"
    }
   ],
   "source": "Chat",
