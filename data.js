@@ -2879,8 +2879,33 @@ window.FOOD_LOG = [
  },
  {
   "date": "2026-12-24",
-  "entries": [],
-  "photos": [],
+  "entries": [
+   {
+    "t": "11:29 AM",
+    "items": [
+     "Soft boiled eggs, 2 oz",
+     "Orange juice"
+    ],
+    "liq": [
+     0,
+     1
+    ]
+   }
+  ],
+  "photos": [
+   {
+    "id": "e1021a644b4e1a88e64eb1e6c5f5fe8b",
+    "t": "11:29 AM",
+    "i": 0,
+    "name": "Soft boiled eggs"
+   },
+   {
+    "id": "a573bb6f3af9f2ef5af8f383e52498ef",
+    "t": "11:29 AM",
+    "i": 1,
+    "name": "Orange juice"
+   }
+  ],
   "source": "Chat",
   "weight": {
    "morning": 236
