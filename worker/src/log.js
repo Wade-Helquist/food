@@ -106,10 +106,12 @@ export function isLastWeight(log, iso, which) {
   return which === (days[0].weight.night != null ? "night" : "morning");
 }
 
+// A note on one food (Wade, Dec 24: "Add in a notes section on each food"): entry.notes lines up with entry.items, "" where none.
+const cleanNote = v => String(v == null ? "" : v).replace(/\s+/g, " ").trim().slice(0, 300);
 // Food as item rows (Wade, Dec 17): each row is one item ("name" or "name, qty") with its own photo beside it.
 // rows: [{ item: "Boiled eggs, 2", photoId?: "...", name?: "Boiled eggs" }]. The photo keeps the row's name for reuse later.
 export function addFoodRows(log, iso, time, rows, ordered = false) {
-  const clean = (rows || []).map(r => ({ item: String(r.item || "").trim().slice(0, 300), photoId: r.photoId || null, name: String(r.name || "").trim().slice(0, 120), liq: r.liq === true }))
+  const clean = (rows || []).map(r => ({ item: String(r.item || "").trim().slice(0, 300), photoId: r.photoId || null, name: String(r.name || "").trim().slice(0, 120), liq: r.liq === true, note: cleanNote(r.note) }))
     .filter(r => r.item || r.photoId).slice(0, 20);
   if (!clean.length) throw new Error("Nothing to add");
   clean.forEach(r => { if (!r.item) r.item = "Photo"; });
@@ -118,6 +120,7 @@ export function addFoodRows(log, iso, time, rows, ordered = false) {
   const entry = { t: time, items: clean.map(r => r.item) }, mine = timeMinutes(time);
   // Liquids (Wade, Dec 18): which lines are drinks measured in oz, so the page shows their oz in the badge.
   const liq = clean.map((r, i) => r.liq ? i : -1).filter(i => i >= 0); if (liq.length) entry.liq = liq;
+  if (clean.some(r => r.note)) entry.notes = clean.map(r => r.note);
   const at = ordered && mine != null ? d.entries.findIndex(e => { const v = timeMinutes(e.t); return v != null && v > mine; }) : -1;
   if (at < 0) d.entries.push(entry); else d.entries.splice(at, 0, entry);
   clean.forEach((r, i) => { if (!r.photoId) return; if (!Array.isArray(d.photos)) d.photos = [];
@@ -153,7 +156,7 @@ export function editEntryRows(log, iso, idx, t, first, rows, newTime) {
   const d = log.find(x => x.date === iso); if (!d) throw new Error("Day not found.");
   const e = Array.isArray(d.entries) ? d.entries[idx] : null;
   if (!e || String(e.t) !== String(t) || String((e.items || [])[0]) !== String(first)) throw new Error("That entry changed. Refresh the page and try again.");
-  const clean = (rows || []).map(r => ({ item: String(r.item || "").replace(/\s+/g, " ").trim().slice(0, 300), photoId: r.photoId || null, name: String(r.name || "").trim().slice(0, 120), liq: r.liq === true }))
+  const clean = (rows || []).map(r => ({ item: String(r.item || "").replace(/\s+/g, " ").trim().slice(0, 300), photoId: r.photoId || null, name: String(r.name || "").trim().slice(0, 120), liq: r.liq === true, note: cleanNote(r.note) }))
     .filter(r => r.item || r.photoId).slice(0, 20);
   if (!clean.length) throw new Error("Nothing left. Use Delete to remove it.");
   clean.forEach(r => { if (!r.item) r.item = "Photo"; });
@@ -164,6 +167,7 @@ export function editEntryRows(log, iso, idx, t, first, rows, newTime) {
     d.photos.forEach(p => { if (p && typeof p === "object" && String(p.t) === oldT) p.t = nt; }); }
   e.items = clean.map(r => r.item); if (Array.isArray(e.links)) { e.links = e.links.filter(l => l && Number.isInteger(l.i) && l.i < e.items.length); if (!e.links.length) delete e.links; }
   const liq = clean.map((r, i) => r.liq ? i : -1).filter(i => i >= 0); if (liq.length) e.liq = liq; else delete e.liq;
+  if (clean.some(r => r.note)) e.notes = clean.map(r => r.note); else delete e.notes;
   const have = new Set(d.photos.filter(p => p && typeof p === "object" && String(p.t) === nt).map(p => p.id + ":" + p.i));
   clean.forEach((r, i) => { if (!r.photoId || have.has(r.photoId + ":" + i)) return; const p = { id: r.photoId, t: nt, i }; if (r.name) p.name = r.name; d.photos.push(p); });
   if (!d.photos.length) delete d.photos;

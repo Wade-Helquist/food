@@ -180,6 +180,8 @@ a.meallink:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
 .lowbox{border:3px solid currentColor;border-radius:14px;padding:8px 4px;text-align:center;min-width:0}
 .lowchart.am .lowbox{color:var(--am)}.lowchart.pm .lowbox{color:var(--pm)}
 .lowbox .lbday{font-size:17px;color:var(--soft)}.lowbox .lbw{font-size:21px;font-weight:700;color:var(--ink)}.lowbox .lbdown{font-size:20px;font-weight:700;white-space:nowrap}
+.items .inote{display:block;font-size:22px;color:var(--soft);font-style:italic;margin-top:2px}
+.inotel{display:block;margin-top:6px}.inotel input{width:100%;box-sizing:border-box}
 </style>
 </head>
 <body>
@@ -415,6 +417,7 @@ const ADD_URL = "https://food.wadeut.workers.dev/";
     return items.map((it, i) => { const s = String(it), r = newRow(); let m = /^(.*\S),\s*(\d+(?:\.\d+)?)\s*oz$/i.exec(s);
       if (m) { r.name = m[1]; r.qty = m[2]; r.unit = "oz"; } else if ((m = /^(.*\S),\s*(\d+(?:\.\d+)?)$/.exec(s))) { r.name = m[1]; r.qty = m[2]; } else r.name = s;
       if (liq.includes(i)) r.unit = "oz";
+      if (Array.isArray(e.notes) && e.notes[i]) r.note = String(e.notes[i]);
       const p = ph.find(q => q.i === i); if (p) r.pic = {site: p.id, url: srcOf(p.id)}; return r; }); };
   const fillEditOne = () => { const x = editOpts.find(o => o.v === $("editwhat").value);
     $("editwwrap").hidden = !(x && x.target === "weight"); $("addfood").hidden = !(x && x.target === "entry");
@@ -434,7 +437,7 @@ const ADD_URL = "https://food.wadeut.workers.dev/";
   // Food as item rows (Wade, Dec 17): each row has a name, a quantity and its own photo (📷 take, 🖼️ choose or 🗂️ a site photo).
   // ➕ Add item adds rows. A photo is saved with its row's name, and picking that site photo later fills the name back in.
   let rows = [], active = 0;
-  const newRow = () => ({name: "", qty: "", unit: "", pic: null});
+  const newRow = () => ({name: "", qty: "", unit: "", pic: null, note: ""});
   const lib = () => Array.isArray(window.PHOTO_LIBRARY) ? window.PHOTO_LIBRARY.filter(x => x && /^[0-9a-f]{32}$/.test(x.id || "")) : [];
   const photoName = id => { let best = null; const L = lib().find(x => x.id === id); if (L && L.name) return L.name;
     for (const d of allDocs.filter(x => ISO.test(x.date || "")).sort((a,b) => b.date.localeCompare(a.date))) {
@@ -456,12 +459,15 @@ const ADD_URL = "https://food.wadeut.workers.dev/";
       const top = el("div","itop"); const nl = el("label","inl","Item"); nl.append(name); const ql = el("label","iql", r.unit === "oz" ? "Oz" : "Qty"); ql.append(qty);
       const kl = el("label","iul","Type"); kl.append(kind); top.append(nl, ql, kl);
       if (rows.length > 1) { const x = el("button","pickx small","✕"); x.type = "button"; x.setAttribute("aria-label","Remove item"); x.onclick = () => { rows.splice(i, 1); drawRows(); }; top.append(x); }
+      // A note on this food (Wade, Dec 24); it shows under the food on the day.
+      const note = el("input","inotein"); note.type = "text"; note.value = r.note || ""; note.maxLength = 300; note.oninput = () => { r.note = note.value; };
+      const ntl = el("label","inotel","📝 Note"); ntl.append(note);
       const pics = el("div","ipics");
       if (r.pic) { const w = el("div","pickone"), im = el("img"); im.src = r.pic.url; im.alt = ""; const x = el("button","pickx","✕"); x.type = "button"; x.setAttribute("aria-label","Remove photo");
         x.onclick = () => { r.pic = null; drawRows(); }; w.append(im, x); pics.append(w); }
       const mk = (t, f) => { const b = el("button","abtn small", t); b.type = "button"; b.onclick = () => { active = i; f(); }; return b; };
       pics.append(mk("📷", () => $("addcam").click()), mk("🖼️", () => $("addphoto").click()), mk("🗂️", () => openGrid(row)));
-      row.append(top, pics); return row; })); };
+      row.append(top, ntl, pics); return row; })); };
   const onPick = inp => () => { const f = inp.files[0]; if (f && rows[active]) { rows[active].pic = {file: f, url: URL.createObjectURL(f)}; } inp.value = ""; drawRows(); };
   $("addcam").onchange = onPick($("addcam")); $("addphoto").onchange = onPick($("addphoto"));
   $("addrow").onclick = () => { rows.push(newRow()); drawRows(); };
@@ -518,7 +524,7 @@ const ADD_URL = "https://food.wadeut.workers.dev/";
       if (!use.length && !wv) { msg.textContent = kind === "edit" ? "Nothing left. Use Delete to remove it." : "Add an item, water or a photo."; return; }
       if (use.some(r => r.pic)) msg.textContent = "📷 Getting the photos ready…";
       body.rows = [];
-      try { for (const r of use) body.rows.push({text: r.name.trim(), qty: r.qty, unit: r.unit === "oz" ? "oz" : "", pic: r.pic ? (r.pic.site ? {site: r.pic.site} : {new: await shrink(r.pic.file)}) : null}); }
+      try { for (const r of use) body.rows.push({text: r.name.trim(), qty: r.qty, unit: r.unit === "oz" ? "oz" : "", note: (r.note || "").trim(), pic: r.pic ? (r.pic.site ? {site: r.pic.site} : {new: await shrink(r.pic.file)}) : null}); }
       catch (e) { msg.textContent = "Could not read a photo."; return; }
       if (wv) body.rows.push({text: "Water", qty: String(Math.round(Number(wv) * 10) / 10), unit: "oz"}); }
     else { body.weight = $("addw").value; body.which = $("addwhich").value; if (!body.weight) { msg.textContent = "Add the weight."; return; } }
@@ -994,6 +1000,7 @@ function renderDays(docs) {
           p.append(a); } else { const z = ozSplit(String(it), Array.isArray(e.liq) && e.liq.includes(i)), q = z ? null : qtySplit(String(it));
             if (z) p.append(el("span","qty oz", z.n + " oz"), document.createTextNode(z.name));
             else if (q) { if (q.n) p.append(el("span","qty","×" + q.n)); p.append(document.createTextNode(q.name)); } else p.append(document.createTextNode(String(it))); }
+        { const nt = Array.isArray(e.notes) ? String(e.notes[i] || "").trim() : ""; if (nt) p.append(el("span","inote","📝 " + nt)); }
         if (i === its.length - 1) { if (e.est) p.append(el("span","tag est","estimated")); if (e.feel) p.append(el("span","tag feel","how I felt")); }
         if (byItem[i].length) { photoCount += byItem[i].length; const row = el("div","withpic"); row.append(picRow(byItem[i].map(s => ({src:s, cap: cap + ": " + String(it)})), group), p); lines.append(row); }
         else lines.append(p); });

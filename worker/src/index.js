@@ -35,7 +35,7 @@ async function handle(req, env0) {
   // Opening the address in a browser shows which settings the saver can see: names and yes/no only, never values.
   if (req.method === "GET") {
     const names = Object.keys(env0 || {}).sort().join(", ") || "none";
-    const body = `Food saver is running (version 2026-12-22a).\nGITHUB_TOKEN: ${env.GITHUB_TOKEN ? "found" : "MISSING"}\nPASSCODE: ${env.PASSCODE ? "found" : "MISSING"}\nSettings it can see: ${names}\nUse the Add button on the site to post.`;
+    const body = `Food saver is running (version 2026-12-24a).\nGITHUB_TOKEN: ${env.GITHUB_TOKEN ? "found" : "MISSING"}\nPASSCODE: ${env.PASSCODE ? "found" : "MISSING"}\nSettings it can see: ${names}\nUse the Add button on the site to post.`;
     return new Response(body, { status: 200, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
   }
   {
@@ -81,7 +81,7 @@ async function handle(req, env0) {
       if (pics.some(p => p.id && !p.bytes && !onSite.has(p.id))) throw new Error("That photo is not on the site."); };
     const rowRecords = () => rowsIn.map(r => { const name = String(r && r.text || "").trim(), q = Number(r && r.qty), oz = r && r.unit === "oz";
       const n = Math.round(q * 100) / 100, item = name && q > 0 && q < 1000 ? `${name}, ${n}${oz ? " oz" : ""}` : name;
-      return { item, name, liq: oz || /^Water, \d/.test(name), photoId: r && r.pic && r.pic._id || null }; });
+      return { item, name, liq: oz || /^Water, \d/.test(name), photoId: r && r.pic && r.pic._id || null, note: r && r.note }; });
     for (let attempt = 0; attempt < 3; attempt++) {
       const ref = await gh(`/git/ref/heads/${branch}`); if (!ref.ok) return json({ ok: false, error: "Could not reach GitHub (" + ref.status + ")." }, 502, cors);
       const head = ref.data.object.sha;
