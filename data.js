@@ -3000,6 +3000,21 @@ window.FOOD_LOG = [
     "items": [
      "1/2 Leftover sandwich"
     ]
+   },
+   {
+    "t": "12:15 PM",
+    "items": [
+     "Photo",
+     "Water, 17 oz"
+    ],
+    "liq": [
+     0,
+     1
+    ],
+    "notes": [
+     "Rock star sugar free",
+     ""
+    ]
    }
   ],
   "photos": [
@@ -3014,6 +3029,11 @@ window.FOOD_LOG = [
     "t": "12:09 PM",
     "i": 0,
     "name": "1/2 Leftover sandwich"
+   },
+   {
+    "id": "81368f94a330a2cb36f013850090a826",
+    "t": "12:15 PM",
+    "i": 0
    }
   ],
   "source": "Chat",
