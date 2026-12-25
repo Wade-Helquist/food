@@ -1677,7 +1677,10 @@ window.FOOD_LOG = [
     "t": "1:26 AM",
     "items": [
      "DiGiorno, 2 slices: 1 ham and pineapple, 1 pepperoni and sausage",
-     "Cherry Coca-Cola, just the top part of the bottle"
+     "Cherry Coca-Cola, 12 oz (just the top part of the bottle)"
+    ],
+    "liq": [
+     1
     ]
    }
   ],
@@ -1984,7 +1987,10 @@ window.FOOD_LOG = [
    {
     "t": "10:16 PM",
     "items": [
-     "Cacao drink: 100% pure cacao and cinnamon (2 ingredients)"
+     "Cacao drink, 10 oz (100% pure cacao and cinnamon, 2 ingredients)"
+    ],
+    "liq": [
+     0
     ]
    }
   ],
@@ -2884,7 +2890,7 @@ window.FOOD_LOG = [
     "t": "11:29 AM",
     "items": [
      "Soft boiled eggs, 2",
-     "Orange juice"
+     "Orange juice, 17 oz"
     ],
     "liq": [
      1
@@ -3003,7 +3009,7 @@ window.FOOD_LOG = [
    {
     "t": "12:15 PM",
     "items": [
-     "Photo",
+     "Rockstar sugar free, 17 oz",
      "Water, 17 oz"
     ],
     "liq": [
