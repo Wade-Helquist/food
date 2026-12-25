@@ -2883,11 +2883,10 @@ window.FOOD_LOG = [
    {
     "t": "11:29 AM",
     "items": [
-     "Soft boiled eggs, 2 oz",
+     "Soft boiled eggs, 2",
      "Orange juice"
     ],
     "liq": [
-     0,
      1
     ]
    },
