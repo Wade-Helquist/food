@@ -2994,6 +2994,12 @@ window.FOOD_LOG = [
     "notes": [
      "Sugar rush. Yikes"
     ]
+   },
+   {
+    "t": "12:09 PM",
+    "items": [
+     "1/2 Leftover sandwich"
+    ]
    }
   ],
   "photos": [
@@ -3002,6 +3008,12 @@ window.FOOD_LOG = [
     "t": "11:53 AM",
     "i": 0,
     "name": "Small goodie"
+   },
+   {
+    "id": "5d3a9e06be96a1f6cdef173e8e6ce815",
+    "t": "12:09 PM",
+    "i": 0,
+    "name": "1/2 Leftover sandwich"
    }
   ],
   "source": "Chat",
