@@ -1023,8 +1023,9 @@ function renderDays(docs) {
       if (!first) { head.append(p); notes.forEach(n => head.append(n));
         } }
     if (roundOf(d.date) >= 1) { let oz = 0, any = false;
-      (Array.isArray(d.entries) ? d.entries : []).forEach(e => { if (e.feel || e.note) return; (Array.isArray(e.items) ? e.items : []).forEach(it => { const t = String(it);
-        if (!DRINK.test(t)) return; const m = /(\d+(?:\.\d+)?)\s*oz\b/i.exec(t);
+      (Array.isArray(d.entries) ? d.entries : []).forEach(e => { if (e.feel || e.note) return; (Array.isArray(e.items) ? e.items : []).forEach((it, i) => { const t = String(it);
+        // An item saved as a drink (oz) always counts (Wade, Dec 25: added items didn't count); older items count by their drink name.
+        const isLiq = Array.isArray(e.liq) && e.liq.includes(i); if (!isLiq && !DRINK.test(t)) return; const m = /(\d+(?:\.\d+)?)\s*oz\b/i.exec(t);
         if (m) { oz += parseFloat(m[1]); any = true; } else if (/coffee|water/i.test(t)) { oz += 17; any = true; } }); });
       if (any) head.append(el("p","weight","💧 Total liquid: " + (Math.round(oz * 10) / 10) + " oz")); }
     // Note at the top of the day, in Wade's words (Dec 15).
