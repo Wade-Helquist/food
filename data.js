@@ -2923,6 +2923,15 @@ window.FOOD_LOG = [
      "",
      ""
     ]
+   },
+   {
+    "t": "8:04 PM",
+    "items": [
+     "Apple chunks and nuts"
+    ],
+    "notes": [
+     "Small plate - just a taste"
+    ]
    }
   ],
   "photos": [
@@ -2953,6 +2962,12 @@ window.FOOD_LOG = [
     "id": "6de39135f710b12b2870f4cd71b2d254",
     "t": "7:54 PM",
     "i": 0
+   },
+   {
+    "id": "6fb6ab1df202525219f733406f4ef6b6",
+    "t": "8:04 PM",
+    "i": 0,
+    "name": "Apple chunks and nuts"
    }
   ],
   "source": "Chat",
