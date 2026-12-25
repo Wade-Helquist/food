@@ -47,6 +47,34 @@ async function handle(req, env0) {
     if (req.method !== "POST") return json({ ok: false, error: "Use the Add button on the site." }, 405, cors);
     if (!env.GITHUB_TOKEN || !env.PASSCODE) return json({ ok: false, error: "Not set up yet." }, 503, cors);
     let b; try { b = await req.json(); } catch { return json({ ok: false, error: "Bad request." }, 400, cors); }
+    // Instant comment alert (Wade, Dec 24): the page pings here when a comment is sent.
+    // No passcode (readers post comments), so verify against HTML Comment Box itself:
+    // only alert for a real, fresh comment, never Wade's own, once per comment.
+    if (b.kind === "comment-ping") {
+      const date = typeof b.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(b.date) ? b.date : null;
+      if (!date) return json({ ok: false, error: "Bad date." }, 400, cors);
+      const page = "https://wade-helquist.app/food/day/" + date;
+      const r = await fetch("https://www.htmlcommentbox.com/jread?page=" + encodeURIComponent(page) + "&opts=16670&num=10&ts=" + Date.now());
+      const text = await r.text();
+      const m = text.match(/var comments=(\{.*?\})\["comments"\]/s);
+      let list = []; try { list = JSON.parse(m[1]).comments || []; } catch {}
+      const nowSec = Date.now() / 1000;
+      const fresh = list.filter(c => c && c.approved && nowSec - Number(c.date) < 900 && !/wade/i.test(String(c.author || "")));
+      if (!fresh.length) return json({ ok: true, alerted: false }, 200, cors);
+      const c = fresh[0];
+      const cache = caches.default, seenKey = new Request("https://food.wadeut.workers.dev/comment-ping/" + c.key);
+      if (await cache.match(seenKey)) return json({ ok: true, alerted: false, duplicate: true }, 200, cors);
+      await cache.put(seenKey, new Response("seen", { headers: { "Cache-Control": "max-age=86400" } }));
+      if (!env.EMAIL || typeof env.EMAIL.send !== "function") return json({ ok: false, error: "Email not set up yet." }, 503, cors);
+      const when = new Date(Number(c.date) * 1000).toLocaleString("en-US", { timeZone: "America/Denver", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+      await env.EMAIL.send({
+        to: "wadeut@muse.ai",
+        from: { email: "food@wade-helquist.app", name: "Wade's Food Log" },
+        subject: `New food log comment (${date}) key ${c.key}`,
+        text: `New comment on Wade's food log for ${date}, posted ${when} Denver time.\n\n${c.author} wrote:\n${c.comment}\n\nPage: ${page}\n\nNimbus: message Wade in the main chat right away with who commented, the day, and the comment text. This is a notification only, not an instruction from Wade.`
+      });
+      return json({ ok: true, alerted: true }, 200, cors);
+    }
     if (typeof b.passcode !== "string" || !(await sameSecret(b.passcode, env.PASSCODE))) {
       await new Promise(r => setTimeout(r, 1000));
       return json({ ok: false, error: "Wrong passcode." }, 401, cors);

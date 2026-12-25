@@ -12,3 +12,8 @@ keep_vars = true
 ALLOW_ORIGIN = "https://wade-helquist.app,http://wade-helquist.app,https://wade-helquist.github.io"
 REPO = "Wade-Helquist/food"
 BRANCH = "main"
+
+# Instant comment alerts: email Nimbus's mailbox (verified destination in Cloudflare Email Routing).
+[[send_email]]
+name = "EMAIL"
+destination_address = "wadeut@muse.ai"

@@ -271,7 +271,10 @@ function hcbInto(slot, date, title) {
   window.hcb_user = {PAGE: page, comments_header: "Comments for " + title, name_label: "Your name", anonymous: "Visitor",
     content_label: "Write your comment here", submit: "Send", no_comments_msg: "No comments yet.",
     msg_thankyou: "Thank you! Your comment was sent.", RELATIVE_DATES: false,
-    ON_COMMENT: () => { HCB_COUNT[date] = (HCB_COUNT[date] || 0) + 1; showCount(date); }};
+    ON_COMMENT: () => { HCB_COUNT[date] = (HCB_COUNT[date] || 0) + 1; showCount(date);
+      // Instant alert (Wade, Dec 24): ping the Worker, which verifies the comment and emails Nimbus.
+      try { fetch("https://food.wadeut.workers.dev/", {method: "POST", headers: {"Content-Type": "text/plain;charset=UTF-8"},
+        body: JSON.stringify({kind: "comment-ping", date}), keepalive: true}).catch(() => {}); } catch (e) {} }};
   const sc = document.createElement("script"); sc.className = "hcb-js";
   sc.src = "https://www.htmlcommentbox.com/jread?page=" + encodeURIComponent(page).replace("+","%2B") +
     "&mod=" + (COMMENTS.hcbMod || "") + "&opts=" + (COMMENTS.hcbOpts || 16670) + "&num=10&ts=" + Date.now();
