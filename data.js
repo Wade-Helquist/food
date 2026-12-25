@@ -2932,6 +2932,13 @@ window.FOOD_LOG = [
     "notes": [
      "Small plate - just a taste"
     ]
+   },
+   {
+    "t": "8:21 PM",
+    "items": [
+     "Wife's friend said I looked thinner!"
+    ],
+    "note": true
    }
   ],
   "photos": [
