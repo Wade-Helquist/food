@@ -2890,6 +2890,15 @@ window.FOOD_LOG = [
      0,
      1
     ]
+   },
+   {
+    "t": "4:59 PM",
+    "items": [
+     "Propel Water, 32 oz"
+    ],
+    "liq": [
+     0
+    ]
    }
   ],
   "photos": [
@@ -2904,6 +2913,12 @@ window.FOOD_LOG = [
     "t": "11:29 AM",
     "i": 1,
     "name": "Orange juice"
+   },
+   {
+    "id": "79cbd26059b9a7283347b32fe1207f44",
+    "t": "4:59 PM",
+    "i": 0,
+    "name": "Propel Water, 32 oz"
    }
   ],
   "source": "Chat",
