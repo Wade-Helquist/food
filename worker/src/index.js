@@ -2,7 +2,7 @@
 // POST JSON {passcode, kind:"food"|"weight", day:"today"|"yesterday",
 // text, photo (base64 JPEG, already shrunk by the page), weight, which:"morning"|"night"}.
 // It commits the change to the repo with one commit; GitHub Pages then rebuilds the site.
-import { parseDataJs, buildDataJs, denverNow, addDays, addFood, addWeight, removeEntry, removeWeight, pickedTime, addFoodRows, editEntry, editEntryRows } from "./log.js";
+import { parseDataJs, buildDataJs, denverNow, addDays, addFood, addWeight, removeEntry, removeWeight, pickedTime, addFoodRows, editEntry, editEntryRows, addNote } from "./log.js";
 
 const json = (obj, status, headers) => new Response(JSON.stringify(obj), { status, headers: { ...headers, "Content-Type": "application/json" } });
 const hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
@@ -35,7 +35,7 @@ async function handle(req, env0) {
   // Opening the address in a browser shows which settings the saver can see: names and yes/no only, never values.
   if (req.method === "GET") {
     const names = Object.keys(env0 || {}).sort().join(", ") || "none";
-    const body = `Food saver is running (version 2026-12-24a).\nGITHUB_TOKEN: ${env.GITHUB_TOKEN ? "found" : "MISSING"}\nPASSCODE: ${env.PASSCODE ? "found" : "MISSING"}\nSettings it can see: ${names}\nUse the Add button on the site to post.`;
+    const body = `Food saver is running (version 2026-12-24b).\nGITHUB_TOKEN: ${env.GITHUB_TOKEN ? "found" : "MISSING"}\nPASSCODE: ${env.PASSCODE ? "found" : "MISSING"}\nSettings it can see: ${names}\nUse the Add button on the site to post.`;
     return new Response(body, { status: 200, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
   }
   {
@@ -99,11 +99,18 @@ async function handle(req, env0) {
           if (rowsIn) addFoodRows(parts.log, iso, t, rowRecords(), !!pt);
           else addFood(parts.log, iso, t, b.text, [...new Set(pics.map(p => p.id).filter(Boolean))], !!pt);
           what = `food at ${t}`; }
+        else if (b.kind === "note") { const pt = pickedTime(b.time), t = pt || now.time;
+          if (pt && iso === now.date) { const mins = x => { const m = /(\d{1,2}):(\d{2})\s*([AP]M)/.exec(x); return (Number(m[1]) % 12 + (m[3] === "PM" ? 12 : 0)) * 60 + Number(m[2]); };
+            if (mins(pt) > mins(now.time) + 5) throw new Error(`${pt} hasn't happened yet today. Check AM or PM.`); }
+          addNote(parts.log, iso, t, b.text, !!pt); what = `note at ${t}`; }
         else if (b.kind === "edit") {
           if (!okDate) throw new Error("Pick a day.");
           if (b.target === "weight") { addWeight(parts.log, iso, b.which, b.weight); what = `edit ${b.which} weight ${b.weight}`; }
           else { const nt = pickedTime(b.time);
-            if (rowsIn) { checkSitePics(parts); editEntryRows(parts.log, iso, Number(b.idx), b.t, b.first, rowRecords(), nt); }
+            if (b.target === "note") { const d0 = parts.log.find(x => x.date === iso), e0 = d0 && Array.isArray(d0.entries) ? d0.entries[Number(b.idx)] : null;
+              if (!e0 || !e0.note) throw new Error("That entry changed. Refresh the page and try again.");
+              editEntry(parts.log, iso, Number(b.idx), b.t, b.first, [String(b.text == null ? "" : b.text).slice(0, 300)], nt); }
+            else if (rowsIn) { checkSitePics(parts); editEntryRows(parts.log, iso, Number(b.idx), b.t, b.first, rowRecords(), nt); }
             else editEntry(parts.log, iso, Number(b.idx), b.t, b.first, b.items, nt);
             what = `edit entry at ${nt || b.t}`; }
         }
@@ -127,7 +134,7 @@ async function handle(req, env0) {
       if (!c.ok) return json({ ok: false, error: "GitHub error." }, 502, cors);
       const up = await gh(`/git/refs/heads/${branch}`, { method: "PATCH", body: JSON.stringify({ sha: c.data.sha, force: false }) });
       // The changed day and the photo ids go back so the page can show the change at once (Wade, Dec 17: "It doesn't update fast").
-      if (up.ok) return json({ ok: true, date: iso, time: (b.kind === "food" && pickedTime(b.time)) || now.time, day: parts.log.find(d => d && d.date === iso) || null, ids: pics.map(p => p.id) }, 200, cors);
+      if (up.ok) return json({ ok: true, date: iso, time: ((b.kind === "food" || b.kind === "note") && pickedTime(b.time)) || now.time, day: parts.log.find(d => d && d.date === iso) || null, ids: pics.map(p => p.id) }, 200, cors);
       if (up.status !== 422) return json({ ok: false, error: "GitHub error." }, 502, cors);
     }
     return json({ ok: false, error: "Busy, try again." }, 409, cors);

@@ -182,6 +182,8 @@ a.meallink:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
 .lowbox .lbday{font-size:17px;color:var(--soft)}.lowbox .lbw{font-size:21px;font-weight:700;color:var(--ink)}.lowbox .lbdown{font-size:20px;font-weight:700;white-space:nowrap}
 .items .inote{display:block;font-size:22px;color:var(--soft);font-style:italic;margin-top:2px}
 .inotel{display:block;margin-top:6px}.inotel input{width:100%;box-sizing:border-box}
+.entry.noteonly .items p{font-style:italic;color:var(--soft)}
+#notetext{width:100%;box-sizing:border-box;font:inherit}
 </style>
 </head>
 <body>
@@ -192,7 +194,7 @@ a.meallink:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
   <dialog class="adddlg" id="adddlg" aria-label="Add">
     <form id="addform" method="dialog">
       <h2>➕ Add</h2>
-      <label>What <select id="addkind"><option value="food">🍽️ Food</option><option value="weight">⚖️ Weight</option><option value="edit">✏️ Edit</option><option value="delete">🗑️ Delete</option></select></label>
+      <label>What <select id="addkind"><option value="food">🍽️ Food</option><option value="weight">⚖️ Weight</option><option value="note">📝 Note</option><option value="edit">✏️ Edit</option><option value="delete">🗑️ Delete</option></select></label>
       <label>Day <select id="addday"></select></label>
       <div id="addedit" hidden>
         <label>Edit <select id="editwhat"></select></label>
@@ -210,6 +212,10 @@ a.meallink:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
       </div>
       <div id="adddel" hidden>
         <label>Delete <select id="delwhat"></select></label>
+      </div>
+      <div id="addnote" hidden>
+        <label>📝 Note <textarea id="notetext" rows="3" maxlength="300"></textarea></label>
+        <label>🕒 Time <input id="notetime" type="time"></label>
       </div>
       <div id="addweight" hidden>
         <label>Weight (lb) <input id="addw" type="number" inputmode="decimal" step="0.1" min="80" max="600"></label>
@@ -400,7 +406,7 @@ const ADD_URL = "https://food.wadeut.workers.dev/";
     if (d) { const w = d.weight && typeof d.weight === "object" ? d.weight : {};
       if (num(w.morning) != null) out.push({v: "w:morning", target: "weight", which: "morning", lb: num(w.morning), label: "☀️ Morning weight " + num(w.morning).toFixed(1)});
       (Array.isArray(d.entries) ? d.entries : []).forEach((e, i) => { const items = e.items || [];
-        out.push({v: "e:" + i, target: "entry", idx: i, t: e.t, first: items[0], items: items.slice(), label: "🕒 " + (e.t || "No time") + " · " + String(items[0] || "").slice(0, 50) + (items.length > 1 ? " +" + (items.length - 1) : "")}); });
+        out.push({v: "e:" + i, target: e.note ? "note" : "entry", idx: i, t: e.t, first: items[0], items: items.slice(), label: "🕒 " + (e.t || "No time") + " · " + (e.note ? "📝 " : "") + String(items[0] || "").slice(0, 50) + (items.length > 1 ? " +" + (items.length - 1) : "")}); });
       if (num(w.night) != null) out.push({v: "w:night", target: "weight", which: "night", lb: num(w.night), label: "🌙 Night weight " + num(w.night).toFixed(1)}); }
     return out; };
   const optEls = out => out.length ? out.map(x => { const o = el("option", null, x.label); o.value = x.v; return o; }) : [el("option", null, "Nothing logged that day")];
@@ -421,6 +427,7 @@ const ADD_URL = "https://food.wadeut.workers.dev/";
       const p = ph.find(q => q.i === i); if (p) r.pic = {site: p.id, url: srcOf(p.id)}; return r; }); };
   const fillEditOne = () => { const x = editOpts.find(o => o.v === $("editwhat").value);
     $("editwwrap").hidden = !(x && x.target === "weight"); $("addfood").hidden = !(x && x.target === "entry");
+    $("addnote").hidden = !(x && x.target === "note"); $("notetext").value = x && x.target === "note" ? String(x.first || "") : ""; $("notetime").value = x && x.target === "note" ? to24(x.t) : "";
     $("editw").value = x && x.target === "weight" ? x.lb.toFixed(1) : "";
     rows = x && x.target === "entry" ? rowsFromEntry(allDocs.find(d => d.date === $("addday").value), x) : []; if (!rows.length) rows = [newRow()];
     $("addtime").value = x && x.target === "entry" ? to24(x.t) : ""; $("addwater").value = ""; $("addwaterother").value = ""; $("addwaterotherwrap").hidden = true;
@@ -428,7 +435,8 @@ const ADD_URL = "https://food.wadeut.workers.dev/";
   const fillEdit = () => { const out = editOpts = dayOpts(); $("editwhat").replaceChildren(...optEls(out)); fillEditOne(); };
   $("editwhat").onchange = fillEditOne;
   const show = () => { const k = $("addkind").value; $("addfood").hidden = k !== "food";
-    if (k !== "edit" && editLoaded) { editLoaded = false; rows = [newRow()]; $("addtime").value = ""; drawRows(); } $("addweight").hidden = k !== "weight"; $("adddel").hidden = k !== "delete"; $("addedit").hidden = k !== "edit";
+    $("addnote").hidden = k !== "note";
+    if (k !== "edit" && editLoaded) { editLoaded = false; rows = [newRow()]; $("addtime").value = ""; $("notetext").value = ""; $("notetime").value = ""; drawRows(); } $("addweight").hidden = k !== "weight"; $("adddel").hidden = k !== "delete"; $("addedit").hidden = k !== "edit";
     $("addsave").textContent = k === "delete" ? "🗑️ Delete" : "Save"; if (k === "delete") fillDel(); if (k === "edit") fillEdit(); };
   $("addkind").onchange = show;
   // Water with a food post (Wade, Dec 17): 10, 17, 32, 64 oz or another amount; logged as its own item, "Water, N oz".
@@ -514,6 +522,11 @@ const ADD_URL = "https://food.wadeut.workers.dev/";
       if (!x) { msg.textContent = "Nothing to delete."; return; }
       if (!window.confirm("Delete this?\n\n" + dayLabel(body.date) + ": " + x.label)) return;
       body.target = x.target; if (x.target === "weight") body.which = x.which; else { body.idx = x.idx; body.t = x.t; body.first = x.first; } }
+    else if (kind === "note" || (kind === "edit" && (editOpts.find(o => o.v === $("editwhat").value) || {}).target === "note")) {
+      body.text = $("notetext").value.trim(); if ($("notetime").value) body.time = $("notetime").value;
+      if (kind === "edit") { const x = editOpts.find(o => o.v === $("editwhat").value); body.target = "note"; body.idx = x.idx; body.t = x.t; body.first = x.first;
+        if (!body.text) { msg.textContent = "Nothing left. Use Delete to remove it."; return; } }
+      else if (!body.text) { msg.textContent = "Write the note."; return; } }
     else if (kind === "edit" && (editOpts.find(o => o.v === $("editwhat").value) || {}).target !== "entry") { const x = editOpts.find(o => o.v === $("editwhat").value);
       if (!x) { msg.textContent = "Nothing to edit."; return; }
       body.target = x.target; body.which = x.which; body.weight = $("editw").value; if (!body.weight) { msg.textContent = "Add the weight."; return; } }
@@ -539,7 +552,7 @@ const ADD_URL = "https://food.wadeut.workers.dev/";
         watchForUpdate();
         msg.textContent = kind === "delete" ? "✅ Deleted." : kind === "edit" ? "✅ Changed." : "✅ Saved" + (j.time ? " at " + j.time : "") + ".";
         if (kind === "delete") { const o = $("delwhat").selectedOptions[0]; if (o) o.remove(); delOpts = delOpts.filter(z => z.v !== (o && o.value)); }
-        $("addtime").value = ""; $("addwater").value = ""; $("addwaterother").value = ""; $("addwaterotherwrap").hidden = true; rows = [newRow()]; drawRows(); $("addsitegrid").hidden = true; $("addw").value = "";
+        $("addtime").value = ""; $("addwater").value = ""; $("addwaterother").value = ""; $("addwaterotherwrap").hidden = true; rows = [newRow()]; drawRows(); $("addsitegrid").hidden = true; $("addw").value = ""; $("notetext").value = ""; $("notetime").value = "";
         if (kind === "edit") { const keep = $("editwhat").value; fillEdit(); if (editOpts.some(o => o.v === keep)) { $("editwhat").value = keep; fillEditOne(); } } }
       else msg.textContent = "⚠️ " + (j.error || ("Not saved: the saver answered " + r.status + " but is not running the food code yet. Check its latest build in Cloudflare."));
     } catch (e) {
@@ -964,7 +977,7 @@ function renderDays(docs) {
       if (!first) { head.append(p); notes.forEach(n => head.append(n));
         } }
     if (roundOf(d.date) >= 1) { let oz = 0, any = false;
-      (Array.isArray(d.entries) ? d.entries : []).forEach(e => { if (e.feel) return; (Array.isArray(e.items) ? e.items : []).forEach(it => { const t = String(it);
+      (Array.isArray(d.entries) ? d.entries : []).forEach(e => { if (e.feel || e.note) return; (Array.isArray(e.items) ? e.items : []).forEach(it => { const t = String(it);
         if (!DRINK.test(t)) return; const m = /(\d+(?:\.\d+)?)\s*oz\b/i.exec(t);
         if (m) { oz += parseFloat(m[1]); any = true; } else if (/coffee|water/i.test(t)) { oz += 17; any = true; } }); });
       if (any) head.append(el("p","weight","💧 Total liquid: " + (Math.round(oz * 10) / 10) + " oz")); }
@@ -975,10 +988,10 @@ function renderDays(docs) {
     const dayPhotos = (Array.isArray(d.photos) ? d.photos : []).map(p => ({p, src: srcOf(p), used:false})).filter(x => x.src);
     const ol = el("ol"); let lastMeal = null;
     entries.forEach((e, k) => {
-      count++;
+      if (!e.note) count++;
       if (e.meal && e.meal !== lastMeal) ol.append(el("li","meal", "🍽️ " + String(e.meal)));
       lastMeal = e.meal || null;
-      const li = el("li","entry" + (e.feel ? " feel" : "")); if (ISO.test(d.date || "")) li.id = "e-" + d.date + "-" + k;
+      const li = el("li","entry" + (e.feel ? " feel" : "") + (e.note ? " noteonly" : "")); if (ISO.test(d.date || "")) li.id = "e-" + d.date + "-" + k;
       li.append(el("div","time", "🕒 " + String(e.t || "No time")));
       const box = el("div","items");
       const its = Array.isArray(e.items) ? e.items : [];
@@ -993,11 +1006,11 @@ function renderDays(docs) {
       if (whole.length && byItem.some(a => a.length)) { whole.splice(0, whole.length, ...inOrder); byItem.forEach(a => a.splice(0)); }
       const cap = dayName + ", " + (e.t || "no time");
       const lines = el("div","lines");
-      its.forEach((it,i) => { const p = el("p", null, e.feel ? "💭 " : emo(String(it)));
+      its.forEach((it,i) => { const p = el("p", null, e.feel ? "💭 " : e.note ? "📝 " : emo(String(it)));
         const lk = (Array.isArray(e.links) ? e.links : []).find(l => l && Number(l.i) === i && typeof l.meal === "string" && /^[a-z0-9-]+$/.test(l.meal));
         if (lk) { const a = el("a","meallink", String(it)); a.href = "#meal-" + lk.meal;
           a.onclick = ev => { ev.preventDefault(); current = "meals"; try { location.hash = "meal-" + lk.meal; } catch (err) {} render(allDocs); toMeal(lk.meal); };
-          p.append(a); } else { const z = ozSplit(String(it), Array.isArray(e.liq) && e.liq.includes(i)), q = z ? null : qtySplit(String(it));
+          p.append(a); } else if (e.note) p.append(document.createTextNode(String(it))); else { const z = ozSplit(String(it), Array.isArray(e.liq) && e.liq.includes(i)), q = z ? null : qtySplit(String(it));
             if (z) p.append(el("span","qty oz", z.n + " oz"), document.createTextNode(z.name));
             else if (q) { if (q.n) p.append(el("span","qty","×" + q.n)); p.append(document.createTextNode(q.name)); } else p.append(document.createTextNode(String(it))); }
         { const nt = Array.isArray(e.notes) ? String(e.notes[i] || "").trim() : ""; if (nt) p.append(el("span","inote","📝 " + nt)); }

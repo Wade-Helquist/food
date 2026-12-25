@@ -176,3 +176,13 @@ export function editEntryRows(log, iso, idx, t, first, rows, newTime) {
     if (at < 0) d.entries.push(e); else d.entries.splice(at, 0, e); } }
   return d;
 }
+
+// A note by itself at a time, no food (Wade, Dec 24: "add just a note only"). Shown on the day in time order.
+export function addNote(log, iso, time, text, ordered = false) {
+  const s = String(text == null ? "" : text).replace(/\s+/g, " ").trim().slice(0, 300); if (!s) throw new Error("Write the note.");
+  const d = dayDoc(log, iso); if (!Array.isArray(d.entries)) d.entries = [];
+  const entry = { t: time, items: [s], note: true }, mine = timeMinutes(time);
+  const at = ordered && mine != null ? d.entries.findIndex(e => { const v = timeMinutes(e.t); return v != null && v > mine; }) : -1;
+  if (at < 0) d.entries.push(entry); else d.entries.splice(at, 0, entry);
+  return d;
+}
