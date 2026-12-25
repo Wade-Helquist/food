@@ -2985,8 +2985,25 @@ window.FOOD_LOG = [
  },
  {
   "date": "2026-12-25",
-  "entries": [],
-  "photos": [],
+  "entries": [
+   {
+    "t": "11:53 AM",
+    "items": [
+     "Small goodie"
+    ],
+    "notes": [
+     "Sugar rush. Yikes"
+    ]
+   }
+  ],
+  "photos": [
+   {
+    "id": "02ca5fe3d633a0c632f869b2e13068b8",
+    "t": "11:53 AM",
+    "i": 0,
+    "name": "Small goodie"
+   }
+  ],
   "source": "Chat",
   "weight": {
    "morning": 235
