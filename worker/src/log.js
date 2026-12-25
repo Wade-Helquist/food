@@ -186,3 +186,13 @@ export function addNote(log, iso, time, text, ordered = false) {
   if (at < 0) d.entries.push(entry); else d.entries.splice(at, 0, entry);
   return d;
 }
+
+// Notes on the foods of one entry, set from the notes pop-up after Add or Edit (Wade, Dec 25: "Add note as separate pop-up after add / Or edit").
+export function setNotes(log, iso, idx, t, first, notes) {
+  const d = log.find(x => x.date === iso); if (!d) throw new Error("Day not found.");
+  const e = Array.isArray(d.entries) ? d.entries[idx] : null;
+  if (!e || String(e.t) !== String(t) || String((e.items || [])[0]) !== String(first)) throw new Error("That entry changed. Refresh the page and try again.");
+  const n = (e.items || []).map((_, i) => cleanNote(Array.isArray(notes) ? notes[i] : ""));
+  if (n.some(Boolean)) e.notes = n; else delete e.notes;
+  return d;
+}

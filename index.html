@@ -181,7 +181,7 @@ a.meallink:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
 .lowchart.am .lowbox{color:var(--am)}.lowchart.pm .lowbox{color:var(--pm)}
 .lowbox .lbday{font-size:17px;color:var(--soft)}.lowbox .lbw{font-size:21px;font-weight:700;color:var(--ink)}.lowbox .lbdown{font-size:20px;font-weight:700;white-space:nowrap}
 .items .inote{display:block;font-size:22px;color:var(--soft);font-style:italic;margin-top:2px}
-.inotel{display:block;margin-top:6px}.inotel input{width:100%;box-sizing:border-box}
+.notel{display:block;margin:8px 0;font-weight:700}.notel input{width:100%;box-sizing:border-box;font-weight:400;margin-top:4px}
 .entry.noteonly .items p{font-style:italic;color:var(--soft)}
 #notetext{width:100%;box-sizing:border-box;font:inherit}
 </style>
@@ -194,7 +194,7 @@ a.meallink:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
   <dialog class="adddlg" id="adddlg" aria-label="Add">
     <form id="addform" method="dialog">
       <h2>➕ Add</h2>
-      <label>What <select id="addkind"><option value="food">🍽️ Food</option><option value="weight">⚖️ Weight</option><option value="note">📝 Note</option><option value="edit">✏️ Edit</option><option value="delete">🗑️ Delete</option></select></label>
+      <label>What <select id="addkind"><option value="food">🍽️ Food</option><option value="drink">🥤 Drink</option><option value="weight">⚖️ Weight</option><option value="note">📝 Note</option><option value="edit">✏️ Edit</option><option value="delete">🗑️ Delete</option></select></label>
       <label>Day <select id="addday"></select></label>
       <div id="addedit" hidden>
         <label>Edit <select id="editwhat"></select></label>
@@ -203,7 +203,7 @@ a.meallink:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
       <div id="addfood">
         <div id="additems"></div>
         <button class="abtn" id="addrow" type="button">➕ Add item</button>
-        <label>💧 Water <select id="addwater"><option value="">None</option><option value="10">10 oz</option><option value="17">17 oz</option><option value="32">32 oz</option><option value="64">64 oz</option><option value="other">Other</option></select></label>
+        <label id="addwaterwrap">💧 Water <select id="addwater"><option value="">None</option><option value="10">10 oz</option><option value="17">17 oz</option><option value="32">32 oz</option><option value="64">64 oz</option><option value="other">Other</option></select></label>
         <label id="addwaterotherwrap" hidden>💧 Water oz <input id="addwaterother" type="number" inputmode="decimal" step="0.5" min="1" max="200"></label>
         <label>🕒 Time <input id="addtime" type="time"></label>
         <div class="sitegrid" id="addsitegrid" hidden></div>
@@ -224,6 +224,14 @@ a.meallink:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
       <label>Passcode <input id="addpass" type="password" autocomplete="current-password"></label>
       <p class="addmsg" id="addmsg" role="status"></p>
       <div class="addbtns"><button class="abtn" id="addsave" type="button">Save</button><button class="abtn" id="addcancel" type="button">Close</button></div>
+    </form>
+  </dialog>
+  <dialog class="adddlg" id="notedlg" aria-label="Notes">
+    <form method="dialog">
+      <h2>📝 Notes</h2>
+      <div id="notelist"></div>
+      <p class="addmsg" id="notemsg" role="status"></p>
+      <div class="addbtns"><button class="abtn" id="notesave" type="button">Save</button><button class="abtn" id="noteskip" type="button">Skip</button></div>
     </form>
   </dialog>
   <h1>🍽️ Tim's Project<br>Wade's 75 lb Weight Loss Journey</h1>
@@ -416,6 +424,24 @@ const ADD_URL = "https://food.wadeut.workers.dev/";
   const fillDel = () => { const out = delOpts = dayOpts();
     $("delwhat").replaceChildren(...(out.length ? out.map(x => { const o = el("option", null, x.label); o.value = x.v; return o; }) : [el("option", null, "Nothing logged that day")])); };
   // Edit (Wade, Dec 17): change the words of any entry of the day, its time, or a weigh-in. Each line can be changed; an emptied line is dropped.
+  const to12 = hhmm => { const m = /^(\d{1,2}):(\d{2})$/.exec(String(hhmm || "")); if (!m) return ""; const h = Number(m[1]); return (h % 12 || 12) + ":" + m[2] + " " + (h < 12 ? "AM" : "PM"); };
+  // The notes pop-up. The entry is already saved, so Skip or closing loses nothing; Save sets the notes on that entry only.
+  const ndlg = $("notedlg"); let noteFor = null;
+  const openNotes = (iso, idx, e, pass) => { noteFor = {iso, idx, t: e.t, first: (e.items || [])[0], pass}; $("notemsg").textContent = "";
+    $("notelist").replaceChildren(...(e.items || []).map((it, i) => { const l = el("label","notel", String(it)); const inp = el("input","noteone"); inp.type = "text"; inp.maxLength = 300;
+      inp.value = Array.isArray(e.notes) ? String(e.notes[i] || "") : ""; l.append(inp); return l; }));
+    ndlg.showModal ? ndlg.showModal() : ndlg.setAttribute("open",""); };
+  const closeNotes = () => { ndlg.close ? ndlg.close() : ndlg.removeAttribute("open"); };
+  $("noteskip").onclick = closeNotes;
+  $("notesave").onclick = async () => { if (!noteFor) return closeNotes(); const m = $("notemsg"), b = $("notesave");
+    const body = {passcode: noteFor.pass, kind: "notes", date: noteFor.iso, idx: noteFor.idx, t: noteFor.t, first: noteFor.first, notes: [...document.querySelectorAll("#notelist .noteone")].map(x => x.value.trim())};
+    b.disabled = true; m.textContent = "Saving…";
+    try { const r = await fetch(ADD_URL, {method: "POST", headers: {"Content-Type": "text/plain;charset=UTF-8"}, body: JSON.stringify(body)}); const j = await r.json().catch(() => ({}));
+      if (r.ok && j.ok) { if (j.day && j.day.date === body.date) { const p = loadPending(); p[body.date] = {day: j.day, at: Date.now()}; savePending(p); try { render(withPending(allDocs).docs); } catch (e) {} }
+        watchForUpdate(); closeNotes(); }
+      else m.textContent = "⚠️ " + (j.error || ("Not saved (" + r.status + ")."));
+    } catch (e) { m.textContent = "⚠️ Not saved: can't reach " + new URL(ADD_URL).host + "."; }
+    finally { b.disabled = false; } };
   const to24 = t => { const m = /^(\d{1,2}):(\d{2})\s*([AP]M)$/i.exec(String(t || "").trim()); if (!m) return ""; let h = Number(m[1]) % 12; if (m[3].toUpperCase() === "PM") h += 12; return String(h).padStart(2, "0") + ":" + m[2]; };
   // Edit is the Add form with the entry picker on top (Wade, Dec 22: "Make edit identical to the add"): the picked entry's items fill the item rows,
   // with their count or oz, Type and photo, and its time fills the time; a weigh-in shows its weight.
@@ -437,7 +463,9 @@ const ADD_URL = "https://food.wadeut.workers.dev/";
     editLoaded = true; drawRows(); };
   const fillEdit = () => { const out = editOpts = dayOpts(); $("editwhat").replaceChildren(...optEls(out)); fillEditOne(); };
   $("editwhat").onchange = fillEditOne;
-  const show = () => { const k = $("addkind").value; $("addfood").hidden = k !== "food";
+  const show = () => { const k = $("addkind").value; $("addfood").hidden = k !== "food" && k !== "drink";
+    $("addwaterwrap").hidden = k !== "drink"; if ($("addwaterwrap").hidden) { $("addwater").value = ""; $("addwaterotherwrap").hidden = true; }
+    if (k === "food" || k === "drink") drawRows();
     $("addnote").hidden = k !== "note";
     if (k !== "edit" && editLoaded) { editLoaded = false; rows = [newRow()]; $("addtime").value = ""; $("notetext").value = ""; $("notetime").value = ""; drawRows(); } $("addweight").hidden = k !== "weight"; $("adddel").hidden = k !== "delete"; $("addedit").hidden = k !== "edit";
     $("addsave").textContent = k === "delete" ? "🗑️ Delete" : "Save"; if (k === "delete") fillDel(); if (k === "edit") fillEdit(); };
@@ -467,18 +495,16 @@ const ADD_URL = "https://food.wadeut.workers.dev/";
       // Count or liquid (Wade, Dec 18): a liquid's amount is in oz and shows in the same badge as a count.
       const kind = el("select","iunit"); [["","Count"],["oz","💧 oz"]].forEach(([v,t]) => { const o = el("option", null, t); o.value = v; kind.append(o); }); kind.value = r.unit || "";
       kind.setAttribute("aria-label","Count or liquid oz"); kind.onchange = () => { r.unit = kind.value; ql.firstChild.textContent = r.unit === "oz" ? "Oz" : "Qty"; };
-      const top = el("div","itop"); const nl = el("label","inl","Item"); nl.append(name); const ql = el("label","iql", r.unit === "oz" ? "Oz" : "Qty"); ql.append(qty);
-      const kl = el("label","iul","Type"); kl.append(kind); top.append(nl, ql, kl);
+      const top = el("div","itop"); const nl = el("label","inl","Item"); nl.append(name); const mode = $("addkind").value, isOz = mode === "drink" || (mode === "edit" && r.unit === "oz"); const ql = el("label","iql", isOz ? "Oz" : "Qty"); ql.append(qty);
+      // Food rows count, Drink rows are oz (Wade, Dec 25: "food drink weight"); only Edit keeps each item's own Type box, for meals that mix both.
+      const kl = el("label","iul","Type"); kl.append(kind); kl.hidden = mode !== "edit"; top.append(nl, ql, kl);
       if (rows.length > 1) { const x = el("button","pickx small","✕"); x.type = "button"; x.setAttribute("aria-label","Remove item"); x.onclick = () => { rows.splice(i, 1); drawRows(); }; top.append(x); }
-      // A note on this food (Wade, Dec 24); it shows under the food on the day.
-      const note = el("input","inotein"); note.type = "text"; note.value = r.note || ""; note.maxLength = 300; note.oninput = () => { r.note = note.value; };
-      const ntl = el("label","inotel","📝 Note"); ntl.append(note);
       const pics = el("div","ipics");
       if (r.pic) { const w = el("div","pickone"), im = el("img"); im.src = r.pic.url; im.alt = ""; const x = el("button","pickx","✕"); x.type = "button"; x.setAttribute("aria-label","Remove photo");
         x.onclick = () => { r.pic = null; drawRows(); }; w.append(im, x); pics.append(w); }
       const mk = (t, f) => { const b = el("button","abtn small", t); b.type = "button"; b.onclick = () => { active = i; f(); }; return b; };
       pics.append(mk("📷", () => $("addcam").click()), mk("🖼️", () => $("addphoto").click()), mk("🗂️", () => openGrid(row)));
-      row.append(top, ntl, pics); return row; })); };
+      row.append(top, pics); return row; })); };
   const onPick = inp => () => { const f = inp.files[0]; if (f && rows[active]) { rows[active].pic = {file: f, url: URL.createObjectURL(f)}; } inp.value = ""; drawRows(); };
   $("addcam").onchange = onPick($("addcam")); $("addphoto").onchange = onPick($("addphoto"));
   $("addrow").onclick = () => { rows.push(newRow()); drawRows(); };
@@ -519,7 +545,7 @@ const ADD_URL = "https://food.wadeut.workers.dev/";
     const blob = await new Promise(r => c.toBlob(r, "image/jpeg", 0.82)); const buf = new Uint8Array(await blob.arrayBuffer()); let s = "";
     for (let i = 0; i < buf.length; i += 0x8000) s += String.fromCharCode(...buf.subarray(i, i + 0x8000)); return btoa(s); };
   $("addsave").onclick = async () => {
-    const msg = $("addmsg"), save = $("addsave"), kind = $("addkind").value, body = {passcode: $("addpass").value, kind, date: $("addday").value};
+    const msg = $("addmsg"), save = $("addsave"), kind0 = $("addkind").value, kind = kind0 === "drink" ? "food" : kind0, body = {passcode: $("addpass").value, kind, date: $("addday").value};
     let use = [];
     if (kind === "delete") { const x = delOpts.find(o => o.v === $("delwhat").value);
       if (!x) { msg.textContent = "Nothing to delete."; return; }
@@ -540,7 +566,7 @@ const ADD_URL = "https://food.wadeut.workers.dev/";
       if (!use.length && !wv) { msg.textContent = kind === "edit" ? "Nothing left. Use Delete to remove it." : "Add an item, water or a photo."; return; }
       if (use.some(r => r.pic)) msg.textContent = "📷 Getting the photos ready…";
       body.rows = [];
-      try { for (const r of use) body.rows.push({text: r.name.trim(), qty: r.qty, unit: r.unit === "oz" ? "oz" : "", note: (r.note || "").trim(), pic: r.pic ? (r.pic.site ? {site: r.pic.site} : {new: await shrink(r.pic.file)}) : null}); }
+      try { for (const r of use) body.rows.push({text: r.name.trim(), qty: r.qty, unit: kind0 === "drink" || (kind0 === "edit" && r.unit === "oz") ? "oz" : "", note: (r.note || "").trim(), pic: r.pic ? (r.pic.site ? {site: r.pic.site} : {new: await shrink(r.pic.file)}) : null}); }
       catch (e) { msg.textContent = "Could not read a photo."; return; }
       if (wv) body.rows.push({text: "Water", qty: String(Math.round(Number(wv) * 10) / 10), unit: "oz"}); }
     else { body.weight = $("addw").value; body.which = $("addwhich").value; if (!body.weight) { msg.textContent = "Add the weight."; return; } }
@@ -553,6 +579,11 @@ const ADD_URL = "https://food.wadeut.workers.dev/";
           const p = loadPending(); p[body.date] = {day: j.day, at: Date.now()}; savePending(p);
           try { render(withPending(allDocs).docs); } catch (e) {} }
         watchForUpdate();
+        // Notes pop-up after a food or drink is added or an entry is edited (Wade, Dec 25): one note box per food of the saved entry.
+        if ((kind === "food" || (kind === "edit" && body.target === "entry")) && j.day && j.day.date === body.date && Array.isArray(j.day.entries)) {
+          const at = kind === "edit" ? (body.time ? to12(body.time) : body.t) : j.time, n = body.rows ? body.rows.length : 0;
+          let k = -1; j.day.entries.forEach((e, i) => { if (e && !e.note && String(e.t) === String(at) && (k < 0 || (e.items || []).length === n)) k = i; });
+          if (k >= 0) setTimeout(() => openNotes(body.date, k, j.day.entries[k], body.passcode), 0); }
         msg.textContent = kind === "delete" ? "✅ Deleted." : kind === "edit" ? "✅ Changed." : "✅ Saved" + (j.time ? " at " + j.time : "") + ".";
         if (kind === "delete") { const o = $("delwhat").selectedOptions[0]; if (o) o.remove(); delOpts = delOpts.filter(z => z.v !== (o && o.value)); }
         $("addtime").value = ""; $("addwater").value = ""; $("addwaterother").value = ""; $("addwaterotherwrap").hidden = true; rows = [newRow()]; drawRows(); $("addsitegrid").hidden = true; $("addw").value = ""; $("notetext").value = ""; $("notetime").value = "";
