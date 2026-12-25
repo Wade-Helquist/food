@@ -2979,7 +2979,8 @@ window.FOOD_LOG = [
   ],
   "source": "Chat",
   "weight": {
-   "morning": 236.8
+   "morning": 236.8,
+   "night": 236.8
   }
  },
  {
