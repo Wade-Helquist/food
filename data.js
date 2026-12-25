@@ -2908,6 +2908,21 @@ window.FOOD_LOG = [
     "notes": [
      "NOT MY FOOD!"
     ]
+   },
+   {
+    "t": "7:54 PM",
+    "items": [
+     "Photo",
+     "Taco /w chicken",
+     "Taco /w pork",
+     "Guacamole chunks + green sauce"
+    ],
+    "notes": [
+     "Beans /w sausage",
+     "",
+     "",
+     ""
+    ]
    }
   ],
   "photos": [
@@ -2932,6 +2947,11 @@ window.FOOD_LOG = [
    {
     "id": "ddecdd49607853631f135d9968f394cf",
     "t": "7:11 PM",
+    "i": 0
+   },
+   {
+    "id": "6de39135f710b12b2870f4cd71b2d254",
+    "t": "7:54 PM",
     "i": 0
    }
   ],
