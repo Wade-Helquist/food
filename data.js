@@ -3021,8 +3021,12 @@ window.FOOD_LOG = [
     "items": [
      "Christmas Brunch",
      "Shredded Meat tacos with guacamole and green sauce, 2",
-     "Mexican broth soup, 8",
-     "Mexican wassel, 12"
+     "Mexican broth soup, 8 oz",
+     "Mexican wassel, 12 oz"
+    ],
+    "liq": [
+     2,
+     3
     ]
    }
   ],
