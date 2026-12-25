@@ -487,6 +487,15 @@ const ADD_URL = "https://food.wadeut.workers.dev/";
           best = Number.isInteger(p.i) && its[p.i] != null ? its[p.i] : its.length === 1 ? its[0] : same.length === its.length && k >= 0 ? its[k] : its.length ? its.join(", ") : null; } } }
     // The name without a trailing count ("Boiled brown eggs, 2" → "Boiled brown eggs"); the count goes in Qty.
     return String(best || "").replace(/,\s*\d+(\.\d+)?\s*$/, ""); };
+  // A picture counts as a drink when most of its uses are drinks: the drink item it sits beside, or a whole meal with a drink in it.
+  // A few were checked by eye where that rule is wrong (Dec 25): cereal with milk in the bowl, and pizza with the bottle only at the edge.
+  const PHOTO_KIND = {"deb4f49bec0cde9bd59ec6127959244b": "food", "14f8eda5229e736885d24c068511f66e": "food"};
+  const photoIsDrink = id => { if (PHOTO_KIND[id]) return PHOTO_KIND[id] === "drink"; let v = 0;
+    allDocs.forEach(d => (Array.isArray(d.photos) ? d.photos : []).forEach(p => { if (!p || typeof p !== "object" || p.id !== id) return;
+      const es = (Array.isArray(d.entries) ? d.entries : []).filter(e => String(e.t) === String(p.t)); let dr = false;
+      es.forEach(e => (e.items || []).forEach((it, i) => { if (Number.isInteger(p.i) && p.i !== i) return; if ((Array.isArray(e.liq) && e.liq.includes(i)) || DRINK.test(String(it))) dr = true; }));
+      v += dr ? 1 : -1; }));
+    return v > 0 || (v === 0 && DRINK.test(photoName(id))); };
   const grid = $("addsitegrid");
   const drawRows = () => { const box = $("additems"); if (grid.parentNode === box) { $("addrow").after(grid); grid.hidden = true; }
     box.replaceChildren(...rows.map((r, i) => { const row = el("div","itemrow");
@@ -528,6 +537,9 @@ const ADD_URL = "https://food.wadeut.workers.dev/";
       if (x.byQty) uses[x.id] = byQty(x); else [].concat(x.from || []).forEach(f => { uses[x.id] += uses[f] || 0; }); });
     for (let k = ids.length - 1; k >= 0; k--) if (cut.has(ids[k])) ids.splice(k, 1);
     ids.sort((a, b) => uses[b] - uses[a]);
+    // Drink pictures only under Drink, pictures with no drink only under Food (Wade, Dec 25); in Edit, by the row's Count / oz.
+    const mode = $("addkind").value, r0 = rows[active], wantDrink = mode === "drink" || (mode === "edit" && !!r0 && r0.unit === "oz");
+    const shown = ids.filter(id => photoIsDrink(id) === wantDrink); ids.splice(0, ids.length, ...shown);
     g.replaceChildren(...ids.map(id => { const b = el("button","sitepic"); b.type = "button"; b.dataset.id = id; const im = el("img"); im.src = srcOf(id); im.alt = ""; im.loading = "lazy";
       const nm = photoName(id); b.setAttribute("aria-label", (nm || "Photo") + ", used " + uses[id] + (uses[id] === 1 ? " time" : " times"));
       b.append(im, el("span","uses", "×" + uses[id]), el("span","pname", nm));
