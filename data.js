@@ -3015,6 +3015,15 @@ window.FOOD_LOG = [
      "Rock star sugar free",
      ""
     ]
+   },
+   {
+    "t": "4:44 PM",
+    "items": [
+     "Christmas Brunch",
+     "Shredded Meat tacos with guacamole and green sauce, 2",
+     "Mexican broth soup, 8",
+     "Mexican wassel, 12"
+    ]
    }
   ],
   "photos": [
@@ -3034,6 +3043,12 @@ window.FOOD_LOG = [
     "id": "81368f94a330a2cb36f013850090a826",
     "t": "12:15 PM",
     "i": 0
+   },
+   {
+    "id": "30bf99560755dbd00cfbc717ea6ced3f",
+    "t": "4:44 PM",
+    "i": 0,
+    "name": "Christmas Brunch"
    }
   ],
   "source": "Chat",
