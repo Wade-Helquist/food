@@ -26,7 +26,7 @@ Three links, nothing to type:
 | `app.html` | Tim | see both, no editing |
 | `app.html?who=wade` | Wade's friends | see Wade only, no drop-down, no editing |
 
-`KEY` is the value of the `WADE_PASS` secret in Cloudflare. Fabi uses the same link; `FABI_PASS` is optional.
+`KEY` is the value of the `WADE_PASS` secret in Cloudflare. Sign-in (on the pull request): tap ＋ and type `WADE_PASS` or `FABI_PASS` once; the phone remembers it and opens on that person's diary. The drop-down still switches.
 
 ## What is live on `main` now
 
