@@ -101,8 +101,13 @@ button.jw{border:2px solid var(--line);cursor:pointer;min-height:40px}
 .msg .who{display:block;font-size:1.35rem;font-weight:700;opacity:.8}
 .msg .when{display:block;font-size:1.23rem;opacity:.7;margin-top:2px}
 .compose{margin-top:16px;border-radius:16px;overflow:hidden;background:var(--card)}
-.compose iframe{display:block;width:100%;height:380px;border:0}
-.compose .tosel{margin:0;padding:10px 12px 0}
+.compose iframe{display:block;width:100%;height:345px;border:0}
+.compose .tosel{padding:12px 12px 0}.tosel label{display:flex;align-items:center;gap:12px;margin:0;font-size:1.62rem;color:var(--ink)}
+.tosel select{flex:1;min-height:56px;padding:6px 12px;border:0;border-radius:12px;background:var(--chip);color:var(--accent);font-size:1.75rem;font-weight:700}
+.tosel .from{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin:8px 0 0;font-size:1.4rem;font-weight:700;color:var(--soft)}.tosel .from button{min-height:44px;padding:0;border:0;background:none;color:var(--accent);font-weight:700;text-decoration:underline}
+/* the messages pane on the original page */
+html.pane{font-size:16px}html.pane .top,html.pane .bar{display:none}html.pane body{padding-bottom:0}
+html.pane .compose{position:sticky;bottom:0;margin:12px 0 0;border-top:2px solid var(--line);border-radius:0;box-shadow:0 -6px 14px rgba(0,0,0,.12)}html.pane .compose iframe{height:270px}
 /* sheets */
 dialog{width:100%;max-width:none;margin:auto auto 0;border:0;border-radius:22px 22px 0 0;background:var(--card);color:var(--ink);padding:18px 16px calc(20px + env(safe-area-inset-bottom));max-height:92vh;overflow-y:auto}
 dialog::backdrop{background:rgba(0,0,0,.5)}
@@ -199,17 +204,19 @@ const pendSave = (who, day) => { const p = pendLoad(who); p[day.date] = {day, at
 
 // State: who is signed in (from the key), whose diary is showing, which tab. The last view and tab are remembered.
 const q0 = new URLSearchParams(location.search);
-let me = NAMES[ls.get("foodAddUser")] ? ls.get("foodAddUser") : "";
+// ?pane=tim: only the messages, always written as Tim. The original page shows this in a fixed pane beside the diary (Wade, Dec 26).
+const PANE = q0.get("pane") === "tim"; if (PANE) document.documentElement.classList.add("pane");
+let me = !PANE && NAMES[ls.get("foodAddUser")] ? ls.get("foodAddUser") : "";
 // Three links (Wade, Dec 26): app.html?k=KEY edits both diaries; app.html shows both, look only; app.html?who=wade shows Wade only, look only.
-const LOCK = !ls.get("foodAddPass") && q0.get("who") === "wade";
+const LOCK = !PANE && !ls.get("foodAddPass") && q0.get("who") === "wade";
 // Signed in: the app always opens on your own diary (Wade, Dec 26). Not signed in: the diary looked at last.
 let view = LOCK ? "wade" : NAMES[q0.get("who")] ? q0.get("who") : me ? me : NAMES[ls.get("foodAppView")] ? ls.get("foodAppView") : "wade";
 if (LOCK) document.documentElement.classList.add("lock");
-let tab = ["am", "pm", "journal", "comments"].includes(ls.get("foodAppTab")) ? ls.get("foodAppTab") : "journal";
+let tab = PANE ? "comments" : ["am", "pm", "journal", "comments"].includes(ls.get("foodAppTab")) ? ls.get("foodAppTab") : "journal";
 const toast = t => { const n = $("toast"); n.textContent = t; n.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { n.hidden = true; }, 3500); };
 const post = async body => { const r = await fetch(ADD_URL, {method: "POST", headers: {"Content-Type": "text/plain;charset=UTF-8"}, body: JSON.stringify(body)}); const j = await r.json().catch(() => ({})); return {r, j}; };
-const signedInAs = (user, showOwn) => { me = user; ls.set("foodAddUser", me); if (showOwn) { view = me; cTo = me; ls.set("foodAppView", me); } draw(); };
-const signOut = () => { ls.del("foodAddPass"); ls.del("foodAddUser"); me = ""; };
+const signedInAs = (user, showOwn) => { me = user; ls.set("foodAddUser", me); cTo = ""; if (showOwn) { view = me; ls.set("foodAppView", me); } draw(); };
+const signOut = () => { ls.del("foodAddPass"); ls.del("foodAddUser"); me = ""; cTo = ""; };
 async function whoAmI() { const pass = ls.get("foodAddPass"); if (!pass || me) return;
   try { const {r, j} = await post({passcode: pass, kind: "whoami"});
     if (r.ok && j.ok && NAMES[j.user]) signedInAs(j.user, !NAMES[q0.get("who")]);
@@ -317,6 +324,13 @@ async function fetchComments(from, to) { const run = ++cRun, todo = [];
   for (let i = from; i < to; i++) BOTH.forEach(w => { const d = isoAdd(todayIso(), -i); if (!((w + d) in HCB)) todo.push([w, d]); });
   let at = 0; const worker = async () => { while (at < todo.length && run === cRun) { const [w, d] = todo[at++]; HCB[w + d] = await loadThread(w, d); if (run === cRun && tab === "comments") paintComments(); } };
   await Promise.all([worker(), worker(), worker(), worker()]); }
+// Who is writing (Wade, Dec 26): the signed-in person; with nobody signed in it is Tim, who opens the plain wade-helquist.app/food address.
+const sender = () => PANE ? "Tim" : me ? NAMES[me] : ls.get("foodAddPass") ? "Wade" : "Tim";
+const TO = {wade: "Wade", fabi: "Fabi", tim: "Tim", all: "Everyone"};
+const toList = () => Object.keys(TO).filter(k => TO[k] !== sender() && !(LOCK && k === "fabi"));
+// A message to Fabi goes in Fabi's thread; to Wade, Tim or everyone in Wade's, the one the original page shows. For Tim and everyone the name
+// says so ("Wade to Tim"); a plain name means the thread's owner, so the saver's alert (which skips names with Wade in them) still works.
+const threadOf = to => to === "fabi" ? "fabi" : "wade", signedName = to => sender() + (to === "tim" || to === "all" ? " to " + TO[to] : "");
 // One chat for everyone (Wade, Dec 26): Tim to Wade, Tim to Fabi, Fabi to Wade and so on, in date order, newest at the bottom.
 function paintComments() { const box = $("cbox"); if (!box) return; const all = []; let loading = false;
   for (let i = 0; i < cDays; i++) BOTH.forEach(w => { const d = isoAdd(todayIso(), -i), c = HCB[w + d]; if (!c) { loading = true; return; } c.forEach(x => all.push({...x, to: w, day: d})); });
@@ -328,29 +342,32 @@ function paintComments() { const box = $("cbox"); if (!box) return; const all = 
   if (!all.length && !loading) box.append(el("p", "empty", "No messages in the last " + cDays + " days."));
   let last = "";
   all.forEach(c => { const day = c.date ? new Date(c.date * 1000).toLocaleDateString("en-CA", {timeZone: "America/Denver"}) : c.day; if (day !== last) { box.append(el("div", "cday", dayName(day))); last = day; }
-    const from = c.author || "Visitor", mine = !!me && new RegExp("^\\s*" + NAMES[me] + "\\b", "i").test(from), m = el("div", "msg" + (mine ? " me" : ""));
-    const own = new RegExp("^\\s*" + NAMES[c.to] + "\\b", "i").test(from);
-    m.append(el("span", "who", own ? from : from + " → " + NAMES[c.to]), document.createTextNode(plain(c.comment)));
+    const from = c.author || "Visitor", mine = new RegExp("^\\s*" + sender() + "\\b", "i").test(from), m = el("div", "msg" + (mine ? " me" : ""));
+    const own = new RegExp("^\\s*" + NAMES[c.to] + "\\b", "i").test(from), tag = /^\s*(Wade|Fabi|Tim) to (Tim|Everyone)\b/i.exec(from);
+    m.append(el("span", "who", tag ? tag[1] + " → " + tag[2] : own ? from : from + " → " + NAMES[c.to]), document.createTextNode(plain(c.comment)));
     if (c.date) m.append(el("span", "when", new Date(c.date * 1000).toLocaleTimeString("en-US", {hour: "numeric", minute: "2-digit", timeZone: "America/Denver"}))); box.append(m); });
   // Like a messenger: stay at the newest message; when older ones are added above, keep the place.
   if (nearEnd) window.scrollTo(0, document.body.scrollHeight); else window.scrollBy(0, document.body.scrollHeight - h0); }
-// The box to write in is HTML Comment Box's own form (your name and the message) for today's page of the person picked in "To".
-window.foodCommentSent = () => { const w = cTo, d = todayIso(); delete HCB[w + d]; cStick = true; setTimeout(() => fetchComments(0, 1), 1500);
+// The box to write in is HTML Comment Box's own form for today's page of that thread. Its name box is hidden and filled in for you.
+window.foodCommentSent = () => { const w = threadOf(cTo), d = todayIso(); delete HCB[w + d]; cStick = true; setTimeout(() => fetchComments(0, 1), 1500);
   try { fetch(ADD_URL, {method: "POST", headers: {"Content-Type": "text/plain;charset=UTF-8"}, body: JSON.stringify({kind: "comment-ping", date: d, who: w}), keepalive: true}).catch(() => {}); } catch (e) {} };
-function composeFrame(wrap) { const who = cTo, f = document.createElement("iframe"); f.title = "Write a message to " + NAMES[who];
+function composeFrame(wrap) { const who = threadOf(cTo), old = wrap.querySelector("iframe"), f = document.createElement("iframe"); f.title = "Write a message";
+  let typed = ""; try { typed = old.contentDocument.getElementById("hcb_form_content").value; } catch (e) {}
   const dark = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches;
-  const cfg = {PAGE: dayUrl(who, todayIso()), comments_header: "", name_label: "Your name", anonymous: "Visitor", content_label: "Message to " + NAMES[who], submit: "Send",
-    no_comments_msg: "", msg_thankyou: "Sent to " + NAMES[who] + ".", RELATIVE_DATES: false, PAGE_SIZE: 1};
-  f.srcdoc = '<style>body{margin:0;padding:10px 12px;font:26px -apple-system,Roboto,system-ui,sans-serif;' + (dark ? "background:#1c211e;color:#f2f2f2" : "background:#fff;color:#111") + '}#HCB_comment_box .comment,#HCB_comment_box #comments_list,#HCB_comment_box .hcb-link,#HCB_comment_box h3{display:none!important}textarea,input[type=text]{width:100%!important;box-sizing:border-box;font:inherit;font-size:28px;padding:8px;border-radius:10px;border:1px solid #999}input[type=submit],button{font:inherit;font-weight:700;padding:10px 18px;border-radius:12px}</style>' +
+  const cfg = {PAGE: dayUrl(who, todayIso()), comments_header: "", name_label: "Your name", anonymous: "Visitor", content_label: "Your message", submit: "Send",
+    no_comments_msg: "", msg_thankyou: "Sent.", RELATIVE_DATES: false, PAGE_SIZE: 1};
+  f.srcdoc = '<style>body{margin:0;padding:10px 12px;font:26px -apple-system,Roboto,system-ui,sans-serif;' + (dark ? "background:#1c211e;color:#f2f2f2" : "background:#fff;color:#111") + '}#HCB_comment_box .comment,#HCB_comment_box #comments_list,#HCB_comment_box .hcb-link,#HCB_comment_box h3,#hcb_form_name{display:none!important}#HCB_comment_box,#HCB_comment_box *{font-family:-apple-system,Roboto,system-ui,sans-serif!important}#HCB_comment_box textarea{width:100%!important;box-sizing:border-box;min-height:120px;font-size:28px!important;line-height:1.3!important;padding:10px!important;border-radius:12px;border:2px solid #888}#hcb_submit{font-size:26px!important;font-weight:700!important;padding:12px 30px!important;border-radius:12px!important}#hcb_file_label{font-size:20px!important;padding:12px!important;border-radius:12px}#HCB_comment_box .admin-link,#HCB_comment_box .login-link,#hcb_subscribe{display:none!important}#HCB_comment_box{font-size:16px!important}#HCB_comment_box .hcb-err,#HCB_comment_box .hcb-msg{font-size:22px!important}' + (PANE ? '#HCB_comment_box textarea{height:96px!important;min-height:0;font-size:24px!important}#hcb_submit{font-size:22px!important;padding:8px 26px!important}' : '') + '</style>' +
     '<div id="HCB_comment_box">Loading…</div><script>window.hcb_user=' + JSON.stringify(cfg).replace(/</g, "\\u003c") + ';window.hcb_user.ON_COMMENT=function(){try{parent.foodCommentSent();}catch(e){}};<\/script><script src="' + hcbSrc(who, todayIso(), 1) + '"><\/script>';
   wrap.querySelectorAll("iframe").forEach(x => x.remove()); wrap.append(f);
-  // Your own name is filled in for you when this phone is signed in.
-  if (me) { let n = 0; const t = setInterval(() => { let i = null; try { i = f.contentDocument.querySelector("#hcb_form_name, input[type=text]"); } catch (e) {}
-    if (i && !i.value) i.value = NAMES[me]; if (i || ++n > 40 || !f.isConnected) clearInterval(t); }, 250); } }
-function drawComments(main) { if (!cTo) cTo = view; cStick = true; main.append(Object.assign(el("div"), {id: "cbox"})); paintComments(); fetchComments(0, cDays);
-  const wrap = el("div", "compose"), seg = el("div", "seg tosel");
-  BOTH.forEach(w => { const b = el("button", null, "To " + NAMES[w]); b.type = "button"; b.setAttribute("aria-pressed", String(w === cTo));
-    b.onclick = () => { cTo = w; [...seg.children].forEach(c => c.setAttribute("aria-pressed", String(c === b))); composeFrame(wrap); }; seg.append(b); });
+  // Fill in the hidden name now and again right before anything is sent, so it always matches the "To" drop-down.
+  const setName = () => { try { const i = f.contentDocument.getElementById("hcb_form_name"); if (i) i.value = signedName(cTo); return i; } catch (e) { return null; } };
+  f.onload = () => { try { ["focusin", "input", "keydown", "pointerdown", "click", "submit"].forEach(n => f.contentDocument.addEventListener(n, setName, true)); } catch (e) {} };
+  let n = 0; const t = setInterval(() => { if (setName()) { if (typed) try { f.contentDocument.getElementById("hcb_form_content").value = typed; } catch (e) {} n = 99; } if (++n > 60 || !f.isConnected) clearInterval(t); }, 250); }
+function drawComments(main) { if (!toList().includes(cTo)) cTo = toList()[0]; cStick = true; main.append(Object.assign(el("div"), {id: "cbox"})); paintComments(); fetchComments(0, cDays);
+  const wrap = el("div", "compose"), seg = el("div", "tosel"), lab = el("label", null, "To"), sel = el("select");
+  toList().forEach(k => { const o = el("option", null, TO[k]); o.value = k; sel.append(o); }); sel.value = cTo;
+  sel.onchange = () => { const was = threadOf(cTo); cTo = sel.value; if (threadOf(cTo) !== was) composeFrame(wrap); }; lab.append(sel); seg.append(lab);
+  const from = el("p", "from", "From " + sender()); if (sender() === "Tim" && !LOCK && !PANE) { const b = el("button", null, "Not Tim? Sign in"); b.type = "button"; b.onclick = signIn; from.append(b); } seg.append(from);
   wrap.append(seg); composeFrame(wrap); main.append(wrap); }
 
 // ---------- record: ⚖️ weight (lbs), 🥤 drink (name + oz), 🥗 food (📸 🖼️ 📂, then item + quantity) ----------
@@ -428,10 +445,10 @@ function draw(keepScroll) { if (jWatch) { jWatch.disconnect(); jWatch = null; } 
   if (tab === "am") drawWeight(main, "morning"); else if (tab === "pm") drawWeight(main, "night"); else if (tab === "comments") drawComments(main); else drawJournal(main);
   if (keepScroll) window.scrollTo(0, y); }
 document.querySelectorAll(".bar [data-tab]").forEach(b => { b.onclick = () => { tab = b.dataset.tab; ls.set("foodAppTab", tab); jShown = 7; draw(); if (tab !== "comments") window.scrollTo(0, 0); }; });
-$("view").onchange = () => { if (LOCK) return; view = $("view").value; ls.set("foodAppView", view); jShown = 7; cTo = view; draw(); if (tab !== "comments") window.scrollTo(0, 0); };
+$("view").onchange = () => { if (LOCK) return; view = $("view").value; ls.set("foodAppView", view); jShown = 7; draw(); if (tab !== "comments") window.scrollTo(0, 0); };
 $("rec").onclick = recordMenu;
 sheet.addEventListener("click", e => { if (e.target === sheet) closeSheet(); });
-draw(); whoAmI();
+draw(); if (!PANE) whoAmI();
 </script>
 </body>
 </html>
