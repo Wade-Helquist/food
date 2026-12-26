@@ -29,10 +29,12 @@ Three links (always give them with https://):
 | Link | For | Gives |
 |---|---|---|
 | `app.html?k=KEY` | Wade and Fabi | add, edit, delete in either diary (drop-down picks whose) |
-| `app.html` | Tim | see both, no editing |
+| `app.html` | anyone with a password | asks once; a guest password looks only |
 | `app.html?who=wade` | Wade's friends | see Wade only, no drop-down, no editing |
 
-`KEY` is the value of the `WADE_PASS` secret in Cloudflare. Sign-in: the app asks for a password the first time it opens (Just look skips it and is remembered; not asked on the `?who=wade` link); Add asks too. Type `WADE_PASS` or `FABI_PASS` once; the phone remembers it and opens on that person's diary. The drop-down still switches.
+`KEY` is the value of the `WADE_PASS` secret in Cloudflare. Sign-in: the app asks for a password the first time it opens and shows nothing until it gets one (not asked on the `?who=wade` link or in the messages pane on Tim's page). Type `WADE_PASS` or `FABI_PASS` once; the phone remembers it and opens on that person's diary. The drop-down still switches.
+
+Guest passwords (Dec 26), phone app only, look and message but no add, edit or delete: Cloudflare secrets `GUEST_WADE` (Wade's diary only), `GUEST_FABI` (Fabi's only), `GUEST_BOTH`. The saver tells the app which one was typed (`whoami`) and refuses every save made with one. The app checks again each time it opens, so changing a secret turns the old password off. Guests' messages are signed "Guest". This hides a diary, it does not protect it: see Open decisions 1. The saver's address shows whether each secret is found.
 
 ## The original page: `index.html` (computers and tablets, what Tim uses)
 
@@ -44,7 +46,7 @@ Three links (always give them with https://):
 - Every day shows its Round and Day, 90 days to a round. Wade's Round 1 Day 1 is Dec 7, 2026; Fabi's is the first day logged.
 - Sizes on this page: body text 18 px (about 25% over normal print), headings 19 to 28 px, nothing under 15 px, the messages pane the same size as the page.
 
-Everything described here is on `main`. Saver version `2026-12-26q`: `who` picks the diary, either password edits either diary. The saver's comment alert skips any sender with "Wade" in the name.
+Everything described here is on `main`. Saver version `2026-12-26r`: `who` picks the diary, either password edits either diary. The saver's comment alert skips any sender with "Wade" in the name.
 
 ## Open decisions (Wade's to make)
 
