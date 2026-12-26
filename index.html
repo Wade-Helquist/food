@@ -423,8 +423,10 @@ function commentsRow(date, title) {
   return box;
 }
 const hasNote = c => typeof c === "string" && c.trim() !== "";
-// Two reading links (Wade, Dec 26): the plain address is Wade's diary; ?who=fabi is Fabi's diary, with its own comments.
-const FABI_VIEW = new URLSearchParams(location.search).get("who") === "fabi" && !document.documentElement.classList.contains("app");
+// Three reading links (Wade, Dec 25): plain = both (Wade + Fabi column); ?who=wade = Wade only; ?who=fabi = Fabi only, own comments.
+const WHO_VIEW = new URLSearchParams(location.search).get("who");
+const FABI_VIEW = WHO_VIEW === "fabi" && !document.documentElement.classList.contains("app");
+const WADE_VIEW = WHO_VIEW === "wade" && !document.documentElement.classList.contains("app");
 const DAY_URL = FABI_VIEW ? "https://wade-helquist.app/food/fabi/day/" : "https://wade-helquist.app/food/day/";
 const DRINK = /\b(water|coffee|mocha|champurrado|atole|frappuccino|cider|milk|juice|tea|soda|coke|coca-cola|pepsi|sprite|monster|eggnog|egg nog|hot chocolate|cocoa|cacao|lemonade|smoothie|shake|latte|espresso|gatorade|propel|powerade|kombucha)\b/i;
 const emo = s => { for (const [re,e] of EMO) if (re.test(s)) return e + " "; return "🍴 "; };
@@ -1221,7 +1223,7 @@ function renderDays(docs) {
     if (left.length) { photoCount += left.length; const ex = el("div","extra"); ex.append(el("h3",null,"📸 More photos from this day"), picRow(left, group)); sec.append(ex); }
     if (d.note && !(w && /^Weight:/i.test(String(d.note)))) sec.append(el("div","daynote", String(d.note)));
     // Fabi's food beside Wade's (Dec 26): when she logged that day, the day splits into a Wade column and a Fabi column.
-    { const fd = !FABI_VIEW && ISO.test(d.date || "") ? fabiLog().find(x => x && x.date === d.date) : null;
+    { const fd = !FABI_VIEW && !WADE_VIEW && ISO.test(d.date || "") ? fabiLog().find(x => x && x.date === d.date) : null;
       if (fd && Array.isArray(fd.entries) && fd.entries.length) { const cols = el("div","pcols"), wc = el("div","pcol wadecol"); wc.append(el("h3","pcolname","Wade"));
         [...sec.children].filter(n => n !== head).forEach(n => wc.append(n)); cols.append(wc, personCol(fd, "Fabi")); sec.append(cols); document.body.classList.add("two"); } }
     // Add, Edit and Delete for this day, above its comments (Wade, Dec 17). App only since Dec 26; the app hides the day list, so these no longer show.
