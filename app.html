@@ -259,6 +259,8 @@ html.popopen .compose{z-index:30}html.popopen body{overflow:hidden}
 .toast{width:max-content;border-radius:18px;padding:14px 20px;box-shadow:0 8px 28px rgba(0,0,0,.28)}
 @media(prefers-reduced-motion:no-preference){html:not(.pane) .bar .ico,html:not(.pane) .opts button,.go,.cancel{transition:transform .12s}.opts button:active,.go:active,.cancel:active{transform:scale(.97)}
 html:not(.pane) dialog.full[open]{animation:up .26s cubic-bezier(.2,.8,.2,1)}@keyframes up{from{transform:translateY(40px);opacity:0}}}
+/* empty boxes waiting for the first day (Wade, Dec 26) */
+.wbox.hold,.hold .fbox{border:3px dashed var(--line);box-shadow:none}.hold .ww,.hold .dwt,.hold .ft,.hold .itx,.hold .jpic{color:var(--soft)}.hold .jpic .ic{opacity:.45}
 </style>
 </head>
 <body>
@@ -384,12 +386,25 @@ function signIn() { openSheet("Sign in", s => { const f = el("form"), [l, i] = f
 
 // ---------- weight tabs: a line through the new lows, then the lows newest first ----------
 const sv = (tag, at) => { const n = document.createElementNS("http://www.w3.org/2000/svg", tag); Object.entries(at || {}).forEach(([k, v]) => n.setAttribute(k, v)); return n; };
-function weightPoints(who, which) { const pre = who === "wade" ? (window.FOOD_BASELINE || {}) : {};
+// Wade's weights count from the last one before Round 1; Fabi's count from Day 1.
+function weightPoints(who, which) { const pre = who === "wade" ? (window.FOOD_BASELINE || {}) : {date: roundStart(who)};
   const pts = logOf(who).filter(d => d.weight && typeof d.weight === "object" && num(d.weight[which]) != null && (!pre.date || d.date >= pre.date)).map(d => ({date: d.date, v: num(d.weight[which])}));
   if (num(pre[which]) != null && pre.date && !pts.some(p => p.date === pre.date)) pts.push({date: pre.date, v: num(pre[which])});
   pts.sort((a, b) => a.date.localeCompare(b.date)); let min = Infinity; pts.forEach(p => { p.low = p.v < min; if (p.low) min = p.v; }); return pts; }
+// Before the first weight: the same boxes and chart, empty, waiting for Day 1 (Wade, Dec 26). Display only, nothing is saved.
+const NOLB = "-- lb", day1Text = who => new Date(roundStart(who) + "T00:00:00Z").toLocaleDateString("en-US", {weekday: "short", month: "short", day: "numeric", timeZone: "UTC"});
+function emptyWeight(main, label, sky) { const start = roundStart(view);
+  const box = (cls, title) => { const b = el("div", "wbox hold " + cls); if (title) b.append(withIc("div", "wl", sky, title, sky));
+    b.append(el("div", "wd flat", "Start"), el("div", "ww", NOLB), el("div", "wdate", day1Text(view)), el("div", "wdate wnum", dayNum(start, start))); return b; };
+  main.append(box("top1", "Lowest weigh-in"));
+  const W = 340, H = 190, L = 44, R = 12, T = 14, B = 26, svg = sv("svg", {viewBox: "0 0 " + W + " " + H, role: "img", "aria-label": label + " weight, nothing yet"});
+  [T, (T + H - B) / 2, H - B].forEach(y => { svg.append(sv("line", {x1: L, x2: W - R, y1: y, y2: y, stroke: "var(--line)", "stroke-width": 1}));
+    const tx = sv("text", {x: L - 6, y: y + 5, "text-anchor": "end", "font-size": 18, fill: "var(--soft)"}); tx.textContent = "--"; svg.append(tx); });
+  const tx = sv("text", {x: L, y: H - 6, "font-size": 18, fill: "var(--soft)"}); tx.textContent = shortDate(start); svg.append(tx);
+  const cc = el("div", "card chart"); cc.append(svg); main.append(cc);
+  const g = el("div", "wgrid"); g.append(box("", "")); main.append(withIc("h2", "wh", "trophy", "Lowest points", "gold"), g); }
 function drawWeight(main, which) { const label = which === "morning" ? "Morning" : "Night", sky = which === "morning" ? "sun" : "moon", color = which === "morning" ? "var(--am)" : "var(--pm)", pts = weightPoints(view, which);
-  if (!pts.length) { main.append(el("p", "empty", "No " + which + " weight yet for " + NAMES[view] + ". Tap Add to record one.")); return; }
+  if (!pts.length) { emptyWeight(main, label, sky); return; }
   const lows = pts.filter(p => p.low), start = pts[0].v, last = pts[pts.length - 1], best = lows[lows.length - 1];
   // Boxes like the ones at the top of the original page (Wade, Dec 26): lbs down big and green, then the weight and its day.
   const boxDay = d => d === todayIso() ? "Today" : new Date(d + "T00:00:00Z").toLocaleDateString("en-US", {weekday: "short", month: "short", day: "numeric", timeZone: "UTC"});
@@ -426,10 +441,9 @@ const picBtn = (ps, cap, group) => { const srcs = ps.map(srcOf).filter(Boolean);
   im.src = srcs[0]; im.loading = "lazy"; im.decoding = "async"; im.alt = ""; b.append(im); if (srcs.length > 1) b.append(el("span", "n", srcs.length + " photos")); b.onclick = () => { vList = group; vAt = i; vShow(); if (!pic.open) pic.showModal(); }; return b; };
 const DRINK = /\b(water|coffee|mocha|champurrado|atole|frappuccino|cider|milk|juice|tea|soda|coke|coca-cola|pepsi|sprite|monster|eggnog|egg nog|hot chocolate|cocoa|cacao|lemonade|smoothie|shake|latte|espresso|gatorade|propel|powerade|kombucha)\b/i;
 // Achievements, same rule as the original page: a badge on the day the morning (or night) loss first reaches a new 0.2 lb step.
-// Round 1 Day 1: Dec 7, 2026 for Wade; for Fabi, the first day logged. Rounds are 90 days (Wade, Dec 26).
-const hasLog = d => (d.entries || []).length || (d.photos || []).length || (d.weight && (num(d.weight.morning) != null || num(d.weight.night) != null));
-const roundStart = who => { if (who === "wade") return "2026-12-07"; const f = logOf(who).find(hasLog); return f ? f.date : todayIso(); };
-const roundDay = (iso, start) => { const n = Math.round((Date.parse(iso) - Date.parse(start)) / 86400000); return n < 0 ? "Round 0" : "Round " + (Math.floor(n / 90) + 1) + " Day " + (n % 90 + 1); };
+// Round 1 Day 1: Dec 7, 2026 for Wade; Dec 28, 2026 for Fabi, who has no Round 0. Rounds are 90 days (Wade, Dec 26).
+const R1 = {wade: "2026-12-07", fabi: "2026-12-28"}, roundStart = who => R1[who];
+const roundDay = (iso, start) => { const n = Math.round((Date.parse(iso) - Date.parse(start)) / 86400000); return n < 0 ? (start === R1.fabi ? "Before Day 1" : "Round 0") : "Round " + (Math.floor(n / 90) + 1) + " Day " + (n % 90 + 1); };
 // Just "Day 20" for the weight squares (Wade, Dec 26); days before Round 1 stay "Round 0".
 const dayNum = (iso, start) => roundDay(iso, start).replace(/^Round \d+ (?=Day)/, "");
 function achievements(who) { const pre = who === "wade" ? (window.FOOD_BASELINE || {}) : {}, out = {}, today = todayIso(), start = roundStart(who);
@@ -441,7 +455,11 @@ function achievements(who) { const pre = who === "wade" ? (window.FOOD_BASELINE 
 const liquidOz = d => { let oz = 0, any = false; (d.entries || []).forEach(e => { if (e.feel || e.note) return; (e.items || []).forEach((it, i) => { const t = String(it); if (!(Array.isArray(e.liq) && e.liq.includes(i)) && !DRINK.test(t)) return;
   const m = /(\d+(?:\.\d+)?)\s*oz\b/i.exec(t); if (m) { oz += parseFloat(m[1]); any = true; } else if (/coffee|water/i.test(t)) { oz += 17; any = true; } }); }); return any ? Math.round(oz * 10) / 10 : null; };
 function drawJournal(main) { const days = logOf(view).filter(d => (Array.isArray(d.entries) && d.entries.some(e => !e.note)) || (Array.isArray(d.photos) && d.photos.length) || (d.weight && (num(d.weight.morning) != null || num(d.weight.night) != null))).reverse(), won = achievements(view), r1 = roundStart(view);
-  if (!days.length) { main.append(el("p", "empty", "Nothing in " + NAMES[view] + "'s journal yet." + (canSave() ? " Tap Add to record." : ""))); return; }
+  // Nothing since Day 1 yet: an empty Day 1 on top, gone with the first thing logged (Wade, Dec 26).
+  if (!days.some(d => d.date >= r1)) { const card = el("section", "dayc hold"), h = el("div", "dayh"), foods = el("div", "foods");
+    h.append(el("h2", null, dayName(r1)), el("div", "rday", roundDay(r1, r1)), withIc("div", "dwt", "sun", NOLB, "sun"), withIc("div", "dwt", "moon", NOLB, "moon"), withIc("div", "dwt", "drop", "-- oz total liquid", "drop"));
+    [["food", "Food"], ["food", "Food"], ["cup", "Drink"]].forEach(([i, t]) => { const b = el("div", "fbox"), p = el("div", "jpic"); p.append(ic(i)); b.append(el("div", "ft", "--"), p, el("div", "itx", t)); foods.append(b); });
+    card.append(h, foods); main.append(card); }
   days.slice(0, jShown).forEach(d => { const card = el("section", "dayc"), h = el("div", "dayh"), w = d.weight && typeof d.weight === "object" ? d.weight : {}, can = canEdit();
     h.append(el("h2", null, dayName(d.date)), el("div", "rday", roundDay(d.date, r1)));
     [["morning", "sun"], ["night", "moon"]].forEach(([k, e]) => { const v = num(w[k]), cv = w[k + "Carried"];

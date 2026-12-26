@@ -45,7 +45,7 @@ Guest passwords (Dec 26), phone app only, look and message but no add, edit or d
 - Left pane: Wade's and Fabi's pictures switch the diary and point the messages pane at that person.
 - Right pane, 900 px and wider: messages, written as Tim (`app.html?pane=tim`). On narrower screens a Messages button in the corner opens the same chat. Each day's Messages button opens it for that day.
 - Food is in boxes 4 across, like the weight boxes (3 or 2 across only where the column is too thin). Symbols for food without a picture come from `emoji.js`, shared with the app.
-- Every day shows its Round and Day, 90 days to a round. Wade's Round 1 Day 1 is Dec 7, 2026; Fabi's is the first day logged.
+- Every day shows its Round and Day, 90 days to a round. Wade's Round 1 Day 1 is Dec 7, 2026; Fabi's is Dec 28, 2026, and Fabi has no Round 0 (anything earlier shows as "Before Day 1" and its weights don't count). Until something is logged, Fabi's charts, weight boxes and Day 1 show empty with "--"; these are display only.
 - Sizes on this page: body text 18 px (about 25% over normal print), headings 19 to 28 px, nothing under 15 px, the messages pane the same size as the page.
 
 Everything described here is on `main`. Saver version `2026-12-26s`: `who` picks the diary, either password edits either diary. The saver's comment alert skips any sender with "Wade" in the name.
