@@ -33,6 +33,7 @@ body{background:var(--bg);color:var(--ink);font:1.5rem/1.4 Roboto,"Noto Sans",sy
 html.ios body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",sans-serif}
 button,select,input{font:inherit;color:inherit}
 .top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;background:var(--bg);border-bottom:1px solid var(--line)}
+html.lock #view{display:none}
 .top h1{flex:1;margin:0;font-size:1.88rem}
 .top select{font-size:1.55rem;font-weight:700;min-height:46px;padding:6px 12px;border:0;border-radius:12px;background:var(--card);color:var(--accent)}
 main{padding:10px 8px}
@@ -157,13 +158,16 @@ const pendSave = (who, day) => { const p = pendLoad(who); p[day.date] = {day, at
 // State: who is signed in (from the key), whose diary is showing, which tab. The last view and tab are remembered.
 const q0 = new URLSearchParams(location.search);
 let me = NAMES[ls.get("foodAddUser")] ? ls.get("foodAddUser") : "";
-let view = NAMES[q0.get("who")] ? q0.get("who") : NAMES[ls.get("foodAppView")] ? ls.get("foodAppView") : (me || "wade");
+// Three links (Wade, Dec 26): app.html?k=KEY edits both diaries; app.html shows both, look only; app.html?who=wade shows Wade only, look only.
+const LOCK = !ls.get("foodAddPass") && q0.get("who") === "wade";
+let view = LOCK ? "wade" : NAMES[q0.get("who")] ? q0.get("who") : NAMES[ls.get("foodAppView")] ? ls.get("foodAppView") : (me || "wade");
+if (LOCK) document.documentElement.classList.add("lock");
 let tab = ["am", "pm", "journal", "comments"].includes(ls.get("foodAppTab")) ? ls.get("foodAppTab") : "journal";
 const toast = t => { const n = $("toast"); n.textContent = t; n.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { n.hidden = true; }, 3500); };
 const post = async body => { const r = await fetch(ADD_URL, {method: "POST", headers: {"Content-Type": "text/plain;charset=UTF-8"}, body: JSON.stringify(body)}); const j = await r.json().catch(() => ({})); return {r, j}; };
 async function whoAmI() { const pass = ls.get("foodAddPass"); if (!pass || me) return;
   try { const {r, j} = await post({passcode: pass, kind: "whoami"});
-    if (r.ok && j.ok && NAMES[j.user]) { me = j.user; ls.set("foodAddUser", me); if (!NAMES[q0.get("who")] && !ls.get("foodAppView")) { view = me; } draw(); }
+    if (r.ok && j.ok && NAMES[j.user]) { me = j.user; ls.set("foodAddUser", me);  draw(); }
     else if (r.status === 401) toast("This link's key is not right. Ask Wade for a new link."); } catch (e) {} }
 
 // ---------- weight tabs: a line through the new lows, then the lows newest first ----------
@@ -227,7 +231,7 @@ function loadThread(who, date) { return new Promise(res => { const f = document.
   let done = false; const fin = () => { if (done) return; done = true; let c = []; try { const v = f.contentWindow.comments; if (Array.isArray(v)) c = v.map(x => ({author: String(x.author || ""), comment: String(x.comment || ""), date: Number(x.date) || 0, key: x.key})); } catch (e) {} f.remove(); res(c); };
   f.onload = fin; setTimeout(fin, 15000); f.srcdoc = '<div id="HCB_comment_box"></div><script src="' + hcbSrc(who, date, 200) + '"><\/script>'; document.body.append(f); }); }
 const plain = h => { const d = new DOMParser().parseFromString(String(h).replace(/<br\s*\/?>/gi, "\n"), "text/html"); return (d.body.textContent || "").trim(); };
-const BOTH = ["wade", "fabi"]; let cTo = "", cStick = true;
+const BOTH = LOCK ? ["wade"] : ["wade", "fabi"]; let cTo = "", cStick = true;
 async function fetchComments(from, to) { const run = ++cRun, todo = [];
   for (let i = from; i < to; i++) BOTH.forEach(w => { const d = isoAdd(todayIso(), -i); if (!((w + d) in HCB)) todo.push([w, d]); });
   let at = 0; const worker = async () => { while (at < todo.length && run === cRun) { const [w, d] = todo[at++]; HCB[w + d] = await loadThread(w, d); if (run === cRun && tab === "comments") paintComments(); } };
@@ -277,15 +281,16 @@ const shrink = async f => { const bmp = await createImageBitmap(f, {imageOrienta
   const blob = await new Promise(r => c.toBlob(r, "image/jpeg", 0.82)); const buf = new Uint8Array(await blob.arrayBuffer()); let s = "";
   for (let i = 0; i < buf.length; i += 0x8000) s += String.fromCharCode(...buf.subarray(i, i + 0x8000)); return btoa(s); };
 async function save(body, btn, err, pics) { const pass = ls.get("foodAddPass"); btn.disabled = true; err.textContent = "Saving…";
-  try { const {r, j} = await post({passcode: pass, date: todayIso(), ...body});
-    if (r.ok && j.ok) { const who = NAMES[j.who] ? j.who : (me || "wade"); if (NAMES[j.user]) { me = j.user; ls.set("foodAddUser", me); }
+  try { const {r, j} = await post({passcode: pass, who: view, date: todayIso(), ...body});
+    if (r.ok && j.ok) { const who = NAMES[j.who] ? j.who : view; if (NAMES[j.user]) { me = j.user; ls.set("foodAddUser", me); }
       if (Array.isArray(j.ids)) (pics || []).forEach((u, k) => { if (u && /^[0-9a-f]{32}$/.test(j.ids[k] || "")) LOCAL_PICS[j.ids[k]] = u; });
       pendSave(who, j.day && j.day.date ? j.day : {date: body.date || todayIso(), entries: [], weight: {}, photos: []});
       closeSheet(); toast(body.kind === "delete" ? "🗑️ Deleted." : "✅ Saved to " + NAMES[who] + "'s diary" + (j.time && body.kind === "food" ? " at " + j.time : "") + "."); draw(body.kind === "edit" || body.kind === "delete"); }
     else { err.textContent = "⚠️ " + (j.error || "Not saved (" + r.status + ")."); btn.disabled = false; }
   } catch (e) { err.textContent = "⚠️ Not saved: can't reach the saver. Check your connection."; btn.disabled = false; } }
 // Edit and delete: only in your own diary. (Before the saver knows the name, a key means Wade.)
-const canEdit = () => !!ls.get("foodAddPass") && view === (me || "wade");
+const canSave = () => !!ls.get("foodAddPass") && (view === "wade" ? true : !!me);
+const canEdit = canSave;
 function editEntry(date, idx, e) { const its = (e.items || []).map(String); openSheet("✏️ " + dayName(date) + ", " + String(e.t || ""), s => {
   const ins = its.map((t, i) => { const [l, inp] = field("Item " + (i + 1), {type: "text", maxlength: "300"}); inp.value = t; s.append(l); return inp; });
   const err = el("p", "err"), go = el("button", "go", "Save"), del = el("button", "del", "🗑️ Delete this entry"); go.type = del.type = "button";
@@ -295,7 +300,8 @@ function editEntry(date, idx, e) { const its = (e.items || []).map(String); open
   s.append(el("p", "muted", "Clear an item to remove it."), err, go, del); }); }
 function recordMenu() {
   if (!ls.get("foodAddPass")) { openSheet("Record", s => s.append(el("p", null, "To record, open your personal link from Wade on this phone. Without it this app is for looking only."))); return; }
-  openSheet("Record" + (me ? " for " + NAMES[me] : ""), s => { const o = el("div", "opts");
+  if (!canSave()) { openSheet("Add", s => s.append(el("p", null, NAMES[view] + "'s diary can't be saved to yet. The saver needs its update first."))); return; }
+  openSheet("Add to " + NAMES[view] + "'s diary", s => { const o = el("div", "opts");
     [["⚖️", "Weight", () => recWeight()], ["🥤", "Drink", recDrink], ["🥗", "Food", recFood]].forEach(([e, t, fn]) => { const b = el("button", null, e); b.type = "button"; b.append(el("span", null, t)); b.onclick = fn; o.append(b); }); s.append(o); }); }
 function recWeight(ed) { ed = ed && ed.date ? ed : null; openSheet(ed ? "⚖️ " + dayName(ed.date) + " " + ed.which + " weight" : "⚖️ Weight", s => { const [l, i] = field("Pounds", {type: "number", inputmode: "decimal", step: "0.1", min: "80", max: "600", placeholder: "lbs"});
   const h = Number(new Intl.DateTimeFormat("en-US", {timeZone: "America/Denver", hour: "numeric", hour12: false}).format(new Date())); let which = ed ? ed.which : h < 14 ? "morning" : "night"; if (ed) i.value = ed.value;
@@ -314,7 +320,7 @@ function recFood() { openSheet("🥗 Food picture", s => { const o = el("div", "
   [["📸", "Camera", () => $("cam").click()], ["🖼️", "Phone picture", () => $("gal").click()], ["📂", "Reuse", pickSite]].forEach(([e, t, fn]) => { const b = el("button", null, e); b.type = "button"; b.append(el("span", null, t)); b.onclick = fn; o.append(b); }); s.append(o); }); }
 ["cam", "gal"].forEach(id => { $(id).onchange = () => { const f = $(id).files && $(id).files[0]; $(id).value = ""; if (f) foodDetails({file: f, url: URL.createObjectURL(f)}, ""); }; });
 // Reuse: pictures already in this person's diary (and Wade's picture library), newest first, with the food's name.
-function sitePics() { const who = me || view, out = [], seen = new Set(), add = (id, name) => { if (!/^[0-9a-f]{32}$/.test(id || "") || seen.has(id)) return; seen.add(id); out.push({id, name: name || ""}); };
+function sitePics() { const who = view, out = [], seen = new Set(), add = (id, name) => { if (!/^[0-9a-f]{32}$/.test(id || "") || seen.has(id)) return; seen.add(id); out.push({id, name: name || ""}); };
   logOf(who).slice().reverse().forEach(d => (Array.isArray(d.photos) ? d.photos : []).forEach(p => { if (!p || typeof p !== "object") return; const e = (d.entries || []).find(x => !x.note && String(x.t) === String(p.t)), its = e && e.items || [];
     add(p.id, p.name || splitItem(Number.isInteger(p.i) && its[p.i] != null ? its[p.i] : its.length === 1 ? its[0] : "").name); }));
   if (who === "wade" && Array.isArray(window.PHOTO_LIBRARY)) window.PHOTO_LIBRARY.forEach(x => x && add(x.id, x.name)); return out; }
@@ -336,7 +342,7 @@ function draw(keepScroll) { if (jWatch) { jWatch.disconnect(); jWatch = null; } 
   if (tab === "am") drawWeight(main, "morning"); else if (tab === "pm") drawWeight(main, "night"); else if (tab === "comments") drawComments(main); else drawJournal(main);
   if (keepScroll) window.scrollTo(0, y); }
 document.querySelectorAll(".bar [data-tab]").forEach(b => { b.onclick = () => { tab = b.dataset.tab; ls.set("foodAppTab", tab); jShown = 7; draw(); if (tab !== "comments") window.scrollTo(0, 0); }; });
-$("view").onchange = () => { view = $("view").value; ls.set("foodAppView", view); jShown = 7; cTo = view; draw(); if (tab !== "comments") window.scrollTo(0, 0); };
+$("view").onchange = () => { if (LOCK) return; view = $("view").value; ls.set("foodAppView", view); jShown = 7; cTo = view; draw(); if (tab !== "comments") window.scrollTo(0, 0); };
 $("rec").onclick = recordMenu;
 sheet.addEventListener("click", e => { if (e.target === sheet) closeSheet(); });
 draw(); whoAmI();
