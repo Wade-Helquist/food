@@ -19,7 +19,7 @@ The phone page: phones that open the home page are sent here. Computers and tabl
 - GIF search needs a free Giphy key saved in Cloudflare as the secret `GIPHY_KEY`; without it the GIF button stays hidden. The saver hands the key to the page (`GET /?giphy=1`) because Giphy wants browsers to ask it directly. Free keys allow 100 searches an hour.
 - Entry screens: every button and entry box on a screen is the same height and shares the space above the keyboard (`--btn`, `.row`, `fitSheet`).
 - Date and time: every Add and Edit screen has the date, the time and a sun or moon, big and centered on top (`.when`, `at`, `showWhen`). Add shows now; Edit shows the entry's own. A weight follows its Morning or Night button; otherwise 4 AM to 6 PM is the sun.
-- Look: fills the screen, app-icon style buttons with labels, large text that follows the phone's text size on iPhone.
+- Look (Dec 26): one drawn icon set (`ICONS`, `ic("name")`) instead of emoji, white cards with a soft shadow, app-icon style buttons with labels, the diary's photo on the name button, large text that follows the phone's text size on iPhone. These styles sit together at the end of the style block and must not change `html.pane`, the messages on Tim's page.
 
 Three links (always give them with https://):
 

@@ -12,6 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="Food">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <title>Food</title>
 <script>(function(){var q=new URLSearchParams(location.search),k=q.get("k"),v=q.get("app"),c=document.documentElement.classList;
 var ios=v==="ios"||(v!=="android"&&/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent));c.add(ios?"ios":"android");
@@ -33,7 +34,7 @@ body{background:var(--bg);color:var(--ink);font:1.5rem/1.4 Roboto,"Noto Sans",sy
 html.ios body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",sans-serif}
 button,select,input{font:inherit;color:inherit}
 .top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;background:var(--bg);border-bottom:1px solid var(--line)}
-html.lock #view{display:none}
+html.lock .whose{display:none}
 .top h1{flex:1;margin:0;font-size:1.88rem}
 .top select{font-size:1.62rem;font-weight:700;min-height:56px;padding:6px 12px;border:0;border-radius:12px;background:var(--card);color:var(--accent)}
 main{padding:10px 8px}
@@ -190,20 +191,65 @@ label.row input::placeholder{color:var(--soft);opacity:.6;font-weight:600}
 .grid span:empty{display:none}
 .toast{position:fixed;left:50%;bottom:calc(17vw + 5rem + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:40;background:var(--ink);color:var(--bg);font-weight:700;padding:10px 18px;border-radius:999px;max-width:90vw;text-align:center}
 .toast[hidden]{display:none}
+/* ---------- the finished look (Wade, Dec 26: "more professional like a real app"). Phone app only: html.pane, the messages on Tim's page, is left out. ---------- */
+.ic{flex:none;display:inline-block;width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.13em}
+.ic.sun{color:#ffb300}.ic.moon{color:light-dark(#4f5fd0,#9aa6ff)}.ic.drop{color:light-dark(#1479e6,#5aa9ff)}.ic.gold{color:light-dark(#c98a00,#ffd60a)}
+html:not(.pane){--shadow:0 1px 2px light-dark(rgba(20,30,50,.07),transparent),0 4px 14px light-dark(rgba(20,30,50,.06),transparent);--glass:light-dark(rgba(255,255,255,.88),rgba(22,22,24,.88));--chip:light-dark(#ebecf0,#2c2c2e);-webkit-tap-highlight-color:transparent}
+html:not(.pane) button{touch-action:manipulation}
+.top{background:var(--glass);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+.top h1{font-size:min(2.1rem,8.8vw);font-weight:800;letter-spacing:-.025em;line-height:1.15}
+.whose{position:relative;display:flex;align-items:center;border-radius:999px;background:var(--chip)}
+.whose img{position:absolute;left:6px;width:44px;height:44px;border-radius:50%;object-fit:cover;pointer-events:none}.whose>span{position:absolute;right:14px;display:flex;font-size:1.2rem;color:var(--soft);pointer-events:none}
+.top .whose select{appearance:none;-webkit-appearance:none;min-height:56px;padding:0 42px 0 60px;border-radius:999px;background:none;color:var(--ink);font-size:min(1.5rem,6.4vw)}
+.whose:focus-within{outline:3px solid var(--accent)}.whose select{outline:0}
+main{padding:14px 12px}html.pane main{padding:10px 8px}
+.bar{gap:0;padding:8px 6px calc(6px + env(safe-area-inset-bottom));background:var(--glass);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+.bar button{gap:5px;padding:7px 0 5px;border-radius:18px;font-weight:700;font-size:min(4.1vw,1.25rem);letter-spacing:-.01em}
+.bar .ico{width:min(14.5vw,68px);border-radius:28%;font-size:min(8.6vw,40px);color:#fff;box-shadow:none;filter:none;opacity:1}
+.bar [data-tab=am] .ico{color:#e07800}.bar [data-tab=pm] .ico{color:#ffe9a3}
+.bar .rec .ico{font-weight:400}.bar .rec .ic{stroke-width:3}
+.bar button[aria-current=page]{background:light-dark(#dcebff,#16355c);color:light-dark(#0058c4,#8ec5ff)}.bar button[aria-current=page] .ico{outline:0}
+html.android .bar button[aria-current=page]{background:light-dark(#d5efe5,#123d31);color:var(--accent)}
+.bar button:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+.card,.wbox,.dayc{border:0;border-radius:20px;background:var(--card);box-shadow:var(--shadow)}
+.wbox{padding:16px 18px}.wbox.top1{margin-bottom:14px}.card{padding:18px 14px 14px}
+.wl,.wd,.wh,.dwt .lab{display:flex;align-items:center;gap:.35em}.wl{font-size:1.5rem;font-weight:600}.wd{gap:.15em;letter-spacing:-.02em}.wd .ic{stroke-width:3}.ww{letter-spacing:-.02em}.wdate{color:var(--soft);font-weight:600}
+.wgrid .wbox{padding:14px 12px}.wgrid .wd,.wgrid .ww{font-size:min(7.6vw,2rem)}.wgrid .ww{font-weight:700}.wh{font-weight:800;letter-spacing:-.02em}
+.dayh{padding:18px 16px 14px}.dayh h2{font-size:2rem;font-weight:800;letter-spacing:-.025em}.rday{font-size:1.5rem;font-weight:700}
+.dwt{gap:8px;font-weight:700}.dwt.carried,.ms{display:flex;align-items:center;gap:.25em}.dwt>.ic{margin-right:-2px}
+.ms{border:0;padding:5px min(3vw,12px);font-weight:700}.ms .ic{stroke-width:3}
+.edit{border:0;color:var(--accent)}.dwt .edit{display:grid;place-items:center}
+.jent,.foods{border-top:1px solid var(--line)}.jpic{border:0}
+html:not(.pane) .more{box-shadow:var(--shadow)}
+dialog.full{background:var(--bg)}
+.full h2{font-weight:800;letter-spacing:-.02em}
+.full label.row,.full .opts button,.full .seg button,.full .spot{background:var(--card);box-shadow:var(--shadow)}
+.full .cancel{background:light-dark(#e1e3e9,#2c2c2e)}
+label.row{font-weight:600}label.row input{font-weight:700}
+.seg button{display:flex;align-items:center;justify-content:center;gap:.3em}.seg button[aria-pressed=true]{background:var(--card)}
+.full .opts button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;border-radius:22px}.full .opts button span{margin:0}
+.tile{display:grid;place-items:center;width:1.35em;height:1.35em;border-radius:28%;color:#fff}.tile .ic{width:.82em;height:.82em;stroke-width:2}
+.full .opts.four .tile{width:1.2em;height:1.2em}.full .opts.four .ic{width:.72em;height:.72em}
+.t-scale,.t-image{background:linear-gradient(160deg,#a07bff,#6a3de8)}.t-cup,.t-camera{background:linear-gradient(160deg,#4db5ff,#1479e6)}.t-food{background:linear-gradient(160deg,#4cd964,#0a9d3c)}.t-reuse{background:linear-gradient(160deg,#ffb36b,#e2571e)}.t-none{background:linear-gradient(160deg,#a5abb8,#6b7280)}
+@media(max-height:620px){.full .opts:not(.four) button{flex-direction:row;justify-content:flex-start;gap:18px;padding:4px 20px}}
+.keep{box-shadow:var(--shadow)}
+.toast{width:max-content;border-radius:18px;padding:14px 20px;box-shadow:0 8px 28px rgba(0,0,0,.28)}
+@media(prefers-reduced-motion:no-preference){html:not(.pane) .bar .ico,html:not(.pane) .opts button,.go,.cancel{transition:transform .12s}.opts button:active,.go:active,.cancel:active{transform:scale(.97)}
+html:not(.pane) dialog.full[open]{animation:up .26s cubic-bezier(.2,.8,.2,1)}@keyframes up{from{transform:translateY(40px);opacity:0}}}
 </style>
 </head>
 <body>
 <header class="top">
   <h1 id="title">Food</h1>
-  <select id="view" aria-label="Whose diary"><option value="wade">Wade</option><option value="fabi">Fabi</option></select>
+  <label class="whose"><img id="face" src="icons/wade.jpg" alt=""><select id="view" aria-label="Whose diary"><option value="wade">Wade</option><option value="fabi">Fabi</option></select><span data-ic="chev" aria-hidden="true"></span></label>
 </header>
 <main id="main"></main>
 <nav class="bar" aria-label="Sections">
-  <button type="button" data-tab="am" aria-label="Morning weight"><span class="ico" aria-hidden="true">☀️</span><span>Morning</span></button>
-  <button type="button" data-tab="pm" aria-label="Night weight"><span class="ico" aria-hidden="true">🌙</span><span>Night</span></button>
-  <button type="button" class="rec" id="rec" aria-label="Record"><span class="ico" aria-hidden="true">＋</span><span>Add</span></button>
-  <button type="button" data-tab="journal" aria-label="Journal"><span class="ico" aria-hidden="true">📓</span><span>Journal</span></button>
-  <button type="button" data-tab="comments" aria-label="Comments"><span class="ico" aria-hidden="true">💬</span><span>Chat</span></button>
+  <button type="button" data-tab="am" aria-label="Morning weight"><span class="ico" data-ic="sun" aria-hidden="true"></span><span>Morning</span></button>
+  <button type="button" data-tab="pm" aria-label="Night weight"><span class="ico" data-ic="moon" aria-hidden="true"></span><span>Night</span></button>
+  <button type="button" class="rec" id="rec" aria-label="Record"><span class="ico" data-ic="plus" aria-hidden="true"></span><span>Add</span></button>
+  <button type="button" data-tab="journal" aria-label="Journal"><span class="ico" data-ic="book" aria-hidden="true"></span><span>Journal</span></button>
+  <button type="button" data-tab="comments" aria-label="Comments"><span class="ico" data-ic="chat" aria-hidden="true"></span><span>Chat</span></button>
 </nav>
 <dialog id="sheet"></dialog>
 <dialog id="pic" aria-label="Photo"><div class="vbar" id="vcap"></div><div class="stage"><img id="vimg" alt=""></div>
@@ -219,6 +265,31 @@ label.row input::placeholder{color:var(--soft);opacity:.6;font-weight:600}
 const ADD_URL = "https://food.wadeut.workers.dev/";
 const $ = id => document.getElementById(id);
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+// One drawn icon set for the whole phone app instead of emoji (Wade, Dec 26: "more professional like a real app"). ic(name) gives an svg that takes the text's color and size.
+const ICONS = {
+  sun: '<circle cx="12" cy="12" r="4.6" fill="currentColor"/><path d="M12 2v2.200M12 19.800V22M2 12h2.200M19.800 12H22M4.900 4.900l1.600 1.600M17.500 17.500l1.600 1.600M4.900 19.100l1.600-1.600M17.500 6.500l1.600-1.600"/>',
+  moon: '<path fill="currentColor" d="M20.500 14.200A8.700 8.700 0 1 1 9.800 3.500a7 7 0 0 0 10.700 10.700Z"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  book: '<path d="M5 19.500v-15A2.500 2.500 0 0 1 7.500 2H19v20H7.500a2.500 2.500 0 0 1 0-5H19M9 7h6M9 11h4"/>',
+  chat: '<path fill="currentColor" d="M12 3.500c-5.300 0-9.500 3.500-9.500 8 0 2.500 1.300 4.700 3.400 6.100v3.400l3.500-1.800c.8.200 1.700.3 2.600.3 5.300 0 9.500-3.500 9.500-8s-4.200-8-9.500-8Z"/>',
+  scale: '<rect x="3" y="3" width="18" height="18" rx="4.500"/><circle cx="12" cy="10" r="3.800"/><path d="m12 10 1.300-1.500M8.500 17.500h7"/>',
+  cup: '<path d="M5 8h14M6.200 8l1.200 12.200A2 2 0 0 0 9.400 22h5.200a2 2 0 0 0 2-1.800L17.800 8M12 8l1.300-6H17"/>',
+  food: '<path d="M7 2v20M4 2v5.500a3 3 0 0 0 6 0V2M17.500 22V2c-2.600 1-4 4.200-4 8.500V14h4"/>',
+  camera: '<path d="M3 8.500A2.500 2.500 0 0 1 5.500 6h2L9 3.500h6L16.500 6h2A2.500 2.500 0 0 1 21 8.500v9a2.500 2.500 0 0 1-2.500 2.500h-13A2.500 2.500 0 0 1 3 17.500Z"/><circle cx="12" cy="13" r="3.800"/>',
+  image: '<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.500" cy="9.500" r="1.500"/><path d="m4 18 5-5 3 3 4-4.500 5 5"/>',
+  reuse: '<rect x="7" y="7" width="14" height="14" rx="3"/><path d="M4.500 16.500A1.800 1.800 0 0 1 3 14.700V6a3 3 0 0 1 3-3h8.700a1.800 1.800 0 0 1 1.800 1.500M8 19l4-4 2.500 2.500L17 15l3.500 3.500"/>',
+  none: '<circle cx="12" cy="12" r="9"/><path d="m5.700 5.700 12.600 12.600"/>',
+  pencil: '<path d="m4 20 1-4.600L16.200 4.200a2 2 0 0 1 2.800 0l.8.800a2 2 0 0 1 0 2.800L8.600 19ZM14 6.500l3.500 3.500"/>',
+  drop: '<path fill="currentColor" d="M12 3s6.500 6.800 6.500 11.500a6.500 6.500 0 0 1-13 0C5.500 9.800 12 3 12 3Z"/>',
+  down: '<path d="M12 4v15.500M5.500 13l6.500 6.500 6.500-6.500"/>',
+  trophy: '<path d="M7 3h10v6a5 5 0 0 1-10 0ZM7 5H3.500v1.500A3.500 3.500 0 0 0 7 10M17 5h3.500v1.500A3.500 3.500 0 0 1 17 10M12 14v4M8 21h8M9.500 21c0-2 1-3 2.500-3s2.500 1 2.500 3"/>',
+  medal: '<circle cx="12" cy="15" r="6"/><path d="M8.500 10 5 2.500M15.500 10 19 2.500M12 13v4"/>',
+  trash: '<path d="M4 6.500h16M9 6.500V3.500h6v3M6 6.500l1 14.500h10l1-14.500M10 11v6M14 11v6"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5.300l3.500 2"/>',
+  chev: '<path d="m6 9.500 6 6 6-6"/>' };
+const ic = (name, cls) => { const n = document.createElementNS("http://www.w3.org/2000/svg", "svg"); n.setAttribute("viewBox", "0 0 24 24"); n.setAttribute("class", "ic" + (cls ? " " + cls : "")); n.setAttribute("aria-hidden", "true"); n.innerHTML = ICONS[name]; return n; };
+document.querySelectorAll("[data-ic]").forEach(n => n.append(ic(n.dataset.ic)));
+const withIc = (tag, cls, name, text, icCls) => { const n = el(tag, cls); n.append(ic(name, icCls), text); return n; };
 const ISO = /^\d{4}-\d{2}-\d{2}$/, NAMES = {wade: "Wade", fabi: "Fabi"};
 const ls = { get: k => { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} }, del: k => { try { localStorage.removeItem(k); } catch (e) {} } };
 const todayIso = () => new Date().toLocaleDateString("en-CA", {timeZone: "America/Denver"});
@@ -258,7 +329,7 @@ const signOut = () => { ls.del("foodAddPass"); ls.del("foodAddUser"); me = ""; c
 async function whoAmI() { const pass = ls.get("foodAddPass"); if (!pass || me) return;
   try { const {r, j} = await post({passcode: pass, kind: "whoami"});
     if (r.ok && j.ok && NAMES[j.user]) signedInAs(j.user, !NAMES[q0.get("who")]);
-    else if (r.status === 401) { signOut(); draw(); toast("That password is not right. Tap ＋ to sign in."); } } catch (e) {} }
+    else if (r.status === 401) { signOut(); draw(); toast("That password is not right. Tap Add to sign in."); } } catch (e) {} }
 // Sign in once with your own password (Wade, Dec 26): the saver says whose it is, and this phone remembers it.
 function signIn() { openSheet("Sign in", s => { const f = el("form"), [l, i] = field("Password", {type: "password", autocomplete: "current-password", autocapitalize: "none"});
   const err = el("p", "err"), go = el("button", "go", "Sign in"); go.type = "submit"; err.setAttribute("role", "alert");
@@ -277,14 +348,14 @@ function weightPoints(who, which) { const pre = who === "wade" ? (window.FOOD_BA
   const pts = logOf(who).filter(d => d.weight && typeof d.weight === "object" && num(d.weight[which]) != null && (!pre.date || d.date >= pre.date)).map(d => ({date: d.date, v: num(d.weight[which])}));
   if (num(pre[which]) != null && pre.date && !pts.some(p => p.date === pre.date)) pts.push({date: pre.date, v: num(pre[which])});
   pts.sort((a, b) => a.date.localeCompare(b.date)); let min = Infinity; pts.forEach(p => { p.low = p.v < min; if (p.low) min = p.v; }); return pts; }
-function drawWeight(main, which) { const label = which === "morning" ? "☀️ Morning" : "🌙 Night", color = which === "morning" ? "var(--am)" : "var(--pm)", pts = weightPoints(view, which);
-  if (!pts.length) { main.append(el("p", "empty", "No " + which + " weight yet for " + NAMES[view] + ". Tap ＋ to record one.")); return; }
+function drawWeight(main, which) { const label = which === "morning" ? "Morning" : "Night", sky = which === "morning" ? "sun" : "moon", color = which === "morning" ? "var(--am)" : "var(--pm)", pts = weightPoints(view, which);
+  if (!pts.length) { main.append(el("p", "empty", "No " + which + " weight yet for " + NAMES[view] + ". Tap Add to record one.")); return; }
   const lows = pts.filter(p => p.low), start = pts[0].v, last = pts[pts.length - 1], best = lows[lows.length - 1];
   // Boxes like the ones at the top of the original page (Wade, Dec 26): lbs down big and green, then the weight and its day.
   const boxDay = d => d === todayIso() ? "Today" : new Date(d + "T00:00:00Z").toLocaleDateString("en-US", {weekday: "short", month: "short", day: "numeric", timeZone: "UTC"});
-  const box = (cls, title, p) => { const b = el("div", "wbox " + cls), down = Math.round((start - p.v) * 10) / 10; if (title) b.append(el("div", "wl", title));
-    b.append(el("div", "wd" + (down > 0 ? "" : " flat"), down > 0 ? "⬇️ " + down.toFixed(1) + " lb" + (title ? " down" : "") : p === pts[0] ? "Start" : "No change"), el("div", "ww", p.v.toFixed(1) + " lb"), el("div", "wdate", boxDay(p.date))); return b; };
-  main.append(box("top1", label.split(" ")[0] + " Lowest weigh-in", best)); if (last !== best) main.append(box("top1", label.split(" ")[0] + " Last weigh-in", last));
+  const box = (cls, title, p) => { const b = el("div", "wbox " + cls), down = Math.round((start - p.v) * 10) / 10; if (title) b.append(withIc("div", "wl", sky, title, sky));
+    b.append(down > 0 ? withIc("div", "wd", "down", down.toFixed(1) + " lb" + (title ? " down" : "")) : el("div", "wd flat", p === pts[0] ? "Start" : "No change"), el("div", "ww", p.v.toFixed(1) + " lb"), el("div", "wdate", boxDay(p.date))); return b; };
+  main.append(box("top1", "Lowest weigh-in", best)); if (last !== best) main.append(box("top1", "Last weigh-in", last));
   // chart
   const W = 340, H = 190, L = 44, R = 12, T = 14, B = 26, t0 = Date.parse(pts[0].date), t1 = Math.max(Date.parse(last.date), t0 + 86400000);
   const vs = pts.map(p => p.v), lo = Math.floor(Math.min(...vs) - 1), hi = Math.ceil(Math.max(...vs) + 1);
@@ -294,11 +365,12 @@ function drawWeight(main, which) { const label = which === "morning" ? "☀️ M
     const tx = sv("text", {x: L - 6, y: y(v) + 5, "text-anchor": "end", "font-size": 18, fill: "var(--soft)"}); tx.textContent = v.toFixed(0); svg.append(tx); });
   [[pts[0].date, "start"], [last.date, "end"]].forEach(([d, a]) => { const tx = sv("text", {x: x(d), y: H - 6, "text-anchor": a, "font-size": 18, fill: "var(--soft)"}); tx.textContent = shortDate(d); svg.append(tx); });
   pts.forEach(p => { if (!p.low) svg.append(sv("circle", {cx: x(p.date), cy: y(p.v), r: 3.5, fill: color, "fill-opacity": .35})); });
+  if (lows.length > 1) svg.append(sv("polygon", {points: [x(lows[0].date) + "," + (H - B), ...lows.map(p => x(p.date) + "," + y(p.v)), x(best.date) + "," + (H - B)].join(" "), fill: color, "fill-opacity": .12}));
   if (lows.length > 1) svg.append(sv("polyline", {points: lows.map(p => x(p.date) + "," + y(p.v)).join(" "), fill: "none", stroke: color, "stroke-width": 3, "stroke-linejoin": "round", "stroke-linecap": "round"}));
   lows.forEach(p => svg.append(sv("circle", {cx: x(p.date), cy: y(p.v), r: 5.5, fill: color})));
   const cc = el("div", "card chart"); cc.append(svg); main.append(cc);
   // lows, newest at the top
-  const g = el("div", "wgrid"); lows.slice().reverse().forEach(p => g.append(box("", "", p))); main.append(el("h2", "wh", "🏆 Lowest points"), g); }
+  const g = el("div", "wgrid"); lows.slice().reverse().forEach(p => g.append(box("", "", p))); main.append(withIc("h2", "wh", "trophy", "Lowest points", "gold"), g); }
 
 // ---------- journal: days newest first, big pictures, item and quantity only; 7 days at a time ----------
 let jShown = 7, jWatch = null;
@@ -326,15 +398,15 @@ function achievements(who) { const pre = who === "wade" ? (window.FOOD_BASELINE 
 const liquidOz = d => { let oz = 0, any = false; (d.entries || []).forEach(e => { if (e.feel || e.note) return; (e.items || []).forEach((it, i) => { const t = String(it); if (!(Array.isArray(e.liq) && e.liq.includes(i)) && !DRINK.test(t)) return;
   const m = /(\d+(?:\.\d+)?)\s*oz\b/i.exec(t); if (m) { oz += parseFloat(m[1]); any = true; } else if (/coffee|water/i.test(t)) { oz += 17; any = true; } }); }); return any ? Math.round(oz * 10) / 10 : null; };
 function drawJournal(main) { const days = logOf(view).filter(d => (Array.isArray(d.entries) && d.entries.some(e => !e.note)) || (Array.isArray(d.photos) && d.photos.length) || (d.weight && (num(d.weight.morning) != null || num(d.weight.night) != null))).reverse(), won = achievements(view), r1 = roundStart(view);
-  if (!days.length) { main.append(el("p", "empty", "Nothing in " + NAMES[view] + "'s journal yet. Tap ＋ to record.")); return; }
+  if (!days.length) { main.append(el("p", "empty", "Nothing in " + NAMES[view] + "'s journal yet. Tap Add to record.")); return; }
   days.slice(0, jShown).forEach(d => { const card = el("section", "dayc"), h = el("div", "dayh"), w = d.weight && typeof d.weight === "object" ? d.weight : {}, can = canEdit();
-    h.append(el("h2", null, "📅 " + dayName(d.date)), el("div", "rday", roundDay(d.date, r1)));
-    [["morning", "☀️ "], ["night", "🌙 "]].forEach(([k, e]) => { const v = num(w[k]), cv = w[k + "Carried"];
-      if (v == null) { if (cv && typeof cv === "object" && num(cv.lb) != null) h.append(el("div", "dwt carried", e + num(cv.lb).toFixed(1) + " lb" + (cv.from ? " (from " + shortDate(cv.from) + ")" : ""))); return; }
-      const row = el("div", "dwt"); const lab = el("span", "lab", e + v.toFixed(1) + " lb"); lab.setAttribute("aria-label", v.toFixed(1) + " lb " + k); row.append(lab);
-      const n = (won[d.date] || {})[k === "morning" ? "am" : "pm"]; if (n) row.append(el("span", "ms " + (k === "morning" ? "am" : "pm"), (n % 25 === 0 ? "🏆 " : n % 5 === 0 ? "🥇 " : "") + "↓ " + n.toFixed(1) + " lb"));
-      if (can) { const c = el("button", "edit", "✏️"); c.type = "button"; c.setAttribute("aria-label", "Edit " + k + " weight"); c.onclick = () => { at = {date: d.date, which: k, t: k === "morning" ? "Morning" : "Night"}; recWeight({date: d.date, which: k, value: v}); }; row.append(c); } h.append(row); });
-    { const oz = liquidOz(d); if (oz != null) h.append(el("div", "dwt", "💧 " + oz + " oz total liquid")); }
+    h.append(el("h2", null, dayName(d.date)), el("div", "rday", roundDay(d.date, r1)));
+    [["morning", "sun"], ["night", "moon"]].forEach(([k, e]) => { const v = num(w[k]), cv = w[k + "Carried"];
+      if (v == null) { if (cv && typeof cv === "object" && num(cv.lb) != null) h.append(withIc("div", "dwt carried", e, num(cv.lb).toFixed(1) + " lb" + (cv.from ? " (from " + shortDate(cv.from) + ")" : ""), e)); return; }
+      const row = el("div", "dwt"); const lab = withIc("span", "lab", e, v.toFixed(1) + " lb", e); lab.setAttribute("aria-label", v.toFixed(1) + " lb " + k); row.append(lab);
+      const n = (won[d.date] || {})[k === "morning" ? "am" : "pm"]; if (n) row.append(withIc("span", "ms " + (k === "morning" ? "am" : "pm"), n % 25 === 0 ? "trophy" : n % 5 === 0 ? "medal" : "down", n.toFixed(1) + " lb"));
+      if (can) { const c = withIc("button", "edit", "pencil", ""); c.type = "button"; c.setAttribute("aria-label", "Edit " + k + " weight"); c.onclick = () => { at = {date: d.date, which: k, t: k === "morning" ? "Morning" : "Night"}; recWeight({date: d.date, which: k, value: v}); }; row.append(c); } h.append(row); });
+    { const oz = liquidOz(d); if (oz != null) h.append(withIc("div", "dwt", "drop", oz + " oz total liquid", "drop")); }
     card.append(h); main.append(card);
     const es = (Array.isArray(d.entries) ? d.entries : []), ph = (Array.isArray(d.photos) ? d.photos : []), used = new Set(), group = [];
     es.forEach(e => { if (e.note) return; const box = el("div", "jent"), its = Array.isArray(e.items) ? e.items : [], first = es.find(z => !z.note && String(z.t) === String(e.t)) === e;
@@ -470,7 +542,7 @@ let at = null;
 const isDay = t => { const m = /(\d+):\d+\s*([AP])M/i.exec(t || ""); if (!m) return null; const h = Number(m[1]) % 12 + (/p/i.test(m[2]) ? 12 : 0); return h >= 4 && h < 18; };
 function showWhen() { const box = sheet.querySelector(".when"); if (!box || !at) return; const t = at.date ? at.t : new Date().toLocaleTimeString("en-US", {hour: "numeric", minute: "2-digit", timeZone: "America/Denver"}), day = at.which ? at.which === "morning" : isDay(t);
   const txt = el("div", "wtxt"); txt.append(el("div", "wday", new Date((at.date || todayIso()) + "T12:00:00Z").toLocaleDateString("en-US", {weekday: "short", month: "short", day: "numeric", timeZone: "UTC"})));
-  if (t) txt.append(el("div", "wtime", t)); box.replaceChildren(...(day == null ? [] : [el("div", "wico", day ? "☀️" : "🌙")]), txt); }
+  if (t) txt.append(el("div", "wtime", t)); box.replaceChildren(...(day == null ? [] : [withIc("div", "wico", day ? "sun" : "moon", "", day ? "sun" : "moon")]), txt); }
 sheet.addEventListener("close", () => { if (!sheet.open) at = null; }); setInterval(() => { if (sheet.open && at && !at.date) showWhen(); }, 5000);
 // The visible part of the screen, without the keyboard. Phones report it on visualViewport as the keyboard opens and closes.
 const fitSheet = () => { const v = window.visualViewport; if (!v || v.scale > 1.01) return; sheet.style.setProperty("--vt", v.offsetTop + "px"); sheet.style.setProperty("--vh", v.height + "px");
@@ -478,7 +550,7 @@ const fitSheet = () => { const v = window.visualViewport; if (!v || v.scale > 1.
 if (window.visualViewport) ["resize", "scroll"].forEach(n => window.visualViewport.addEventListener(n, fitSheet));
 const openSheet = (title, build, full) => { sheet.classList.toggle("full", !!full); fitSheet(); 
   // The date and time are in the big line, so an edit title made of them just says Edit.
-  sheet.replaceChildren(el("h2", null, at && at.date && title.includes(shortDate(at.date)) ? "✏️ Edit" : title)); if (at) { sheet.prepend(el("div", "when")); showWhen(); }
+  sheet.replaceChildren(el("h2", null, at && at.date && title.includes(shortDate(at.date)) ? "Edit" : title)); if (at) { sheet.prepend(el("div", "when")); showWhen(); }
   build(sheet); const c = el("button", "cancel", "Cancel"); c.type = "button"; c.onclick = closeSheet;
   const go = sheet.querySelector(".go"); if (go) { const a = el("div", "acts row"); go.replaceWith(a); a.append(c, go); } else sheet.append(c); if (!sheet.open) sheet.showModal(); };
 const field = (text, attrs, unit) => { const l = el("label", "row"), i = el("input"); l.append(el("span", "cap", text), i); Object.entries(attrs).forEach(([k, v]) => i.setAttribute(k, v)); if (unit) l.append(el("span", "unit", unit)); return [l, i]; };
@@ -491,14 +563,14 @@ async function save(body, btn, err, pics) { const pass = ls.get("foodAddPass"); 
     if (r.ok && j.ok) { const who = NAMES[j.who] ? j.who : view; if (NAMES[j.user]) { me = j.user; ls.set("foodAddUser", me); }
       if (Array.isArray(j.ids)) (pics || []).forEach((u, k) => { if (u && /^[0-9a-f]{32}$/.test(j.ids[k] || "")) LOCAL_PICS[j.ids[k]] = u; });
       pendSave(who, j.day && j.day.date ? j.day : {date: body.date || todayIso(), entries: [], weight: {}, photos: []});
-      closeSheet(); toast(body.kind === "delete" ? "🗑️ Deleted." : "✅ Saved to " + NAMES[who] + "'s diary" + (j.time && body.kind === "food" ? " at " + j.time : "") + "."); draw(body.kind === "edit" || body.kind === "delete"); }
+      closeSheet(); toast(body.kind === "delete" ? "Deleted." : "Saved to " + NAMES[who] + "'s diary" + (j.time && body.kind === "food" ? " at " + j.time : "") + "."); draw(body.kind === "edit" || body.kind === "delete"); }
     else { err.textContent = "⚠️ " + (j.error || "Not saved (" + r.status + ")."); btn.disabled = false; }
   } catch (e) { err.textContent = "⚠️ Not saved: can't reach the saver. Check your connection."; btn.disabled = false; } }
 // Edit and delete: only in your own diary. (Before the saver knows the name, a key means Wade.)
 const canSave = () => !!ls.get("foodAddPass") && (view === "wade" ? true : !!me);
 const canEdit = canSave;
 // Edit (Wade, Dec 26): the picture choice comes first, the same four squares as Add, with a Keep button on top when there is a picture. No photo takes it off, only at Save. Then, if the meal has more than one food, which one the picture is for. Then the words.
-function editEntry(date, idx, e) { const its = (e.items || []).map(String), title = "✏️ " + shortDate(date) + ", " + String(e.t || ""), spots = picSpots(date, idx, e, its), had = spots.filter(x => x.old);
+function editEntry(date, idx, e) { const its = (e.items || []).map(String), title = shortDate(date) + ", " + String(e.t || ""), spots = picSpots(date, idx, e, its), had = spots.filter(x => x.old);
   const words = (pic, x) => editWords(date, idx, e, its, title, pic, x), chose = (pic, list) => { if (list.length === 1) words(pic, list[0]); else pickSpot(pic.off ? "Which photo comes off?" : "Which food is it for?", list, x => words(pic, x)); };
   openSheet(title, s => { if (had.length) { const keep = el("button", "keep row"); keep.type = "button"; had.slice(0, 2).forEach(x => { const im = el("img"); im.src = srcOf(x.old); im.alt = ""; keep.append(im); });
       keep.append(el("span", null, had.length > 1 ? "Keep photos" : "Keep this photo")); keep.onclick = () => words(null, null); s.append(keep); }
@@ -515,13 +587,13 @@ function pickSpot(title, spots, then) { openSheet(title, s => { const box = el("
 function editWords(date, idx, e, its, title, pic, spot) { openSheet(title, s => { if (pic && pic.off) { const g = el("div", "going row"), im = el("img"); im.src = srcOf(spot.old); im.alt = ""; g.append(im, el("span", null, "Save takes this photo off")); s.append(g); }
   else if (pic) { const im = el("img", "prev row"); im.src = pic.url; im.alt = "New picture"; s.append(im); }
   const ins = its.map((t, i) => { const [l, inp] = field("Item " + (i + 1), {type: "text", maxlength: "300", placeholder: "Will be removed", "aria-label": "Item " + (i + 1)}); l.firstChild.remove(); inp.className = "long"; inp.value = t; s.append(l); return inp; });
-  const err = el("p", "err"), go = el("button", "go", "Save"), del = el("button", "del row", "🗑️ Delete this entry"); go.type = del.type = "button";
+  const err = el("p", "err"), go = el("button", "go", "Save"), del = el("button", "del row", "Delete this entry"); go.type = del.type = "button";
   const base = {date, idx, t: e.t, first: its[0]};
   go.onclick = async () => { const items = ins.map(x => x.value.trim()); if (!items.some(Boolean)) { err.textContent = "Nothing left. Use Delete to remove it."; return; }
     const body = {kind: "edit", target: "entry", ...base, items};
     if (pic && pic.off) Object.assign(body, {picOff: true, picItem: spot.i, picOld: spot.old});
     else if (pic) { if (spot.i != null && !items[spot.i]) { err.textContent = "That food has the new picture. Type what it is."; return; }
-      go.disabled = true; err.textContent = "📷 Getting the picture ready…"; const words = splitItem(items[spot.i == null ? 0 : spot.i]).name;
+      go.disabled = true; err.textContent = "Getting the picture ready…"; const words = splitItem(items[spot.i == null ? 0 : spot.i]).name;
       try { body.pic = pic.site ? {site: pic.site} : {new: await shrink(pic.file)}; } catch (x) { err.textContent = "Could not read that picture."; go.disabled = false; return; }
       body.picItem = spot.i; body.picOld = spot.old; body.picName = (spot.i != null || its.length === 1) && words !== "Photo" ? words : ""; }
     save(body, go, err, [pic && pic.file ? pic.url : null]); };
@@ -531,48 +603,48 @@ function recordMenu() {
   if (!ls.get("foodAddPass")) { if (LOCK) openSheet("Add", s => s.append(el("p", null, "This link is for looking only."))); else signIn(); return; }
   if (!canSave()) { openSheet("Add", s => s.append(el("p", null, NAMES[view] + "'s diary can't be saved to yet. The saver needs its update first."))); return; }
   at = {}; openSheet("Add for " + NAMES[view], s => { const o = el("div", "opts");
-    [["⚖️", "Weight", () => recWeight()], ["🥤", "Drink", recDrink], ["🥗", "Food", recFood]].forEach(([e, t, fn]) => { const b = el("button", null, e); b.type = "button"; b.append(el("span", null, t)); b.onclick = fn; o.append(b); }); s.append(o);
+    [["scale", "Weight", () => recWeight()], ["cup", "Drink", recDrink], ["food", "Food", recFood]].forEach(([e, t, fn]) => { const b = el("button"), tile = el("i", "tile t-" + e); b.type = "button"; tile.append(ic(e)); b.append(tile, el("span", null, t)); b.onclick = fn; o.append(b); }); s.append(o);
     if (me) { const out = el("button", "out", NAMES[me] + " signed in. Sign out"); out.type = "button"; out.onclick = () => { signOut(); closeSheet(); draw(); toast("Signed out."); }; s.append(out); } }, true); }
-function recWeight(ed) { ed = ed && ed.date ? ed : null; openSheet(ed ? (ed.which === "morning" ? "☀️ " : "🌙 ") + shortDate(ed.date) : "⚖️ Weight", s => { const [l, i] = field("Weight", {type: "number", inputmode: "decimal", step: "0.1", min: "80", max: "600", placeholder: "0.0"}, "lb");
+function recWeight(ed) { ed = ed && ed.date ? ed : null; openSheet(ed ? shortDate(ed.date) : "Weight", s => { const [l, i] = field("Weight", {type: "number", inputmode: "decimal", step: "0.1", min: "80", max: "600", placeholder: "0.0"}, "lb");
   const h = Number(new Intl.DateTimeFormat("en-US", {timeZone: "America/Denver", hour: "numeric", hour12: false}).format(new Date())); let which = ed ? ed.which : h < 14 ? "morning" : "night"; if (ed) i.value = ed.value; else { at = {which}; showWhen(); }
-  const seg = el("div", "seg row"); [["morning", "☀️ Morning"], ["night", "🌙 Night"]].forEach(([v, t]) => { const b = el("button", null, t); b.type = "button"; b.setAttribute("aria-pressed", String(v === which));
+  const seg = el("div", "seg row"); [["morning", "Morning", "sun"], ["night", "Night", "moon"]].forEach(([v, t, e]) => { const b = withIc("button", "", e, t, e); b.type = "button"; b.setAttribute("aria-pressed", String(v === which));
     b.onclick = () => { which = v; at = {which}; showWhen(); [...seg.children].forEach(c => c.setAttribute("aria-pressed", String(c === b))); }; seg.append(b); });
   const err = el("p", "err"), go = el("button", "go", "Save"); go.type = "button";
   go.onclick = () => { if (!i.value) { err.textContent = "Type the weight."; return; } save(ed ? {kind: "edit", target: "weight", date: ed.date, weight: i.value, which} : {kind: "weight", weight: i.value, which}, go, err); };
   s.append(l); if (!ed) s.append(seg); s.append(err, go);
-  if (ed) { const del = el("button", "del row", "🗑️ Delete this weight"); del.type = "button"; let sure = false;
+  if (ed) { const del = el("button", "del row", "Delete this weight"); del.type = "button"; let sure = false;
     del.onclick = () => { if (!sure) { sure = true; del.textContent = "Tap again to delete"; return; } save({kind: "delete", target: "weight", date: ed.date, which}, del, err); }; s.append(del); } setTimeout(() => i.focus(), 50); }, true); }
-function recDrink() { openSheet("🥤 Drink", s => { const [l1, name] = field("Drink", {type: "text", maxlength: "120", placeholder: "Water"}), [l2, oz] = field("Amount", {type: "number", inputmode: "decimal", step: "0.5", min: "0.5", max: "200", placeholder: "0"}, "oz");
+function recDrink() { openSheet("Drink", s => { const [l1, name] = field("Drink", {type: "text", maxlength: "120", placeholder: "Water"}), [l2, oz] = field("Amount", {type: "number", inputmode: "decimal", step: "0.5", min: "0.5", max: "200", placeholder: "0"}, "oz");
   const err = el("p", "err"), go = el("button", "go", "Save"); go.type = "button";
   go.onclick = () => { const n = name.value.trim() || "Water"; if (!(Number(oz.value) > 0)) { err.textContent = "Type the ounces."; return; } save({kind: "food", rows: [{text: n, qty: oz.value, unit: "oz", note: "", pic: null}]}, go, err); };
   s.append(l1, l2, err, go); setTimeout(() => name.focus(), 50); }, true); }
-function recFood() { openSheet("🥗 Food picture", s => s.append(picChoices(p => foodDetails(p, p.name || ""), () => foodDetails(null, ""))), true); }
+function recFood() { openSheet("Food picture", s => s.append(picChoices(p => foodDetails(p, p.name || ""), () => foodDetails(null, ""))), true); }
 // Four equal squares: Camera, Phone picture, Reuse, No photo. Add and Edit share them; then gets the picture, none runs for No photo.
 let onPic = null;
 function picChoices(then, none) { const o = el("div", "opts four"); onPic = then;
-  [["📸", "Camera", () => $("cam").click()], ["🖼️", "Phone picture", () => $("gal").click()], ["📂", "Reuse", () => pickSite(then)], ["🚫", "No photo", none]].forEach(([e, t, fn]) => { const b = el("button", null, e); b.type = "button"; b.append(el("span", null, t)); b.onclick = fn; o.append(b); }); return o; }
+  [["camera", "Camera", () => $("cam").click()], ["image", "Phone picture", () => $("gal").click()], ["reuse", "Reuse", () => pickSite(then)], ["none", "No photo", none]].forEach(([e, t, fn]) => { const b = el("button"), tile = el("i", "tile t-" + e); b.type = "button"; tile.append(ic(e)); b.append(tile, el("span", null, t)); b.onclick = fn; o.append(b); }); return o; }
 ["cam", "gal"].forEach(id => { $(id).onchange = () => { const f = $(id).files && $(id).files[0]; $(id).value = ""; if (f && onPic) onPic({file: f, url: URL.createObjectURL(f)}); }; });
 // Reuse: pictures already in this person's diary (and Wade's picture library), newest first, with the food's name.
 function sitePics() { const who = view, out = [], seen = new Set(), add = (id, name) => { if (!/^[0-9a-f]{32}$/.test(id || "") || seen.has(id)) return; seen.add(id); out.push({id, name: name || ""}); };
   logOf(who).slice().reverse().forEach(d => (Array.isArray(d.photos) ? d.photos : []).forEach(p => { if (!p || typeof p !== "object") return; const e = (d.entries || []).find(x => !x.note && String(x.t) === String(p.t)), its = e && e.items || [];
     add(p.id, p.name || splitItem(Number.isInteger(p.i) && its[p.i] != null ? its[p.i] : its.length === 1 ? its[0] : "").name); }));
   if (who === "wade" && Array.isArray(window.PHOTO_LIBRARY)) window.PHOTO_LIBRARY.forEach(x => x && add(x.id, x.name)); return out; }
-function pickSite(then) { const pics = sitePics(); openSheet("📂 Reuse a picture", s => { if (!pics.length) { s.append(el("p", "muted", "No pictures to reuse yet.")); return; }
+function pickSite(then) { const pics = sitePics(); openSheet("Reuse a picture", s => { if (!pics.length) { s.append(el("p", "muted", "No pictures to reuse yet.")); return; }
   const g = el("div", "grid"); pics.forEach(p => { const b = el("button"), im = el("img"); b.type = "button"; im.src = srcOf(p.id); im.loading = "lazy"; im.alt = p.name || "Picture"; b.append(im, el("span", null, p.name));
     b.onclick = () => then({site: p.id, url: srcOf(p.id), name: p.name}); g.append(b); }); s.append(g); }, true); }
-function foodDetails(pic, name0) { openSheet("🥗 Food", s => { const im = pic && el("img", "prev row"); if (im) { im.src = pic.url; im.alt = ""; }
+function foodDetails(pic, name0) { openSheet("Food", s => { const im = pic && el("img", "prev row"); if (im) { im.src = pic.url; im.alt = ""; }
   const [l1, name] = field("Item", {type: "text", maxlength: "200", placeholder: "What is it?"}), [l2, qty] = field("Quantity", {type: "number", inputmode: "decimal", step: "0.5", min: "0", max: "999", placeholder: "1"}); name.value = name0 || "";
   const err = el("p", "err"), go = el("button", "go", "Save"); go.type = "button";
   go.onclick = async () => { if (!pic) { if (!name.value.trim()) { err.textContent = "Type what it is."; name.focus(); name.oninput = () => { err.textContent = ""; }; return; }
       save({kind: "food", rows: [{text: name.value.trim(), qty: qty.value, unit: "", note: "", pic: null}]}, go, err); return; }
-    go.disabled = true; err.textContent = "📷 Getting the picture ready…"; let p;
+    go.disabled = true; err.textContent = "Getting the picture ready…"; let p;
     try { p = pic.site ? {site: pic.site} : {new: await shrink(pic.file)}; } catch (e) { err.textContent = "Could not read that picture."; go.disabled = false; return; }
     save({kind: "food", rows: [{text: name.value.trim(), qty: qty.value, unit: "", note: "", pic: p}]}, go, err, [pic.file ? pic.url : null]); };
   if (im) s.append(im); s.append(l1, l2, err, go); setTimeout(() => (name.value ? qty : name).focus(), 50); }, true); }
 
 // ---------- shell ----------
 function draw(keepScroll) { setTimeout(fitChat); if (jWatch) { jWatch.disconnect(); jWatch = null; } const main = $("main"), y = window.scrollY; main.replaceChildren();
-  $("view").value = view; $("title").textContent = {am: "Morning", pm: "Night", journal: "Journal", comments: "Messages"}[tab];
+  $("view").value = view; $("face").src = FACE[view]; $("title").textContent = {am: "Morning", pm: "Night", journal: "Journal", comments: "Chat"}[tab];
   document.querySelectorAll(".bar [data-tab]").forEach(b => { if (b.dataset.tab === tab) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
   if (tab === "am") drawWeight(main, "morning"); else if (tab === "pm") drawWeight(main, "night"); else if (tab === "comments") drawComments(main); else drawJournal(main);
   if (keepScroll) window.scrollTo(0, y); }
