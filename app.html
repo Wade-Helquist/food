@@ -319,7 +319,8 @@ document.querySelectorAll("[data-ic]").forEach(n => n.append(ic(n.dataset.ic)));
 const withIc = (tag, cls, name, text, icCls) => { const n = el(tag, cls); n.append(ic(name, icCls), text); return n; };
 const ISO = /^\d{4}-\d{2}-\d{2}$/, NAMES = {wade: "Wade", fabi: "Fabi"};
 // mem: a phone that blocks saving still keeps the password until the app is closed, so the password screen doesn't come back in a loop.
-const mem = {}, ls = { get: k => { try { return localStorage.getItem(k) || mem[k] || ""; } catch (e) { return mem[k] || ""; } }, set: (k, v) => { delete mem[k]; try { localStorage.setItem(k, v); } catch (e) { mem[k] = v; } }, del: k => { delete mem[k]; try { localStorage.removeItem(k); } catch (e) {} } };
+let mem = {}; try { if (parent !== window && parent.foodMem) mem = parent.foodMem; } catch (e) {}
+const ls = { get: k => { try { return localStorage.getItem(k) || mem[k] || ""; } catch (e) { return mem[k] || ""; } }, set: (k, v) => { delete mem[k]; try { localStorage.setItem(k, v); } catch (e) { mem[k] = v; } }, del: k => { delete mem[k]; try { localStorage.removeItem(k); } catch (e) {} } };
 const todayIso = () => new Date().toLocaleDateString("en-CA", {timeZone: "America/Denver"});
 const isoAdd = (iso, n) => { const [y, m, d] = iso.split("-").map(Number); return new Date(Date.UTC(y, m - 1, d) + n * 86400000).toISOString().slice(0, 10); };
 const dayName = iso => iso === todayIso() ? "Today" : iso === isoAdd(todayIso(), -1) ? "Yesterday" : new Date(iso + "T12:00:00Z").toLocaleDateString("en-US", {weekday: "long", month: "short", day: "numeric", timeZone: "UTC"});
@@ -341,15 +342,15 @@ const pendSave = (who, day) => { const p = pendLoad(who); p[day.date] = {day, at
 
 // State: who is signed in (from the key), whose diary is showing, which tab. The last view and tab are remembered.
 const q0 = new URLSearchParams(location.search);
-// ?pane=tim: only the messages, always written as Tim. The original page shows this in a fixed pane beside the diary (Wade, Dec 26).
+// ?pane=tim: only the messages, written as whoever is signed in on the original page. The original page shows this in a fixed pane beside the diary (Wade, Dec 26).
 const PANE = q0.get("pane") === "tim"; if (PANE) document.documentElement.classList.add("pane");
-let me = !PANE && NAMES[ls.get("foodAddUser")] ? ls.get("foodAddUser") : "";
+let me = NAMES[ls.get("foodAddUser")] ? ls.get("foodAddUser") : "";
 // Links (Wade, Dec 26): app.html?k=KEY edits both diaries; every other address, the old app.html?who=wade friends link too, asks for a password.
 // Guest passwords (Wade, Dec 26) are for looking only: one shows Wade, one Fabi, one both. The saver knows them (GUESTS in worker/src/index.js) and says which it is.
-const guest = () => { const g = ls.get("foodGuest"); return !PANE && !ls.get("foodAddPass") && ls.get("foodGuestPass") && (NAMES[g] || g === "both") ? g : ""; };
+const guest = () => { const g = ls.get("foodGuest"); return !ls.get("foodAddPass") && ls.get("foodGuestPass") && (NAMES[g] || g === "both") ? g : ""; };
 // only: the one diary this phone may see, or "" for both. gated: nothing shows until a password is typed.
-const only = () => PANE || ls.get("foodAddPass") ? "" : NAMES[guest()] ? guest() : "";
-const gated = () => !PANE && !ls.get("foodAddPass") && !guest();
+const only = () => ls.get("foodAddPass") ? "" : NAMES[guest()] ? guest() : "";
+const gated = () => !ls.get("foodAddPass") && !guest();
 // Signed in: the app always opens on your own diary (Wade, Dec 26). Not signed in: the diary looked at last.
 let view = only() ? only() : NAMES[q0.get("who")] ? q0.get("who") : me ? me : NAMES[ls.get("foodAppView")] ? ls.get("foodAppView") : "wade";
 let tab = PANE ? "comments" : ["am", "pm", "journal", "comments"].includes(ls.get("foodAppTab")) ? ls.get("foodAppTab") : "journal";
@@ -509,8 +510,8 @@ async function fetchComments(from, to) { const run = ++cRun, todo = [];
   for (let i = from; i < to; i++) shown().forEach(w => { const d = isoAdd(todayIso(), -i); if (!((w + d) in HCB)) todo.push([w, d]); });
   let at = 0; const worker = async () => { while (at < todo.length && run === cRun) { const [w, d] = todo[at++]; HCB[w + d] = await loadThread(w, d); if (run === cRun && tab === "comments") paintComments(); } };
   await Promise.all([worker(), worker(), worker(), worker()]); }
-// Who is writing (Wade, Dec 26): the signed-in person; a guest password writes as Guest; the messages pane on the original page is Tim.
-const sender = () => PANE ? "Tim" : me ? NAMES[me] : ls.get("foodAddPass") ? "Wade" : guest() && ls.get("foodGuestName") !== "Tim" ? "Guest" : "Tim";
+// Who is writing (Wade, Dec 26): the signed-in person; a guest password writes as Guest, or as Tim with his own.
+const sender = () => me ? NAMES[me] : ls.get("foodAddPass") ? "Wade" : guest() && ls.get("foodGuestName") !== "Tim" ? "Guest" : "Tim";
 const TO = {wade: "Wade", fabi: "Fabi", tim: "Tim", all: "Everyone"};
 const toList = () => Object.keys(TO).filter(k => TO[k] !== sender() && (!only() || threadOf(k) === only()));
 // A message to Fabi goes in Fabi's thread; to Wade, Tim or everyone in Wade's, the one the original page shows. For Tim and everyone the name
@@ -546,8 +547,10 @@ let cBusy = 0, cSent = 0, cPhoto = null, cGif = "", gifKey = null;
 const sendDay = () => cDay || todayIso();
 function setDay(d) { cDay = d && d !== todayIso() ? d : ""; const b = $("cabout"), wrap = document.querySelector(".compose"); if (wrap) composeFrame(wrap); if (!b) return; b.replaceChildren(); b.hidden = !cDay;
   if (cDay) { const x = el("button", null, "✕ Today instead"); x.type = "button"; x.onclick = () => { if (!cBusy) setDay(""); }; b.append("About " + dayName(cDay).replace(/^(Today|Yesterday)$/, t => t.toLowerCase()), x); } fitChat(); }
-window.foodChatDay = (who, date) => { if (cBusy || tab !== "comments" || !toList().includes(who) || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return; cTo = who; const s = document.querySelector(".tosel select"); if (s) s.value = who; setDay(date); $("ctext").focus();
-  const m = [...document.querySelectorAll('.who[data-day="' + who + date + '"]')].pop(); if (m && cDay) { cStick = false; m.scrollIntoView({block: "center"}); } };
+// On your own diary there is no "to yourself": the message goes to someone else in the same thread, or, when there is nobody (Fabi's), the chat only moves to that day.
+window.foodChatDay = (who, date) => { if (cBusy || gated() || tab !== "comments" || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return; const k = toList().includes(who) ? who : toList().find(x => threadOf(x) === who);
+  if (k) { cTo = k; const s = document.querySelector(".tosel select"); if (s) s.value = k; setDay(date); $("ctext").focus(); }
+  const m = [...document.querySelectorAll('.who[data-day="' + who + date + '"]')].pop(); if (m && (cDay || !k)) { cStick = false; m.scrollIntoView({block: "center"}); } };
 const say = (t, bad) => { const m = $("cmsg"); if (m) { m.textContent = t; m.className = "cmsg" + (bad ? " bad" : ""); } };
 window.foodCommentSent = () => { const w = threadOf(cTo), d = sendDay(); clearInterval(cBusy); cBusy = 0; delete HCB[w + d]; cStick = true; setTimeout(() => fetchComments(0, cDays), 1500);
   const ta = $("ctext"); if (ta) { ta.value = ""; ta.oninput(); } setPic(); say("Sent"); if (!PANE) { say(""); popChat(false); toast("Sent."); } clearTimeout(cSent); cSent = setTimeout(() => { if ($("cmsg") && $("cmsg").textContent === "Sent") say(""); }, 4000); setDay(""); try { if (PANE) parent.foodSent(w, d); } catch (e) {}
@@ -753,7 +756,7 @@ function foodDetails(pic, name0) { openSheet("Food", s => { const im = pic && el
 
 // ---------- shell ----------
 function draw(keepScroll) { document.documentElement.classList.remove("popopen"); setTimeout(fitChat); if (jWatch) { jWatch.disconnect(); jWatch = null; } const main = $("main"), y = window.scrollY; main.replaceChildren();
-  document.documentElement.classList.toggle("lock", !!only()); if (only()) view = only(); if (gated()) { if (!sheet.open) signIn(); return; }
+  document.documentElement.classList.toggle("lock", !!only()); if (only()) view = only(); if (gated()) { if (!PANE && !sheet.open) signIn(); return; }
   $("view").value = view; $("face").src = FACE[view]; $("title").textContent = {am: "Morning", pm: "Night", journal: "Journal", comments: "Chat"}[tab];
   document.querySelectorAll(".bar [data-tab]").forEach(b => { if (b.dataset.tab === tab) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
   if (tab === "am") drawWeight(main, "morning"); else if (tab === "pm") drawWeight(main, "night"); else if (tab === "comments") drawComments(main); else drawJournal(main);
