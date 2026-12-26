@@ -34,6 +34,7 @@ Three links (always give them with https://):
 
 ## The original page: `index.html` (computers and tablets, what Tim uses)
 
+- Shows the last 7 days; Load more at the bottom adds 7 more each time, back to the start of the round. The round buttons open other rounds the same way. The Day drop-down jumps to a day that is loaded.
 - No Add, Edit or Delete buttons; those are only in the app. `?classic=1` opens this page on a phone.
 - Left pane: Wade's and Fabi's pictures switch the diary and point the messages pane at that person.
 - Right pane, 900 px and wider: messages, written as Tim (`app.html?pane=tim`). On narrower screens a Messages button in the corner opens the same chat. Each day's Messages button opens it for that day.

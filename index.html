@@ -154,9 +154,9 @@ ol{list-style:none;margin:0;padding:0}
 .toploss .tlv.loss{color:light-dark(#137333,#6fdc8c)} .toploss .tlv.gain{color:light-dark(#b3261e,#ff8a80)}
 .jump{margin:4px 0 12px;display:flex;flex-wrap:wrap;align-items:center;gap:10px}
 .jumplab{font-weight:700;font-size:18px}
-.wknav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:8px 0 24px}
-.wkbtn{font:inherit;font-size:18px;font-weight:700;min-height:46px;padding:8px 18px;border-radius:12px;border:2px solid var(--accent);background:var(--card);color:var(--ink);cursor:pointer}
-.wkbtn.next{margin-left:auto}
+.more{display:flex;justify-content:center;margin:8px 0 24px}
+.day:focus{outline:none}
+.morebtn{font:inherit;font-size:18px;font-weight:700;min-height:46px;padding:8px 28px;border-radius:12px;border:2px solid var(--accent);background:var(--card);color:var(--ink);cursor:pointer}
 .jump select{font:inherit;font-size:18px;font-weight:700;min-height:46px;padding:8px 14px;border-radius:12px;border:2px solid var(--accent);background:var(--card);color:var(--ink);max-width:100%}
 .tab:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
 .roundinfo{margin:0 0 8px;font-weight:700;font-size:18px}
@@ -414,7 +414,7 @@ const todayIso = () => { try { return new Date().toLocaleDateString("en-CA",{tim
 const hashDay = () => { const m = /^#(?:e|d)-(\d{4}-\d{2}-\d{2})/.exec(location.hash); return m ? m[1] : null; };
 const fromHash = () => { const eh = /^#e-(\d{4}-\d{2}-\d{2})-\d+$/.exec(location.hash) || /^#d-(\d{4}-\d{2}-\d{2})$/.exec(location.hash); if (eh) return roundOf(eh[1]); if (location.hash === "#weight") return "weight"; if (location.hash === "#meals" || /^#meal-[a-z0-9-]+$/.test(location.hash)) return "meals"; const m = /^#round-(\d+)$/.exec(location.hash); return m ? Number(m[1]) : null; };
 const roundName = r => "Round " + r;
-let allDocs = [], allMeals = [], current = null, curWeek = null, MILESTONES = {};
+let allDocs = [], allMeals = [], current = null, daysShown = 7, MILESTONES = {};
 // Add button (Wade, Dec 17): posts food (text + photo) or a weigh-in to the Cloudflare Worker in /worker, which commits it to this repo.
 // The GitHub key and the passcode live only in the Worker's secrets. The button shows once ADD_URL is set.
 // Empty = this page is for reading and comments only: no Add, Edit or Delete (Wade, Dec 26). Adding is done in app.html.
@@ -667,7 +667,7 @@ function render(docs) {
   const bar = document.getElementById("tabs"); bar.replaceChildren();
   [...rounds].sort((a,b) => a-b).forEach(r => { const b = el("button","tab",roundName(r)); b.type = "button"; b.setAttribute("role","tab");
     b.setAttribute("aria-selected", String(r === current));
-    b.onclick = () => { current = r; try { location.hash = "round-" + r; } catch (err) {} render(allDocs); }; bar.append(b); });
+    b.onclick = () => { current = r; daysShown = 7; try { location.hash = "round-" + r; } catch (err) {} render(allDocs); }; bar.append(b); });
   // 3-day average boxes at the very top (Wade, Dec 18: "Keep the boxes as is from example"): label, big number, change since the first 3-day average.
   // Top boxes (Wade, Dec 18: "At top insted do lowest weight and what day morning and night"): lowest regular weigh-in of each kind, and its day.
   { const box = document.getElementById("topavg"), today = todayIso(), lows = [];
@@ -692,31 +692,23 @@ function render(docs) {
       lo.forEach(([label, t]) => lr.append(el("span","tlv " + (t < 0 ? "loss" : t > 0 ? "gain" : "even"), label + " " + (t < 0 ? "⬇️ −" : t > 0 ? "⬆️ +" : "") + Math.abs(t).toFixed(2) + " lb"))); b.append(lr);
       // Removed from view (Wade, Dec 18: "Remove top overal"); the 3-day boxes above now open the graphs instead.
       b.hidden = true; document.getElementById("topavg").onclick =
-      b.onclick = () => { current = nowR; curWeek = LAST7; try { history.replaceState(null, "", "#round-" + nowR); } catch (err) {} render(allDocs);
+      b.onclick = () => { current = nowR; daysShown = 7; try { history.replaceState(null, "", "#round-" + nowR); } catch (err) {} render(allDocs);
         const t = document.getElementById("overallchart"); if (t && t.scrollIntoView) t.scrollIntoView({block:"start"}); }; } else b.hidden = true; }
   // Weight tab: every weigh-in in one table, newest first, no graph (Wade, Dec 16).
   { const b = el("button","tab","⚖️ Weight"); b.type = "button"; b.setAttribute("role","tab"); b.setAttribute("aria-selected", String(current === "weight"));
     b.onclick = () => { current = "weight"; try { location.hash = "weight"; } catch (err) {} render(allDocs); }; bar.append(b); }
   if (diary === "wade") { const b = el("button","tab","🍽️ Meals"); b.type = "button"; b.setAttribute("role","tab"); b.setAttribute("aria-selected", String(current === "meals"));
     b.onclick = () => { current = "meals"; try { location.hash = "meals"; } catch (err) {} render(allDocs); }; bar.append(b); }
-  // Week picker (Round 1 on): opens on the last 7 days (Wade, Dec 14); weeks start on Monday. Weeks after this one can't be picked yet.
+  // Day picker (Round 1 on): jumps to one of the days shown.
   { const jump = document.getElementById("jump"); jump.replaceChildren();
     if (typeof current === "number" && current >= 1) {
-      const weeks = roundWeeks(current), today = todayIso(), open = weeks.filter(w => w <= today);
-      const hasLast7 = roundOf(today) === current;
-      if (!curWeek || (curWeek === LAST7 ? !hasLast7 : !weeks.includes(curWeek))) curWeek = hasLast7 ? LAST7 : (open[open.length-1] || weeks[0]);
-      const wsel = el("select"); wsel.id = "jumpweek"; wsel.setAttribute("aria-label","Week");
-      if (hasLast7) { const o = el("option",null,"Last 7 days"); o.value = LAST7; wsel.append(o); }
-      weeks.forEach(w => { const o = el("option",null,"Week of " + shortDay(w)); o.value = w; if (w > today) o.disabled = true; wsel.append(o); });
-      wsel.value = curWeek;
-      wsel.onchange = () => { if (!(wsel.value === LAST7 && hasLast7) && !open.includes(wsel.value)) { wsel.value = curWeek; return; } goWeek(wsel.value); };
-      const [start, end] = shownRange(curWeek), wdays = [...new Set(docs.filter(d => ISO.test(d.date || "") && d.date >= start && d.date <= end).map(d => d.date))].sort();
+      const wdays = [...new Set(shownDays(docs, current).map(d => d.date))].sort();
       const dsel = el("select"); dsel.id = "jumpday"; dsel.setAttribute("aria-label","Day");
       { const o = el("option",null,"Day"); o.value = ""; dsel.append(o); }
       wdays.forEach(iso => { const o = el("option",null,new Date(isoT(iso)).toLocaleDateString("en-US",{weekday:"long",month:"short",day:"numeric",timeZone:"UTC"})); o.value = iso; dsel.append(o); });
       dsel.onchange = () => { const iso = dsel.value; if (!wdays.includes(iso)) return; try { history.replaceState(null, "", "#d-" + iso); } catch (err) {}
         const t = document.getElementById("d-" + iso); if (t) t.scrollIntoView({block:"start"}); };
-      jump.append(el("span","jumplab","📅"), wsel, dsel); } }
+      jump.append(el("span","jumplab","📅"), dsel); } }
   if (current === "meals") { document.getElementById("roundinfo").textContent = "Meals";
     document.getElementById("gaps").hidden = true; renderMeals(); return; }
   if (current === "weight") { document.getElementById("roundinfo").textContent = "Weight logs, newest first";
@@ -727,33 +719,33 @@ function render(docs) {
     document.getElementById("days").replaceChildren(el("div","empty", `Nothing logged in ${roundName(current)} yet.`));
     document.getElementById("summary").textContent = ""; document.getElementById("gaps").hidden = true; return;
   }
-  if (current >= 1) {
-    const [start, end] = shownRange(curWeek), week = mine.filter(d => d.date >= start && d.date <= end);
-    // Today always gets its day box, even before anything is logged, so its Add button is there (Wade, Dec 18, 7:59 AM).
-    { const t = todayIso(); if (t >= start && t <= end && roundOf(t) === current && !week.some(d => d.date === t)) week.push({date: t, entries: [], photos: []}); }
-    if (week.length) renderDays(week);
-    else { document.getElementById("days").replaceChildren(el("div","empty","Nothing logged this week yet."));
-      document.getElementById("summary").textContent = ""; document.getElementById("gaps").hidden = true; }
-    // Last 7 days shows the overall graph (all weigh-ins) on top; a week shows its own week (Wade, Dec 16).
-    // On every view (Last 7 days or a week): that view's own graph first, then the overall graph, then the food (Wade, Dec 16).
-    { const days = document.getElementById("days");
-      // Dec 22: no 7-day or weekly graphs; only the morning and night lows graphs, each with its table (Wade).
-      const lows = lowsCharts(docs); if (lows) days.prepend(lows); }
-    const weeks = roundWeeks(current), today = todayIso(), i = curWeek === LAST7 ? weeks.indexOf(weekOf(isoAdd(today, -7))) + 1 : weeks.indexOf(curWeek), nav = el("div","wknav");
-    if (i > 0) { const b = el("button","wkbtn","⬅️ Previous week"); b.type = "button"; b.onclick = () => goWeek(weeks[i-1]); nav.append(b); }
-    if (curWeek !== LAST7 && i >= 0 && i < weeks.length - 1 && weeks[i+1] <= today) { const b = el("button","wkbtn next","Next week ➡️"); b.type = "button"; b.onclick = () => goWeek(weeks[i+1]); nav.append(b); }
-    if (nav.childNodes.length) document.getElementById("days").append(nav);
-  } else renderDays(mine);
+  // The last 7 days; "Load more" adds the 7 days before them, back to the start of the round (Wade, Dec 26).
+  const shown = shownDays(docs, current);
+  // Today always gets its day box, even before anything is logged (Wade, Dec 18, 7:59 AM).
+  if (current === nowR && !shown.some(d => d.date === todayIso())) shown.push({date: todayIso(), entries: [], photos: []});
+  renderDays(shown);
+  const days = document.getElementById("days");
+  // Dec 22: no 7-day or weekly graphs; only the morning and night lows graphs, each with its table (Wade).
+  if (current >= 1) { const lows = lowsCharts(docs); if (lows) days.prepend(lows); }
+  if (hasOlder(docs, current)) { const nav = el("div","more"), b = el("button","morebtn","Load more"); b.type = "button"; b.onclick = loadMore; nav.append(b); days.append(nav); }
 }
-// The shown range: "last7" = today and the 6 days before; otherwise the Monday-start week.
-const LAST7 = "last7";
-const shownRange = w => w === LAST7 ? [isoAdd(todayIso(), -6), todayIso()] : [w, isoAdd(w, 6)];
-// Weeks: Monday of the week holding iso; the Mondays that start each week of round r (the first and last week may be cut by the round's ends).
-const weekOf = iso => { const t = isoT(iso); return isoAdd(iso, -((new Date(t).getUTCDay() + 6) % 7)); };
-function roundWeeks(r) { const s = new Date(R1 + (r-1)*90*DAY).toISOString().slice(0,10), e = isoAdd(s, 89), out = [];
-  for (let w = weekOf(s); w <= e; w = isoAdd(w, 7)) out.push(w); return out; }
-function goWeek(w) { curWeek = w; try { history.replaceState(null, "", "#round-" + current); } catch (err) {} render(allDocs);
-  setTimeout(() => { const t = document.getElementById("jump"); if (t) t.scrollIntoView({block:"start"}); }, 0); }
+// The newest day shown for round r: today in this round, otherwise the last day logged in it.
+const lastDay = (docs, r) => r === roundOf(todayIso()) ? todayIso() : docs.filter(d => ISO.test(d.date || "") && roundOf(d.date) === r).map(d => d.date).sort().pop();
+const firstShown = (docs, r) => { const end = lastDay(docs, r); return end ? isoAdd(end, 1 - daysShown) : null; };
+// Pages with no date (Round 0) come after its oldest day.
+const hasOlder = (docs, r) => { const start = firstShown(docs, r); return !!start && docs.some(d => ISO.test(d.date || "") && roundOf(d.date) === r && d.date < start); };
+function shownDays(docs, r) { const end = lastDay(docs, r), start = firstShown(docs, r), older = hasOlder(docs, r);
+  return docs.filter(d => roundOf(d.date) === r && (ISO.test(d.date || "") ? d.date >= start && d.date <= end : !older)); }
+function loadMore() {
+  const y = window.scrollY, from = firstShown(allDocs, current), had = shownDays(allDocs, current).length;
+  do daysShown += 7; while (hasOlder(allDocs, current) && shownDays(allDocs, current).length === had); // skip 7 days with nothing logged
+  render(allDocs); window.scrollTo(0, y);
+  // The button is redrawn, so the keyboard carries on from the first day just added.
+  const next = [...document.querySelectorAll("#days .day")].find(s => !s.id || s.id.slice(2) < from);
+  if (next) { next.tabIndex = -1; next.focus({preventScroll: true}); } }
+// Show enough days to include iso, for links straight to a day or entry. True if that changed anything.
+function reveal(docs, iso) { const end = lastDay(docs, roundOf(iso)); if (!end) return false;
+  const need = Math.ceil(((isoT(end) - isoT(iso)) / DAY + 1) / 7) * 7; if (need <= daysShown) return false; daysShown = need; return true; }
 // Weight tab: up to three graphs. 1) last 7 days, not before Day 1 of this round; 2) this round so far; 3) everything up to today.
 // A graph whose points match the one before it is folded into it, so the same data is not drawn twice.
 const isoAdd = (iso, n) => { const [y,m,d] = iso.split("-").map(Number); return new Date(Date.UTC(y,m-1,d) + n*DAY).toISOString().slice(0,10); };
@@ -984,8 +976,9 @@ function renderMeals() {
   });
 }
 const toMeal = id => setTimeout(() => { const t = document.getElementById("meal-" + id); if (t) t.scrollIntoView({block:"start"}); }, 0);
-window.addEventListener("hashchange", () => { const r = fromHash(), hd = hashDay(); const wk = hd && roundOf(hd) >= 1 ? weekOf(hd) : null;
-  if ((r != null && r !== current) || (wk && wk !== curWeek)) { if (r != null) current = r; if (wk) curWeek = wk; render(allDocs); }
+window.addEventListener("hashchange", () => { const r = fromHash(), hd = hashDay(), moved = r != null && r !== current;
+  if (moved) { current = r; daysShown = 7; }
+  if ((hd && reveal(allDocs, hd)) || moved) render(allDocs);
   const m = /^#meal-([a-z0-9-]+)$/.exec(location.hash); if (m) toMeal(m[1]); if (/^#e-/.test(location.hash)) toEntry(location.hash.slice(1)); if (/^#d-\d{4}-\d{2}-\d{2}$/.test(location.hash)) toDay(location.hash.slice(1)); });
 const toDay = id => setTimeout(() => { const t = document.getElementById(id); if (t) t.scrollIntoView({block:"start"}); }, 0);
 function toEntry(id) { setTimeout(() => { const t = document.getElementById(id); if (!t) return; t.scrollIntoView({block:"start"});
@@ -1110,7 +1103,7 @@ function renderDays(docs) {
 
 // Data comes from data.js (window.FOOD_LOG), loaded before this script.
 allMeals = Array.isArray(window.FOOD_MEALS) ? window.FOOD_MEALS : [];
-if (Array.isArray(window.FOOD_LOG)) { { const hd = hashDay(); if (hd && roundOf(hd) >= 1) curWeek = weekOf(hd); } { const w0 = withPending(window.FOOD_LOG); render(w0.docs); if (w0.left) watchForUpdate(); } const m = /^#meal-([a-z0-9-]+)$/.exec(location.hash); if (m) toMeal(m[1]); if (/^#e-/.test(location.hash)) toEntry(location.hash.slice(1)); if (/^#d-\d{4}-\d{2}-\d{2}$/.test(location.hash)) toDay(location.hash.slice(1)); }
+if (Array.isArray(window.FOOD_LOG)) { { const hd = hashDay(); if (hd) reveal(window.FOOD_LOG, hd); } { const w0 = withPending(window.FOOD_LOG); render(w0.docs); if (w0.left) watchForUpdate(); } const m = /^#meal-([a-z0-9-]+)$/.exec(location.hash); if (m) toMeal(m[1]); if (/^#e-/.test(location.hash)) toEntry(location.hash.slice(1)); if (/^#d-\d{4}-\d{2}-\d{2}$/.test(location.hash)) toDay(location.hash.slice(1)); }
 else document.getElementById("summary").textContent = "The log couldn't be opened.";
 // Pick a diary in the left pane: shows that diary and points the messages pane at the same person (Tim can still change "To").
 const hasLog = d => d && ISO.test(d.date || "") && ((d.entries || []).length || (d.photos || []).length || (d.weight && (num(d.weight.morning) != null || num(d.weight.night) != null)));
@@ -1123,7 +1116,7 @@ function pickDiary(who) { if (who === diary || !DIARIES[who]) return; diary = wh
   if (who === "fabi") document.getElementById("ptitle").textContent = "🍽️ Fabi's Food Diary"; else document.getElementById("ptitle").innerHTML = wadeTitle;
   document.title = who === "fabi" ? "Fabi's Food Diary" : wadeTab;
   try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
-  current = null; curWeek = null; allMeals = who === "wade" && Array.isArray(window.FOOD_MEALS) ? window.FOOD_MEALS : []; render(docs); window.scrollTo(0, 0);
+  current = null; daysShown = 7; allMeals = who === "wade" && Array.isArray(window.FOOD_MEALS) ? window.FOOD_MEALS : []; render(docs); window.scrollTo(0, 0);
   if (!docs.some(hasLog)) { document.getElementById("roundinfo").textContent = "Round 1 Day 1 will be the first day logged."; document.getElementById("days").replaceChildren(el("div","empty","Nothing logged yet.")); }
   const f = document.getElementById("chatframe"); try { f.contentWindow.foodChatTo(who); } catch (e) {} }
 document.querySelectorAll(".whopane button").forEach(b => { b.onclick = () => pickDiary(b.dataset.diary); });
