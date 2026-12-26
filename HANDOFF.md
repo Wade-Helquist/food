@@ -1,7 +1,7 @@
 # Handoff: food diary app (state on Dec 26, 2026)
 
 Read this first when picking the work up in a new Claude Code session (cloud, Windows desktop, anywhere).
-No passwords or keys are in this file or anywhere in the repo. They live only in Cloudflare.
+No passwords or keys that can change a diary are in this file or anywhere in the repo. They live only in Cloudflare. (The look-only guest passwords are not secret.)
 
 ## What this is
 
@@ -25,15 +25,16 @@ The phone page: phones that open the home page are sent here. Computers and tabl
 - Foods saved together show under one line, "7:54 PM Meal" (or "Drinks" when all are drinks), with one Edit. Tim's page still repeats the time on each box.
 - Weight squares, here and on the original page, show just the day ("Day 19"), or "Round 0" before Round 1.
 
-Three links (always give them with https://):
+Two links (always give them with https://):
 
 | Link | For | Gives |
 |---|---|---|
 | `app.html?k=KEY` | Wade and Fabi | add, edit, delete in either diary (drop-down picks whose) |
-| `app.html` | Tim | see both, no editing |
-| `app.html?who=wade` | Wade's friends | see Wade only, no drop-down, no editing |
+| `app.html` | anyone with a password | asks once; a guest password looks only |
 
-`KEY` is the value of the `WADE_PASS` secret in Cloudflare. Sign-in: the app asks for a password the first time it opens (Just look skips it and is remembered; not asked on the `?who=wade` link); Add asks too. Type `WADE_PASS` or `FABI_PASS` once; the phone remembers it and opens on that person's diary. The drop-down still switches.
+`KEY` is the value of the `WADE_PASS` secret in Cloudflare. Sign-in: the app asks for a password the first time it opens and shows nothing until it gets one (not asked in the messages pane on Tim's page). The old friends link, `?who=wade`, asks too: give friends the Wade-only guest password. Type `WADE_PASS` or `FABI_PASS` once; the phone remembers it and opens on that person's diary. The drop-down still switches.
+
+Guest passwords (Dec 26), phone app only, look and message but no add, edit or delete: one shows Wade's diary, one Fabi's, one both. Wade says these aren't secret, so they are in `worker/src/index.js` (`GUESTS`). Of the passwords, only the two that edit, `WADE_PASS` and `FABI_PASS`, are in Cloudflare. The saver tells the app which one was typed (`whoami`) and refuses every save made with one. The app checks again each time it opens, so changing one turns the old password off. Guests' messages are signed "Guest". This hides a diary, it does not protect it: see Open decisions 1.
 
 ## The original page: `index.html` (computers and tablets, what Tim uses)
 
@@ -45,11 +46,11 @@ Three links (always give them with https://):
 - Every day shows its Round and Day, 90 days to a round. Wade's Round 1 Day 1 is Dec 7, 2026; Fabi's is the first day logged.
 - Sizes on this page: body text 18 px (about 25% over normal print), headings 19 to 28 px, nothing under 15 px, the messages pane the same size as the page.
 
-Everything described here is on `main`. Saver version `2026-12-26q`: `who` picks the diary, either password edits either diary. The saver's comment alert skips any sender with "Wade" in the name.
+Everything described here is on `main`. Saver version `2026-12-26r`: `who` picks the diary, either password edits either diary. The saver's comment alert skips any sender with "Wade" in the name.
 
 ## Open decisions (Wade's to make)
 
-1. Fabi's privacy. The Wade-only link hides Fabi but the site and repo are public, so her diary is reachable by anyone with the plain address. Truly private would mean serving the site from the Worker with view keys and making the repo private. Not built, not approved.
+1. Fabi's privacy. The Wade-only guest password hides Fabi but the site and repo are public, so her diary is reachable by anyone with the plain address. Truly private would mean serving the site from the Worker with view keys and making the repo private. Not built, not approved.
 
 2. `comments.js` holds an HTML Comment Box moderator key, which is public with the rest of the site. Wade can change it at HTML Comment Box.
 

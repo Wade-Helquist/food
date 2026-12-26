@@ -313,7 +313,8 @@ const ic = (name, cls) => { const n = document.createElementNS("http://www.w3.or
 document.querySelectorAll("[data-ic]").forEach(n => n.append(ic(n.dataset.ic)));
 const withIc = (tag, cls, name, text, icCls) => { const n = el(tag, cls); n.append(ic(name, icCls), text); return n; };
 const ISO = /^\d{4}-\d{2}-\d{2}$/, NAMES = {wade: "Wade", fabi: "Fabi"};
-const ls = { get: k => { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} }, del: k => { try { localStorage.removeItem(k); } catch (e) {} } };
+// mem: a phone that blocks saving still keeps the password until the app is closed, so the password screen doesn't come back in a loop.
+const mem = {}, ls = { get: k => { try { return localStorage.getItem(k) || mem[k] || ""; } catch (e) { return mem[k] || ""; } }, set: (k, v) => { delete mem[k]; try { localStorage.setItem(k, v); } catch (e) { mem[k] = v; } }, del: k => { delete mem[k]; try { localStorage.removeItem(k); } catch (e) {} } };
 const todayIso = () => new Date().toLocaleDateString("en-CA", {timeZone: "America/Denver"});
 const isoAdd = (iso, n) => { const [y, m, d] = iso.split("-").map(Number); return new Date(Date.UTC(y, m - 1, d) + n * 86400000).toISOString().slice(0, 10); };
 const dayName = iso => iso === todayIso() ? "Today" : iso === isoAdd(todayIso(), -1) ? "Yesterday" : new Date(iso + "T12:00:00Z").toLocaleDateString("en-US", {weekday: "long", month: "short", day: "numeric", timeZone: "UTC"});
@@ -338,31 +339,43 @@ const q0 = new URLSearchParams(location.search);
 // ?pane=tim: only the messages, always written as Tim. The original page shows this in a fixed pane beside the diary (Wade, Dec 26).
 const PANE = q0.get("pane") === "tim"; if (PANE) document.documentElement.classList.add("pane");
 let me = !PANE && NAMES[ls.get("foodAddUser")] ? ls.get("foodAddUser") : "";
-// Three links (Wade, Dec 26): app.html?k=KEY edits both diaries; app.html shows both, look only; app.html?who=wade shows Wade only, look only.
-const LOCK = !PANE && !ls.get("foodAddPass") && q0.get("who") === "wade";
+// Links (Wade, Dec 26): app.html?k=KEY edits both diaries; every other address, the old app.html?who=wade friends link too, asks for a password.
+// Guest passwords (Wade, Dec 26) are for looking only: one shows Wade, one Fabi, one both. The saver knows them (GUESTS in worker/src/index.js) and says which it is.
+const guest = () => { const g = ls.get("foodGuest"); return !PANE && !ls.get("foodAddPass") && ls.get("foodGuestPass") && (NAMES[g] || g === "both") ? g : ""; };
+// only: the one diary this phone may see, or "" for both. gated: nothing shows until a password is typed.
+const only = () => PANE || ls.get("foodAddPass") ? "" : NAMES[guest()] ? guest() : "";
+const gated = () => !PANE && !ls.get("foodAddPass") && !guest();
 // Signed in: the app always opens on your own diary (Wade, Dec 26). Not signed in: the diary looked at last.
-let view = LOCK ? "wade" : NAMES[q0.get("who")] ? q0.get("who") : me ? me : NAMES[ls.get("foodAppView")] ? ls.get("foodAppView") : "wade";
-if (LOCK) document.documentElement.classList.add("lock");
+let view = only() ? only() : NAMES[q0.get("who")] ? q0.get("who") : me ? me : NAMES[ls.get("foodAppView")] ? ls.get("foodAppView") : "wade";
 let tab = PANE ? "comments" : ["am", "pm", "journal", "comments"].includes(ls.get("foodAppTab")) ? ls.get("foodAppTab") : "journal";
 const toast = t => { const n = $("toast"); n.textContent = t; n.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { n.hidden = true; }, 3500); };
 const post = async body => { const r = await fetch(ADD_URL, {method: "POST", headers: {"Content-Type": "text/plain;charset=UTF-8"}, body: JSON.stringify(body)}); const j = await r.json().catch(() => ({})); return {r, j}; };
 const signedInAs = (user, showOwn) => { me = user; ls.set("foodAddUser", me); cTo = ""; if (showOwn) { view = me; ls.set("foodAppView", me); } draw(); };
-const signOut = () => { ls.del("foodAddPass"); ls.del("foodAddUser"); me = ""; cTo = ""; };
-async function whoAmI() { const pass = ls.get("foodAddPass"); if (!pass || me) return;
+const signOut = () => { ["foodAddPass", "foodAddUser", "foodGuestPass", "foodGuest"].forEach(ls.del); me = ""; cTo = ""; };
+const isGuest = j => j.user === "guest" && (!!NAMES[j.guest] || j.guest === "both");
+// A guest password is checked again each time the app opens, so changing it in the saver turns the old one off.
+async function guestCheck() { const pass = ls.get("foodGuestPass");
+  try { const {r, j} = await post({passcode: pass, kind: "whoami"}); if (!guest() || ls.get("foodGuestPass") !== pass) return;
+    if (r.ok && j.ok && isGuest(j)) { if (j.guest !== guest()) { ls.set("foodGuest", j.guest); cTo = ""; draw(); } }
+    else if (r.status === 401) { signOut(); closeSheet(); draw(); } } catch (e) {} }
+async function whoAmI() { if (guest()) return guestCheck(); const pass = ls.get("foodAddPass"); if (!pass || me) return;
   try { const {r, j} = await post({passcode: pass, kind: "whoami"});
     if (r.ok && j.ok && NAMES[j.user]) signedInAs(j.user, !NAMES[q0.get("who")]);
-    else if (r.status === 401) { signOut(); draw(); toast("That password is not right. Tap Add to sign in."); } } catch (e) {} }
+    else if (r.status === 401) { signOut(); draw(); toast("That password is not right."); } } catch (e) {} }
 // Sign in once with your own password (Wade, Dec 26): the saver says whose it is, and this phone remembers it.
 function signIn() { openSheet("Sign in", s => { const f = el("form"), [l, i] = field("Password", {type: "password", autocomplete: "current-password", autocapitalize: "none"});
   const err = el("p", "err"), go = el("button", "go", "Sign in"); go.type = "submit"; err.setAttribute("role", "alert");
   f.onsubmit = async e => { e.preventDefault(); const pass = i.value.trim(); if (!pass) { err.textContent = "Type your password."; return; }
     go.disabled = true; err.textContent = "Checking…";
     try { const {r, j} = await post({passcode: pass, kind: "whoami"});
-      if (r.ok && j.ok && NAMES[j.user]) { ls.set("foodAddPass", pass); closeSheet(); signedInAs(j.user, true); toast("Signed in as " + NAMES[me] + "."); return; }
+      if (r.ok && j.ok && NAMES[j.user]) { signOut(); ls.set("foodAddPass", pass); closeSheet(); signedInAs(j.user, true); toast("Signed in as " + NAMES[me] + "."); return; }
+      if (r.ok && j.ok && isGuest(j)) { signOut(); ls.set("foodGuestPass", pass); ls.set("foodGuest", j.guest); closeSheet(); draw(); toast("Signed in as a guest."); return; }
       err.textContent = r.status === 401 ? "That password is not right." : "⚠️ Can't sign in yet (" + r.status + ")."; }
     catch (e2) { err.textContent = "⚠️ Can't reach the saver. Check your connection."; }
     go.disabled = false; };
-  f.append(el("p", "muted", "Just once on this phone."), l, err, go); s.append(f); setTimeout(() => i.focus(), 50); }, true); }
+  f.append(el("p", "muted", "Just once on this phone."), l, err, go); s.append(f); setTimeout(() => i.focus(), 50); }, true);
+  // No password yet: nothing to go back to, so no Cancel.
+  if (gated()) sheet.querySelector(".cancel").remove(); }
 
 // ---------- weight tabs: a line through the new lows, then the lows newest first ----------
 const sv = (tag, at) => { const n = document.createElementNS("http://www.w3.org/2000/svg", tag); Object.entries(at || {}).forEach(([k, v]) => n.setAttribute(k, v)); return n; };
@@ -423,7 +436,7 @@ function achievements(who) { const pre = who === "wade" ? (window.FOOD_BASELINE 
 const liquidOz = d => { let oz = 0, any = false; (d.entries || []).forEach(e => { if (e.feel || e.note) return; (e.items || []).forEach((it, i) => { const t = String(it); if (!(Array.isArray(e.liq) && e.liq.includes(i)) && !DRINK.test(t)) return;
   const m = /(\d+(?:\.\d+)?)\s*oz\b/i.exec(t); if (m) { oz += parseFloat(m[1]); any = true; } else if (/coffee|water/i.test(t)) { oz += 17; any = true; } }); }); return any ? Math.round(oz * 10) / 10 : null; };
 function drawJournal(main) { const days = logOf(view).filter(d => (Array.isArray(d.entries) && d.entries.some(e => !e.note)) || (Array.isArray(d.photos) && d.photos.length) || (d.weight && (num(d.weight.morning) != null || num(d.weight.night) != null))).reverse(), won = achievements(view), r1 = roundStart(view);
-  if (!days.length) { main.append(el("p", "empty", "Nothing in " + NAMES[view] + "'s journal yet. Tap Add to record.")); return; }
+  if (!days.length) { main.append(el("p", "empty", "Nothing in " + NAMES[view] + "'s journal yet." + (canSave() ? " Tap Add to record." : ""))); return; }
   days.slice(0, jShown).forEach(d => { const card = el("section", "dayc"), h = el("div", "dayh"), w = d.weight && typeof d.weight === "object" ? d.weight : {}, can = canEdit();
     h.append(el("h2", null, dayName(d.date)), el("div", "rday", roundDay(d.date, r1)));
     [["morning", "sun"], ["night", "moon"]].forEach(([k, e]) => { const v = num(w[k]), cv = w[k + "Carried"];
@@ -461,28 +474,29 @@ const dayUrl = (who, date) => "https://wade-helquist.app/food/" + (who === "fabi
 const hcbSrc = (who, date, n) => "https://www.htmlcommentbox.com/jread?page=" + encodeURIComponent(dayUrl(who, date)).replace("+", "%2B") + "&mod=" + (FC.hcbMod || "") + "&opts=" + (FC.hcbOpts || 16670) + "&num=" + n + "&ts=" + Date.now();
 // Older messages were signed by hand, so names are made the same here: "Timothy ..." is Tim, "wade alex ..." is Wade. One was sent by Wade without a name (Wade, Dec 26).
 const SIGNED = {"17362598": "Wade"};
-const whoWrote = x => { const a = SIGNED[x.key] || String(x.author || "").trim(); return /^(Wade|Fabi|Tim) to (Tim|Everyone)$/i.test(a) ? a : /^wade\b/i.test(a) ? "Wade" : /^tim(othy)?\b/i.test(a) ? "Tim" : /^fabi/i.test(a) ? "Fabi" : a; };
+const whoWrote = x => { const a = SIGNED[x.key] || String(x.author || "").trim(); return /^(Wade|Fabi|Tim|Guest) to (Tim|Everyone)$/i.test(a) ? a : /^wade\b/i.test(a) ? "Wade" : /^tim(othy)?\b/i.test(a) ? "Tim" : /^fabi/i.test(a) ? "Fabi" : a; };
 function loadThread(who, date) { return new Promise(res => { const f = document.createElement("iframe"); f.style.cssText = "display:none;width:0;height:0;border:0"; f.setAttribute("aria-hidden", "true"); f.tabIndex = -1;
   let done = false; const fin = () => { if (done) return; done = true; let c = []; try { const v = f.contentWindow.comments; if (Array.isArray(v)) c = v.map(x => ({author: whoWrote(x), comment: String(x.comment || ""), date: Number(x.date) || 0, key: x.key, img: /^\/storage\/[\w\/.%-]+$/.test(x.image_path || "") ? "https://www.htmlcommentbox.com" + x.image_path.replace("/storage/", "/storage/lg_") : ""})); } catch (e) {} f.remove(); res(c); };
   f.onload = fin; setTimeout(fin, 15000); f.srcdoc = '<div id="HCB_comment_box"></div><script src="' + hcbSrc(who, date, 200) + '"><\/script>'; document.body.append(f); }); }
 const plain = h => { const d = new DOMParser().parseFromString(String(h).replace(/<br\s*\/?>/gi, "\n"), "text/html"); return (d.body.textContent || "").trim(); };
 // A GIF is sent as its giphy.com address; a photo as HTML Comment Box's own picture. Both are drawn in the chat.
 const GIF = /https:\/\/media\d*\.giphy\.com\/media\/([A-Za-z0-9]{6,40})\/\S*/, gifUrl = id => "https://media.giphy.com/media/" + id + "/giphy.gif", FACE = {wade: "icons/wade.jpg", fabi: "icons/fabi.jpg"};
-const BOTH = LOCK ? ["wade"] : ["wade", "fabi"]; let cTo = "", cDay = "", cStick = true;
+const shown = () => only() ? [only()] : ["wade", "fabi"]; let cTo = "", cDay = "", cStick = true;
 async function fetchComments(from, to) { const run = ++cRun, todo = [];
-  for (let i = from; i < to; i++) BOTH.forEach(w => { const d = isoAdd(todayIso(), -i); if (!((w + d) in HCB)) todo.push([w, d]); });
+  for (let i = from; i < to; i++) shown().forEach(w => { const d = isoAdd(todayIso(), -i); if (!((w + d) in HCB)) todo.push([w, d]); });
   let at = 0; const worker = async () => { while (at < todo.length && run === cRun) { const [w, d] = todo[at++]; HCB[w + d] = await loadThread(w, d); if (run === cRun && tab === "comments") paintComments(); } };
   await Promise.all([worker(), worker(), worker(), worker()]); }
-// Who is writing (Wade, Dec 26): the signed-in person; with nobody signed in it is Tim, who opens the plain wade-helquist.app/food address.
-const sender = () => PANE ? "Tim" : me ? NAMES[me] : ls.get("foodAddPass") ? "Wade" : "Tim";
+// Who is writing (Wade, Dec 26): the signed-in person; a guest password writes as Guest; the messages pane on the original page is Tim.
+const sender = () => PANE ? "Tim" : me ? NAMES[me] : ls.get("foodAddPass") ? "Wade" : guest() ? "Guest" : "Tim";
 const TO = {wade: "Wade", fabi: "Fabi", tim: "Tim", all: "Everyone"};
-const toList = () => Object.keys(TO).filter(k => TO[k] !== sender() && !(LOCK && k === "fabi"));
+const toList = () => Object.keys(TO).filter(k => TO[k] !== sender() && (!only() || threadOf(k) === only()));
 // A message to Fabi goes in Fabi's thread; to Wade, Tim or everyone in Wade's, the one the original page shows. For Tim and everyone the name
 // says so ("Wade to Tim"); a plain name means the thread's owner, so the saver's alert (which skips names with Wade in them) still works.
 const threadOf = to => to === "fabi" ? "fabi" : "wade", signedName = to => sender() + (to === "tim" || to === "all" ? " to " + TO[to] : "");
+// Several people can share a guest password, so a guest's messages show as "Guest", never as "You".
 // One chat for everyone (Wade, Dec 26): Tim to Wade, Tim to Fabi, Fabi to Wade and so on, in date order, newest at the bottom.
 function paintComments() { const box = $("cbox"); if (!box) return; const all = []; let loading = false;
-  for (let i = 0; i < cDays; i++) BOTH.forEach(w => { const d = isoAdd(todayIso(), -i), c = HCB[w + d]; if (!c) { loading = true; return; } c.forEach(x => all.push({...x, to: w, day: d})); });
+  for (let i = 0; i < cDays; i++) shown().forEach(w => { const d = isoAdd(todayIso(), -i), c = HCB[w + d]; if (!c) { loading = true; return; } c.forEach(x => all.push({...x, to: w, day: d})); });
   all.sort((a, b) => (a.date - b.date) || a.day.localeCompare(b.day));
   const nearEnd = cStick || window.innerHeight + window.scrollY >= document.body.scrollHeight - 80, h0 = document.body.scrollHeight;
   box.replaceChildren();
@@ -492,7 +506,7 @@ function paintComments() { const box = $("cbox"); if (!box) return; const all = 
   let last = "", prev = null, col = null; const group = [];
   all.forEach(c => { const day = c.date ? new Date(c.date * 1000).toLocaleDateString("en-CA", {timeZone: "America/Denver"}) : c.day, gap = !prev || day !== last || c.date - prev.date > 3600;
     if (gap) { box.append(el("div", "cday", dayName(day) + (c.date ? ", " + new Date(c.date * 1000).toLocaleTimeString("en-US", {hour: "numeric", minute: "2-digit", timeZone: "America/Denver"}) : ""))); last = day; }
-    const from = (c.author || "Visitor").trim(), mine = new RegExp("^" + sender() + "\\b", "i").test(from), own = new RegExp("^" + NAMES[c.to] + "\\b", "i").test(from), tag = /^(Wade|Fabi|Tim) to (Tim|Everyone)\b/i.exec(from);
+    const from = (c.author || "Visitor").trim(), mine = sender() !== "Guest" && new RegExp("^" + sender() + "\\b", "i").test(from), own = new RegExp("^" + NAMES[c.to] + "\\b", "i").test(from), tag = /^(Wade|Fabi|Tim|Guest) to (Tim|Everyone)\b/i.exec(from);
     if (gap || prev.author !== c.author || prev.to !== c.to || prev.day !== c.day) { const to = tag ? tag[2] : own ? "" : NAMES[c.to], name = tag ? tag[1] : from, row = el("div", "mrow" + (mine ? " me" : "")); col = el("div", "mcol");
       const wh = el("div", "who" + (mine ? " me" : ""), (mine ? (to ? "To " + to : "You") : name + (to ? " → " + to : "")) + (c.date && c.day < day ? " · about " + dayName(c.day).replace(/^(Today|Yesterday)$/, t => t.toLowerCase()) : "")); wh.dataset.day = c.to + c.day; box.append(wh);
       if (!mine) { const k = (/^(wade|fabi)\b/i.exec(name) || [""])[0].toLowerCase(); let a; if (k) { a = el("img", "ava"); a.src = FACE[k]; a.alt = ""; } else { a = el("span", "ava", name.charAt(0).toUpperCase()); a.setAttribute("aria-hidden", "true"); } row.append(a); }
@@ -578,11 +592,11 @@ function drawComments(main) { if (!toList().includes(cTo)) cTo = PANE && toList(
   const pre = el("div", "cpre"), abt = el("p", "from"), msg = el("p", "cmsg"), row = el("div", "cwrite"), ta = el("textarea"), send = icon("csend", "M3.400 20.400 21.300 12.800a.9.9 0 0 0 0-1.600L3.400 3.600a.9.9 0 0 0-1.250 1.050L4.200 10.700 14 12 4.200 13.300 2.150 19.350a.9.9 0 0 0 1.250 1.050Z", "Send", sendMsg); abt.id = "cabout"; abt.hidden = true; cDay = ""; pre.id = "cpre"; pre.hidden = true; msg.id = "cmsg"; msg.setAttribute("role", "status"); send.id = "csend"; ta.id = "ctext"; ta.rows = 1; ta.maxLength = 3000; ta.placeholder = "Aa"; ta.setAttribute("aria-label", "Your message");
   ta.oninput = () => { ta.style.height = "auto"; ta.style.height = ta.scrollHeight + "px"; send.disabled = !!cBusy || !(ta.value.trim() || cPhoto || cGif); const o = $("copen"); if (o) { const t = ta.value.trim() || (cPhoto ? "Photo ready to send" : cGif ? "GIF ready to send" : ""); o.textContent = t || "Aa"; o.classList.toggle("has", !!t); } fitChat(); };
   ta.onfocus = () => setTimeout(fitChat, 60); ta.onblur = () => setTimeout(fitChat, 60); ta.onkeydown = e => { if (PANE && e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); sendMsg(); } };
-  row.append(photo, gif, ta, send); if (sender() === "Tim" && !LOCK && !PANE) { const p = el("p", "from", "From Tim."); p.append(btn("", "Not Tim? Sign in", "Not Tim? Sign in", signIn)); wrap.append(p); }
+  row.append(photo, gif, ta, send);
   if (PANE) wrap.append(abt, pre, msg, tools, row);
-  else { const pop = el("div"), box = el("div", "cbx"), foot = el("div", "cfoot"), x = btn("cx", null, "Close", () => popChat(false)), open = btn("copen", "Aa", "Write a message", () => popChat(true)), by = wrap.querySelector(".from"); pop.id = "cpop"; pop.hidden = true; open.id = "copen"; x.append(ic("x"));
+  else { const pop = el("div"), box = el("div", "cbx"), foot = el("div", "cfoot"), x = btn("cx", null, "Close", () => popChat(false)), open = btn("copen", "Aa", "Write a message", () => popChat(true)); pop.id = "cpop"; pop.hidden = true; open.id = "copen"; x.append(ic("x"));
     box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-label", "Write a message"); pop.onclick = e => { if (e.target === pop) popChat(false); };
-    tools.append(x); foot.append(photo, gif, send); box.append(tools, ...(by ? [by] : []), abt, pre, ta, msg, foot); pop.append(box); wrap.append(open, pop); }
+    tools.append(x); foot.append(photo, gif, send); box.append(tools, abt, pre, ta, msg, foot); pop.append(box); wrap.append(open, pop); }
   document.documentElement.classList.remove("popopen"); main.append(wrap); clearInterval(cBusy); cBusy = 0; setPic(); composeFrame(wrap); }
 $("chatpic").onchange = () => { const f = $("chatpic").files && $("chatpic").files[0]; $("chatpic").value = ""; if (f) setPic({file: f, url: URL.createObjectURL(f)}); };
 
@@ -671,7 +685,8 @@ function editWords(date, idx, e, its, title, pic, spot) { openSheet(title, s => 
   let sure = false; del.onclick = () => { if (!sure) { sure = true; del.textContent = "Tap again to delete"; return; } save({kind: "delete", target: "entry", ...base}, del, err); };
   s.append(err, go, del); }, true); }
 function recordMenu() {
-  if (!ls.get("foodAddPass")) { if (LOCK) openSheet("Add", s => s.append(el("p", null, "This link is for looking only."))); else signIn(); return; }
+  if (guest()) { openSheet("Add", s => { const b = el("button", "go", "Sign in"); b.type = "button"; b.onclick = signIn; s.append(el("p", null, "A guest password is for looking only. To add food, sign in with your own password."), b); }); return; }
+  if (!ls.get("foodAddPass")) { signIn(); return; }
   if (!canSave()) { openSheet("Add", s => s.append(el("p", null, NAMES[view] + "'s diary can't be saved to yet. The saver needs its update first."))); return; }
   at = {}; openSheet("Add for " + NAMES[view], s => { const o = el("div", "opts");
     [["scale", "Weight", () => recWeight()], ["cup", "Drink", recDrink], ["food", "Food", recFood]].forEach(([e, t, fn]) => { const b = el("button"), tile = el("i", "tile t-" + e); b.type = "button"; tile.append(ic(e)); b.append(tile, el("span", null, t)); b.onclick = fn; o.append(b); }); s.append(o);
@@ -715,17 +730,18 @@ function foodDetails(pic, name0) { openSheet("Food", s => { const im = pic && el
 
 // ---------- shell ----------
 function draw(keepScroll) { document.documentElement.classList.remove("popopen"); setTimeout(fitChat); if (jWatch) { jWatch.disconnect(); jWatch = null; } const main = $("main"), y = window.scrollY; main.replaceChildren();
+  document.documentElement.classList.toggle("lock", !!only()); if (only()) view = only(); if (gated()) { if (!sheet.open) signIn(); return; }
   $("view").value = view; $("face").src = FACE[view]; $("title").textContent = {am: "Morning", pm: "Night", journal: "Journal", comments: "Chat"}[tab];
   document.querySelectorAll(".bar [data-tab]").forEach(b => { if (b.dataset.tab === tab) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
   if (tab === "am") drawWeight(main, "morning"); else if (tab === "pm") drawWeight(main, "night"); else if (tab === "comments") drawComments(main); else drawJournal(main);
   if (keepScroll) window.scrollTo(0, y); }
 document.querySelectorAll(".bar [data-tab]").forEach(b => { b.onclick = () => { tab = b.dataset.tab; ls.set("foodAppTab", tab); jShown = 7; draw(); if (tab !== "comments") window.scrollTo(0, 0); }; });
-$("view").onchange = () => { if (LOCK) return; view = $("view").value; ls.set("foodAppView", view); jShown = 7; draw(); if (tab !== "comments") window.scrollTo(0, 0); };
+$("view").onchange = () => { if (only()) return; view = $("view").value; ls.set("foodAppView", view); jShown = 7; draw(); if (tab !== "comments") window.scrollTo(0, 0); };
 $("rec").onclick = recordMenu;
 sheet.addEventListener("click", e => { if (e.target === sheet) closeSheet(); });
 draw(); if (!PANE) whoAmI();
-// The first time the app opens on a phone it asks for the password (Wade, Dec 26). "Just look" is for people with no password; it is remembered, and Add still asks.
-if (!PANE && !LOCK && !ls.get("foodAddPass") && !ls.get("foodJustLook")) { signIn(); const c = sheet.querySelector(".cancel"); c.textContent = "Just look"; c.onclick = () => { ls.set("foodJustLook", "1"); closeSheet(); }; }
+// The app asks for a password the first time it opens (Wade, Dec 26). The phone's back button can close the screen, so it comes back until there is one.
+sheet.addEventListener("close", () => { if (gated() && !sheet.open) signIn(); });
 </script>
 </body>
 </html>

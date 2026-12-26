@@ -4,9 +4,12 @@
 // It commits the change to the repo with one commit; GitHub Pages then rebuilds the site.
 // Two users (Dec 26): WADE_PASS is Wade's, FABI_PASS is Fabi's (old PASSCODE/PASSCODE_FABI names still accepted). who:"wade"|"fabi" picks whose food it is
 // (default: the person whose passcode it is). Wade's food is in data.js, Fabi's in fabi.js, same shape.
+// Guest passwords (GUESTS below) only look; every save with one is refused.
 // kind:"whoami" only checks the passcode and answers with the user, for the app's sign-in.
 import { parseDataJs, buildDataJs, denverNow, addDays, addFood, addWeight, removeEntry, removeWeight, pickedTime, timeMinutes, addFoodRows, editEntry, editEntryRows, addNote, setNotes, setPicture, moveEntry, moveWeight } from "./log.js";
 
+// Look-only guest passwords for the phone app. Wade says they aren't secret (Dec 26), so they are kept here. Only WADE_PASS and FABI_PASS, which can edit, are in Cloudflare.
+const GUESTS = { both: "guest-wfh", fabi: "guest-fjh", wade: "guest-wah" };
 const json = (obj, status, headers) => new Response(JSON.stringify(obj), { status, headers: { ...headers, "Content-Type": "application/json" } });
 const hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
 async function sameSecret(a, b) {
@@ -41,7 +44,7 @@ async function handle(req, env0) {
     if (new URL(req.url).searchParams.has("giphy")) { const key = setting(env0, "GIPHY_KEY"), origin = req.headers.get("Origin") || "", list = String(env.ALLOW_ORIGIN || "https://wade-helquist.app").split(",").map(x => x.trim());
       return json(key ? { ok: true, key } : { ok: false, error: "GIPHY_KEY is not set." }, 200, { "Access-Control-Allow-Origin": list.includes(origin) ? origin : list[0], "Vary": "Origin", "Cache-Control": "no-store" }); }
     const names = Object.keys(env0 || {}).sort().join(", ") || "none";
-    const body = `Food saver is running (version 2026-12-26q).\nGITHUB_TOKEN: ${env.GITHUB_TOKEN ? "found" : "MISSING"}\nPASSCODE: ${env.PASSCODE ? "found" : "MISSING"}\nPASSCODE_FABI: ${env.PASSCODE_FABI ? "found" : "not set (Fabi can't sign in yet)"}\nGIPHY_KEY: ${setting(env0, "GIPHY_KEY") ? "found" : "not set (no GIF search)"}\nSettings it can see: ${names}\nUse the Add button on the site to post.`;
+    const body = `Food saver is running (version 2026-12-26r).\nGITHUB_TOKEN: ${env.GITHUB_TOKEN ? "found" : "MISSING"}\nPASSCODE: ${env.PASSCODE ? "found" : "MISSING"}\nPASSCODE_FABI: ${env.PASSCODE_FABI ? "found" : "not set (Fabi can't sign in yet)"}\nGIPHY_KEY: ${setting(env0, "GIPHY_KEY") ? "found" : "not set (no GIF search)"}\nSettings it can see: ${names}\nUse the Add button on the site to post.`;
     return new Response(body, { status: 200, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
   }
   {
@@ -84,6 +87,9 @@ async function handle(req, env0) {
     // Both passcodes are always compared, so the answer takes the same time whoever it is.
     const isWade = typeof b.passcode === "string" && await sameSecret(b.passcode, env.PASSCODE);
     const isFabi = typeof b.passcode === "string" && !!env.PASSCODE_FABI && await sameSecret(b.passcode, env.PASSCODE_FABI);
+    // Guest passwords (Wade, Dec 26) only open the phone app for looking: Wade's diary, Fabi's, or both. They never save anything.
+    let guest = ""; for (const [g, v] of Object.entries(GUESTS)) { if (typeof b.passcode === "string" && await sameSecret(b.passcode, v)) guest = g; }
+    if (guest && !isWade && !isFabi) return b.kind === "whoami" ? json({ ok: true, user: "guest", guest }, 200, cors) : json({ ok: false, error: "A guest password is for looking only." }, 403, cors);
     if (!isWade && !isFabi) {
       await new Promise(r => setTimeout(r, 1000));
       return json({ ok: false, error: "Wrong passcode." }, 401, cors);
