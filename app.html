@@ -56,7 +56,7 @@ main{padding:10px 8px}
 /* weight tabs */
 .wbox{padding:14px 16px;border-radius:18px;background:light-dark(#eeeeee,#262626);white-space:nowrap}.wbox.top1{margin-bottom:12px}
 .wl{color:var(--soft);font-size:1.62rem;font-weight:700}.wd{color:light-dark(#137333,#6fdc8c);font-size:min(8.4vw,2.1rem);font-weight:800;line-height:1.2}.wd.flat{color:var(--soft)}
-.ww{font-size:min(8.4vw,2.1rem);font-weight:800;line-height:1.2}.wdate{font-size:min(5.6vw,1.49rem);font-weight:700}
+.ww{font-size:min(8.4vw,2.1rem);font-weight:800;line-height:1.2}.wdate{font-size:min(5.6vw,1.49rem);font-weight:700}.wnum{color:var(--accent);font-weight:800}
 .top1 .wd{font-size:min(12vw,3.2rem)}.top1 .ww{font-size:min(14vw,3.7rem);line-height:1.1}.top1 .wdate{font-size:1.75rem}
 .wgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.wh{margin:20px 6px 10px;font-size:1.75rem}
 .chart svg{display:block;width:100%;height:auto;overflow:visible}
@@ -283,7 +283,7 @@ function drawWeight(main, which) { const label = which === "morning" ? "☀️ M
   // Boxes like the ones at the top of the original page (Wade, Dec 26): lbs down big and green, then the weight and its day.
   const boxDay = d => d === todayIso() ? "Today" : new Date(d + "T00:00:00Z").toLocaleDateString("en-US", {weekday: "short", month: "short", day: "numeric", timeZone: "UTC"});
   const box = (cls, title, p) => { const b = el("div", "wbox " + cls), down = Math.round((start - p.v) * 10) / 10; if (title) b.append(el("div", "wl", title));
-    b.append(el("div", "wd" + (down > 0 ? "" : " flat"), down > 0 ? "⬇️ " + down.toFixed(1) + " lb" + (title ? " down" : "") : p === pts[0] ? "Start" : "No change"), el("div", "ww", p.v.toFixed(1) + " lb"), el("div", "wdate", boxDay(p.date))); return b; };
+    b.append(el("div", "wd" + (down > 0 ? "" : " flat"), down > 0 ? "⬇️ " + down.toFixed(1) + " lb" + (title ? " down" : "") : p === pts[0] ? "Start" : "No change"), el("div", "ww", p.v.toFixed(1) + " lb"), el("div", "wdate", boxDay(p.date)), el("div", "wdate wnum", dayNum(p.date, roundStart(view)))); return b; };
   main.append(box("top1", label.split(" ")[0] + " Lowest weigh-in", best)); if (last !== best) main.append(box("top1", label.split(" ")[0] + " Last weigh-in", last));
   // chart
   const W = 340, H = 190, L = 44, R = 12, T = 14, B = 26, t0 = Date.parse(pts[0].date), t1 = Math.max(Date.parse(last.date), t0 + 86400000);
@@ -317,6 +317,8 @@ const DRINK = /\b(water|coffee|mocha|champurrado|atole|frappuccino|cider|milk|ju
 const hasLog = d => (d.entries || []).length || (d.photos || []).length || (d.weight && (num(d.weight.morning) != null || num(d.weight.night) != null));
 const roundStart = who => { if (who === "wade") return "2026-12-07"; const f = logOf(who).find(hasLog); return f ? f.date : todayIso(); };
 const roundDay = (iso, start) => { const n = Math.round((Date.parse(iso) - Date.parse(start)) / 86400000); return n < 0 ? "Round 0" : "Round " + (Math.floor(n / 90) + 1) + " Day " + (n % 90 + 1); };
+// Just "Day 20" for the weight squares (Wade, Dec 26); days before Round 1 stay "Round 0".
+const dayNum = (iso, start) => roundDay(iso, start).replace(/^Round \d+ (?=Day)/, "");
 function achievements(who) { const pre = who === "wade" ? (window.FOOD_BASELINE || {}) : {}, out = {}, today = todayIso(), start = roundStart(who);
   const ds = logOf(who).filter(d => d.date >= start && d.date <= today && d.weight && typeof d.weight === "object").slice().sort((a, b) => a.date.localeCompare(b.date));
   [["am", "morning"], ["pm", "night"]].forEach(([key, k]) => { let base = num(pre[k]), best = 0;

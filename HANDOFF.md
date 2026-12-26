@@ -36,7 +36,7 @@ Three links (always give them with https://):
 - No Add, Edit or Delete buttons; those are only in the app. `?classic=1` opens this page on a phone.
 - Left pane: Wade's and Fabi's pictures switch the diary and point the messages pane at that person.
 - Right pane, 900 px and wider: messages, written as Tim (`app.html?pane=tim`). On narrower screens a Messages button in the corner opens the same chat. Each day's Messages button opens it for that day.
-- Every day shows its Round and Day, 90 days to a round. Wade's Round 1 Day 1 is Dec 7, 2026; Fabi's is the first day logged.
+- Every day shows its Round and Day, 90 days to a round. The weight squares, here and in the app, show just the day ("Day 19"), or "Round 0" before Round 1. Wade's Round 1 Day 1 is Dec 7, 2026; Fabi's is the first day logged.
 - Sizes on this page: body text 18 px (about 25% over normal print), headings 19 to 28 px, nothing under 15 px, the messages pane the same size as the page.
 
 Everything described here is on `main`. Saver version `2026-12-26p`: `who` picks the diary, either password edits either diary. The saver's comment alert skips any sender with "Wade" in the name.
