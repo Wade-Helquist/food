@@ -660,6 +660,8 @@ $("view").onchange = () => { if (LOCK) return; view = $("view").value; ls.set("f
 $("rec").onclick = recordMenu;
 sheet.addEventListener("click", e => { if (e.target === sheet) closeSheet(); });
 draw(); if (!PANE) whoAmI();
+// The first time the app opens on a phone it asks for the password (Wade, Dec 26). "Just look" is for people with no password; it is remembered, and Add still asks.
+if (!PANE && !LOCK && !ls.get("foodAddPass") && !ls.get("foodJustLook")) { signIn(); const c = sheet.querySelector(".cancel"); c.textContent = "Just look"; c.onclick = () => { ls.set("foodJustLook", "1"); closeSheet(); }; }
 </script>
 </body>
 </html>

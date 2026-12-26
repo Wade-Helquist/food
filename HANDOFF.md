@@ -30,7 +30,7 @@ Three links (always give them with https://):
 | `app.html` | Tim | see both, no editing |
 | `app.html?who=wade` | Wade's friends | see Wade only, no drop-down, no editing |
 
-`KEY` is the value of the `WADE_PASS` secret in Cloudflare. Sign-in: tap ＋ and type `WADE_PASS` or `FABI_PASS` once; the phone remembers it and opens on that person's diary. The drop-down still switches.
+`KEY` is the value of the `WADE_PASS` secret in Cloudflare. Sign-in: the app asks for a password the first time it opens (Just look skips it and is remembered; not asked on the `?who=wade` link); Add asks too. Type `WADE_PASS` or `FABI_PASS` once; the phone remembers it and opens on that person's diary. The drop-down still switches.
 
 ## The original page: `index.html` (computers and tablets, what Tim uses)
 
