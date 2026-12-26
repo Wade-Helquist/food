@@ -15,7 +15,7 @@ if(phone)location.replace("app.html"+location.search);}catch(e){}})();</script>
 /* VOICE: plain, calm, very easy to read for an older reader.
    IDEA: a large-print diary, one day per page block.
    PICTURE: his own food and notebook photos beside each meal.
-   COLOUR and TYPE: black on white (white on black at night), one green accent; Atkinson Hyperlegible, 20px base.
+   COLOUR and TYPE: black on white (white on black at night), one green accent; Atkinson Hyperlegible, 18px base: about 25% over a spreadsheet's normal print (Wade, Dec 26: everything was too big for Tim).
    LAYOUT: one wide column, big time labels, big photos that open full screen. */
 :root{color-scheme:light dark;--red:light-dark(#c5221f,#ff6b6b);
   --bg:light-dark(#ffffff,#000000);--card:light-dark(#ffffff,#111111);--ink:light-dark(#000000,#ffffff);
@@ -23,60 +23,54 @@ if(phone)location.replace("app.html"+location.search);}catch(e){}})();</script>
   --est:light-dark(#6b4100,#ffd27a);--feel:light-dark(#4a2a8a,#d4c2ff);--chip:light-dark(#f2f2f2,#1e1e1e)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:20px/1.55 "Atkinson Hyperlegible",Verdana,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 "Atkinson Hyperlegible",Verdana,system-ui,sans-serif;overflow-x:clip}
 /* Tim's messages: a pane fixed on the right of the diary on computers; it stays put while the diary scrolls */
-.chatpane{position:fixed;top:0;right:0;bottom:0;width:clamp(360px,32vw,460px);display:flex;flex-direction:column;border-left:2px solid var(--line);background:var(--card);z-index:5}
-.chatpane h2{margin:0;padding:12px 16px;font-size:26px;line-height:1.2;border-bottom:2px solid var(--line)}
+.chatpane{position:fixed;top:0;right:0;bottom:0;width:clamp(310px,30vw,420px);display:flex;flex-direction:column;border-left:2px solid var(--line);background:var(--card);z-index:5}
+.chatpane h2{margin:0;padding:12px 16px;font-size:20px;line-height:1.2;border-bottom:2px solid var(--line)}
 .chatpane iframe{flex:1;width:100%;border:0}
-#HCB_comment_box #hcb_file_label a{display:inline-block;font-size:22px!important;font-weight:700;padding:12px 20px!important;border-radius:12px!important}
-body.haspane{padding-right:clamp(360px,32vw,460px)}
+body.haspane{padding-right:clamp(310px,30vw,420px)}
+.chatpane h2{display:flex;align-items:center;justify-content:space-between;gap:10px}.chatpane .btnx,.chatopen{font:inherit;font-size:18px;font-weight:700;min-height:44px;padding:6px 16px;border-radius:12px;border:2px solid var(--accent);background:var(--card);color:var(--accent);cursor:pointer}
+.chatpane .btnx:focus-visible,.chatopen:focus-visible{outline:4px solid var(--accent);outline-offset:3px}.chatpane[hidden],.chatopen[hidden],.btnx[hidden]{display:none}
+/* narrower screens: a Messages button in the corner opens the same chat over the page */
+.chatpane.over{width:min(440px,100%);z-index:9;box-shadow:0 0 0 100vmax rgba(0,0,0,.5)}
+.chatopen{position:fixed;right:16px;bottom:16px;z-index:8;min-height:52px;background:var(--accent);color:var(--bg)}
 /* whose diary: two pictures, fixed on the left on computers, in a row at the top on narrower screens */
 .whopane{display:flex;justify-content:center;gap:18px;padding:16px}
-.whopane button{font:inherit;font-size:24px;font-weight:800;line-height:1.2;width:130px;padding:8px;border:4px solid transparent;border-radius:18px;background:none;color:var(--ink);cursor:pointer}
+.whopane button{font:inherit;font-size:19px;font-weight:800;line-height:1.2;width:110px;padding:8px;border:4px solid transparent;border-radius:18px;background:none;color:var(--ink);cursor:pointer}
 .whopane img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:50%;margin-bottom:6px;opacity:.6}
 .whopane button[aria-pressed=true]{border-color:var(--accent);background:var(--chip);color:var(--accent)}.whopane button[aria-pressed=true] img{opacity:1}
 .whopane button:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
-@media(min-width:1000px){.whopane{position:fixed;top:0;left:0;bottom:0;width:clamp(130px,14vw,200px);flex-direction:column;justify-content:flex-start;padding:20px 10px;border-right:2px solid var(--line);background:var(--card);z-index:5;overflow-y:auto}
-  .whopane button{width:100%}body{padding-left:clamp(130px,14vw,200px)}}
+@media(min-width:900px){.whopane{position:fixed;top:0;left:0;bottom:0;width:clamp(104px,10vw,150px);flex-direction:column;justify-content:flex-start;padding:16px 8px;border-right:2px solid var(--line);background:var(--card);z-index:5;overflow-y:auto}
+  .whopane button{width:100%}body{padding-left:clamp(104px,10vw,150px)}}
 .wrap{max-width:780px;margin:0 auto;padding:24px max(16px,4vw) 64px}
-h1{font-size:38px;line-height:1.15;margin:0 0 8px}
-.sub{margin:0 0 6px;font-size:21px}
+h1{font-size:28px;line-height:1.15;margin:0 0 8px}
+.sub{margin:0 0 6px;font-size:18px}
 .help{margin:0 0 18px;color:var(--soft)}
 .help b{color:var(--ink)}
 .gaps{border:2px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:22px;background:var(--card)}
 .day{background:var(--card);border:2px solid var(--line);border-radius:14px;margin-bottom:26px;overflow:hidden}
 .dayhead{padding:16px 18px 12px;border-bottom:2px solid var(--line)}
-.dayhead h2{font-size:28px;line-height:1.2;margin:0}
-.rday{margin:4px 0 0;font-size:24px;font-weight:800;line-height:1.25;color:var(--accent)}
-.star{display:inline-flex;align-items:center;gap:6px;margin-left:12px;font-size:40px;line-height:1;vertical-align:-6px}
-.star b{font-size:21px;color:var(--accent)}
-.cbtn{font:inherit;font-size:22px;line-height:1;min-width:44px;min-height:44px;margin-left:8px;padding:4px 8px;border:2px solid var(--line);border-radius:10px;background:var(--chip);color:var(--ink);cursor:pointer;vertical-align:middle}
+.dayhead h2{font-size:22px;line-height:1.2;margin:0}
+.rday{margin:4px 0 0;font-size:19px;font-weight:800;line-height:1.25;color:var(--accent)}
+.star{display:inline-flex;align-items:center;gap:6px;margin-left:12px;font-size:28px;line-height:1;vertical-align:-6px}
+.star b{font-size:18px;color:var(--accent)}
+.cbtn{font:inherit;font-size:18px;line-height:1;min-width:44px;min-height:44px;margin-left:8px;padding:4px 8px;border:2px solid var(--line);border-radius:10px;background:var(--chip);color:var(--ink);cursor:pointer;vertical-align:middle}
 .cbtn[aria-expanded=true]{border-color:var(--accent)}
 .cbtn:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
 .pubc{padding:10px 18px 16px;border-top:1px solid var(--line)}
-.pubbtn{margin-left:0;font-size:20px}
-.pubslot{margin-top:12px}
-#HCB_comment_box{font-size:22px!important;line-height:1.5;font-family:inherit!important}
-#HCB_comment_box h3{font-size:24px!important}
-#HCB_comment_box input[type=text],#HCB_comment_box textarea{font-size:22px!important;width:100%;max-width:100%;padding:12px!important;box-sizing:border-box;border:2px solid #888;border-radius:8px;font-family:inherit!important}
-#HCB_comment_box textarea{min-height:150px}
-#HCB_comment_box .hcb-wrapper-half{width:100%}
-#HCB_comment_box #hcb_submit{font-size:26px!important;padding:14px 40px!important;border-radius:10px;margin-top:6px}
-#HCB_comment_box .hcb-comment-body,#HCB_comment_box .author-name{font-size:22px!important}
-#HCB_comment_box .date,#HCB_comment_box .hcb-comment-tb,#HCB_comment_box .hcb-comment-tb button{font-size:18px!important}
-#HCB_comment_box #hcb_form_name,#HCB_comment_box .admin-link,#HCB_comment_box #hcb_subscribe{display:none!important}
-.cnote{margin:8px 0 4px;padding:10px 14px;border-left:4px solid var(--accent);background:var(--chip);font-size:20px;font-weight:400;white-space:pre-wrap}
-.meta{margin:4px 0 0;color:var(--soft);font-size:19px}
-.cal{display:inline-block;margin-top:8px;font-weight:700;font-size:20px;color:var(--accent)}
-.weight{margin:10px 0 0;font-weight:700;font-size:24px;line-height:1.3}
+.pubbtn{margin-left:0;font-size:18px}
+.cnote{margin:8px 0 4px;padding:10px 14px;border-left:4px solid var(--accent);background:var(--chip);font-size:18px;font-weight:400;white-space:pre-wrap}
+.meta{margin:4px 0 0;color:var(--soft);font-size:17px}
+.cal{display:inline-block;margin-top:8px;font-weight:700;font-size:18px;color:var(--accent)}
+.weight{margin:10px 0 0;font-weight:700;font-size:19px;line-height:1.3}
 ol{list-style:none;margin:0;padding:0}
-.meal{font-weight:700;font-size:21px;color:var(--accent);padding:16px 18px 0}
+.meal{font-weight:700;font-size:18px;color:var(--accent);padding:16px 18px 0}
 .entry{display:grid;grid-template-columns:150px 1fr;gap:14px;padding:14px 18px;border-top:1px solid var(--line)}
 .meal+.entry,.entry:first-child{border-top:0}
-.time{font-weight:700;font-size:21px;white-space:nowrap}
+.time{font-weight:700;font-size:18px;white-space:nowrap}
 .items p{margin:0 0 4px;overflow-wrap:anywhere}
-.items .qty{display:inline-block;min-width:1.6em;margin-right:10px;padding:0 10px;border-radius:10px;background:var(--accent);color:var(--bg,#111);font-weight:900;font-size:1.25em;line-height:1.3;text-align:center;vertical-align:1px}
-.tag{display:inline-block;font-weight:700;font-size:17px;padding:1px 8px;border-radius:6px;border:2px solid currentColor;margin-left:6px;vertical-align:2px}
+.items .qty{display:inline-block;min-width:1.6em;margin-right:10px;padding:0 10px;border-radius:10px;background:var(--accent);color:var(--bg,#111);font-weight:900;font-size:1.12em;line-height:1.3;text-align:center;vertical-align:1px}
+.tag{display:inline-block;font-weight:700;font-size:16px;padding:1px 8px;border-radius:6px;border:2px solid currentColor;margin-left:6px;vertical-align:2px}
 .tag.est{color:var(--est)}.tag.feel{color:var(--feel)}
 .entry.feel .items p{color:var(--feel);font-style:italic}
 .pics{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
@@ -84,20 +78,20 @@ ol{list-style:none;margin:0;padding:0}
 .pics button:focus-visible,.btn:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
 .pics img{width:100%;height:100%;object-fit:cover;display:block}
 .extra{padding:14px 18px 18px;border-top:2px solid var(--line)}
-.extra h3{font-size:21px;margin:0 0 4px}
-.topnote{margin:10px 0 0;font-weight:700;font-size:24px;line-height:1.3}
+.extra h3{font-size:18px;margin:0 0 4px}
+.topnote{margin:10px 0 0;font-weight:700;font-size:19px;line-height:1.3}
 .daynote{padding:14px 18px 16px;border-top:2px solid var(--line);color:var(--soft)}
 .empty{padding:24px;text-align:center;border:2px dashed var(--line);border-radius:14px}
 /* full-screen photo viewer */
 .viewer{position:fixed;inset:0;background:#000;color:#fff;display:none;flex-direction:column;z-index:10}
 .viewer.open{display:flex}
 .viewer .bar{display:flex;gap:10px;justify-content:space-between;align-items:center;padding:10px 12px;flex-wrap:wrap}
-.viewer .cap{font-size:20px;flex:1 1 200px}
+.viewer .cap{font-size:18px;flex:1 1 200px}
 .viewer .stage{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;padding:0 8px 8px}
 .viewer img{max-width:100%;max-height:100%;object-fit:contain}
-.btn{font:inherit;font-weight:700;font-size:20px;min-height:56px;min-width:56px;padding:8px 18px;border-radius:12px;border:2px solid #fff;background:#222;color:#fff;cursor:pointer}
+.btn{font:inherit;font-weight:700;font-size:18px;min-height:46px;min-width:46px;padding:8px 18px;border-radius:12px;border:2px solid #fff;background:#222;color:#fff;cursor:pointer}
 .nav{display:flex;gap:10px}
-@media(max-width:560px){body{font-size:20px}h1{font-size:32px}.entry{grid-template-columns:1fr;gap:4px}.pics button{width:calc(50% - 5px);height:auto;aspect-ratio:1}}
+@media(max-width:560px){body{font-size:18px}h1{font-size:24px}.entry{grid-template-columns:1fr;gap:4px}.pics button{width:calc(50% - 5px);height:auto;aspect-ratio:1}}
 /* photo sits right beside the meal text it shows */
 .withpic{display:flex;gap:14px;align-items:flex-start;margin:4px 0 10px}
 .withpic>.pics{flex:none;flex-direction:column;margin-top:0;width:150px}
@@ -106,24 +100,24 @@ ol{list-style:none;margin:0;padding:0}
 @media(max-width:560px){.withpic{gap:10px}.withpic>.pics{width:112px}.withpic>.pics button{width:112px;height:112px}}
 /* round tabs at the top */
 .tabs{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 10px}
-.tab,.abtn{font:inherit;font-weight:700;font-size:21px;min-height:56px;padding:8px 22px;border-radius:12px;border:2px solid var(--accent);background:var(--card);color:var(--accent);cursor:pointer}
+.tab,.abtn{font:inherit;font-weight:700;font-size:18px;min-height:46px;padding:8px 22px;border-radius:12px;border:2px solid var(--accent);background:var(--card);color:var(--accent);cursor:pointer}
 .tab[aria-selected=true]{background:var(--accent);color:var(--bg)}
-.wtable{width:100%;border-collapse:collapse;font-size:24px}
+.wtable{width:100%;border-collapse:collapse;font-size:19px}
 .wtable th,.wtable td{padding:10px 8px;border-bottom:2px solid var(--line);text-align:left}
-.wtable th{font-size:20px;color:var(--soft)} .wtable .wemo{text-align:center;width:1%} .wtable .wval{font-weight:700;text-align:right}
+.wtable th{font-size:18px;color:var(--soft)} .wtable .wemo{text-align:center;width:1%} .wtable .wval{font-weight:700;text-align:right}
 .msrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0 2px}
-.ms{display:inline-block;padding:6px 16px;border-radius:999px;font-weight:800;font-size:24px;border:3px solid currentColor}
+.ms{display:inline-block;padding:6px 16px;border-radius:999px;font-weight:800;font-size:19px;border:3px solid currentColor}
 .ms.am{color:var(--am);background:light-dark(#fff4cc,#2e2600)}.ms.pm{color:var(--pm);background:light-dark(#d8f6fa,#002a30)}
-.ms.ms5{font-size:32px;padding:10px 22px;border-width:3px}
-.ms.ms25{font-size:42px;padding:14px 28px;border-width:4px}
+.ms.ms5{font-size:24px;padding:10px 22px;border-width:3px}
+.ms.ms25{font-size:28px;padding:14px 28px;border-width:4px}
 .wred{color:var(--red)!important}
 .dayadd{display:flex;gap:12px;flex-wrap:wrap;padding:12px 18px 4px;border-top:2px solid var(--line)}
 .addbar{display:flex;justify-content:flex-end;margin:-4px 0 8px}
-.adddlg{width:min(560px,94vw);border:2px solid var(--accent);border-radius:16px;background:var(--card);color:var(--ink);padding:18px 20px;font-size:22px}
+.adddlg{width:min(560px,94vw);border:2px solid var(--accent);border-radius:16px;background:var(--card);color:var(--ink);padding:18px 20px;font-size:18px}
 .adddlg::backdrop{background:rgba(0,0,0,.6)}
 .adddlg h2{margin:0 0 10px}
 .adddlg label{display:block;font-weight:700;margin:10px 0}
-.adddlg select,.adddlg textarea,.adddlg input{display:block;width:100%;box-sizing:border-box;font:inherit;font-size:22px;margin-top:4px;padding:8px 10px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.adddlg select,.adddlg textarea,.adddlg input{display:block;width:100%;box-sizing:border-box;font:inherit;font-size:18px;margin-top:4px;padding:8px 10px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
 .adddlg img{display:block;max-width:100%;max-height:260px;margin:8px 0;border-radius:10px}
 .addmsg{font-weight:700;min-height:1.4em}
 .itemrow{border:2px solid var(--line);border-radius:12px;padding:8px 10px;margin:8px 0}
@@ -131,67 +125,67 @@ ol{list-style:none;margin:0;padding:0}
 .itop{flex-wrap:wrap}.itop .inl{flex:1 1 100%;margin:4px 0}.itop .iql{width:5.5em;margin:4px 0}.itop .iul{width:7em;margin:4px 0}
 .itop .pickx.small{margin-bottom:10px}
 .ipics{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px}
-.abtn.small{min-height:48px;padding:4px 14px;font-size:24px}
+.abtn.small{min-height:42px;padding:4px 14px;font-size:19px}
 .sitepic .pname{position:absolute;left:3px;right:40px;bottom:3px;padding:1px 5px;border-radius:6px;background:rgba(0,0,0,.72);color:#fff;font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
 .sitepic .pname:empty{display:none}
-.ozbadge{margin-left:auto;font-size:18px;white-space:nowrap}
+.ozbadge{margin-left:auto;font-size:16px;white-space:nowrap}
 .pickx.small{position:static;flex:none}
 .pickone{position:relative;width:96px;height:96px}
 .pickone img{width:100%;height:100%;object-fit:cover;border-radius:8px;display:block}
-.pickx{position:absolute;top:-8px;right:-8px;width:36px;height:36px;border-radius:50%;border:2px solid var(--bg);background:var(--red);color:#fff;font-size:18px;font-weight:700;cursor:pointer;line-height:1}
+.pickx{position:absolute;top:-8px;right:-8px;width:36px;height:36px;border-radius:50%;border:2px solid var(--bg);background:var(--red);color:#fff;font-size:16px;font-weight:700;cursor:pointer;line-height:1}
 .sitepic.on img{outline:4px solid var(--accent);outline-offset:-4px}
 .sitegrid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;max-height:50vh;overflow-y:auto;margin:6px 0 10px}
 .sitepic{position:relative;padding:0;border:0;background:none;cursor:pointer;aspect-ratio:1/1}
-.sitepic .uses{position:absolute;right:3px;bottom:3px;padding:1px 7px;border-radius:999px;background:rgba(0,0,0,.72);color:#fff;font-size:16px;font-weight:700}
+.sitepic .uses{position:absolute;right:3px;bottom:3px;padding:1px 7px;border-radius:999px;background:rgba(0,0,0,.72);color:#fff;font-size:15px;font-weight:700}
 .sitepic img{width:100%;height:100%;object-fit:cover;display:block;border-radius:4px}
 .addpics{display:flex;gap:12px;flex-wrap:wrap;margin:10px 0}
 .addbtns{display:flex;gap:12px;justify-content:flex-end}
-.toploss{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;width:100%;font:inherit;font-weight:700;font-size:30px;text-align:left;padding:12px 18px;margin:4px 0 12px;border-radius:14px;border:2px solid var(--accent);background:var(--card);color:var(--ink);cursor:pointer}
-.toploss .tlv{font-size:34px;font-weight:900}
+.toploss{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;width:100%;font:inherit;font-weight:700;font-size:23px;text-align:left;padding:12px 18px;margin:4px 0 12px;border-radius:14px;border:2px solid var(--accent);background:var(--card);color:var(--ink);cursor:pointer}
+.toploss .tlv{font-size:24px;font-weight:900}
 .toploss .tlrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;width:100%}
 .topavg[hidden]{display:none}.topavg{cursor:pointer;display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:4px 0 10px}
 .avgbox{background:light-dark(#eeeeee,#262626);border-radius:12px;padding:12px 16px}
-.avglabel{font-size:22px;font-weight:700;color:var(--soft)}
-.avgnum{font-size:44px;font-weight:800;line-height:1.15}
-.avgdown{color:light-dark(#137333,#6fdc8c);font-size:36px}
-.avgchg{font-size:26px;font-weight:800;color:var(--ink);line-height:1.25}
-.avghead{grid-column:1/-1;margin:0;font-size:26px}.avgchg.loss{color:light-dark(#137333,#6fdc8c)}.avgchg.gain{color:light-dark(#b3261e,#ff8a80)}
+.avglabel{font-size:18px;font-weight:700;color:var(--soft)}
+.avgnum{font-size:28px;font-weight:800;line-height:1.15}
+.avgdown{color:light-dark(#137333,#6fdc8c);font-size:24px}
+.avgchg{font-size:20px;font-weight:800;color:var(--ink);line-height:1.25}
+.avghead{grid-column:1/-1;margin:0;font-size:20px}.avgchg.loss{color:light-dark(#137333,#6fdc8c)}.avgchg.gain{color:light-dark(#b3261e,#ff8a80)}
 .toploss[aria-pressed=true]{outline:3px solid var(--accent);outline-offset:2px}
 .toploss .tlv.loss{color:light-dark(#137333,#6fdc8c)} .toploss .tlv.gain{color:light-dark(#b3261e,#ff8a80)}
 .jump{margin:4px 0 12px;display:flex;flex-wrap:wrap;align-items:center;gap:10px}
-.jumplab{font-weight:700;font-size:22px}
+.jumplab{font-weight:700;font-size:18px}
 .wknav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:8px 0 24px}
-.wkbtn{font:inherit;font-size:22px;font-weight:700;min-height:56px;padding:8px 18px;border-radius:12px;border:2px solid var(--accent);background:var(--card);color:var(--ink);cursor:pointer}
+.wkbtn{font:inherit;font-size:18px;font-weight:700;min-height:46px;padding:8px 18px;border-radius:12px;border:2px solid var(--accent);background:var(--card);color:var(--ink);cursor:pointer}
 .wkbtn.next{margin-left:auto}
-.jump select{font:inherit;font-size:22px;font-weight:700;min-height:56px;padding:8px 14px;border-radius:12px;border:2px solid var(--accent);background:var(--card);color:var(--ink);max-width:100%}
+.jump select{font:inherit;font-size:18px;font-weight:700;min-height:46px;padding:8px 14px;border-radius:12px;border:2px solid var(--accent);background:var(--card);color:var(--ink);max-width:100%}
 .tab:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
-.roundinfo{margin:0 0 8px;font-weight:700;font-size:21px}
+.roundinfo{margin:0 0 8px;font-weight:700;font-size:18px}
 /* weight graphs tab: morning yellow, night cyan (his ask) */
 :root{--am:light-dark(#b38600,#ffd60a);--pm:light-dark(#008b99,#00e5ff)}
 .chart{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:16px 18px 18px;margin-bottom:26px}
-.chart h2{font-size:28px;line-height:1.2;margin:0 0 4px}
+.chart h2{font-size:22px;line-height:1.2;margin:0 0 4px}
 .chart .meta{margin:0 0 10px}
 .chart svg{display:block;width:100%;max-width:620px;height:auto;overflow:visible}
 .chart svg text{fill:var(--ink);font-family:inherit}
-.legend{display:flex;flex-wrap:wrap;gap:8px 22px;margin:10px 0 0;font-weight:700;font-size:21px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 22px;margin:10px 0 0;font-weight:700;font-size:18px}
 .legend span::before{content:"";display:inline-block;width:18px;height:18px;border-radius:50%;margin-right:8px;vertical-align:-2px;background:currentColor}
 .legend .am{color:var(--am)}.legend .pm{color:var(--pm)}
 .legend .avg::before{width:32px;height:0;border-radius:0;background:none;border-top:5px solid currentColor;vertical-align:5px}.legend .pm.avg::before{border-top-style:dashed}
-.wlist{margin:10px 0 0;padding:0;list-style:none;font-size:20px}
+.wlist{margin:10px 0 0;padding:0;list-style:none;font-size:18px}
 /* meals tab */
-.mealpage .dayhead h2{font-size:30px}
-.wlosshead{font-weight:700;font-size:24px;margin:8px 0 4px}
+.mealpage .dayhead h2{font-size:23px}
+.wlosshead{font-weight:700;font-size:19px;margin:8px 0 4px}
 .wstat .wchg{display:table;margin:4px 0}
 .wstat{margin:6px 0 10px}
-.wstat p{margin:4px 0;font-weight:700;font-size:26px}
+.wstat p{margin:4px 0;font-weight:700;font-size:20px}
 .wchg{display:inline-block;padding:4px 14px;border-radius:12px;border:2px solid currentColor}
 .wchg.loss{color:light-dark(#137333,#6fdc8c)}
 .wchg.gain{color:light-dark(#b3261e,#ff8a80)}
 .plaindate{font-weight:700}
 .mealbody{padding:14px 18px 18px}
 .mealbody p{margin:0 0 8px}
-.mealbody p.mealinfo{font-size:26px;font-weight:700;margin:0 0 14px}
-.mealbody p.eaten{display:flex;flex-wrap:wrap;gap:10px 18px;margin:0 0 16px;font-size:21px}
+.mealbody p.mealinfo{font-size:20px;font-weight:700;margin:0 0 14px}
+.mealbody p.eaten{display:flex;flex-wrap:wrap;gap:10px 18px;margin:0 0 16px;font-size:18px}
 .entry.flash{outline:4px solid var(--accent);outline-offset:-4px}
 a.meallink{color:var(--accent);font-weight:700;text-decoration:underline;text-underline-offset:4px}
 a.meallink:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
@@ -199,8 +193,8 @@ a.meallink:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
 .lowboxes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
 .lowbox{border:3px solid currentColor;border-radius:14px;padding:8px 4px;text-align:center;min-width:0}
 .lowchart.am .lowbox{color:var(--am)}.lowchart.pm .lowbox{color:var(--pm)}
-.lowbox .lbday{font-size:17px;color:var(--soft)}.lowbox .lbw{font-size:21px;font-weight:700;color:var(--ink)}.lowbox .lbdown{font-size:20px;font-weight:700;white-space:nowrap}
-.items .inote{display:block;font-size:22px;color:var(--soft);font-style:italic;margin-top:2px}
+.lowbox .lbday{font-size:16px;color:var(--soft)}.lowbox .lbw{font-size:18px;font-weight:700;color:var(--ink)}.lowbox .lbdown{font-size:18px;font-weight:700;white-space:nowrap}
+.items .inote{display:block;font-size:18px;color:var(--soft);font-style:italic;margin-top:2px}
 .notel{display:block;margin:8px 0;font-weight:700}.notel input{width:100%;box-sizing:border-box;font-weight:400;margin-top:4px}
 .entry.noteonly .items p{font-style:italic;color:var(--soft)}
 #notetext{width:100%;box-sizing:border-box;font:inherit}
@@ -297,38 +291,27 @@ const FC = window.FOOD_COMMENTS || {};
 let diary = "wade"; const DIARIES = {wade: "Wade", fabi: "Fabi"};
 const dayPage = date => "https://wade-helquist.app/food/" + (diary === "fabi" ? "fabi/" : "") + "day/" + date;
 const COMMENTS = FC.hcb ? FC : null;
-// Messages pane for Tim beside the diary (Wade, Dec 26): the app's own chat, written as Tim. Only where there is room; narrower screens keep each day's Comments button.
-if (COMMENTS) { const wide = window.matchMedia("(min-width:1000px)"); let pane = null;
-  const fit = () => { if (wide.matches && !pane) { pane = document.createElement("aside"); pane.className = "chatpane"; pane.setAttribute("aria-label", "Messages");
-      const h = document.createElement("h2"), f = document.createElement("iframe"); h.textContent = "💬 Messages"; f.title = "Messages"; f.id = "chatframe"; f.src = "app.html?pane=tim&to=" + diary; pane.append(h, f); document.body.append(pane); }
-    if (pane) pane.style.display = wide.matches ? "" : "none"; document.body.classList.toggle("haspane", wide.matches); };
+// Tim's messages (Wade, Dec 26): the app's own Messenger-style chat, written as Tim. Beside the diary where there is room; on narrower screens a
+// Messages button opens the same chat over the page. Each day's button opens it too, with the message kept with that day.
+let openChat = () => {};
+if (COMMENTS) { const wide = window.matchMedia("(min-width:900px)"), mk = (t, c, x) => { const n = document.createElement(t); if (c) n.className = c; if (x) n.textContent = x; return n; };
+  const pane = mk("aside", "chatpane"), h = mk("h2"), x = mk("button", "btnx", "✕ Close"), b = mk("button", "chatopen", "💬 Messages"); let f = null, ready = false, want = null, shown = false;
+  pane.setAttribute("aria-label", "Messages"); x.type = b.type = "button"; h.append(mk("span", "", "💬 Messages"), x); pane.append(h); document.body.append(b, pane);
+  const go = () => { if (!ready || !want) return; const w = want; want = null; try { f.contentWindow.foodChatDay(w.who, w.date); } catch (e) {} };
+  const fit = () => { const on = wide.matches || shown; if (on && !f) { f = mk("iframe"); f.title = "Messages"; f.id = "chatframe"; f.onload = () => { ready = true; go(); }; f.src = "app.html?pane=tim&to=" + diary; pane.append(f); }
+    pane.hidden = !on; pane.classList.toggle("over", !wide.matches); x.hidden = wide.matches; b.hidden = on; document.body.classList.toggle("haspane", wide.matches); };
+  openChat = date => { shown = true; if (date) want = {who: diary, date}; fit(); go(); };
+  const shut = () => { if (!shown || wide.matches) return; shown = false; fit(); b.focus(); };
+  b.onclick = () => openChat(); x.onclick = shut; document.addEventListener("keydown", e => { if (e.key === "Escape") shut(); });
   fit(); wide.addEventListener("change", fit); }
-// Messages written on this page are from Tim (Wade, Dec 26): no name box; the name is filled in right before anything is sent.
-["focusin", "input", "keydown", "pointerdown", "click", "submit"].forEach(n => document.addEventListener(n, () => { const i = document.getElementById("hcb_form_name"); if (i) i.value = "Tim"; }, true));
-function hcbInto(slot, date, title) {
-  document.querySelectorAll("#HCB_comment_box").forEach(x => x.remove());
-  document.querySelectorAll("script.hcb-js").forEach(x => x.remove());
-  const t = el("div",null,"Loading comments..."); t.id = "HCB_comment_box";
-  slot.append(t);
-  const page = dayPage(date), who = diary;
-  window.hcb_user = {PAGE: page, comments_header: "Comments for " + title, name_label: "Your name", anonymous: "Visitor",
-    content_label: "Write your message to " + DIARIES[diary] + " here", submit: "Send", no_comments_msg: "No comments yet.",
-    msg_thankyou: "Thank you! Your comment was sent.", RELATIVE_DATES: false,
-    ON_COMMENT: () => { if (who === diary) { HCB_COUNT[date] = (HCB_COUNT[date] || 0) + 1; showCount(date); }
-      // Instant alert (Wade, Dec 24): ping the Worker, which verifies the comment and emails Nimbus.
-      try { fetch("https://food.wadeut.workers.dev/", {method: "POST", headers: {"Content-Type": "text/plain;charset=UTF-8"},
-        body: JSON.stringify({kind: "comment-ping", date, who}), keepalive: true}).catch(() => {}); } catch (e) {} }};
-  const sc = document.createElement("script"); sc.className = "hcb-js";
-  sc.src = "https://www.htmlcommentbox.com/jread?page=" + encodeURIComponent(page).replace("+","%2B") +
-    "&mod=" + (COMMENTS.hcbMod || "") + "&opts=" + (COMMENTS.hcbOpts || 16670) + "&num=10&ts=" + Date.now();
-  document.head.append(sc);
-}
-// Comment counts: each day's thread is read in a hidden frame so it never touches an open comment box.
+// The chat calls this after a message is sent, so that day's number goes up.
+window.foodSent = (who, date) => { if (who === diary && date in HCB_COUNT) { HCB_COUNT[date]++; showCount(date); } };
+// Comment counts: each day's thread is read in a hidden frame on its own.
 const HCB_COUNT = {}, HCB_WAIT = [];
 let hcbBusy = 0;
 function showCount(date) {
   document.querySelectorAll('.pubbtn[data-date="' + date + '"]').forEach(b =>
-    b.textContent = "🗨️ Comments" + (date in HCB_COUNT ? " (" + HCB_COUNT[date] + ")" : ""));
+    b.textContent = "💬 Messages" + (date in HCB_COUNT ? " (" + HCB_COUNT[date] + ")" : ""));
 }
 function countNext() {
   while (hcbBusy < 3 && HCB_WAIT.length) {
@@ -348,16 +331,8 @@ function countNext() {
   }
 }
 function wantCount(date) { if (!(date in HCB_COUNT) && !HCB_WAIT.includes(date)) { HCB_WAIT.push(date); countNext(); } }
-function commentsRow(date, title) {
-  const box = el("div","pubc"), b = el("button","cbtn pubbtn","🗨️ Comments"), slot = el("div","pubslot");
-  b.type = "button"; b.dataset.date = date; b.setAttribute("aria-expanded","false"); slot.hidden = true;
-  b.onclick = () => { const open = slot.hidden;
-    document.querySelectorAll(".pubslot").forEach(x => { x.hidden = true; x.replaceChildren(); });
-    document.querySelectorAll(".pubbtn").forEach(x => x.setAttribute("aria-expanded","false"));
-    if (!open) return;
-    slot.hidden = false; b.setAttribute("aria-expanded","true");
-    hcbInto(slot, date, title); };
-  box.append(b, slot);
+function commentsRow(date) {
+  const box = el("div","pubc"), b = el("button","cbtn pubbtn","💬 Messages"); b.type = "button"; b.dataset.date = date; b.onclick = () => openChat(date); box.append(b);
   if (date in HCB_COUNT) setTimeout(() => showCount(date)); else setTimeout(() => wantCount(date));
   return box;
 }
@@ -798,10 +773,10 @@ function weightChart(points, from, to) {
   const step = Math.max(1, Math.ceil((hi - lo) / 4));
   for (let v = lo; v <= hi; v += step) {
     svg.append(sv("line", {x1:L, x2:W-R, y1:y(v), y2:y(v), stroke:"var(--line)", "stroke-width":1}));
-    svg.append(sv("text", {x:L-8, y:y(v)+6, "text-anchor":"end", "font-size":17}, String(v)));
+    svg.append(sv("text", {x:L-8, y:y(v)+6, "text-anchor":"end", "font-size":15}, String(v)));
   }
   const xl = span ? [from, to] : [from];
-  xl.forEach((d,i) => svg.append(sv("text", {x:x(d), y:H-12, "text-anchor": span ? (i ? "end" : "start") : "middle", "font-size":17}, shortDay(d))));
+  xl.forEach((d,i) => svg.append(sv("text", {x:x(d), y:H-12, "text-anchor": span ? (i ? "end" : "start") : "middle", "font-size":15}, shortDay(d))));
   const avgOn = points.some(p => p.amAvg != null || p.pmAvg != null);
   [["am","var(--am)"],["pm","var(--pm)"]].forEach(([k,c]) => {
     const pts = points.filter(p => p[k] != null);
@@ -832,8 +807,8 @@ function lowsCharts(docs) {
     const x = iso => span ? L + (isoT(iso) - t0) / span * (W - L - R) : L + (W - L - R) / 2, y = v => T + (hi - v) / (hi - lo) * (H - T - B);
     const step = Math.max(1, Math.ceil((hi - lo) / 4));
     for (let v = lo; v <= hi; v += step) { svg.append(sv("line", {x1:L, x2:W-R, y1:y(v), y2:y(v), stroke:"var(--line)", "stroke-width":1}));
-      svg.append(sv("text", {x:L-8, y:y(v)+6, "text-anchor":"end", "font-size":17}, String(v))); }
-    (span ? [from, to] : [from]).forEach((d,i) => svg.append(sv("text", {x:x(d), y:H-12, "text-anchor": span ? (i ? "end" : "start") : "middle", "font-size":17}, shortDay(d))));
+      svg.append(sv("text", {x:L-8, y:y(v)+6, "text-anchor":"end", "font-size":15}, String(v))); }
+    (span ? [from, to] : [from]).forEach((d,i) => svg.append(sv("text", {x:x(d), y:H-12, "text-anchor": span ? (i ? "end" : "start") : "middle", "font-size":15}, shortDay(d))));
     pts.forEach(p => { if (!p.low) svg.append(sv("circle", {cx:x(p.date), cy:y(p.v), r:6, fill:c, "fill-opacity":.4})); });
     if (lows.length > 1) svg.append(sv("polyline", {points: lows.map(p => `${x(p.date)},${y(p.v)}`).join(" "), fill:"none", stroke:c, "stroke-width":5, "stroke-linejoin":"round", "stroke-linecap":"round"}));
     lows.forEach(p => svg.append(sv("circle", {cx:x(p.date), cy:y(p.v), r:7, fill:c})));
@@ -1117,7 +1092,7 @@ function renderDays(docs) {
     if (ADD_URL && ISO.test(d.date || "") && d.date <= todayIso() && window.openAdd) { const row = el("div","dayadd");
       const a = el("button","abtn","➕ Add"), ed = el("button","abtn","✏️ Edit"), x = el("button","abtn","🗑️ Delete"); a.type = ed.type = x.type = "button";
       a.onclick = () => window.openAdd(d.date, "food"); ed.onclick = () => window.openAdd(d.date, "edit"); x.onclick = () => window.openAdd(d.date, "delete"); row.append(a, ed, x); sec.append(row); }
-    if (COMMENTS && ISO.test(d.date || "")) sec.append(commentsRow(d.date, dayName));
+    if (COMMENTS && ISO.test(d.date || "")) sec.append(commentsRow(d.date));
     main.append(sec);
   }
   const have = new Set(dated.map(d => d.date)), missing = [];
