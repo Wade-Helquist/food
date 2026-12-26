@@ -24,7 +24,9 @@ The phone page: phones that open the home page are sent here. Computers and tabl
 - Foods saved together show under one line, "7:54 PM Meal" (or "Drinks" when all are drinks), with one Edit. Tim's page still repeats the time on each box.
 - Weight squares, here and on the original page, show just the day ("Day 19"), or "Round 0" before Round 1.
 
-Two links (always give them with https://):
+One address for everyone: https://wade-helquist.app/food . Computers and tablets get the original page; phones get the app, and the address bar keeps showing `/food/` (`app.html` hides its own name; the manifest `id` keeps apps already installed on Android the same app).
+
+Links that still work (always give them with https://):
 
 | Link | For | Gives |
 |---|---|---|
@@ -33,7 +35,7 @@ Two links (always give them with https://):
 
 `KEY` is the value of the `WADE_PASS` secret in Cloudflare. Sign-in: the app asks for a password the first time it opens and shows nothing until it gets one (not asked in the messages pane on Tim's page). The old friends link, `?who=wade`, asks too: give friends the Wade-only guest password. Type `WADE_PASS` or `FABI_PASS` once; the phone remembers it and opens on that person's diary. The drop-down still switches.
 
-Guest passwords (Dec 26), phone app only, look and message but no add, edit or delete: one shows Wade's diary, one Fabi's, one both. Wade says these aren't secret, so they are in `worker/src/index.js` (`GUESTS`). Of the passwords, only the two that edit, `WADE_PASS` and `FABI_PASS`, are in Cloudflare. The saver tells the app which one was typed (`whoami`) and refuses every save made with one. The app checks again each time it opens, so changing one turns the old password off. Guests' messages are signed "Guest". This hides a diary, it does not protect it: see Open decisions 1.
+Guest passwords (Dec 26), phone app only, look and message but no add, edit or delete: one shows Wade's diary, one Fabi's, one both, and one is Tim's: it shows both and signs his messages "Tim". Wade says these aren't secret, so they are in `worker/src/index.js` (`GUESTS`), scrambled with SHA-256 so they can't be read there. Of the passwords, only the two that edit, `WADE_PASS` and `FABI_PASS`, are in Cloudflare. The saver tells the app which one was typed (`whoami`) and refuses every save made with one. The app checks again each time it opens, so changing one turns the old password off. The other guests' messages are signed "Guest". Capitals don't matter when typing one. This hides a diary, it does not protect it: see Open decisions 1.
 
 ## The original page: `index.html` (computers and tablets, what Tim uses)
 
@@ -45,7 +47,7 @@ Guest passwords (Dec 26), phone app only, look and message but no add, edit or d
 - Every day shows its Round and Day, 90 days to a round. Wade's Round 1 Day 1 is Dec 7, 2026; Fabi's is the first day logged.
 - Sizes on this page: body text 18 px (about 25% over normal print), headings 19 to 28 px, nothing under 15 px, the messages pane the same size as the page.
 
-Everything described here is on `main`. Saver version `2026-12-26r`: `who` picks the diary, either password edits either diary. The saver's comment alert skips any sender with "Wade" in the name.
+Everything described here is on `main`. Saver version `2026-12-26s`: `who` picks the diary, either password edits either diary. The saver's comment alert skips any sender with "Wade" in the name.
 
 ## Open decisions (Wade's to make)
 
