@@ -37,8 +37,11 @@ async function handle(req, env0) {
   const env = { ...env0, GITHUB_TOKEN: setting(env0, "GITHUB_TOKEN"), PASSCODE: setting(env0, "WADE_PASS") || setting(env0, "PASSCODE"), PASSCODE_FABI: setting(env0, "FABI_PASS") || setting(env0, "PASSCODE_FABI") }; // WADE_PASS and FABI_PASS are the names in Cloudflare since Dec 26; the old PASSCODE names still work.
   // Opening the address in a browser shows which settings the saver can see: names and yes/no only, never values.
   if (req.method === "GET") {
+    // GIF search in Chat: the page gets the Giphy key from here, so it is never in the repo. Giphy wants the browser, not a server, to ask it.
+    if (new URL(req.url).searchParams.has("giphy")) { const key = setting(env0, "GIPHY_KEY"), origin = req.headers.get("Origin") || "", list = String(env.ALLOW_ORIGIN || "https://wade-helquist.app").split(",").map(x => x.trim());
+      return json(key ? { ok: true, key } : { ok: false, error: "GIPHY_KEY is not set." }, 200, { "Access-Control-Allow-Origin": list.includes(origin) ? origin : list[0], "Vary": "Origin", "Cache-Control": "no-store" }); }
     const names = Object.keys(env0 || {}).sort().join(", ") || "none";
-    const body = `Food saver is running (version 2026-12-26n).\nGITHUB_TOKEN: ${env.GITHUB_TOKEN ? "found" : "MISSING"}\nPASSCODE: ${env.PASSCODE ? "found" : "MISSING"}\nPASSCODE_FABI: ${env.PASSCODE_FABI ? "found" : "not set (Fabi can't sign in yet)"}\nSettings it can see: ${names}\nUse the Add button on the site to post.`;
+    const body = `Food saver is running (version 2026-12-26o).\nGITHUB_TOKEN: ${env.GITHUB_TOKEN ? "found" : "MISSING"}\nPASSCODE: ${env.PASSCODE ? "found" : "MISSING"}\nPASSCODE_FABI: ${env.PASSCODE_FABI ? "found" : "not set (Fabi can't sign in yet)"}\nGIPHY_KEY: ${setting(env0, "GIPHY_KEY") ? "found" : "not set (no GIF search)"}\nSettings it can see: ${names}\nUse the Add button on the site to post.`;
     return new Response(body, { status: 200, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
   }
   {
