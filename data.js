@@ -3037,7 +3037,10 @@ window.FOOD_LOG = [
    {
     "t": "8:09 AM",
     "items": [
-     "Warm milk, 9"
+     "Warm milk, 9 oz"
+    ],
+    "liq": [
+     0
     ]
    }
   ],
