@@ -1,7 +1,7 @@
 # Handoff: food diary app (state on Dec 26, 2026)
 
 Read this first when picking the work up in a new Claude Code session (cloud, Windows desktop, anywhere).
-No passwords or keys are in this file or anywhere in the repo. They live only in Cloudflare.
+No passwords or keys that can change a diary are in this file or anywhere in the repo. They live only in Cloudflare. (The look-only guest passwords are not secret.)
 
 ## What this is
 
@@ -34,7 +34,7 @@ Three links (always give them with https://):
 
 `KEY` is the value of the `WADE_PASS` secret in Cloudflare. Sign-in: the app asks for a password the first time it opens and shows nothing until it gets one (not asked on the `?who=wade` link or in the messages pane on Tim's page). Type `WADE_PASS` or `FABI_PASS` once; the phone remembers it and opens on that person's diary. The drop-down still switches.
 
-Guest passwords (Dec 26), phone app only, look and message but no add, edit or delete: Cloudflare secrets `GUEST_WADE` (Wade's diary only), `GUEST_FABI` (Fabi's only), `GUEST_BOTH`. The saver tells the app which one was typed (`whoami`) and refuses every save made with one. The app checks again each time it opens, so changing a secret turns the old password off. Guests' messages are signed "Guest". This hides a diary, it does not protect it: see Open decisions 1. The saver's address shows whether each secret is found.
+Guest passwords (Dec 26), phone app only, look and message but no add, edit or delete: one shows Wade's diary, one Fabi's, one both. Wade says these aren't secret, so they are in `worker/src/index.js` (`GUESTS`); a Cloudflare setting named `GUEST_WADE`, `GUEST_FABI` or `GUEST_BOTH` replaces one. The saver tells the app which one was typed (`whoami`) and refuses every save made with one. The app checks again each time it opens, so changing one turns the old password off. Guests' messages are signed "Guest". This hides a diary, it does not protect it: see Open decisions 1.
 
 ## The original page: `index.html` (computers and tablets, what Tim uses)
 

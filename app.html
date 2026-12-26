@@ -338,7 +338,7 @@ const q0 = new URLSearchParams(location.search);
 const PANE = q0.get("pane") === "tim"; if (PANE) document.documentElement.classList.add("pane");
 let me = !PANE && NAMES[ls.get("foodAddUser")] ? ls.get("foodAddUser") : "";
 // Links (Wade, Dec 26): app.html?k=KEY edits both diaries; app.html asks for a password; app.html?who=wade needs none and shows Wade only, look only.
-// Guest passwords (Wade, Dec 26) are for looking only: one shows Wade, one Fabi, one both. The saver knows them (Cloudflare secrets GUEST_WADE, GUEST_FABI, GUEST_BOTH) and says which it is.
+// Guest passwords (Wade, Dec 26) are for looking only: one shows Wade, one Fabi, one both. The saver knows them (GUESTS in worker/src/index.js) and says which it is.
 const LINK = !PANE && q0.get("who") === "wade";
 const guest = () => { const g = ls.get("foodGuest"); return !PANE && !ls.get("foodAddPass") && ls.get("foodGuestPass") && (NAMES[g] || g === "both") ? g : ""; };
 // only: the one diary this phone may see, or "" for both. gated: nothing shows until a password is typed.
@@ -352,7 +352,7 @@ const post = async body => { const r = await fetch(ADD_URL, {method: "POST", hea
 const signedInAs = (user, showOwn) => { me = user; ls.set("foodAddUser", me); cTo = ""; if (showOwn) { view = me; ls.set("foodAppView", me); } draw(); };
 const signOut = () => { ["foodAddPass", "foodAddUser", "foodGuestPass", "foodGuest"].forEach(ls.del); me = ""; cTo = ""; };
 const isGuest = j => j.user === "guest" && (!!NAMES[j.guest] || j.guest === "both");
-// A guest password is checked again each time the app opens, so changing it in Cloudflare turns the old one off.
+// A guest password is checked again each time the app opens, so changing it in the saver turns the old one off.
 async function guestCheck() { const pass = ls.get("foodGuestPass");
   try { const {r, j} = await post({passcode: pass, kind: "whoami"}); if (!guest() || ls.get("foodGuestPass") !== pass) return;
     if (r.ok && j.ok && isGuest(j)) { if (j.guest !== guest()) { ls.set("foodGuest", j.guest); cTo = ""; draw(); } }
