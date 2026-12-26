@@ -157,10 +157,17 @@ dialog.full[open]{display:flex;flex-direction:column;gap:10px}
 .when .wico{font-size:min(4.6rem,18vw)}.when .wday{font-size:min(2rem,7.4vw)}.when .wtime{font-size:min(3.1rem,12vw)}
 .when+h2{text-align:center}.when~.opts.four{width:min(100%,calc(var(--vh,100dvh) - 370px));margin-left:auto;margin-right:auto}
 .full.tight .when+h2{display:none}
+/* on Edit the date and the time are buttons: the phone's own date or time picker lies over each one, unseen (Wade, Dec 26) */
+.pick{position:relative;display:flex;align-items:center;justify-content:center;gap:.4em;min-height:48px;padding:2px 14px;border-radius:14px;background:var(--chip);cursor:pointer}.pick+.pick{margin-top:6px}
+.pick .ic{font-size:1.5rem;color:var(--accent)}.pick input{position:absolute;inset:0;width:100%;height:100%;min-width:0;margin:0;padding:0;border:0;opacity:0;font-size:16px;cursor:pointer}
+.pick:focus-within{outline:3px solid var(--accent);outline-offset:-3px}.pick.new{background:var(--accent);color:var(--on)}.pick.new .ic{color:inherit}.go[hidden]{display:none}
 /* one line when the keyboard leaves little room, and on a small phone */
 .full.tight .when .wico{font-size:2rem}.full.tight .when .wtxt{display:flex;align-items:baseline;gap:12px}.full.tight .when .wday,.full.tight .when .wtime{font-size:min(1.75rem,6.6vw)}
 @media(max-height:620px){.when .wico{font-size:2rem}.when .wtxt{display:flex;align-items:baseline;gap:12px}.when .wday,.when .wtime{font-size:min(1.75rem,6.6vw)}
 .when+h2{font-size:1.62rem}.when~.opts button,.when~.opts button span{line-height:1.1}.when~.opts.four{width:min(100%,calc(var(--vh,100dvh) - 290px))}}
+/* there is no room for the pencils on one line, and a weight's Morning and Night buttons already say which */
+.full.tight .when .pick{padding:0 10px;margin:0}.full.tight .when .pick span{font-size:min(1.75rem,5.8vw)}.full.tight .pick .ic,.full.tight .when .wname{display:none}
+@media(max-height:620px){.when .pick{padding:0 10px;margin:0}.when .pick span{font-size:min(1.75rem,5.8vw)}.pick .ic,.when .wname{display:none}}
 /* an entry box: its name on the left, what you type in the middle, the unit on the right */
 label.row{display:flex;align-items:center;gap:12px;min-height:var(--btn);padding:0 16px;border:3px solid transparent;border-radius:18px;background:var(--chip);color:var(--soft);font-size:1.4rem;font-weight:700;cursor:text}
 label.row:focus-within{border-color:var(--accent);background:var(--card)}
@@ -568,21 +575,37 @@ $("chatpic").onchange = () => { const f = $("chatpic").files && $("chatpic").fil
 
 // ---------- record: ⚖️ weight (lbs), 🥤 drink (name + oz), 🥗 food (📸 🖼️ 📂, then item + quantity) ----------
 const sheet = $("sheet"), closeSheet = () => { if (sheet.open) sheet.close(); };
-// The date, time and sun or moon on top of the Add and Edit screens. at: null = not one of those screens; {} = now; {date, t} = the entry being edited;
+// The date, time and sun or moon on top of the Add and Edit screens. at: null = not one of those screens; {} = now; {date, t} = the entry being edited, see editWhen;
 // which = "morning" or "night" when a weight says so. Without it, a time from 4 AM to 6 PM gets the sun.
 let at = null;
 const isDay = t => { const m = /(\d+):\d+\s*([AP])M/i.exec(t || ""); if (!m) return null; const h = Number(m[1]) % 12 + (/p/i.test(m[2]) ? 12 : 0); return h >= 4 && h < 18; };
-function showWhen() { const box = sheet.querySelector(".when"); if (!box || !at) return; const t = at.date ? at.t : new Date().toLocaleTimeString("en-US", {hour: "numeric", minute: "2-digit", timeZone: "America/Denver"}), day = at.which ? at.which === "morning" : isDay(t);
-  const txt = el("div", "wtxt"); txt.append(el("div", "wday", new Date((at.date || todayIso()) + "T12:00:00Z").toLocaleDateString("en-US", {weekday: "short", month: "short", day: "numeric", timeZone: "UTC"})));
-  if (t) txt.append(el("div", "wtime", t)); box.replaceChildren(...(day == null ? [] : [withIc("div", "wico", day ? "sun" : "moon", "", day ? "sun" : "moon")]), txt); }
+// On Edit the date and time can be tapped and changed: toDate and toTime ("18:05") hold what was picked until Save. A weight has no clock time, only Morning or Night.
+const clock = t => { const m = /(\d{1,2}):(\d{2})\s*([AP])M/i.exec(t || ""); return m ? String(Number(m[1]) % 12 + (/p/i.test(m[3]) ? 12 : 0)).padStart(2, "0") + ":" + m[2] : ""; };
+const unclock = v => { const [h, m] = v.split(":"); return (h % 12 || 12) + ":" + m + (h < 12 ? " AM" : " PM"); };
+const movedTo = () => { const o = {}; if (at && at.date) { if (at.toDate && at.toDate !== at.date) o.newDate = at.toDate; if (at.toTime && at.toTime !== clock(at.t)) o.time = at.toTime; } return o; };
+const bigDay = iso => new Date(iso + "T12:00:00Z").toLocaleDateString("en-US", {weekday: "short", month: "short", day: "numeric", timeZone: "UTC"});
+function editWhen(box) { const txt = el("div", "wtxt"), icon = el("div", "wico");
+  // Only the words change while a picker is open. Replacing the picker's own box would close it on iPhone.
+  const pick = (cls, type, name, get, put, max) => { const l = el("label", "pick " + cls), s = el("span"), i = el("input"); i.type = type; i.value = get(); if (max) { i.min = "2026-10-01"; i.max = max; } i.setAttribute("aria-label", name);
+    i.onclick = () => { try { i.showPicker(); } catch (e) {} }; i.oninput = i.onchange = () => { if (i.value) put(i.value); paint(); }; i.onblur = () => { i.value = get(); }; l.append(s, ic("pencil"), i); return [l, s]; };
+  const [dl, ds] = pick("wday", "date", "Date", () => at ? at.toDate || at.date : "", v => { at.toDate = v; }, todayIso());
+  const [tl, ts] = at.which ? [el("div", "wtime wname")] : pick("wtime", "time", "Time", () => at ? at.toTime || clock(at.t) : "", v => { at.toTime = v; });
+  const paint = () => { const m = movedTo(), t = m.time ? unclock(m.time) : at.t, day = at.which ? at.which === "morning" : isDay(t); ds.textContent = bigDay(at.toDate || at.date); dl.classList.toggle("new", !!m.newDate);
+    if (at.which) tl.textContent = day ? "Morning" : "Night"; else { ts.textContent = t || "Time"; tl.classList.toggle("new", !!m.time); }
+    icon.replaceChildren(...(day == null ? [] : [ic(day ? "sun" : "moon", day ? "sun" : "moon")])); icon.hidden = day == null; if (at.onmove) at.onmove(); };
+  at.paint = paint; txt.append(dl, tl); box.replaceChildren(icon, txt); paint(); }
+function showWhen() { const box = sheet.querySelector(".when"); if (!box || !at) return; if (at.date) { editWhen(box); return; } const t = new Date().toLocaleTimeString("en-US", {hour: "numeric", minute: "2-digit", timeZone: "America/Denver"}), day = at.which ? at.which === "morning" : isDay(t);
+  const txt = el("div", "wtxt"); txt.append(el("div", "wday", bigDay(todayIso())), el("div", "wtime", t)); box.replaceChildren(...(day == null ? [] : [withIc("div", "wico", day ? "sun" : "moon", "", day ? "sun" : "moon")]), txt); }
 sheet.addEventListener("close", () => { if (!sheet.open) at = null; }); setInterval(() => { if (sheet.open && at && !at.date) showWhen(); }, 5000);
 // The visible part of the screen, without the keyboard. Phones report it on visualViewport as the keyboard opens and closes.
 const fitSheet = () => { const v = window.visualViewport; if (!v || v.scale > 1.01) return; sheet.style.setProperty("--vt", v.offsetTop + "px"); sheet.style.setProperty("--vh", v.height + "px");
   sheet.classList.toggle("kb", document.documentElement.clientHeight - v.height > 120); sheet.classList.toggle("tight", v.height < 400); };
 if (window.visualViewport) ["resize", "scroll"].forEach(n => window.visualViewport.addEventListener(n, fitSheet));
-const openSheet = (title, build, full) => { sheet.classList.toggle("full", !!full); fitSheet(); 
+const openSheet = (title, build, full) => { if (at) at.onmove = null; sheet.classList.toggle("full", !!full); fitSheet(); 
   // The date and time are in the big line, so an edit title made of them just says Edit.
   sheet.replaceChildren(el("h2", null, at && at.date && title.includes(shortDate(at.date)) ? "Edit" : title)); if (at) { sheet.prepend(el("div", "when")); showWhen(); }
+  // The heading takes the first focus on Edit, so the date picker doesn't open by itself.
+  if (at && at.date) { const h = sheet.querySelector("h2"); h.tabIndex = -1; h.autofocus = true; h.style.outline = "0"; }
   build(sheet); const c = el("button", "cancel", "Cancel"); c.type = "button"; c.onclick = closeSheet;
   const go = sheet.querySelector(".go"); if (go) { const a = el("div", "acts row"); go.replaceWith(a); a.append(c, go); } else sheet.append(c); if (!sheet.open) sheet.showModal(); };
 const field = (text, attrs, unit) => { const l = el("label", "row"), i = el("input"); l.append(el("span", "cap", text), i); Object.entries(attrs).forEach(([k, v]) => i.setAttribute(k, v)); if (unit) l.append(el("span", "unit", unit)); return [l, i]; };
@@ -594,8 +617,8 @@ async function save(body, btn, err, pics) { const pass = ls.get("foodAddPass"); 
   try { const {r, j} = await post({passcode: pass, who: view, date: todayIso(), ...body});
     if (r.ok && j.ok) { const who = NAMES[j.who] ? j.who : view; if (NAMES[j.user]) { me = j.user; ls.set("foodAddUser", me); }
       if (Array.isArray(j.ids)) (pics || []).forEach((u, k) => { if (u && /^[0-9a-f]{32}$/.test(j.ids[k] || "")) LOCAL_PICS[j.ids[k]] = u; });
-      pendSave(who, j.day && j.day.date ? j.day : {date: body.date || todayIso(), entries: [], weight: {}, photos: []});
-      closeSheet(); toast(body.kind === "delete" ? "Deleted." : "Saved to " + NAMES[who] + "'s diary" + (j.time && body.kind === "food" ? " at " + j.time : "") + "."); draw(body.kind === "edit" || body.kind === "delete"); }
+      pendSave(who, j.day && j.day.date ? j.day : {date: body.date || todayIso(), entries: [], weight: {}, photos: []}); if (j.moved && j.moved.date) pendSave(who, j.moved);
+      closeSheet(); toast(body.kind === "delete" ? "Deleted." : body.newDate ? "Moved to " + bigDay(body.newDate) + "." : "Saved to " + NAMES[who] + "'s diary" + (j.time && body.kind === "food" ? " at " + j.time : "") + "."); draw(body.kind === "edit" || body.kind === "delete"); }
     else { err.textContent = "⚠️ " + (j.error || "Not saved (" + r.status + ")."); btn.disabled = false; }
   } catch (e) { err.textContent = "⚠️ Not saved: can't reach the saver. Check your connection."; btn.disabled = false; } }
 // Edit and delete: only in your own diary. (Before the saver knows the name, a key means Wade.)
@@ -606,7 +629,10 @@ function editEntry(date, idx, e) { const its = (e.items || []).map(String), titl
   const words = (pic, x) => editWords(date, idx, e, its, title, pic, x), chose = (pic, list) => { if (list.length === 1) words(pic, list[0]); else pickSpot(pic.off ? "Which photo comes off?" : "Which food is it for?", list, x => words(pic, x)); };
   openSheet(title, s => { if (had.length) { const keep = el("button", "keep row"); keep.type = "button"; had.slice(0, 2).forEach(x => { const im = el("img"); im.src = srcOf(x.old); im.alt = ""; keep.append(im); });
       keep.append(el("span", null, had.length > 1 ? "Keep photos" : "Keep this photo")); keep.onclick = () => words(null, null); s.append(keep); }
-    s.append(picChoices(p => chose(p, spots), () => { if (had.length) chose({off: true}, had); else words(null, null); })); }, true); }
+    s.append(picChoices(p => chose(p, spots), () => { if (had.length) chose({off: true}, had); else words(null, null); }));
+    // A new date or time can be saved right here, with the picture and words left as they are.
+    const err = el("p", "err"), go = el("button", "go", "Save"); go.type = "button"; at.onmove = () => { go.hidden = !Object.keys(movedTo()).length; err.textContent = ""; }; at.onmove();
+    go.onclick = () => save({kind: "edit", target: "entry", date, idx, t: e.t, first: its[0], items: its, ...movedTo()}, go, err); s.append(err, go); }, true); }
 // The places a picture can go: each picture already there (a new one takes its place), and each food without one.
 function picSpots(date, idx, e, its) { const d = logOf(view).find(x => x.date === date) || {}, first = (d.entries || []).findIndex(x => !x.note && String(x.t) === String(e.t)) === idx, out = [];
   const mine = (first && Array.isArray(d.photos) ? d.photos.filter(p => p && typeof p === "object" && String(p.t) === String(e.t)) : []).concat(Array.isArray(e.photos) ? e.photos : []).filter(p => p && srcOf(p));
@@ -622,7 +648,7 @@ function editWords(date, idx, e, its, title, pic, spot) { openSheet(title, s => 
   const err = el("p", "err"), go = el("button", "go", "Save"), del = el("button", "del row", "Delete this entry"); go.type = del.type = "button";
   const base = {date, idx, t: e.t, first: its[0]};
   go.onclick = async () => { const items = ins.map(x => x.value.trim()); if (!items.some(Boolean)) { err.textContent = "Nothing left. Use Delete to remove it."; return; }
-    const body = {kind: "edit", target: "entry", ...base, items};
+    const body = {kind: "edit", target: "entry", ...base, items, ...movedTo()};
     if (pic && pic.off) Object.assign(body, {picOff: true, picItem: spot.i, picOld: spot.old});
     else if (pic) { if (spot.i != null && !items[spot.i]) { err.textContent = "That food has the new picture. Type what it is."; return; }
       go.disabled = true; err.textContent = "Getting the picture ready…"; const words = splitItem(items[spot.i == null ? 0 : spot.i]).name;
@@ -640,12 +666,12 @@ function recordMenu() {
 function recWeight(ed) { ed = ed && ed.date ? ed : null; openSheet(ed ? shortDate(ed.date) : "Weight", s => { const [l, i] = field("Weight", {type: "number", inputmode: "decimal", step: "0.1", min: "80", max: "600", placeholder: "0.0"}, "lb");
   const h = Number(new Intl.DateTimeFormat("en-US", {timeZone: "America/Denver", hour: "numeric", hour12: false}).format(new Date())); let which = ed ? ed.which : h < 14 ? "morning" : "night"; if (ed) i.value = ed.value; else { at = {which}; showWhen(); }
   const seg = el("div", "seg row"); [["morning", "Morning", "sun"], ["night", "Night", "moon"]].forEach(([v, t, e]) => { const b = withIc("button", "", e, t, e); b.type = "button"; b.setAttribute("aria-pressed", String(v === which));
-    b.onclick = () => { which = v; at = {which}; showWhen(); [...seg.children].forEach(c => c.setAttribute("aria-pressed", String(c === b))); }; seg.append(b); });
+    b.onclick = () => { which = v; if (ed) { at.which = v; at.paint(); } else { at = {which}; showWhen(); } [...seg.children].forEach(c => c.setAttribute("aria-pressed", String(c === b))); }; seg.append(b); });
   const err = el("p", "err"), go = el("button", "go", "Save"); go.type = "button";
-  go.onclick = () => { if (!i.value) { err.textContent = "Type the weight."; return; } save(ed ? {kind: "edit", target: "weight", date: ed.date, weight: i.value, which} : {kind: "weight", weight: i.value, which}, go, err); };
-  s.append(l); if (!ed) s.append(seg); s.append(err, go);
+  go.onclick = () => { if (!i.value) { err.textContent = "Type the weight."; return; } save(ed ? {kind: "edit", target: "weight", date: ed.date, weight: i.value, which, oldWhich: ed.which, ...movedTo()} : {kind: "weight", weight: i.value, which}, go, err); };
+  s.append(l, seg, err, go);
   if (ed) { const del = el("button", "del row", "Delete this weight"); del.type = "button"; let sure = false;
-    del.onclick = () => { if (!sure) { sure = true; del.textContent = "Tap again to delete"; return; } save({kind: "delete", target: "weight", date: ed.date, which}, del, err); }; s.append(del); } setTimeout(() => i.focus(), 50); }, true); }
+    del.onclick = () => { if (!sure) { sure = true; del.textContent = "Tap again to delete"; return; } save({kind: "delete", target: "weight", date: ed.date, which: ed.which}, del, err); }; s.append(del); } else setTimeout(() => i.focus(), 50); }, true); }
 function recDrink() { openSheet("Drink", s => { const [l1, name] = field("Drink", {type: "text", maxlength: "120", placeholder: "Water"}), [l2, oz] = field("Amount", {type: "number", inputmode: "decimal", step: "0.5", min: "0.5", max: "200", placeholder: "0"}, "oz");
   const err = el("p", "err"), go = el("button", "go", "Save"); go.type = "button";
   go.onclick = () => { const n = name.value.trim() || "Water"; if (!(Number(oz.value) > 0)) { err.textContent = "Type the ounces."; return; } save({kind: "food", rows: [{text: n, qty: oz.value, unit: "oz", note: "", pic: null}]}, go, err); };

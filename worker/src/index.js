@@ -5,7 +5,7 @@
 // Two users (Dec 26): WADE_PASS is Wade's, FABI_PASS is Fabi's (old PASSCODE/PASSCODE_FABI names still accepted). who:"wade"|"fabi" picks whose food it is
 // (default: the person whose passcode it is). Wade's food is in data.js, Fabi's in fabi.js, same shape.
 // kind:"whoami" only checks the passcode and answers with the user, for the app's sign-in.
-import { parseDataJs, buildDataJs, denverNow, addDays, addFood, addWeight, removeEntry, removeWeight, pickedTime, addFoodRows, editEntry, editEntryRows, addNote, setNotes, setPicture } from "./log.js";
+import { parseDataJs, buildDataJs, denverNow, addDays, addFood, addWeight, removeEntry, removeWeight, pickedTime, timeMinutes, addFoodRows, editEntry, editEntryRows, addNote, setNotes, setPicture, moveEntry, moveWeight } from "./log.js";
 
 const json = (obj, status, headers) => new Response(JSON.stringify(obj), { status, headers: { ...headers, "Content-Type": "application/json" } });
 const hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
@@ -41,7 +41,7 @@ async function handle(req, env0) {
     if (new URL(req.url).searchParams.has("giphy")) { const key = setting(env0, "GIPHY_KEY"), origin = req.headers.get("Origin") || "", list = String(env.ALLOW_ORIGIN || "https://wade-helquist.app").split(",").map(x => x.trim());
       return json(key ? { ok: true, key } : { ok: false, error: "GIPHY_KEY is not set." }, 200, { "Access-Control-Allow-Origin": list.includes(origin) ? origin : list[0], "Vary": "Origin", "Cache-Control": "no-store" }); }
     const names = Object.keys(env0 || {}).sort().join(", ") || "none";
-    const body = `Food saver is running (version 2026-12-26p).\nGITHUB_TOKEN: ${env.GITHUB_TOKEN ? "found" : "MISSING"}\nPASSCODE: ${env.PASSCODE ? "found" : "MISSING"}\nPASSCODE_FABI: ${env.PASSCODE_FABI ? "found" : "not set (Fabi can't sign in yet)"}\nGIPHY_KEY: ${setting(env0, "GIPHY_KEY") ? "found" : "not set (no GIF search)"}\nSettings it can see: ${names}\nUse the Add button on the site to post.`;
+    const body = `Food saver is running (version 2026-12-26q).\nGITHUB_TOKEN: ${env.GITHUB_TOKEN ? "found" : "MISSING"}\nPASSCODE: ${env.PASSCODE ? "found" : "MISSING"}\nPASSCODE_FABI: ${env.PASSCODE_FABI ? "found" : "not set (Fabi can't sign in yet)"}\nGIPHY_KEY: ${setting(env0, "GIPHY_KEY") ? "found" : "not set (no GIF search)"}\nSettings it can see: ${names}\nUse the Add button on the site to post.`;
     return new Response(body, { status: 200, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
   }
   {
@@ -95,6 +95,10 @@ async function handle(req, env0) {
     // Day: a date from the form (today or earlier, from Oct 2026), else today / yesterday.
     const now = denverNow(), okDate = typeof b.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(b.date) && b.date <= now.date && b.date >= "2026-10-01";
     const iso = okDate ? b.date : b.day === "yesterday" ? addDays(now.date, -1) : now.date;
+    // Edit can move an entry or a weight: newDate is the day it goes to (oldWhich is where a weight was, which is where it goes).
+    const validDay = v => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) && !isNaN(Date.parse(v)) && new Date(v).toISOString().slice(0, 10) === v && v <= now.date && v >= "2026-10-01";
+    const toIso = b.kind === "edit" && b.newDate != null ? b.newDate : iso;
+    if (toIso !== iso && !validDay(toIso)) return json({ ok: false, error: "Pick today or an earlier day, from October 2026 on." }, 400, cors);
     // Photos, in the order he picked them (Wade, Dec 17: more than one): {new: base64 JPEG} uploads, {site: id} reuses a photo already in the log.
     const rowsIn = (b.kind === "food" || (b.kind === "edit" && b.target === "entry")) && Array.isArray(b.rows) ? b.rows.slice(0, 20) : null;
     // Edit can also bring one picture for one food: pic is {new} or {site}, picItem the food's place in the entry, picOld the picture it replaces. picOff takes picOld off with nothing in its place.
@@ -154,16 +158,21 @@ async function handle(req, env0) {
           addNote(parts.log, iso, t, b.text, !!pt); what = `note at ${t}`; }
         else if (b.kind === "edit") {
           if (!okDate) throw new Error("Pick a day.");
-          if (b.target === "weight") { addWeight(parts.log, iso, b.which, b.weight); what = `edit ${b.which} weight ${b.weight}`; }
+          const moved = toIso !== iso ? `, moved to ${toIso}` : "";
+          if (b.target === "weight") { moveWeight(parts.log, iso, b.oldWhich || b.which, toIso, b.which, b.weight); what = `edit ${b.which} weight ${b.weight}${moved}`; }
           else { const nt = pickedTime(b.time);
+            // Moved to today at a time still to come: the same slip as on Add.
+            if ((nt || moved) && toIso === now.date) { const at = timeMinutes(nt || b.t), mins = timeMinutes(now.time);
+              if (at != null && at % 1440 > mins % 1440 + 5) throw new Error(`${nt || b.t} hasn't happened yet today. Check the day and AM or PM.`); }
             if (b.target === "note") { const d0 = parts.log.find(x => x.date === iso), e0 = d0 && Array.isArray(d0.entries) ? d0.entries[Number(b.idx)] : null;
               if (!e0 || !e0.note) throw new Error("That entry changed. Refresh the page and try again.");
               editEntry(parts.log, iso, Number(b.idx), b.t, b.first, [String(b.text == null ? "" : b.text).slice(0, 300)], nt); }
             else if (rowsIn) { checkSitePics(parts, otherIds); editEntryRows(parts.log, iso, Number(b.idx), b.t, b.first, rowRecords(), nt); }
             else { if (picIn) { checkSitePics(parts, otherIds); setPicture(parts.log, iso, Number(b.idx), b.t, b.first, picIn._id, b.picItem, b.picOld || null, b.picName); }
               else if (b.picOff === true) setPicture(parts.log, iso, Number(b.idx), b.t, b.first, null, b.picItem, b.picOld);
-              editEntry(parts.log, iso, Number(b.idx), b.t, b.first, b.items, nt); }
-            what = `edit entry at ${nt || b.t}`; }
+              editEntry(parts.log, iso, Number(b.idx), b.t, b.first, b.items);
+              const e0 = parts.log.find(x => x.date === iso).entries[Number(b.idx)]; moveEntry(parts.log, iso, Number(b.idx), e0.t, e0.items[0], toIso, nt); }
+            what = `edit entry at ${nt || b.t}${rowsIn || b.target === "note" ? "" : moved}`; }
         }
         else if (b.kind === "delete") {
           if (!okDate) throw new Error("Pick a day.");
@@ -185,7 +194,7 @@ async function handle(req, env0) {
       if (!c.ok) return json({ ok: false, error: "GitHub error." }, 502, cors);
       const up = await gh(`/git/refs/heads/${branch}`, { method: "PATCH", body: JSON.stringify({ sha: c.data.sha, force: false }) });
       // The changed day and the photo ids go back so the page can show the change at once (Wade, Dec 17: "It doesn't update fast").
-      if (up.ok) return json({ ok: true, user, who, date: iso, time: ((b.kind === "food" || b.kind === "note") && pickedTime(b.time)) || now.time, day: parts.log.find(d => d && d.date === iso) || null, ids: pics.map(p => p.id) }, 200, cors);
+      if (up.ok) return json({ ok: true, user, who, date: iso, time: ((b.kind === "food" || b.kind === "note") && pickedTime(b.time)) || now.time, day: parts.log.find(d => d && d.date === iso) || null, ...(toIso !== iso ? { moved: parts.log.find(d => d && d.date === toIso) || null } : {}), ids: pics.map(p => p.id) }, 200, cors);
       if (up.status !== 422) return json({ ok: false, error: "GitHub error." }, 502, cors);
     }
     return json({ ok: false, error: "Busy, try again." }, 409, cors);
