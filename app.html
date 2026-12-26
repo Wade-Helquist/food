@@ -20,7 +20,10 @@ var ios=v==="ios"||(v!=="android"&&/iPhone|iPad|iPod|Macintosh/.test(navigator.u
 // the address and the icon is saved from this address (no manifest); on Android it is taken out of the address once stored.
 if(k){try{localStorage.setItem("foodAddPass",k);localStorage.removeItem("foodAddUser");}catch(e){}
 if(ios){var m=document.querySelector("link[rel=manifest]");if(m)m.remove();}
-else{q.delete("k");try{history.replaceState(null,"",location.pathname+(q.toString()?"?"+q.toString():""));}catch(e){}}}})();</script>
+else{q.delete("k");try{history.replaceState(null,"",location.pathname+(q.toString()?"?"+q.toString():""));}catch(e){}}}
+// One address for everyone, wade-helquist.app/food (Wade, Dec 26): on a phone the address bar shows the folder, not this file. The home page brings phones back here; the test is the same as there.
+var d=navigator.userAgentData,phone=!!(d&&d.mobile===true)||/iPhone|iPod|Android.+Mobile|Mobile.+Firefox|Windows Phone/i.test(navigator.userAgent||"");
+if(phone&&q.get("pane")!=="tim"){try{history.replaceState(null,"","./"+location.search+location.hash);}catch(e){}}})();</script>
 <style>
 :root{color-scheme:light dark;--accent:light-dark(#006b54,#7fd8bc);--on:light-dark(#ffffff,#00382b);--bg:light-dark(#f5fbf6,#101412);--card:light-dark(#ffffff,#1c211e);
   --ink:light-dark(#111111,#f2f2f2);--soft:light-dark(#555555,#b8b8b8);--line:light-dark(#d0d7d2,#3a403c);--chip:light-dark(#e6efe9,#2a302c);
