@@ -29,6 +29,14 @@ body{margin:0;background:var(--bg);color:var(--ink);font:20px/1.55 "Atkinson Hyp
 .chatpane h2{margin:0;padding:12px 16px;font-size:26px;line-height:1.2;border-bottom:2px solid var(--line)}
 .chatpane iframe{flex:1;width:100%;border:0}
 body.haspane{padding-right:clamp(360px,32vw,460px)}
+/* whose diary: two pictures, fixed on the left on computers, in a row at the top on narrower screens */
+.whopane{display:flex;justify-content:center;gap:18px;padding:16px}
+.whopane button{font:inherit;font-size:24px;font-weight:800;line-height:1.2;width:130px;padding:8px;border:4px solid transparent;border-radius:18px;background:none;color:var(--ink);cursor:pointer}
+.whopane img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:50%;margin-bottom:6px;opacity:.6}
+.whopane button[aria-pressed=true]{border-color:var(--accent);background:var(--chip);color:var(--accent)}.whopane button[aria-pressed=true] img{opacity:1}
+.whopane button:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
+@media(min-width:1000px){.whopane{position:fixed;top:0;left:0;bottom:0;width:clamp(130px,14vw,200px);flex-direction:column;justify-content:flex-start;padding:20px 10px;border-right:2px solid var(--line);background:var(--card);z-index:5;overflow-y:auto}
+  .whopane button{width:100%}body{padding-left:clamp(130px,14vw,200px)}}
 .wrap{max-width:780px;margin:0 auto;padding:24px max(16px,4vw) 64px}
 h1{font-size:38px;line-height:1.15;margin:0 0 8px}
 .sub{margin:0 0 6px;font-size:21px}
@@ -38,6 +46,7 @@ h1{font-size:38px;line-height:1.15;margin:0 0 8px}
 .day{background:var(--card);border:2px solid var(--line);border-radius:14px;margin-bottom:26px;overflow:hidden}
 .dayhead{padding:16px 18px 12px;border-bottom:2px solid var(--line)}
 .dayhead h2{font-size:28px;line-height:1.2;margin:0}
+.rday{margin:4px 0 0;font-size:24px;font-weight:800;line-height:1.25;color:var(--accent)}
 .star{display:inline-flex;align-items:center;gap:6px;margin-left:12px;font-size:40px;line-height:1;vertical-align:-6px}
 .star b{font-size:21px;color:var(--accent)}
 .cbtn{font:inherit;font-size:22px;line-height:1;min-width:44px;min-height:44px;margin-left:8px;padding:4px 8px;border:2px solid var(--line);border-radius:10px;background:var(--chip);color:var(--ink);cursor:pointer;vertical-align:middle}
@@ -197,6 +206,10 @@ a.meallink:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
 </style>
 </head>
 <body>
+<aside class="whopane" aria-label="Whose diary">
+  <button type="button" data-diary="wade" aria-pressed="true"><img src="icons/wade.jpg" alt=""><span>Wade</span></button>
+  <button type="button" data-diary="fabi" aria-pressed="false"><img src="icons/fabi.jpg" alt=""><span>Fabi</span></button>
+</aside>
 <div class="wrap">
   <div class="topavg" id="topavg" hidden></div>
   <button class="toploss" id="toploss" type="button" hidden style="display:none"></button>
@@ -244,7 +257,7 @@ a.meallink:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
       <div class="addbtns"><button class="abtn" id="notesave" type="button">Save</button><button class="abtn" id="noteskip" type="button">Skip</button></div>
     </form>
   </dialog>
-  <h1>🍽️ Tim's Project<br>Wade's 75 lb Weight Loss Journey</h1>
+  <h1 id="ptitle">🍽️ Tim's Project<br>Wade's 75 lb Weight Loss Journey</h1>
   <div class="tabs" id="tabs" role="tablist" aria-label="Rounds"></div>
   <div class="jump" id="jump"></div>
   <p class="roundinfo" id="roundinfo"></p>
@@ -265,7 +278,7 @@ a.meallink:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
   <div class="stage"><img id="vimg" alt=""></div>
 </div>
 
-<script>/* Fresh copy of the log on every visit (GitHub Pages caches files for 10 minutes). */ document.write('<script src="data.js?v=' + Date.now() + '"><\/script><script src="meals.js?v=' + Date.now() + '"><\/script>');</script>
+<script>/* Fresh copy of the log on every visit (GitHub Pages caches files for 10 minutes). */ document.write('<script src="data.js?v=' + Date.now() + '"><\/script><script src="fabi.js?v=' + Date.now() + '"><\/script><script src="meals.js?v=' + Date.now() + '"><\/script>');</script>
 <script src="comments.js"></script>
 <script>
 {
@@ -279,11 +292,14 @@ const noteBtn = (label, text) => { const n = el("p","cnote", String(text)); n.hi
   b.onclick = () => { n.hidden = !n.hidden; b.setAttribute("aria-expanded", String(!n.hidden)); }; return [b, n]; };
 // Public comments (HTML Comment Box): no sign-in for readers, one thread per day, one box open at a time.
 const FC = window.FOOD_COMMENTS || {};
+// Whose diary is showing: Wade's, or Fabi's when Fabi's picture is picked in the left pane (Wade, Dec 26).
+let diary = "wade"; const DIARIES = {wade: "Wade", fabi: "Fabi"};
+const dayPage = date => "https://wade-helquist.app/food/" + (diary === "fabi" ? "fabi/" : "") + "day/" + date;
 const COMMENTS = FC.hcb ? FC : null;
 // Messages pane for Tim beside the diary (Wade, Dec 26): the app's own chat, written as Tim. Only where there is room; narrower screens keep each day's Comments button.
 if (COMMENTS) { const wide = window.matchMedia("(min-width:1000px)"); let pane = null;
   const fit = () => { if (wide.matches && !pane) { pane = document.createElement("aside"); pane.className = "chatpane"; pane.setAttribute("aria-label", "Messages");
-      const h = document.createElement("h2"), f = document.createElement("iframe"); h.textContent = "💬 Messages"; f.title = "Messages"; f.src = "app.html?pane=tim"; pane.append(h, f); document.body.append(pane); }
+      const h = document.createElement("h2"), f = document.createElement("iframe"); h.textContent = "💬 Messages"; f.title = "Messages"; f.id = "chatframe"; f.src = "app.html?pane=tim&to=" + diary; pane.append(h, f); document.body.append(pane); }
     if (pane) pane.style.display = wide.matches ? "" : "none"; document.body.classList.toggle("haspane", wide.matches); };
   fit(); wide.addEventListener("change", fit); }
 // Messages written on this page are from Tim (Wade, Dec 26): no name box; the name is filled in right before anything is sent.
@@ -293,14 +309,14 @@ function hcbInto(slot, date, title) {
   document.querySelectorAll("script.hcb-js").forEach(x => x.remove());
   const t = el("div",null,"Loading comments..."); t.id = "HCB_comment_box";
   slot.append(t);
-  const page = "https://wade-helquist.app/food/day/" + date;
+  const page = dayPage(date), who = diary;
   window.hcb_user = {PAGE: page, comments_header: "Comments for " + title, name_label: "Your name", anonymous: "Visitor",
-    content_label: "Write your message to Wade here", submit: "Send", no_comments_msg: "No comments yet.",
+    content_label: "Write your message to " + DIARIES[diary] + " here", submit: "Send", no_comments_msg: "No comments yet.",
     msg_thankyou: "Thank you! Your comment was sent.", RELATIVE_DATES: false,
-    ON_COMMENT: () => { HCB_COUNT[date] = (HCB_COUNT[date] || 0) + 1; showCount(date);
+    ON_COMMENT: () => { if (who === diary) { HCB_COUNT[date] = (HCB_COUNT[date] || 0) + 1; showCount(date); }
       // Instant alert (Wade, Dec 24): ping the Worker, which verifies the comment and emails Nimbus.
       try { fetch("https://food.wadeut.workers.dev/", {method: "POST", headers: {"Content-Type": "text/plain;charset=UTF-8"},
-        body: JSON.stringify({kind: "comment-ping", date}), keepalive: true}).catch(() => {}); } catch (e) {} }};
+        body: JSON.stringify({kind: "comment-ping", date, who}), keepalive: true}).catch(() => {}); } catch (e) {} }};
   const sc = document.createElement("script"); sc.className = "hcb-js";
   sc.src = "https://www.htmlcommentbox.com/jread?page=" + encodeURIComponent(page).replace("+","%2B") +
     "&mod=" + (COMMENTS.hcbMod || "") + "&opts=" + (COMMENTS.hcbOpts || 16670) + "&num=10&ts=" + Date.now();
@@ -316,14 +332,14 @@ function showCount(date) {
 function countNext() {
   while (hcbBusy < 3 && HCB_WAIT.length) {
     const date = HCB_WAIT.shift(); hcbBusy++;
-    const page = "https://wade-helquist.app/food/day/" + date;
+    const page = dayPage(date), who = diary;
     const src = "https://www.htmlcommentbox.com/jread?page=" + encodeURIComponent(page).replace("+","%2B") +
       "&mod=" + (COMMENTS.hcbMod || "") + "&opts=" + (COMMENTS.hcbOpts || 16670) + "&num=200&ts=" + Date.now();
     const f = document.createElement("iframe");
     f.style.cssText = "display:none;width:0;height:0;border:0"; f.setAttribute("aria-hidden","true"); f.tabIndex = -1;
     let done = false;
     const finish = () => { if (done) return; done = true; hcbBusy--;
-      try { const c = f.contentWindow.comments; if (Array.isArray(c)) { HCB_COUNT[date] = c.length; showCount(date); } } catch (e) {}
+      try { const c = f.contentWindow.comments; if (Array.isArray(c) && who === diary) { HCB_COUNT[date] = c.length; showCount(date); } } catch (e) {}
       f.remove(); countNext(); };
     f.onload = finish; setTimeout(finish, 15000);
     f.srcdoc = '<div id="HCB_comment_box"></div><script src="' + src + '"><\/script>';
@@ -368,6 +384,7 @@ const watchForUpdate = () => { let tries = 0; clearInterval(watching);
   watching = setInterval(() => { if (++tries > 40) { clearInterval(watching); return; }
     const sc = document.createElement("script"); sc.src = "data.js?v=" + Date.now();
     sc.onload = () => { sc.remove(); if (!Array.isArray(window.FOOD_LOG)) return; const w = withPending(window.FOOD_LOG);
+      if (!w.left && diary !== "wade") { clearInterval(watching); return; }
       if (!w.left) { clearInterval(watching); render(window.FOOD_LOG);
         const m = document.getElementById("addmsg"); if (m && /^✅/.test(m.textContent)) m.textContent = "✅ Saved, and it's on the site now."; } };
     sc.onerror = () => sc.remove(); document.head.append(sc); }, 15000); };
@@ -406,7 +423,10 @@ function picRow(items, group) {
 }
 
 // Rounds: Round 1 Day 1 is Mon Dec 7, 2026; each round is 90 days. Everything before is Round 0 (getting ready).
-const R1 = Date.UTC(2026, 11, 7), DAY = 86400000;
+// Fabi's Round 1 Day 1 is the first day logged in Fabi's diary (Wade, Dec 26).
+const WADE_R1 = Date.UTC(2026, 11, 7), DAY = 86400000; let R1 = WADE_R1;
+const baseline = () => diary === "wade" ? (window.FOOD_BASELINE || {}) : {};
+const roundDay = iso => { const r = roundOf(iso); if (r < 1) return "Round 0"; const [y,m,d] = iso.split("-").map(Number); return "Round " + r + " Day " + (Math.floor((Date.UTC(y,m-1,d) - R1) / DAY) % 90 + 1); };
 const roundOf = iso => { if (!ISO.test(iso || "")) return 0; const [y,m,d] = iso.split("-").map(Number); const t = Date.UTC(y,m-1,d);
   return t < R1 ? 0 : 1 + Math.floor((t - R1) / DAY / 90); };
 const longDate = t => new Date(t).toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric",year:"numeric",timeZone:"UTC"});
@@ -630,7 +650,7 @@ const ADD_URL = "";
 // All-time loss: latest Round 1 weigh-in of each kind vs the last one before Round 1 (window.FOOD_BASELINE).
 // Latest 3-day average of each kind (Wade, Dec 18, 7:59 AM). the last weigh-in and the two before it, Dec 6 night start included.
 function latestAvg3(docs) {
-  const today = todayIso(), pre = window.FOOD_BASELINE || {}, out = [];
+  const today = todayIso(), pre = baseline(), out = [];
   const ds = docs.filter(d => ISO.test(d.date || "") && d.weight && typeof d.weight === "object" && d.date <= today).sort((a,b) => a.date.localeCompare(b.date));
   [["morning","Morning"],["night","Night"]].forEach(([k,label]) => { const arr = ds.map(d => ({date: d.date, v: num(d.weight[k])})).filter(x => x.v != null);
     if (pre.date && num(pre[k]) != null && !arr.some(x => x.date === pre.date)) { arr.push({date: pre.date, v: num(pre[k])}); arr.sort((a,b) => a.date.localeCompare(b.date)); }
@@ -639,7 +659,7 @@ function latestAvg3(docs) {
   return out;
 }
 function overallLoss(docs) {
-  const today = todayIso(), pre = window.FOOD_BASELINE || {}, out = [];
+  const today = todayIso(), pre = baseline(), out = [];
   const pts = docs.filter(d => ISO.test(d.date || "") && d.weight && typeof d.weight === "object" && d.date <= today && roundOf(d.date) >= 1).sort((a,b) => a.date.localeCompare(b.date));
   [["morning","Morning"],["night","Night"]].forEach(([k,label]) => { const arr = pts.map(d => num(d.weight[k])).filter(v => v != null); if (!arr.length) return;
     const base = num(pre[k]) != null ? num(pre[k]) : (arr.length > 1 ? arr[0] : null);
@@ -651,7 +671,7 @@ function overallLoss(docs) {
 function milestones(docs) {
   // Morning and night badges are separate (Wade, Dec 21): morning every 0.5 lb, night every whole lb, each vs its own start, regular weigh-ins only.
   // A badge goes on the day that kind of weigh-in first reaches a new step; a jump past several steps shows the highest one.
-  const pre = window.FOOD_BASELINE || {}, today = todayIso(), out = {};
+  const pre = baseline(), today = todayIso(), out = {};
   const ds = docs.filter(d => ISO.test(d.date || "") && d.date <= today && roundOf(d.date) >= 1 && d.weight && typeof d.weight === "object").sort((a,b) => a.date.localeCompare(b.date));
   [["am","morning",0.2,0],["pm","night",0.2,0]].forEach(([key,k,step,grace]) => { let base = num(pre[k]), best = 0;
     ds.forEach(d => { const v = num(d.weight[k]); if (v == null) return; if (base == null) { base = v; return; }
@@ -663,7 +683,7 @@ function render(docs) {
   MILESTONES = milestones(docs);
   allDocs = docs;
   const nowR = roundOf(todayIso());
-  const rounds = new Set([0, 1, nowR, ...docs.map(d => roundOf(d.date))]);
+  const rounds = new Set([...(diary === "wade" ? [0] : []), 1, nowR, ...docs.map(d => roundOf(d.date))]);
   if (current == null) current = fromHash() ?? nowR;
   if (current !== "weight" && current !== "meals" && !rounds.has(current)) current = nowR;
   const bar = document.getElementById("tabs"); bar.replaceChildren();
@@ -677,7 +697,7 @@ function render(docs) {
       docs.forEach(d => { if (!ISO.test(d.date || "") || d.date > today || !d.weight || typeof d.weight !== "object") return; const v = num(d.weight[k]);
         if (v != null && (!best || v < best.v || (v === best.v && d.date < best.date))) best = {v, date: d.date}; });
       // Total lbs down: the lowest vs the start (night: Dec 6 night start; morning: first Round 1 morning), as for the badges.
-      const pre = window.FOOD_BASELINE || {}; let base = num(pre[k]);
+      const pre = baseline(); let base = num(pre[k]);
       if (base == null) { const f = docs.filter(d => ISO.test(d.date || "") && roundOf(d.date) >= 1 && d.weight && num(d.weight[k]) != null).sort((a,b) => a.date.localeCompare(b.date))[0]; if (f) base = num(f.weight[k]); }
       if (best) lows.push([label, best, base]); });
     box.replaceChildren(...(lows.length ? [el("h2","avghead","Lowest weigh-in")] : []), ...lows.map(([label, b, base]) => { const c = el("div","avgbox"), down = base != null ? Math.round((base - b.v) * 10) / 10 : null;
@@ -699,7 +719,7 @@ function render(docs) {
   // Weight tab: every weigh-in in one table, newest first, no graph (Wade, Dec 16).
   { const b = el("button","tab","⚖️ Weight"); b.type = "button"; b.setAttribute("role","tab"); b.setAttribute("aria-selected", String(current === "weight"));
     b.onclick = () => { current = "weight"; try { location.hash = "weight"; } catch (err) {} render(allDocs); }; bar.append(b); }
-  { const b = el("button","tab","🍽️ Meals"); b.type = "button"; b.setAttribute("role","tab"); b.setAttribute("aria-selected", String(current === "meals"));
+  if (diary === "wade") { const b = el("button","tab","🍽️ Meals"); b.type = "button"; b.setAttribute("role","tab"); b.setAttribute("aria-selected", String(current === "meals"));
     b.onclick = () => { current = "meals"; try { location.hash = "meals"; } catch (err) {} render(allDocs); }; bar.append(b); }
   // Week picker (Round 1 on): opens on the last 7 days (Wade, Dec 14); weeks start on Monday. Weeks after this one can't be picked yet.
   { const jump = document.getElementById("jump"); jump.replaceChildren();
@@ -797,7 +817,7 @@ function weightChart(points, from, to) {
 // Lows graphs (Wade, Dec 22): morning, then night, each a line through only the new lows (each weigh-in lower than every one
 // before it of that kind, from the start), ending at the lowest; under each, a table of every weigh-in of that kind with lbs down on the new lows.
 function lowsCharts(docs) {
-  const today = todayIso(), pre = window.FOOD_BASELINE || {}, wrap = el("div","lowscharts"); wrap.id = "overallchart";
+  const today = todayIso(), pre = baseline(), wrap = el("div","lowscharts"); wrap.id = "overallchart";
   [["am","morning","☀️ Morning","var(--am)"],["pm","night","🌙 Night","var(--pm)"]].forEach(([k,bk,label,c]) => {
     const pts = docs.filter(d => ISO.test(d.date || "") && d.date <= today && d.weight && typeof d.weight === "object" && num(d.weight[bk]) != null && (!pre.date || d.date >= pre.date))
       .map(d => ({date: d.date, v: num(d.weight[bk])}));
@@ -829,7 +849,7 @@ function lowsCharts(docs) {
 // Weight graph for one range: the overall graph (all weigh-ins, from the Dec 6 night start), the last 7 days, or one week (Wade, Dec 16).
 // Each graph's loss is its own: first to last weigh-in of that kind inside the graph's range.
 function weekWeight(docs, start, end, mode) {
-  const today = todayIso(), to = end < today ? end : today, pre = window.FOOD_BASELINE || {};
+  const today = todayIso(), to = end < today ? end : today, pre = baseline();
   let all = docs.filter(d => ISO.test(d.date || "") && d.weight && typeof d.weight === "object" && d.date <= today)
     .map(d => ({date: d.date, am: num(d.weight.morning), pm: num(d.weight.night), amRed: d.weight.morningRed === true, pmRed: d.weight.nightRed === true})).filter(p => p.am != null || p.pm != null);
   if (pre.date && (num(pre.morning) != null || num(pre.night) != null)) { const ex = all.find(p => p.date === pre.date);
@@ -867,7 +887,7 @@ function weekWeight(docs, start, end, mode) {
 }
 function renderWeightTable(docs) {
   const main = document.getElementById("days"); main.replaceChildren();
-  const today = todayIso(), rows = [], pre = window.FOOD_BASELINE || {};
+  const today = todayIso(), rows = [], pre = baseline();
   docs.forEach(d => { if (!ISO.test(d.date || "") || d.date > today || !d.weight || typeof d.weight !== "object") return;
     const am = num(d.weight.morning), pm = num(d.weight.night);
     if (am != null) rows.push({date: d.date, k: 0, v: am, red: d.weight.morningRed === true}); if (pm != null) rows.push({date: d.date, k: 1, v: pm, red: d.weight.nightRed === true}); });
@@ -905,7 +925,7 @@ function renderWeight(docs, nowR) {
   const f1 = v => v == null ? null : v.toFixed(1) + " lb";
   // Current weight, then weight loss morning and night, each for the last 7 days and all time (Wade, Dec 12 and 15).
   // Start = last weigh-in before Round 1 (window.FOOD_BASELINE in data.js); a side with none there starts from the first Round 1 weigh-in.
-  const ams = pts.filter(p => p.am != null && roundOf(p.date) >= 1), pms = pts.filter(p => p.pm != null && roundOf(p.date) >= 1), pre = window.FOOD_BASELINE || {};
+  const ams = pts.filter(p => p.am != null && roundOf(p.date) >= 1), pms = pts.filter(p => p.pm != null && roundOf(p.date) >= 1), pre = baseline();
   const sides = [];
   [[ams,"am","morning","Morning"],[pms,"pm","night","Night"]].forEach(([arr,k,bk,label]) => { if (!arr.length) return; const last = arr[arr.length-1][k];
     const base = num(pre[bk]) != null ? num(pre[bk]) : (arr.length > 1 ? arr[0][k] : null);
@@ -1020,7 +1040,7 @@ function renderDays(docs) {
         const hasNight = d.weight && typeof d.weight === "object" && num(d.weight.night) != null;
         const mk = hasNight ? (MOODS[d.mood] || (d.star === true ? MOODS.losing : null)) : null;
         if (mk) { const st = el("span","star",mk[0]); st.setAttribute("aria-label",mk[1]); st.append(el("b", null, mk[1])); h.append(st); } }
-      head.append(h);
+      head.append(h); if (ISO.test(d.date || "")) head.append(el("p","rday", roundDay(d.date)));
       if (hasNote(d.dayNote)) { const [b, n] = noteBtn(dayName, d.dayNote); h.append(b); head.append(n); } }
     if (MILESTONES[d.date]) { const m = MILESTONES[d.date], row = el("div","msrow");
       [["am","☀️"],["pm","🌙"]].forEach(([k,icon]) => { const n = m[k]; if (!n) return;
@@ -1113,6 +1133,21 @@ function renderDays(docs) {
 allMeals = Array.isArray(window.FOOD_MEALS) ? window.FOOD_MEALS : [];
 if (Array.isArray(window.FOOD_LOG)) { { const hd = hashDay(); if (hd && roundOf(hd) >= 1) curWeek = weekOf(hd); } { const w0 = withPending(window.FOOD_LOG); render(w0.docs); if (w0.left) watchForUpdate(); } const m = /^#meal-([a-z0-9-]+)$/.exec(location.hash); if (m) toMeal(m[1]); if (/^#e-/.test(location.hash)) toEntry(location.hash.slice(1)); if (/^#d-\d{4}-\d{2}-\d{2}$/.test(location.hash)) toDay(location.hash.slice(1)); }
 else document.getElementById("summary").textContent = "The log couldn't be opened.";
+// Pick a diary in the left pane: shows that diary and points the messages pane at the same person (Tim can still change "To").
+const hasLog = d => d && ISO.test(d.date || "") && ((d.entries || []).length || (d.photos || []).length || (d.weight && (num(d.weight.morning) != null || num(d.weight.night) != null)));
+const wadeTitle = document.getElementById("ptitle").innerHTML, wadeTab = document.title;
+function pickDiary(who) { if (who === diary || !DIARIES[who]) return; diary = who;
+  document.querySelectorAll(".whopane button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.diary === who)));
+  const docs = who === "fabi" ? (Array.isArray(window.FOOD_LOG_FABI) ? window.FOOD_LOG_FABI : []) : window.FOOD_LOG || [];
+  const first = docs.filter(hasLog).map(d => d.date).sort()[0] || todayIso(), [y,m,d] = first.split("-").map(Number); R1 = who === "fabi" ? Date.UTC(y,m-1,d) : WADE_R1;
+  HCB_WAIT.length = 0; Object.keys(HCB_COUNT).forEach(k => delete HCB_COUNT[k]);
+  if (who === "fabi") document.getElementById("ptitle").textContent = "🍽️ Fabi's Food Diary"; else document.getElementById("ptitle").innerHTML = wadeTitle;
+  document.title = who === "fabi" ? "Fabi's Food Diary" : wadeTab;
+  try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+  current = null; curWeek = null; allMeals = who === "wade" && Array.isArray(window.FOOD_MEALS) ? window.FOOD_MEALS : []; render(docs); window.scrollTo(0, 0);
+  if (!docs.some(hasLog)) { document.getElementById("roundinfo").textContent = "Round 1 Day 1 will be the first day logged."; document.getElementById("days").replaceChildren(el("div","empty","Nothing logged yet.")); }
+  const f = document.getElementById("chatframe"); try { f.contentWindow.foodChatTo(who); } catch (e) {} }
+document.querySelectorAll(".whopane button").forEach(b => { b.onclick = () => pickDiary(b.dataset.diary); });
 }
 </script>
 </body>

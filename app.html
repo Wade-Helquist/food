@@ -66,7 +66,7 @@ main{padding:10px 8px}
 .jw{font-size:1.23rem;font-weight:700;padding:2px 10px;border-radius:999px;background:var(--chip)}
 /* one box per day, like the original page: date, badges, weight and liquid on top, then a line per meal */
 .dayc{background:var(--card);border:2px solid var(--line);border-radius:18px;overflow:hidden;margin:0 0 20px}
-.dayh{padding:14px 14px 12px;display:flex;flex-direction:column;gap:10px}.dayh h2{margin:0;font-size:1.88rem;line-height:1.2}
+.dayh{padding:14px 14px 12px;display:flex;flex-direction:column;gap:10px}.dayh h2{margin:0;font-size:1.88rem;line-height:1.2}.rday{margin-top:-4px;font-size:1.62rem;font-weight:800;line-height:1.25;color:var(--accent)}
 .ms{padding:3px min(3vw,12px);border-radius:999px;border:3px solid currentColor;font-size:min(5.6vw,1.62rem);font-weight:800;white-space:nowrap}
 .ms.am{color:light-dark(#7a5b00,#ffd60a);background:light-dark(#fff4cc,#2e2600)}.ms.pm{color:light-dark(#00646f,#00e5ff);background:light-dark(#d8f6fa,#002a30)}
 .dwt{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:min(6.2vw,1.75rem);font-weight:800}.dwt .lab{flex:1;white-space:nowrap}
@@ -276,19 +276,22 @@ const picBtn = (p, cap, group) => { const src = srcOf(p); if (!src) return null;
   im.src = src; im.loading = "lazy"; im.decoding = "async"; im.alt = ""; b.append(im); b.onclick = () => { vList = group; vAt = i; vShow(); if (!pic.open) pic.showModal(); }; return b; };
 const DRINK = /\b(water|coffee|mocha|champurrado|atole|frappuccino|cider|milk|juice|tea|soda|coke|coca-cola|pepsi|sprite|monster|eggnog|egg nog|hot chocolate|cocoa|cacao|lemonade|smoothie|shake|latte|espresso|gatorade|propel|powerade|kombucha)\b/i;
 // Achievements, same rule as the original page: a badge on the day the morning (or night) loss first reaches a new 0.2 lb step.
-const R1_DAY = "2026-12-07";
-function achievements(who) { const pre = who === "wade" ? (window.FOOD_BASELINE || {}) : {}, out = {}, today = todayIso();
-  const ds = logOf(who).filter(d => d.date >= R1_DAY && d.date <= today && d.weight && typeof d.weight === "object").slice().sort((a, b) => a.date.localeCompare(b.date));
+// Round 1 Day 1: Dec 7, 2026 for Wade; for Fabi, the first day logged. Rounds are 90 days (Wade, Dec 26).
+const hasLog = d => (d.entries || []).length || (d.photos || []).length || (d.weight && (num(d.weight.morning) != null || num(d.weight.night) != null));
+const roundStart = who => { if (who === "wade") return "2026-12-07"; const f = logOf(who).find(hasLog); return f ? f.date : todayIso(); };
+const roundDay = (iso, start) => { const n = Math.round((Date.parse(iso) - Date.parse(start)) / 86400000); return n < 0 ? "Round 0" : "Round " + (Math.floor(n / 90) + 1) + " Day " + (n % 90 + 1); };
+function achievements(who) { const pre = who === "wade" ? (window.FOOD_BASELINE || {}) : {}, out = {}, today = todayIso(), start = roundStart(who);
+  const ds = logOf(who).filter(d => d.date >= start && d.date <= today && d.weight && typeof d.weight === "object").slice().sort((a, b) => a.date.localeCompare(b.date));
   [["am", "morning"], ["pm", "night"]].forEach(([key, k]) => { let base = num(pre[k]), best = 0;
     ds.forEach(d => { const v = num(d.weight[k]); if (v == null) return; if (base == null) { base = v; return; }
       const loss = Math.round((base - v) * 100) / 100, got = Math.round(Math.floor(loss / .2 + 1e-9) * 2) / 10; if (got > best) { best = got; (out[d.date] = out[d.date] || {})[key] = got; } }); });
   return out; }
 const liquidOz = d => { let oz = 0, any = false; (d.entries || []).forEach(e => { if (e.feel || e.note) return; (e.items || []).forEach((it, i) => { const t = String(it); if (!(Array.isArray(e.liq) && e.liq.includes(i)) && !DRINK.test(t)) return;
   const m = /(\d+(?:\.\d+)?)\s*oz\b/i.exec(t); if (m) { oz += parseFloat(m[1]); any = true; } else if (/coffee|water/i.test(t)) { oz += 17; any = true; } }); }); return any ? Math.round(oz * 10) / 10 : null; };
-function drawJournal(main) { const days = logOf(view).filter(d => (Array.isArray(d.entries) && d.entries.some(e => !e.note)) || (Array.isArray(d.photos) && d.photos.length) || (d.weight && (num(d.weight.morning) != null || num(d.weight.night) != null))).reverse(), won = achievements(view);
+function drawJournal(main) { const days = logOf(view).filter(d => (Array.isArray(d.entries) && d.entries.some(e => !e.note)) || (Array.isArray(d.photos) && d.photos.length) || (d.weight && (num(d.weight.morning) != null || num(d.weight.night) != null))).reverse(), won = achievements(view), r1 = roundStart(view);
   if (!days.length) { main.append(el("p", "empty", "Nothing in " + NAMES[view] + "'s journal yet. Tap ＋ to record.")); return; }
   days.slice(0, jShown).forEach(d => { const card = el("section", "dayc"), h = el("div", "dayh"), w = d.weight && typeof d.weight === "object" ? d.weight : {}, can = canEdit();
-    h.append(el("h2", null, "📅 " + dayName(d.date)));
+    h.append(el("h2", null, "📅 " + dayName(d.date)), el("div", "rday", roundDay(d.date, r1)));
     [["morning", "☀️ "], ["night", "🌙 "]].forEach(([k, e]) => { const v = num(w[k]), cv = w[k + "Carried"];
       if (v == null) { if (cv && typeof cv === "object" && num(cv.lb) != null) h.append(el("div", "dwt carried", e + num(cv.lb).toFixed(1) + " lb" + (cv.from ? " (from " + shortDate(cv.from) + ")" : ""))); return; }
       const row = el("div", "dwt"); const lab = el("span", "lab", e + v.toFixed(1) + " lb"); lab.setAttribute("aria-label", v.toFixed(1) + " lb " + k); row.append(lab);
@@ -363,7 +366,9 @@ function composeFrame(wrap) { const who = threadOf(cTo), old = wrap.querySelecto
   const setName = () => { try { const i = f.contentDocument.getElementById("hcb_form_name"); if (i) i.value = signedName(cTo); return i; } catch (e) { return null; } };
   f.onload = () => { try { ["focusin", "input", "keydown", "pointerdown", "click", "submit"].forEach(n => f.contentDocument.addEventListener(n, setName, true)); } catch (e) {} };
   let n = 0; const t = setInterval(() => { if (setName()) { if (typed) try { f.contentDocument.getElementById("hcb_form_content").value = typed; } catch (e) {} n = 99; } if (++n > 60 || !f.isConnected) clearInterval(t); }, 250); }
-function drawComments(main) { if (!toList().includes(cTo)) cTo = toList()[0]; cStick = true; main.append(Object.assign(el("div"), {id: "cbox"})); paintComments(); fetchComments(0, cDays);
+// The original page calls this when the other diary is picked beside the messages pane.
+window.foodChatTo = k => { if (!toList().includes(k)) return; const s = document.querySelector(".tosel select"); if (s) { s.value = k; s.onchange(); } else cTo = k; };
+function drawComments(main) { if (!toList().includes(cTo)) cTo = PANE && toList().includes(q0.get("to")) ? q0.get("to") : toList()[0]; cStick = true; main.append(Object.assign(el("div"), {id: "cbox"})); paintComments(); fetchComments(0, cDays);
   const wrap = el("div", "compose"), seg = el("div", "tosel"), lab = el("label", null, "To"), sel = el("select");
   toList().forEach(k => { const o = el("option", null, TO[k]); o.value = k; sel.append(o); }); sel.value = cTo;
   sel.onchange = () => { const was = threadOf(cTo); cTo = sel.value; if (threadOf(cTo) !== was) composeFrame(wrap); }; lab.append(sel); seg.append(lab);
