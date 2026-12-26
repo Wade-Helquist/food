@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Preview: phone version</title>
+<style>html,body{margin:0;height:100%;background:#222;color:#ddd;font:14px system-ui}
+.bar{height:34px;display:flex;align-items:center;gap:14px;padding:0 12px}
+.stage{height:calc(100% - 34px);display:grid;place-items:center;overflow:auto}
+iframe{width:390px;height:844px;border:12px solid #000;border-radius:40px;background:#fff}</style></head>
+<body><div class="bar"><b>Phone version</b><span id="s"></span><a href="computer.html" style="color:#9cf;margin-left:auto">Open the computer window</a></div>
+<div class="stage"><iframe id="f" src="../app.html"></iframe></div>
+<script>
+// Reload the app in the frame when app.html, data.js, fabi.js or comments.js changes (checked every 3 seconds).
+const files=["app.html","data.js","fabi.js","comments.js"], seen={}; let first=true;
+async function tick(){ let changed=false;
+  for(const f of files){ try{ const r=await fetch("../"+f,{method:"HEAD",cache:"no-store"}); const tag=(r.headers.get("etag")||"")+"|"+(r.headers.get("last-modified")||"")+"|"+(r.headers.get("content-length")||"");
+    if(seen[f]!==undefined&&seen[f]!==tag) changed=true; seen[f]=tag; }catch(e){} }
+  if(changed&&!first){ document.getElementById("f").contentWindow.location.reload(); document.getElementById("s").textContent="reloaded "+new Date().toLocaleTimeString(); }
+  first=false; setTimeout(tick,3000); } tick();
+</script></body></html>
