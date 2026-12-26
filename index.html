@@ -193,7 +193,7 @@ a.meallink:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
 .lowboxes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
 .lowbox{border:3px solid currentColor;border-radius:14px;padding:8px 4px;text-align:center;min-width:0}
 .lowchart.am .lowbox{color:var(--am)}.lowchart.pm .lowbox{color:var(--pm)}
-.lowbox .lbday{font-size:16px;color:var(--soft)}.lowbox .lbw{font-size:18px;font-weight:700;color:var(--ink)}.lowbox .lbdown{font-size:18px;font-weight:700;white-space:nowrap}
+.lowbox .lbday{font-size:16px;color:var(--soft)}.avgchg.wnum,.lowbox .wnum{color:var(--accent);font-weight:800}.lowbox .wnum{font-size:18px}.lowbox .lbw{font-size:18px;font-weight:700;color:var(--ink)}.lowbox .lbdown{font-size:18px;font-weight:700;white-space:nowrap}
 .items .inote{display:block;font-size:18px;color:var(--soft);font-style:italic;margin-top:2px}
 .notel{display:block;margin:8px 0;font-weight:700}.notel input{width:100%;box-sizing:border-box;font-weight:400;margin-top:4px}
 .entry.noteonly .items p{font-style:italic;color:var(--soft)}
@@ -403,6 +403,8 @@ function picRow(items, group) {
 const WADE_R1 = Date.UTC(2026, 11, 7), DAY = 86400000; let R1 = WADE_R1;
 const baseline = () => diary === "wade" ? (window.FOOD_BASELINE || {}) : {};
 const roundDay = iso => { const r = roundOf(iso); if (r < 1) return "Round 0"; const [y,m,d] = iso.split("-").map(Number); return "Round " + r + " Day " + (Math.floor((Date.UTC(y,m-1,d) - R1) / DAY) % 90 + 1); };
+// Just "Day 20" for the weight squares (Wade, Dec 26); days before Round 1 stay "Round 0".
+const dayNum = iso => roundDay(iso).replace(/^Round \d+ (?=Day)/, "");
 const roundOf = iso => { if (!ISO.test(iso || "")) return 0; const [y,m,d] = iso.split("-").map(Number); const t = Date.UTC(y,m-1,d);
   return t < R1 ? 0 : 1 + Math.floor((t - R1) / DAY / 90); };
 const longDate = t => new Date(t).toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric",year:"numeric",timeZone:"UTC"});
@@ -680,7 +682,7 @@ function render(docs) {
       // The lbs down is the big number (Wade, Dec 18 7:42 AM); the lowest weight and its day sit smaller under it.
       c.append(el("div","avglabel", (label === "Morning" ? "☀️ " : "🌙 ") + label));
       if (down != null && down > 0) c.append(el("div","avgnum avgdown", "⬇️ " + down.toFixed(1) + " lb down"));
-      c.append(el("div","avgchg", b.v.toFixed(1) + " lb"), el("div","avgchg", new Date(isoT(b.date)).toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric",timeZone:"UTC"})));
+      c.append(el("div","avgchg", b.v.toFixed(1) + " lb"), el("div","avgchg", new Date(isoT(b.date)).toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric",timeZone:"UTC"})), el("div","avgchg wnum", dayNum(b.date)));
       return c; }));
     box.hidden = !lows.length; }
   // Overall weight loss, morning and night, above everything on every view; a click opens the weight graphs (Wade, Dec 16). It replaces the Weight tab.
@@ -809,7 +811,7 @@ function lowsCharts(docs) {
     // Boxes, 3 per row, one per low point, start first, read left to right, top to bottom: day, weight, lbs down (Wade, Dec 22).
     const grid = el("div","lowboxes");
     lows.forEach((p, i) => { const b = el("div","lowbox"), first = i === 0;
-      b.append(el("div","lbday", new Date(isoT(p.date)).toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric",timeZone:"UTC"})),
+      b.append(el("div","lbday", new Date(isoT(p.date)).toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric",timeZone:"UTC"})), el("div","lbday wnum", dayNum(p.date)),
         el("div","lbw", p.v.toFixed(1) + " lb"), el("div","lbdown", first ? "Start" : "⬇️ " + (start - p.v).toFixed(1) + " lb"));
       grid.append(b); });
     sec.append(grid); wrap.append(sec); });
