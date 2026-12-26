@@ -64,25 +64,44 @@ main{padding:10px 8px}
 .jday{margin:22px 0 8px;font-size:1.68rem;font-weight:800;display:flex;flex-wrap:wrap;gap:8px;align-items:baseline}
 .jday:first-child{margin-top:0}
 .jw{font-size:1.23rem;font-weight:700;padding:2px 10px;border-radius:999px;background:var(--chip)}
-.jent{background:var(--card);border-radius:16px;overflow:hidden;margin-bottom:12px}
-.jent img{display:block;width:100%;max-height:70vh;object-fit:cover;background:var(--chip)}
+/* one box per day, like the original page: date, badges, weight and liquid on top, then a line per meal */
+.dayc{background:var(--card);border:2px solid var(--line);border-radius:18px;overflow:hidden;margin:0 0 20px}
+.dayh{padding:14px 14px 12px;display:flex;flex-direction:column;gap:10px}.dayh h2{margin:0;font-size:1.88rem;line-height:1.2}
+.ms{padding:3px min(3vw,12px);border-radius:999px;border:3px solid currentColor;font-size:min(5.6vw,1.62rem);font-weight:800;white-space:nowrap}
+.ms.am{color:light-dark(#7a5b00,#ffd60a);background:light-dark(#fff4cc,#2e2600)}.ms.pm{color:light-dark(#00646f,#00e5ff);background:light-dark(#d8f6fa,#002a30)}
+.dwt{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:min(6.2vw,1.75rem);font-weight:800}.dwt .lab{flex:1;white-space:nowrap}
+.dwt .edit{padding:4px 9px}.dwt.carried{color:var(--red);font-size:1.4rem}
+.jent{border-top:2px solid var(--line)}
+/* small pictures beside the food, like the original page; a tap opens the full-screen viewer */
+.jpic{flex:none;width:min(34vw,150px);aspect-ratio:1/1;padding:0;border:2px solid var(--line);border-radius:14px;overflow:hidden;background:var(--chip);cursor:pointer}
+.jpic img{display:block;width:100%;height:100%;object-fit:cover}
+.jpics{display:flex;flex-wrap:wrap;gap:10px;padding:10px 14px 0}.jpics.alone{padding-bottom:12px}
+.jent li.haspic{align-items:center;padding:6px 0}.jent li .itx{flex:1;overflow-wrap:break-word;line-height:1.4}.itx .qty{margin-right:4px;white-space:nowrap}
+#pic{width:100%;height:100dvh;max-height:none;margin:0;border-radius:0;background:#000;color:#fff;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);overflow:hidden}
+#pic[open]{display:flex;flex-direction:column}
+#pic .vbar{padding:10px 12px;font-size:1.49rem;font-weight:700}
+#pic .stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:0 8px}
+#pic .stage img{width:100%;height:100%;object-fit:contain}
+#pic .vnav{display:flex;gap:10px;padding:10px 12px}
+#pic .vnav button{flex:1;min-height:60px;border:2px solid #fff;border-radius:14px;background:#222;color:#fff;font-size:1.49rem;font-weight:700;cursor:pointer}
+#pic .vnav button[hidden]{display:none}
 .jent .jt{padding:10px 14px 0;font-weight:700;color:var(--accent)}
 .jent ul{list-style:none;margin:0;padding:6px 14px 12px}
 .jent li{display:flex;gap:10px;align-items:baseline;padding:3px 0;font-size:1.62rem}
-.qty{flex:none;font-weight:800;padding:0 10px;border-radius:999px;background:var(--chip)}
+.qty{flex:none;font-weight:800;padding:0 10px;border-radius:10px;background:var(--accent);color:var(--on)}
 .jent .jt{display:flex;align-items:center;gap:8px}.jent .jt span{flex:1}
 .edit{flex:none;border:2px solid var(--line);border-radius:999px;background:var(--chip);min-height:44px;padding:4px 14px;font-size:1.29rem;font-weight:700;cursor:pointer}
 button.jw{border:2px solid var(--line);cursor:pointer;min-height:40px}
 .del{display:block;width:100%;min-height:52px;border:2px solid var(--red);border-radius:16px;background:none;color:var(--red);font-weight:700;margin-top:10px;cursor:pointer}
 .more{display:block;width:100%;min-height:54px;border:0;border-radius:14px;background:var(--card);color:var(--accent);font-weight:700;margin-top:6px}
 /* comments */
-.cday{text-align:center;color:var(--soft);font-size:1.16rem;font-weight:700;margin:16px 0 8px}
-.msg{max-width:84%;margin:6px 0;padding:9px 13px;border-radius:18px;background:var(--card);width:fit-content;white-space:pre-wrap;overflow-wrap:anywhere}
+.cday{text-align:center;color:var(--soft);font-size:1.4rem;font-weight:700;margin:16px 0 8px}
+.msg{max-width:94%;font-size:1.75rem;line-height:1.3;margin:6px 0;padding:9px 13px;border-radius:18px;background:var(--card);width:fit-content;white-space:pre-wrap;overflow-wrap:anywhere}
 .msg.me{margin-left:auto;background:var(--accent);color:var(--on)}
-.msg .who{display:block;font-size:1.10rem;font-weight:700;opacity:.8}
-.msg .when{display:block;font-size:1.04rem;opacity:.7;margin-top:2px}
+.msg .who{display:block;font-size:1.35rem;font-weight:700;opacity:.8}
+.msg .when{display:block;font-size:1.23rem;opacity:.7;margin-top:2px}
 .compose{margin-top:16px;border-radius:16px;overflow:hidden;background:var(--card)}
-.compose iframe{display:block;width:100%;height:270px;border:0}
+.compose iframe{display:block;width:100%;height:380px;border:0}
 .compose .tosel{margin:0;padding:10px 12px 0}
 /* sheets */
 dialog{width:100%;max-width:none;margin:auto auto 0;border:0;border-radius:22px 22px 0 0;background:var(--card);color:var(--ink);padding:18px 16px calc(20px + env(safe-area-inset-bottom));max-height:92vh;overflow-y:auto}
@@ -91,6 +110,27 @@ dialog h2{margin:0 0 14px;font-size:1.88rem}
 .opts{display:flex;gap:10px}
 .opts button{flex:1;min-height:104px;border:0;border-radius:18px;background:var(--chip);font-size:3.43rem;cursor:pointer}
 .opts button span{display:block;font-size:1.23rem;font-weight:700;margin-top:4px}
+/* Add screens fill everything above the keyboard: --vt and --vh follow the part of the screen the keyboard leaves free (see fitSheet) */
+dialog.full{position:fixed;inset:var(--vt,0px) 0 auto 0;margin:0;height:var(--vh,100dvh);max-height:none;border-radius:0;padding:calc(12px + env(safe-area-inset-top)) 16px calc(14px + env(safe-area-inset-bottom))}
+dialog.full.kb{padding-bottom:10px}
+dialog.full[open]{display:flex;flex-direction:column}
+.full>*{flex:none}
+.full h2{margin:0 0 8px;padding-right:92px;line-height:1.2}
+.full>.cancel:last-child{position:absolute;top:calc(8px + env(safe-area-inset-top));right:8px;width:auto;margin:0;padding:0 10px}
+.full .opts{flex:1;flex-direction:column}
+.full .opts button{font-size:min(5.4rem,calc(var(--vh,100dvh)*.09));min-height:84px;padding:4px}
+.full .opts button span{font-size:1.88rem}
+.full label{flex:1 1 0;min-height:88px;display:flex;flex-direction:column;margin:6px 0}
+.full label input{flex:1;font-size:clamp(1.88rem,calc(var(--vh,100dvh)*.1),4.5rem);font-weight:700}
+.full label.one input{font-size:clamp(2.6rem,calc(var(--vh,100dvh)*.2),7rem);font-weight:800;text-align:center}
+.full .prev{flex:1 1 0;min-height:64px;max-height:none}
+.full .seg,.full .go{margin:8px 0 0}
+.full .err{margin:4px 0 0}.full .err:empty{display:none}
+.full input[type=number]{appearance:textfield;-moz-appearance:textfield}.full input::-webkit-inner-spin-button{display:none}
+/* small phone with the keyboard open: names beside the boxes, so Save always shows */
+.full.tight label{flex-direction:row;align-items:stretch;gap:10px;min-height:52px;margin:3px 0}.full.tight label input{margin:0;min-height:48px;padding:4px 10px;width:auto}
+.full.tight .cap{flex:0 0 6.2rem;align-self:center}.full.tight .one .cap{display:none}
+.full.tight .prev{min-height:44px;margin:0}.full.tight .seg button{font-size:1.23rem;min-height:46px;white-space:nowrap}.full.tight .go{min-height:50px}.full.tight .del{min-height:46px;margin-top:6px}
 label{display:block;font-size:1.23rem;font-weight:700;color:var(--soft);margin:12px 0}
 label input{display:block;width:100%;margin-top:4px;font-size:1.88rem;min-height:56px;padding:8px 12px;border:0;border-radius:12px;background:var(--chip);color:var(--ink)}
 .seg{display:flex;gap:8px;margin:12px 0}
@@ -124,6 +164,8 @@ label input{display:block;width:100%;margin-top:4px;font-size:1.88rem;min-height
   <button type="button" data-tab="comments" aria-label="Comments"><span class="ico" aria-hidden="true">💬</span><span>Chat</span></button>
 </nav>
 <dialog id="sheet"></dialog>
+<dialog id="pic" aria-label="Photo"><div class="vbar" id="vcap"></div><div class="stage"><img id="vimg" alt=""></div>
+  <div class="vnav"><button type="button" id="vprev">Back</button><button type="button" id="vnext">Next</button><button type="button" id="vclose">Close</button></div></dialog>
 <input id="cam" type="file" accept="image/*" capture="environment" hidden>
 <input id="gal" type="file" accept="image/*" hidden>
 <p class="toast" id="toast" role="status" hidden></p>
@@ -218,23 +260,47 @@ function drawWeight(main, which) { const label = which === "morning" ? "☀️ M
 let jShown = 7, jWatch = null;
 const splitItem = (t, liq) => { const s = String(t); let m = /^(.*\S),\s*(~?\d+(?:\.\d+)?)\s*oz\b/i.exec(s); if (m) return {name: m[1], qty: m[2] + " oz"};
   m = /^(.*\S),\s*(\d+(?:\.\d+)?)$/.exec(s); if (m) return {name: m[1], qty: m[2]}; return {name: s, qty: ""}; };
-function drawJournal(main) { const days = logOf(view).filter(d => (Array.isArray(d.entries) && d.entries.some(e => !e.note)) || (Array.isArray(d.photos) && d.photos.length)).reverse();
+// Full-screen picture viewer (as on the original page): Back and Next go through that day's pictures.
+const pic = $("pic"); let vList = [], vAt = 0;
+const vShow = () => { const it = vList[vAt]; $("vimg").src = it.src; $("vimg").alt = it.cap; $("vcap").textContent = it.cap + (vList.length > 1 ? " (" + (vAt + 1) + " of " + vList.length + ")" : ""); $("vprev").hidden = $("vnext").hidden = vList.length < 2; };
+$("vprev").onclick = () => { vAt = (vAt - 1 + vList.length) % vList.length; vShow(); }; $("vnext").onclick = () => { vAt = (vAt + 1) % vList.length; vShow(); };
+$("vclose").onclick = () => pic.close(); pic.querySelector(".stage").onclick = () => pic.close();
+const picBtn = (p, cap, group) => { const src = srcOf(p); if (!src) return null; const i = group.push({src, cap}) - 1, b = el("button", "jpic"), im = el("img"); b.type = "button"; b.setAttribute("aria-label", "Open photo: " + cap);
+  im.src = src; im.loading = "lazy"; im.decoding = "async"; im.alt = ""; b.append(im); b.onclick = () => { vList = group; vAt = i; vShow(); if (!pic.open) pic.showModal(); }; return b; };
+const DRINK = /\b(water|coffee|mocha|champurrado|atole|frappuccino|cider|milk|juice|tea|soda|coke|coca-cola|pepsi|sprite|monster|eggnog|egg nog|hot chocolate|cocoa|cacao|lemonade|smoothie|shake|latte|espresso|gatorade|propel|powerade|kombucha)\b/i;
+// Achievements, same rule as the original page: a badge on the day the morning (or night) loss first reaches a new 0.2 lb step.
+const R1_DAY = "2026-12-07";
+function achievements(who) { const pre = who === "wade" ? (window.FOOD_BASELINE || {}) : {}, out = {}, today = todayIso();
+  const ds = logOf(who).filter(d => d.date >= R1_DAY && d.date <= today && d.weight && typeof d.weight === "object").slice().sort((a, b) => a.date.localeCompare(b.date));
+  [["am", "morning"], ["pm", "night"]].forEach(([key, k]) => { let base = num(pre[k]), best = 0;
+    ds.forEach(d => { const v = num(d.weight[k]); if (v == null) return; if (base == null) { base = v; return; }
+      const loss = Math.round((base - v) * 100) / 100, got = Math.round(Math.floor(loss / .2 + 1e-9) * 2) / 10; if (got > best) { best = got; (out[d.date] = out[d.date] || {})[key] = got; } }); });
+  return out; }
+const liquidOz = d => { let oz = 0, any = false; (d.entries || []).forEach(e => { if (e.feel || e.note) return; (e.items || []).forEach((it, i) => { const t = String(it); if (!(Array.isArray(e.liq) && e.liq.includes(i)) && !DRINK.test(t)) return;
+  const m = /(\d+(?:\.\d+)?)\s*oz\b/i.exec(t); if (m) { oz += parseFloat(m[1]); any = true; } else if (/coffee|water/i.test(t)) { oz += 17; any = true; } }); }); return any ? Math.round(oz * 10) / 10 : null; };
+function drawJournal(main) { const days = logOf(view).filter(d => (Array.isArray(d.entries) && d.entries.some(e => !e.note)) || (Array.isArray(d.photos) && d.photos.length) || (d.weight && (num(d.weight.morning) != null || num(d.weight.night) != null))).reverse(), won = achievements(view);
   if (!days.length) { main.append(el("p", "empty", "Nothing in " + NAMES[view] + "'s journal yet. Tap ＋ to record.")); return; }
-  days.slice(0, jShown).forEach(d => { const h = el("div", "jday", dayName(d.date)), w = d.weight && typeof d.weight === "object" ? d.weight : {};
-    const can = canEdit();
-    [["morning", "☀️ "], ["night", "🌙 "]].forEach(([k, e]) => { if (num(w[k]) == null) return; const c = el(can ? "button" : "span", "jw", e + num(w[k]).toFixed(1) + (can ? " ✏️" : ""));
-      if (can) { c.type = "button"; c.setAttribute("aria-label", "Edit " + k + " weight"); c.onclick = () => recWeight({date: d.date, which: k, value: num(w[k])}); } h.append(c); }); main.append(h);
-    const es = (Array.isArray(d.entries) ? d.entries : []), ph = (Array.isArray(d.photos) ? d.photos : []), used = new Set();
+  days.slice(0, jShown).forEach(d => { const card = el("section", "dayc"), h = el("div", "dayh"), w = d.weight && typeof d.weight === "object" ? d.weight : {}, can = canEdit();
+    h.append(el("h2", null, "📅 " + dayName(d.date)));
+    [["morning", "☀️ "], ["night", "🌙 "]].forEach(([k, e]) => { const v = num(w[k]), cv = w[k + "Carried"];
+      if (v == null) { if (cv && typeof cv === "object" && num(cv.lb) != null) h.append(el("div", "dwt carried", e + num(cv.lb).toFixed(1) + " lb" + (cv.from ? " (from " + shortDate(cv.from) + ")" : ""))); return; }
+      const row = el("div", "dwt"); const lab = el("span", "lab", e + v.toFixed(1) + " lb"); lab.setAttribute("aria-label", v.toFixed(1) + " lb " + k); row.append(lab);
+      const n = (won[d.date] || {})[k === "morning" ? "am" : "pm"]; if (n) row.append(el("span", "ms " + (k === "morning" ? "am" : "pm"), (n % 25 === 0 ? "🏆 " : n % 5 === 0 ? "🥇 " : "") + "↓ " + n.toFixed(1) + " lb"));
+      if (can) { const c = el("button", "edit", "✏️"); c.type = "button"; c.setAttribute("aria-label", "Edit " + k + " weight"); c.onclick = () => recWeight({date: d.date, which: k, value: v}); row.append(c); } h.append(row); });
+    { const oz = liquidOz(d); if (oz != null) h.append(el("div", "dwt", "💧 " + oz + " oz total liquid")); }
+    card.append(h); main.append(card);
+    const es = (Array.isArray(d.entries) ? d.entries : []), ph = (Array.isArray(d.photos) ? d.photos : []), used = new Set(), group = [];
     es.forEach(e => { if (e.note) return; const box = el("div", "jent"), its = Array.isArray(e.items) ? e.items : [], first = es.find(z => !z.note && String(z.t) === String(e.t)) === e;
       const mine = (first ? ph.filter(p => p && typeof p === "object" && String(p.t) === String(e.t)) : []).concat(Array.isArray(e.photos) ? e.photos : []);
-      const img = p => { const s = srcOf(p); if (!s) return; used.add(p); const im = el("img"); im.src = s; im.loading = "lazy"; im.decoding = "async"; im.alt = ""; box.append(im); };
-      mine.filter(p => !(p && Number.isInteger(p.i) && p.i >= 0 && p.i < its.length)).forEach(img);
+      const cap = its.map(it => splitItem(it).name).join(", ") || String(e.t || "Photo");
+      const thumb = (p, c, to) => { const b = picBtn(p, c, group); if (b) { used.add(p); to.append(b); } };
+      const whole = el("div", "jpics"); mine.filter(p => !(p && Number.isInteger(p.i) && p.i >= 0 && p.i < its.length)).forEach(p => thumb(p, cap, whole));
       const jt = el("div", "jt"); jt.append(el("span", null, "🕒 " + String(e.t || "")));
-      if (can) { const eb = el("button", "edit", "✏️ Edit"); eb.type = "button"; eb.onclick = () => editEntry(d.date, es.indexOf(e), e); jt.append(eb); } box.append(jt);
-      const ul = el("ul"); its.forEach((it, i) => { mine.filter(p => p && p.i === i).forEach(p => { if (ul.children.length) { box.append(ul.cloneNode(false)); } img(p); });
-        const li = el("li"), s = splitItem(it); if (s.qty) li.append(el("span", "qty", s.qty)); li.append(el("span", null, s.name)); ul.append(li); box.append(ul); });
-      main.append(box); });
-    ph.filter(p => !used.has(p) && (typeof p === "string" || !es.some(e => !e.note && String(e.t) === String(p.t)))).forEach(p => { const s = srcOf(p); if (!s) return; const box = el("div", "jent"), im = el("img"); im.src = s; im.loading = "lazy"; im.alt = ""; box.append(im); main.append(box); }); });
+      if (can) { const eb = el("button", "edit", "✏️ Edit"); eb.type = "button"; eb.onclick = () => editEntry(d.date, es.indexOf(e), e); jt.append(eb); } box.append(jt); if (whole.children.length) box.append(whole);
+      const ul = el("ul"); its.forEach((it, i) => { const li = el("li"), s = splitItem(it), tx = el("span", "itx"); mine.filter(p => p && p.i === i).forEach(p => thumb(p, s.name, li)); if (li.children.length) li.className = "haspic";
+        if (s.qty) tx.append(el("span", "qty", /oz$/.test(s.qty) ? s.qty : "×" + s.qty), " "); tx.append(el("span", null, s.name)); li.append(tx); ul.append(li); }); if (its.length) box.append(ul);
+      card.append(box); });
+    ph.filter(p => !used.has(p) && (typeof p === "string" || !es.some(e => !e.note && String(e.t) === String(p.t)))).forEach(p => { const b = picBtn(p, dayName(d.date), group); if (!b) return; const box = el("div", "jent"), row = el("div", "jpics alone"); row.append(b); box.append(row); card.append(box); }); });
   if (days.length > jShown) { const b = el("button", "more", "Load 7 more days"); b.type = "button"; const more = () => { jShown += 7; draw(true); }; b.onclick = more; main.append(b);
     if ("IntersectionObserver" in window) { jWatch = new IntersectionObserver(en => { if (en.some(x => x.isIntersecting)) more(); }, {rootMargin: "300px"}); jWatch.observe(b); } } }
 
@@ -275,7 +341,7 @@ function composeFrame(wrap) { const who = cTo, f = document.createElement("ifram
   const dark = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches;
   const cfg = {PAGE: dayUrl(who, todayIso()), comments_header: "", name_label: "Your name", anonymous: "Visitor", content_label: "Message to " + NAMES[who], submit: "Send",
     no_comments_msg: "", msg_thankyou: "Sent to " + NAMES[who] + ".", RELATIVE_DATES: false, PAGE_SIZE: 1};
-  f.srcdoc = '<style>body{margin:0;padding:10px 12px;font:20px -apple-system,Roboto,system-ui,sans-serif;' + (dark ? "background:#1c211e;color:#f2f2f2" : "background:#fff;color:#111") + '}#HCB_comment_box .comment,#HCB_comment_box #comments_list,#HCB_comment_box .hcb-link,#HCB_comment_box h3{display:none!important}textarea,input[type=text]{width:100%!important;box-sizing:border-box;font:inherit;font-size:20px;padding:8px;border-radius:10px;border:1px solid #999}input[type=submit],button{font:inherit;font-weight:700;padding:10px 18px;border-radius:12px}</style>' +
+  f.srcdoc = '<style>body{margin:0;padding:10px 12px;font:26px -apple-system,Roboto,system-ui,sans-serif;' + (dark ? "background:#1c211e;color:#f2f2f2" : "background:#fff;color:#111") + '}#HCB_comment_box .comment,#HCB_comment_box #comments_list,#HCB_comment_box .hcb-link,#HCB_comment_box h3{display:none!important}textarea,input[type=text]{width:100%!important;box-sizing:border-box;font:inherit;font-size:28px;padding:8px;border-radius:10px;border:1px solid #999}input[type=submit],button{font:inherit;font-weight:700;padding:10px 18px;border-radius:12px}</style>' +
     '<div id="HCB_comment_box">Loading…</div><script>window.hcb_user=' + JSON.stringify(cfg).replace(/</g, "\\u003c") + ';window.hcb_user.ON_COMMENT=function(){try{parent.foodCommentSent();}catch(e){}};<\/script><script src="' + hcbSrc(who, todayIso(), 1) + '"><\/script>';
   wrap.querySelectorAll("iframe").forEach(x => x.remove()); wrap.append(f);
   // Your own name is filled in for you when this phone is signed in.
@@ -289,8 +355,12 @@ function drawComments(main) { if (!cTo) cTo = view; cStick = true; main.append(O
 
 // ---------- record: ⚖️ weight (lbs), 🥤 drink (name + oz), 🥗 food (📸 🖼️ 📂, then item + quantity) ----------
 const sheet = $("sheet"), closeSheet = () => { if (sheet.open) sheet.close(); };
-const openSheet = (title, build) => { sheet.replaceChildren(el("h2", null, title)); build(sheet); const c = el("button", "cancel", "Cancel"); c.type = "button"; c.onclick = closeSheet; sheet.append(c); if (!sheet.open) sheet.showModal(); };
-const field = (text, attrs) => { const l = el("label", null, text), i = el("input"); Object.entries(attrs).forEach(([k, v]) => i.setAttribute(k, v)); l.append(i); return [l, i]; };
+// The visible part of the screen, without the keyboard. Phones report it on visualViewport as the keyboard opens and closes.
+const fitSheet = () => { const v = window.visualViewport; if (!v || v.scale > 1.01) return; sheet.style.setProperty("--vt", v.offsetTop + "px"); sheet.style.setProperty("--vh", v.height + "px");
+  sheet.classList.toggle("kb", document.documentElement.clientHeight - v.height > 120); sheet.classList.toggle("tight", v.height < 400); };
+if (window.visualViewport) ["resize", "scroll"].forEach(n => window.visualViewport.addEventListener(n, fitSheet));
+const openSheet = (title, build, full) => { sheet.classList.toggle("full", !!full); fitSheet(); sheet.replaceChildren(el("h2", null, title)); build(sheet); const c = el("button", "cancel", "Cancel"); c.type = "button"; c.onclick = closeSheet; sheet.append(c); if (!sheet.open) sheet.showModal(); };
+const field = (text, attrs) => { const l = el("label", null, text), i = el("input"); l.replaceChildren(el("span", "cap", text)); Object.entries(attrs).forEach(([k, v]) => i.setAttribute(k, v)); l.append(i); return [l, i]; };
 const shrink = async f => { const bmp = await createImageBitmap(f, {imageOrientation: "from-image"}); const k = Math.min(1, 1200 / Math.max(bmp.width, bmp.height));
   const c = document.createElement("canvas"); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k); c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
   const blob = await new Promise(r => c.toBlob(r, "image/jpeg", 0.82)); const buf = new Uint8Array(await blob.arrayBuffer()); let s = "";
@@ -316,24 +386,24 @@ function editEntry(date, idx, e) { const its = (e.items || []).map(String); open
 function recordMenu() {
   if (!ls.get("foodAddPass")) { if (LOCK) openSheet("Add", s => s.append(el("p", null, "This link is for looking only."))); else signIn(); return; }
   if (!canSave()) { openSheet("Add", s => s.append(el("p", null, NAMES[view] + "'s diary can't be saved to yet. The saver needs its update first."))); return; }
-  openSheet("Add to " + NAMES[view] + "'s diary", s => { const o = el("div", "opts");
+  openSheet("Add for " + NAMES[view], s => { const o = el("div", "opts");
     [["⚖️", "Weight", () => recWeight()], ["🥤", "Drink", recDrink], ["🥗", "Food", recFood]].forEach(([e, t, fn]) => { const b = el("button", null, e); b.type = "button"; b.append(el("span", null, t)); b.onclick = fn; o.append(b); }); s.append(o);
-    if (me) { const out = el("button", "cancel", "Signed in as " + NAMES[me] + ". Sign out"); out.type = "button"; out.onclick = () => { signOut(); closeSheet(); draw(); toast("Signed out."); }; s.append(out); } }); }
-function recWeight(ed) { ed = ed && ed.date ? ed : null; openSheet(ed ? "⚖️ " + dayName(ed.date) + " " + ed.which + " weight" : "⚖️ Weight", s => { const [l, i] = field("Pounds", {type: "number", inputmode: "decimal", step: "0.1", min: "80", max: "600", placeholder: "lbs"});
+    if (me) { const out = el("button", "cancel", "Signed in as " + NAMES[me] + ". Sign out"); out.type = "button"; out.onclick = () => { signOut(); closeSheet(); draw(); toast("Signed out."); }; s.append(out); } }, true); }
+function recWeight(ed) { ed = ed && ed.date ? ed : null; openSheet(ed ? (ed.which === "morning" ? "☀️ " : "🌙 ") + shortDate(ed.date) : "⚖️ Weight", s => { const [l, i] = field("Pounds", {type: "number", inputmode: "decimal", step: "0.1", min: "80", max: "600", placeholder: "lbs"});
   const h = Number(new Intl.DateTimeFormat("en-US", {timeZone: "America/Denver", hour: "numeric", hour12: false}).format(new Date())); let which = ed ? ed.which : h < 14 ? "morning" : "night"; if (ed) i.value = ed.value;
   const seg = el("div", "seg"); [["morning", "☀️ Morning"], ["night", "🌙 Night"]].forEach(([v, t]) => { const b = el("button", null, t); b.type = "button"; b.setAttribute("aria-pressed", String(v === which));
     b.onclick = () => { which = v; [...seg.children].forEach(c => c.setAttribute("aria-pressed", String(c === b))); }; seg.append(b); });
   const err = el("p", "err"), go = el("button", "go", "Save"); go.type = "button";
   go.onclick = () => { if (!i.value) { err.textContent = "Type the weight."; return; } save(ed ? {kind: "edit", target: "weight", date: ed.date, weight: i.value, which} : {kind: "weight", weight: i.value, which}, go, err); };
-  s.append(l); if (!ed) s.append(seg); s.append(err, go);
+  l.className = "one"; s.append(l); if (!ed) s.append(seg); s.append(err, go);
   if (ed) { const del = el("button", "del", "🗑️ Delete this weight"); del.type = "button"; let sure = false;
-    del.onclick = () => { if (!sure) { sure = true; del.textContent = "Tap again to delete"; return; } save({kind: "delete", target: "weight", date: ed.date, which}, del, err); }; s.append(del); } setTimeout(() => i.focus(), 50); }); }
+    del.onclick = () => { if (!sure) { sure = true; del.textContent = "Tap again to delete"; return; } save({kind: "delete", target: "weight", date: ed.date, which}, del, err); }; s.append(del); } setTimeout(() => i.focus(), 50); }, true); }
 function recDrink() { openSheet("🥤 Drink", s => { const [l1, name] = field("Drink", {type: "text", maxlength: "120", placeholder: "Water"}), [l2, oz] = field("Ounces", {type: "number", inputmode: "decimal", step: "0.5", min: "0.5", max: "200", placeholder: "oz"});
   const err = el("p", "err"), go = el("button", "go", "Save"); go.type = "button";
   go.onclick = () => { const n = name.value.trim() || "Water"; if (!(Number(oz.value) > 0)) { err.textContent = "Type the ounces."; return; } save({kind: "food", rows: [{text: n, qty: oz.value, unit: "oz", note: "", pic: null}]}, go, err); };
-  s.append(l1, l2, err, go); setTimeout(() => name.focus(), 50); }); }
+  s.append(l1, l2, err, go); setTimeout(() => name.focus(), 50); }, true); }
 function recFood() { openSheet("🥗 Food picture", s => { const o = el("div", "opts");
-  [["📸", "Camera", () => $("cam").click()], ["🖼️", "Phone picture", () => $("gal").click()], ["📂", "Reuse", pickSite]].forEach(([e, t, fn]) => { const b = el("button", null, e); b.type = "button"; b.append(el("span", null, t)); b.onclick = fn; o.append(b); }); s.append(o); }); }
+  [["📸", "Camera", () => $("cam").click()], ["🖼️", "Phone picture", () => $("gal").click()], ["📂", "Reuse", pickSite]].forEach(([e, t, fn]) => { const b = el("button", null, e); b.type = "button"; b.append(el("span", null, t)); b.onclick = fn; o.append(b); }); s.append(o); }, true); }
 ["cam", "gal"].forEach(id => { $(id).onchange = () => { const f = $(id).files && $(id).files[0]; $(id).value = ""; if (f) foodDetails({file: f, url: URL.createObjectURL(f)}, ""); }; });
 // Reuse: pictures already in this person's diary (and Wade's picture library), newest first, with the food's name.
 function sitePics() { const who = view, out = [], seen = new Set(), add = (id, name) => { if (!/^[0-9a-f]{32}$/.test(id || "") || seen.has(id)) return; seen.add(id); out.push({id, name: name || ""}); };
@@ -349,7 +419,7 @@ function foodDetails(pic, name0) { openSheet("🥗 Food", s => { const im = el("
   go.onclick = async () => { go.disabled = true; err.textContent = "📷 Getting the picture ready…"; let p;
     try { p = pic.site ? {site: pic.site} : {new: await shrink(pic.file)}; } catch (e) { err.textContent = "Could not read that picture."; go.disabled = false; return; }
     save({kind: "food", rows: [{text: name.value.trim(), qty: qty.value, unit: "", note: "", pic: p}]}, go, err, [pic.file ? pic.url : null]); };
-  s.append(im, l1, l2, err, go); setTimeout(() => (name.value ? qty : name).focus(), 50); }); }
+  s.append(im, l1, l2, err, go); setTimeout(() => (name.value ? qty : name).focus(), 50); }, true); }
 
 // ---------- shell ----------
 function draw(keepScroll) { if (jWatch) { jWatch.disconnect(); jWatch = null; } const main = $("main"), y = window.scrollY; main.replaceChildren();
