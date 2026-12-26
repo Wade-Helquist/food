@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <!-- Phone app (Wade, Dec 26): its own page. Top: Wade / Fabi drop-down; opens on the signed-in person's diary.
      Bottom: ☀️ morning, 🌙 night, ● record (⚖️ 🥤 🥗), 📓 journal, 💬 one chat for everyone.
      Sign in once with your own password, or a personal link (app.html?k=KEY). Add saves to the diary showing in the drop-down. -->
@@ -159,8 +159,8 @@ dialog.full[open]{display:flex;flex-direction:column;gap:10px}
 .full.tight .when+h2{display:none}
 /* one line when the keyboard leaves little room, and on a small phone */
 .full.tight .when .wico{font-size:2rem}.full.tight .when .wtxt{display:flex;align-items:baseline;gap:12px}.full.tight .when .wday,.full.tight .when .wtime{font-size:min(1.75rem,6.6vw)}
-@media(max-height:620px){.when .wico{font-size:2rem}.when .wtxt{display:flex;align-items:baseline;gap:12px}.when .wday,.when .wtime{font-size:min(1.75rem,6.6vw)}
-.when+h2{font-size:1.62rem}.when~.opts button,.when~.opts button span{line-height:1.1}.when~.opts.four{width:min(100%,calc(var(--vh,100dvh) - 290px))}}
+@media(max-height:620px){dialog:not(.kb) .when .wico{font-size:2rem}dialog:not(.kb) .when .wtxt{display:flex;align-items:baseline;gap:12px}dialog:not(.kb) .when .wday,dialog:not(.kb) .when .wtime{font-size:min(1.75rem,6.6vw)}
+dialog:not(.kb) .when+h2{font-size:1.62rem}.when~.opts button,.when~.opts button span{line-height:1.1}.when~.opts.four{width:min(100%,calc(var(--vh,100dvh) - 290px))}}
 /* an entry box: its name on the left, what you type in the middle, the unit on the right */
 label.row{display:flex;align-items:center;gap:12px;min-height:var(--btn);padding:0 16px;border:3px solid transparent;border-radius:18px;background:var(--chip);color:var(--soft);font-size:1.4rem;font-weight:700;cursor:text}
 label.row:focus-within{border-color:var(--accent);background:var(--card)}
@@ -244,6 +244,8 @@ html.popopen .compose{z-index:30}html.popopen body{overflow:hidden}
 .cx{display:grid;place-items:center;width:48px;height:48px;padding:0;border:0;border-radius:50%;background:var(--chip);color:var(--soft);font-size:1.4rem;cursor:pointer}
 .cbx textarea{flex:0 1 auto;width:100%;min-height:112px;max-height:38vh;padding:12px 16px;border:0;border-radius:18px;outline:0;background:light-dark(#f0f2f5,#3a3b3c);color:var(--ink);font:inherit;font-size:1.25rem;line-height:1.35;resize:none}.cbx textarea::placeholder{color:light-dark(#65676b,#b0b3b8);opacity:1}
 .cfoot{display:flex;align-items:center;gap:6px}.cfoot .csend{margin-left:auto}.cfoot button{height:52px}.cbx .cmsg,.cbx .from{font-size:1.15rem}
+/* little room over the keyboard: a small phone, or one on its side */
+#cpop.tight{padding:6px}#cpop.tight .cbx{gap:6px;padding:8px}#cpop.tight textarea{min-height:52px}#cpop.tight .cpre img{height:52px}
 .toast{width:max-content;border-radius:18px;padding:14px 20px;box-shadow:0 8px 28px rgba(0,0,0,.28)}
 @media(prefers-reduced-motion:no-preference){html:not(.pane) .bar .ico,html:not(.pane) .opts button,.go,.cancel{transition:transform .12s}.opts button:active,.go:active,.cancel:active{transform:scale(.97)}
 html:not(.pane) dialog.full[open]{animation:up .26s cubic-bezier(.2,.8,.2,1)}@keyframes up{from{transform:translateY(40px);opacity:0}}}
@@ -542,8 +544,19 @@ const fitChat = () => { const c = document.querySelector(".compose"), v = window
   const near = window.innerHeight + window.scrollY >= document.body.scrollHeight - 80; if (box) box.style.paddingBottom = c.offsetHeight + (kb > 120 ? Math.max(0, kb) : 0) + 8 + "px"; if (near || cStick) window.scrollTo(0, document.body.scrollHeight); };
 if (window.visualViewport) ["resize", "scroll"].forEach(n => window.visualViewport.addEventListener(n, fitChat)); window.addEventListener("resize", fitChat);
 // Phone app: messages are written in a popup in the center of the screen, over the keyboard, with the photo and GIF buttons inside (Wade, Dec 26). The bar at the bottom only opens it; closing it keeps what was typed.
-const fitPop = () => { const n = $("cpop"), v = window.visualViewport; if (!n || !v || v.scale > 1.01) return; n.style.top = v.offsetTop + "px"; n.style.height = v.height + "px"; };
-if (window.visualViewport) ["resize", "scroll"].forEach(n => window.visualViewport.addEventListener(n, fitPop));
+// The part of the screen the keyboard leaves free. Zoomed in, the numbers are per zoomed pixel, so they are turned back.
+const seen = () => { const v = window.visualViewport; return !v ? {top: 0, height: window.innerHeight} : v.scale > 1.01 ? {top: 0, height: v.height * v.scale} : {top: v.offsetTop, height: v.height}; };
+// Some phones shrink the whole page for the keyboard, others only lay it over the page, so the keyboard is up when the free part is well under the tallest seen at this width.
+const TALL = {}, kbUp = () => { const w = window.innerWidth, h = seen().height; TALL[w] = Math.max(TALL[w] || 0, h, document.documentElement.clientHeight); return TALL[w] - h > 120; };
+const fitPop = () => { const n = $("cpop"), s = seen(); if (!n) return; n.style.top = s.top + "px"; n.style.height = s.height + "px"; n.classList.toggle("tight", s.height < 400); };
+// The box being typed in is always in view above the keyboard (Wade, Dec 26): the Add and Edit screens and the message popup scroll to it.
+const showTyping = () => { const a = document.activeElement; if (!a || !a.matches("input,textarea")) return; const box = a.closest("#sheet,.cbx"); if (!box) return;
+  const r = (a.closest("label.row") || a).getBoundingClientRect(), b = box.getBoundingClientRect(), foot = a.id === "ctext" ? box.querySelector(".cfoot").getBoundingClientRect() : r, low = foot.bottom + 8 - b.bottom, high = r.top - 8 - b.top;
+  if (low > 0) box.scrollTop += low; else if (high < 0) box.scrollTop += high; };
+let freeH = 0; const fitTyping = () => { fitPop(); fitSheet(); const h = Math.round(seen().height); if (h !== freeH) { freeH = h; showTyping(); } };
+if (window.visualViewport) ["resize", "scroll"].forEach(n => window.visualViewport.addEventListener(n, fitTyping)); window.addEventListener("resize", fitTyping);
+// Again while the keyboard slides up: not every phone reports its last step.
+document.addEventListener("focusin", e => { if (!PANE && e.target.matches("input,textarea")) [0, 350, 800].forEach(t => setTimeout(() => { if (document.activeElement === e.target) { fitTyping(); showTyping(); } }, t)); });
 const popChat = on => { const n = $("cpop"); if (!n || n.hidden === !on) return; n.hidden = !on; document.documentElement.classList.toggle("popopen", on); if (on) { fitPop(); $("ctext").oninput(); $("ctext").focus(); } else $("copen").focus(); };
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !sheet.open && !pic.open) popChat(false); });
 // The original page calls this when the other diary is picked beside the messages pane.
@@ -577,9 +590,9 @@ function showWhen() { const box = sheet.querySelector(".when"); if (!box || !at)
   if (t) txt.append(el("div", "wtime", t)); box.replaceChildren(...(day == null ? [] : [withIc("div", "wico", day ? "sun" : "moon", "", day ? "sun" : "moon")]), txt); }
 sheet.addEventListener("close", () => { if (!sheet.open) at = null; }); setInterval(() => { if (sheet.open && at && !at.date) showWhen(); }, 5000);
 // The visible part of the screen, without the keyboard. Phones report it on visualViewport as the keyboard opens and closes.
-const fitSheet = () => { const v = window.visualViewport; if (!v || v.scale > 1.01) return; sheet.style.setProperty("--vt", v.offsetTop + "px"); sheet.style.setProperty("--vh", v.height + "px");
-  sheet.classList.toggle("kb", document.documentElement.clientHeight - v.height > 120); sheet.classList.toggle("tight", v.height < 400); };
-if (window.visualViewport) ["resize", "scroll"].forEach(n => window.visualViewport.addEventListener(n, fitSheet));
+const fitSheet = () => { const f = seen(); sheet.style.setProperty("--vt", f.top + "px"); sheet.style.setProperty("--vh", f.height + "px");
+  sheet.classList.toggle("kb", kbUp()); sheet.classList.toggle("tight", f.height < 400); };
+kbUp();
 const openSheet = (title, build, full) => { sheet.classList.toggle("full", !!full); fitSheet(); 
   // The date and time are in the big line, so an edit title made of them just says Edit.
   sheet.replaceChildren(el("h2", null, at && at.date && title.includes(shortDate(at.date)) ? "Edit" : title)); if (at) { sheet.prepend(el("div", "when")); showWhen(); }
