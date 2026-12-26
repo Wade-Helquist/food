@@ -145,6 +145,7 @@ dialog.full[open]{display:flex;flex-direction:column;gap:10px}
 .full .opts{flex:1;flex-direction:column}
 .full .opts button{font-size:min(5rem,calc(var(--vh,100dvh)*.08));min-height:72px;padding:4px}
 .full .opts button span{font-size:1.88rem}
+.full .opts.four{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr}.full .opts.four button{min-width:0}.full .opts.four button span{font-size:min(1.88rem,6.4vw);line-height:1.15}
 .full>.cancel{flex:none;min-height:0;height:var(--btn)}
 .full .grid{flex:1 1 0;min-height:0;max-height:none;align-content:start}
 .full.tight{gap:6px}.full.tight>.row{flex-basis:46px;min-height:46px}.full.tight .opts{gap:6px}.full.tight h2{font-size:1.62rem}
@@ -487,8 +488,8 @@ function recDrink() { openSheet("🥤 Drink", s => { const [l1, name] = field("D
   const err = el("p", "err"), go = el("button", "go", "Save"); go.type = "button";
   go.onclick = () => { const n = name.value.trim() || "Water"; if (!(Number(oz.value) > 0)) { err.textContent = "Type the ounces."; return; } save({kind: "food", rows: [{text: n, qty: oz.value, unit: "oz", note: "", pic: null}]}, go, err); };
   s.append(l1, l2, err, go); setTimeout(() => name.focus(), 50); }, true); }
-function recFood() { openSheet("🥗 Food picture", s => { const o = el("div", "opts");
-  [["📸", "Camera", () => $("cam").click()], ["🖼️", "Phone picture", () => $("gal").click()], ["📂", "Reuse", pickSite]].forEach(([e, t, fn]) => { const b = el("button", null, e); b.type = "button"; b.append(el("span", null, t)); b.onclick = fn; o.append(b); }); s.append(o); }, true); }
+function recFood() { openSheet("🥗 Food picture", s => { const o = el("div", "opts four");
+  [["📸", "Camera", () => $("cam").click()], ["🖼️", "Phone picture", () => $("gal").click()], ["📂", "Reuse", pickSite], ["✏️", "No picture", () => foodDetails(null, "")]].forEach(([e, t, fn]) => { const b = el("button", null, e); b.type = "button"; b.append(el("span", null, t)); b.onclick = fn; o.append(b); }); s.append(o); }, true); }
 ["cam", "gal"].forEach(id => { $(id).onchange = () => { const f = $(id).files && $(id).files[0]; $(id).value = ""; if (f) foodDetails({file: f, url: URL.createObjectURL(f)}, ""); }; });
 // Reuse: pictures already in this person's diary (and Wade's picture library), newest first, with the food's name.
 function sitePics() { const who = view, out = [], seen = new Set(), add = (id, name) => { if (!/^[0-9a-f]{32}$/.test(id || "") || seen.has(id)) return; seen.add(id); out.push({id, name: name || ""}); };
@@ -498,13 +499,15 @@ function sitePics() { const who = view, out = [], seen = new Set(), add = (id, n
 function pickSite() { const pics = sitePics(); openSheet("📂 Reuse a picture", s => { if (!pics.length) { s.append(el("p", "muted", "No pictures to reuse yet.")); return; }
   const g = el("div", "grid"); pics.forEach(p => { const b = el("button"), im = el("img"); b.type = "button"; im.src = srcOf(p.id); im.loading = "lazy"; im.alt = p.name || "Picture"; b.append(im, el("span", null, p.name));
     b.onclick = () => foodDetails({site: p.id, url: srcOf(p.id)}, p.name); g.append(b); }); s.append(g); }, true); }
-function foodDetails(pic, name0) { openSheet("🥗 Food", s => { const im = el("img", "prev row"); im.src = pic.url; im.alt = "";
+function foodDetails(pic, name0) { openSheet("🥗 Food", s => { const im = pic && el("img", "prev row"); if (im) { im.src = pic.url; im.alt = ""; }
   const [l1, name] = field("Item", {type: "text", maxlength: "200", placeholder: "What is it?"}), [l2, qty] = field("Quantity", {type: "number", inputmode: "decimal", step: "0.5", min: "0", max: "999", placeholder: "1"}); name.value = name0 || "";
   const err = el("p", "err"), go = el("button", "go", "Save"); go.type = "button";
-  go.onclick = async () => { go.disabled = true; err.textContent = "📷 Getting the picture ready…"; let p;
+  go.onclick = async () => { if (!pic) { if (!name.value.trim()) { err.textContent = "Type what it is."; name.focus(); name.oninput = () => { err.textContent = ""; }; return; }
+      save({kind: "food", rows: [{text: name.value.trim(), qty: qty.value, unit: "", note: "", pic: null}]}, go, err); return; }
+    go.disabled = true; err.textContent = "📷 Getting the picture ready…"; let p;
     try { p = pic.site ? {site: pic.site} : {new: await shrink(pic.file)}; } catch (e) { err.textContent = "Could not read that picture."; go.disabled = false; return; }
     save({kind: "food", rows: [{text: name.value.trim(), qty: qty.value, unit: "", note: "", pic: p}]}, go, err, [pic.file ? pic.url : null]); };
-  s.append(im, l1, l2, err, go); setTimeout(() => (name.value ? qty : name).focus(), 50); }, true); }
+  if (im) s.append(im); s.append(l1, l2, err, go); setTimeout(() => (name.value ? qty : name).focus(), 50); }, true); }
 
 // ---------- shell ----------
 function draw(keepScroll) { setTimeout(fitChat); if (jWatch) { jWatch.disconnect(); jWatch = null; } const main = $("main"), y = window.scrollY; main.replaceChildren();
