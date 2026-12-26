@@ -16,7 +16,7 @@ var ios=v==="ios"||(v!=="android"&&/iPhone|iPad|iPod|Macintosh/.test(navigator.u
 // Personal link (Wade, Dec 26: no passwords): ?app=1&k=KEY signs that person in with no typing. The key is kept on the phone.
 // iPhone home screen apps keep their own storage, so there the key stays in the address and the icon is saved from this address
 // (no manifest); on Android the key is taken out of the address once it is stored.
-if(k){try{localStorage.setItem("foodAddPass",k);localStorage.removeItem("foodAddUser");}catch(e){}
+if(k){try{localStorage.setItem("foodAddPass",k);var w=q.get("who");if(w==="fabi"||w==="wade")localStorage.setItem("foodAddUser",w);else localStorage.removeItem("foodAddUser");}catch(e){}
 if(ios){var m=document.querySelector("link[rel=manifest]");if(m)m.remove();}
 else{q.delete("k");try{history.replaceState(null,"",location.pathname+"?"+q.toString()+location.hash);}catch(e){}}}})();</script>
 <title>Tim&#39;s Project: Wade&#39;s 75 lb Weight Loss Journey</title>
