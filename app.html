@@ -352,12 +352,14 @@ let tab = PANE ? "comments" : ["am", "pm", "journal", "comments"].includes(ls.ge
 const toast = t => { const n = $("toast"); n.textContent = t; n.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { n.hidden = true; }, 3500); };
 const post = async body => { const r = await fetch(ADD_URL, {method: "POST", headers: {"Content-Type": "text/plain;charset=UTF-8"}, body: JSON.stringify(body)}); const j = await r.json().catch(() => ({})); return {r, j}; };
 const signedInAs = (user, showOwn) => { me = user; ls.set("foodAddUser", me); cTo = ""; if (showOwn) { view = me; ls.set("foodAppView", me); } draw(); };
-const signOut = () => { ["foodAddPass", "foodAddUser", "foodGuestPass", "foodGuest"].forEach(ls.del); me = ""; cTo = ""; };
+const signOut = () => { ["foodAddPass", "foodAddUser", "foodGuestPass", "foodGuest", "foodGuestName"].forEach(ls.del); me = ""; cTo = ""; };
 const isGuest = j => j.user === "guest" && (!!NAMES[j.guest] || j.guest === "both");
+// Tim has a password of his own that sees both diaries; his messages say Tim, the other guests' say Guest (Wade, Dec 26).
+const guestName = j => j.name === "Tim" ? "Tim" : "Guest";
 // A guest password is checked again each time the app opens, so changing it in the saver turns the old one off.
 async function guestCheck() { const pass = ls.get("foodGuestPass");
   try { const {r, j} = await post({passcode: pass, kind: "whoami"}); if (!guest() || ls.get("foodGuestPass") !== pass) return;
-    if (r.ok && j.ok && isGuest(j)) { if (j.guest !== guest()) { ls.set("foodGuest", j.guest); cTo = ""; draw(); } }
+    if (r.ok && j.ok && isGuest(j)) { if (j.guest !== guest() || guestName(j) !== sender()) { ls.set("foodGuest", j.guest); ls.set("foodGuestName", guestName(j)); cTo = ""; draw(); } }
     else if (r.status === 401) { signOut(); closeSheet(); draw(); } } catch (e) {} }
 async function whoAmI() { if (guest()) return guestCheck(); const pass = ls.get("foodAddPass"); if (!pass || me) return;
   try { const {r, j} = await post({passcode: pass, kind: "whoami"});
@@ -370,7 +372,7 @@ function signIn() { openSheet("Sign in", s => { const f = el("form"), [l, i] = f
     go.disabled = true; err.textContent = "Checking…";
     try { const {r, j} = await post({passcode: pass, kind: "whoami"});
       if (r.ok && j.ok && NAMES[j.user]) { signOut(); ls.set("foodAddPass", pass); closeSheet(); signedInAs(j.user, true); toast("Signed in as " + NAMES[me] + "."); return; }
-      if (r.ok && j.ok && isGuest(j)) { signOut(); ls.set("foodGuestPass", pass); ls.set("foodGuest", j.guest); closeSheet(); draw(); toast("Signed in as a guest."); return; }
+      if (r.ok && j.ok && isGuest(j)) { signOut(); ls.set("foodGuestPass", pass); ls.set("foodGuest", j.guest); ls.set("foodGuestName", guestName(j)); closeSheet(); draw(); toast(sender() === "Tim" ? "Signed in as Tim." : "Signed in as a guest."); return; }
       err.textContent = r.status === 401 ? "That password is not right." : "⚠️ Can't sign in yet (" + r.status + ")."; }
     catch (e2) { err.textContent = "⚠️ Can't reach the saver. Check your connection."; }
     go.disabled = false; };
@@ -488,7 +490,7 @@ async function fetchComments(from, to) { const run = ++cRun, todo = [];
   let at = 0; const worker = async () => { while (at < todo.length && run === cRun) { const [w, d] = todo[at++]; HCB[w + d] = await loadThread(w, d); if (run === cRun && tab === "comments") paintComments(); } };
   await Promise.all([worker(), worker(), worker(), worker()]); }
 // Who is writing (Wade, Dec 26): the signed-in person; a guest password writes as Guest; the messages pane on the original page is Tim.
-const sender = () => PANE ? "Tim" : me ? NAMES[me] : ls.get("foodAddPass") ? "Wade" : guest() ? "Guest" : "Tim";
+const sender = () => PANE ? "Tim" : me ? NAMES[me] : ls.get("foodAddPass") ? "Wade" : guest() && ls.get("foodGuestName") !== "Tim" ? "Guest" : "Tim";
 const TO = {wade: "Wade", fabi: "Fabi", tim: "Tim", all: "Everyone"};
 const toList = () => Object.keys(TO).filter(k => TO[k] !== sender() && (!only() || threadOf(k) === only()));
 // A message to Fabi goes in Fabi's thread; to Wade, Tim or everyone in Wade's, the one the original page shows. For Tim and everyone the name
@@ -675,7 +677,7 @@ function editWords(date, idx, e, its, title, pic, spot) { openSheet(title, s => 
   let sure = false; del.onclick = () => { if (!sure) { sure = true; del.textContent = "Tap again to delete"; return; } save({kind: "delete", target: "entry", ...base}, del, err); };
   s.append(err, go, del); }, true); }
 function recordMenu() {
-  if (guest()) { openSheet("Add", s => { const b = el("button", "go", "Sign in"); b.type = "button"; b.onclick = signIn; s.append(el("p", null, "A guest password is for looking only. To add food, sign in with your own password."), b); }); return; }
+  if (guest()) { openSheet("Add", s => { const b = el("button", "go", "Sign in"); b.type = "button"; b.onclick = signIn; s.append(el("p", null, "This password is for looking only. To add food, sign in with a password that can add."), b); }); return; }
   if (!ls.get("foodAddPass")) { signIn(); return; }
   if (!canSave()) { openSheet("Add", s => s.append(el("p", null, NAMES[view] + "'s diary can't be saved to yet. The saver needs its update first."))); return; }
   at = {}; openSheet("Add for " + NAMES[view], s => { const o = el("div", "opts");

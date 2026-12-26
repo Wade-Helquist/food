@@ -8,8 +8,10 @@
 // kind:"whoami" only checks the passcode and answers with the user, for the app's sign-in.
 import { parseDataJs, buildDataJs, denverNow, addDays, addFood, addWeight, removeEntry, removeWeight, pickedTime, timeMinutes, addFoodRows, editEntry, editEntryRows, addNote, setNotes, setPicture, moveEntry, moveWeight } from "./log.js";
 
-// Look-only sign-ins for the phone app, scrambled (SHA-256) so they can't be read here (Wade, Dec 26). To change one: printf %s 'new one' | sha256sum
+// Look-only sign-ins for the phone app, scrambled (SHA-256) so they can't be read here (Wade, Dec 26). Capitals don't matter.
+// "tim" sees both diaries and writes messages as Tim. To change one: printf %s 'new one in small letters' | sha256sum
 const GUESTS = {
+  "232d15a35bf8a0a19f49f1a93b29f428b52d93210bdf4947967b089af103b610": "tim",
   "0f5d4af8b99c909552c4255a107a845b23cc965bc7eefbfb58f5b4a11360a83b": "both",
   "98a07809bb1ac2de4ec86d6171f530e8f0e9630a70d856ce570d90dc2dde02d1": "fabi",
   "a3b74522f0217e4d7e0e78416c084a67275dc7b4ce314cb57427753cd831c548": "wade" };
@@ -91,8 +93,8 @@ async function handle(req, env0) {
     const isWade = typeof b.passcode === "string" && await sameSecret(b.passcode, env.PASSCODE);
     const isFabi = typeof b.passcode === "string" && !!env.PASSCODE_FABI && await sameSecret(b.passcode, env.PASSCODE_FABI);
     // Guest passwords (Wade, Dec 26) only open the phone app for looking: Wade's diary, Fabi's, or both. They never save anything.
-    const typed = typeof b.passcode === "string" ? hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(b.passcode))) : "", guest = Object.hasOwn(GUESTS, typed) ? GUESTS[typed] : "";
-    if (guest && !isWade && !isFabi) return b.kind === "whoami" ? json({ ok: true, user: "guest", guest }, 200, cors) : json({ ok: false, error: "A guest password is for looking only." }, 403, cors);
+    const typed = typeof b.passcode === "string" ? hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(b.passcode.toLowerCase()))) : "", guest = Object.hasOwn(GUESTS, typed) ? GUESTS[typed] : "";
+    if (guest && !isWade && !isFabi) return b.kind === "whoami" ? json({ ok: true, user: "guest", guest: guest === "tim" ? "both" : guest, name: guest === "tim" ? "Tim" : "Guest" }, 200, cors) : json({ ok: false, error: "A guest password is for looking only." }, 403, cors);
     if (!isWade && !isFabi) {
       await new Promise(r => setTimeout(r, 1000));
       return json({ ok: false, error: "Wrong passcode." }, 401, cors);
