@@ -104,27 +104,29 @@ button.jw{border:2px solid var(--line);cursor:pointer;min-height:40px}
 .me .msg{background:#0a6cf0;color:#fff}
 .mpic{display:block;max-width:100%;width:min(70vw,320px);min-height:90px;border-radius:22px;background:var(--chip);object-fit:cover}
 button.mshow{padding:0;border:0;background:none;cursor:pointer}
-.compose{position:fixed;left:0;right:0;bottom:var(--barh,0px);z-index:19;padding:8px 10px;background:var(--bg);border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+/* the bar itself: white, one row of blue picture buttons, a round grey box and a blue paper plane, with a thin To line over it (Wade, Dec 26: "doesn't look like Messenger") */
+.compose{--blue:light-dark(#0a6cf0,#5aa9ff);position:fixed;left:0;right:0;bottom:var(--barh,0px);z-index:19;padding:6px 8px 8px;background:light-dark(#ffffff,#1c211e);border-top:1px solid light-dark(#e4e6eb,#3a3b3c);display:flex;flex-direction:column;gap:4px}
 .compose iframe{position:absolute;left:-9999px;width:320px;height:200px;border:0;opacity:0;pointer-events:none}
-.ctools,.cwrite{display:flex;align-items:center;gap:8px}.tosel{flex:1;display:flex;align-items:center;gap:8px;font-size:1.49rem;font-weight:700}
-.tosel select{flex:1;min-height:56px;padding:4px 10px;border:0;border-radius:28px;background:var(--chip);color:var(--ink);font-size:1.62rem;font-weight:700}
-.cbtn{flex:none;min-width:64px;height:56px;padding:0 12px;border:0;border-radius:28px;background:var(--chip);color:light-dark(#0a6cf0,#5aa9ff);font-size:1.62rem;font-weight:800;cursor:pointer}.cbtn[hidden]{display:none}
-.cwrite textarea{flex:1;min-height:56px;max-height:170px;padding:9px 18px;border:3px solid transparent;border-radius:28px;outline:0;background:var(--chip);color:var(--ink);font:inherit;font-size:1.9rem;line-height:1.25;resize:none}
-.cwrite textarea:focus{border-color:#0a6cf0}
-.csend{flex:none;width:60px;height:60px;border:0;border-radius:50%;background:#0a6cf0;color:#fff;font-size:1.75rem;line-height:1;cursor:pointer}.csend:disabled{opacity:.4}
+.ctools{display:flex}.cwrite{display:flex;align-items:flex-end;gap:2px}.tosel{display:flex;align-items:center;gap:2px;padding-left:8px;font-size:1.4rem;font-weight:400;color:var(--soft)}
+.tosel select{min-height:44px;padding:0 4px;border:0;border-radius:12px;background:none;color:var(--ink);font-size:1.4rem;font-weight:700}
+.cbtn{flex:none;min-width:64px;height:56px;padding:0 12px;border:0;border-radius:28px;background:var(--chip);color:var(--blue);font-size:1.62rem;font-weight:800;cursor:pointer}
+.cico,.csend{flex:none;display:grid;place-items:center;width:52px;height:60px;padding:0;border:0;border-radius:50%;background:none;color:var(--blue);cursor:pointer}.cico[hidden]{display:none}.cico svg,.csend svg{display:block;width:34px;height:34px;fill:currentColor}
+.cico:focus-visible,.csend:focus-visible,.tosel select:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
+.cwrite textarea{flex:1;min-height:60px;max-height:170px;margin:0 2px;padding:10px 18px;border:0;border-radius:28px;outline:0;background:light-dark(#f0f2f5,#3a3b3c);color:var(--ink);font:inherit;font-size:1.9rem;line-height:1.25;resize:none}.cwrite textarea::placeholder{color:light-dark(#65676b,#b0b3b8);opacity:1}
+.csend:disabled{color:light-dark(#bcc0c4,#65676b);cursor:default}
 .cpre{display:flex;align-items:center;gap:12px}.cpre img{height:96px;max-width:60%;border-radius:16px;object-fit:cover}.cpre[hidden]{display:none}
 .cmsg{margin:0;font-size:1.29rem;font-weight:700;color:var(--soft)}.cmsg.bad{color:var(--red)}.cmsg:empty{display:none}
 .from{margin:0;font-size:1.29rem;font-weight:700;color:var(--soft)}.from button{min-height:44px;padding:0 6px;border:0;background:none;color:light-dark(#0a6cf0,#5aa9ff);font-weight:700;text-decoration:underline}
 html.kbopen .bar{display:none}html.kbopen body{padding-bottom:0}
-@media(max-width:350px){.ctools{gap:6px}.tosel{gap:4px}.tosel select{padding:4px 2px 4px 10px;font-size:1.4rem}.cbtn{min-width:56px;padding:0 8px;font-size:1.4rem}}
+@media(max-width:350px){.cico,.csend{width:44px}.cico svg,.csend svg{width:30px;height:30px}}
 .full>.gifs{flex:1 1 0;min-height:0;overflow-y:auto;columns:2;column-gap:8px}.gifs button{display:block;width:100%;margin:0 0 8px;padding:0;border:0;border-radius:14px;overflow:hidden;background:var(--chip);cursor:pointer}.gifs img{display:block;width:100%}
 .giphy{margin:0;text-align:center;font-size:1.1rem;font-weight:800;color:var(--soft)}
 /* the messages pane on the original page */
 html.pane{font-size:15px;--ava:38px}html.pane .top,html.pane .bar{display:none}html.pane body{padding-bottom:0}html.pane .mpic{width:min(70vw,220px)}
 /* sized to match the page beside it: about 25% over normal print, easy to read and click but not large (Wade, Dec 26) */
 html.pane .msg{font-size:18px;line-height:1.35;padding:7px 13px;border-radius:18px}html.pane .who,html.pane .cday,html.pane .cmsg,html.pane .from,html.pane .from button{font-size:16px}html.pane .cday{margin:16px 0 6px}html.pane .who{margin-top:8px}html.pane .ava{font-size:18px}html.pane .more{min-height:44px;font-size:17px}
-html.pane .tosel,html.pane .tosel select,html.pane .cbtn{font-size:17px}html.pane .tosel select,html.pane .cbtn{min-height:44px;height:44px}
-html.pane .cwrite textarea{min-height:46px;font-size:18px;padding:8px 14px;border-width:2px;border-color:var(--line)}html.pane .cwrite textarea:focus{border-color:#0a6cf0}html.pane .csend{width:46px;height:46px;font-size:20px}
+html.pane .tosel,html.pane .tosel select,html.pane .cbtn{font-size:17px}html.pane .tosel select{min-height:36px}html.pane .cbtn{min-height:44px;height:44px}
+html.pane .cwrite textarea{min-height:44px;font-size:18px;line-height:24px;padding:10px 16px;border-radius:22px}html.pane .cico,html.pane .csend{width:44px;height:44px}html.pane .cico svg,html.pane .csend svg{width:28px;height:28px}
 /* sheets */
 dialog{width:100%;max-width:none;margin:auto auto 0;border:0;border-radius:22px 22px 0 0;background:var(--card);color:var(--ink);padding:18px 16px calc(20px + env(safe-area-inset-bottom));max-height:92vh;overflow-y:auto}
 dialog::backdrop{background:rgba(0,0,0,.5)}
@@ -436,11 +438,13 @@ function drawComments(main) { if (!toList().includes(cTo)) cTo = PANE && toList(
   const wrap = el("div", "compose"), tools = el("div", "ctools"), lab = el("label", "tosel", "To"), sel = el("select"), btn = (cls, t, name, fn) => { const b = el("button", cls, t); b.type = "button"; b.setAttribute("aria-label", name); b.onclick = fn; return b; };
   toList().forEach(k => { const o = el("option", null, TO[k]); o.value = k; sel.append(o); }); sel.value = cTo;
   sel.onchange = () => { const was = threadOf(cTo); cTo = sel.value; if (threadOf(cTo) !== was) composeFrame(wrap); }; lab.append(sel);
-  const gif = btn("cbtn", "GIF", "Add a GIF", pickGif); gif.hidden = true; tools.append(lab, btn("cbtn", PANE ? "🖼️ Photo" : "🖼️", "Add a photo", () => $("chatpic").click()), gif); gifReady(gif);
-  const pre = el("div", "cpre"), abt = el("p", "from"), msg = el("p", "cmsg"), row = el("div", "cwrite"), ta = el("textarea"), send = btn("csend", "➤", "Send", sendMsg); abt.id = "cabout"; abt.hidden = true; cDay = ""; pre.id = "cpre"; pre.hidden = true; msg.id = "cmsg"; msg.setAttribute("role", "status"); send.id = "csend"; ta.id = "ctext"; ta.rows = 1; ta.maxLength = 3000; ta.placeholder = "Message"; ta.setAttribute("aria-label", "Your message");
-  ta.oninput = () => { ta.style.height = "auto"; ta.style.height = ta.scrollHeight + 6 + "px"; send.disabled = !!cBusy || !(ta.value.trim() || cPhoto || cGif); fitChat(); };
+  const icon = (cls, d, name, fn) => { const b = btn(cls, null, name, fn); b.title = name; b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="' + d + '"/></svg>'; return b; };
+  const gif = icon("cico", "M6 4h12a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4ZM10.6 11.3H7.9v1.4h1.1v.9c-.3.2-.6.2-.9.2-1 0-1.6-.7-1.6-1.8s.6-1.8 1.6-1.8c.6 0 1 .2 1.4.6l1-1.1C9.900 9 9.100 8.700 8.100 8.700 6.100 8.700 4.800 10 4.800 12s1.300 3.300 3.300 3.300c1 0 1.900-.3 2.500-.9ZM12 8.900h1.700v6.200H12ZM15.200 8.900h4.200v1.500h-2.500v1h2.200v1.400h-2.200v2.300h-1.700Z", "Add a GIF", pickGif); gif.hidden = true; tools.append(lab); gifReady(gif);
+  const photo = icon("cico", "M6 3h12a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4ZM8 6.500a2 2 0 1 0 0 4 2 2 0 0 0 0-4ZM4.500 17.200c.2.800.8 1.300 1.700 1.300h11.600c.9 0 1.600-.6 1.700-1.500v-1.600l-3.700-3.700a1.200 1.200 0 0 0-1.700 0l-3.600 3.600-1.300-1.300a1.200 1.200 0 0 0-1.700 0Z", "Add a photo", () => $("chatpic").click());
+  const pre = el("div", "cpre"), abt = el("p", "from"), msg = el("p", "cmsg"), row = el("div", "cwrite"), ta = el("textarea"), send = icon("csend", "M3.400 20.400 21.300 12.800a.9.9 0 0 0 0-1.600L3.400 3.600a.9.9 0 0 0-1.250 1.050L4.200 10.700 14 12 4.200 13.300 2.150 19.350a.9.9 0 0 0 1.250 1.050Z", "Send", sendMsg); abt.id = "cabout"; abt.hidden = true; cDay = ""; pre.id = "cpre"; pre.hidden = true; msg.id = "cmsg"; msg.setAttribute("role", "status"); send.id = "csend"; ta.id = "ctext"; ta.rows = 1; ta.maxLength = 3000; ta.placeholder = "Aa"; ta.setAttribute("aria-label", "Your message");
+  ta.oninput = () => { ta.style.height = "auto"; ta.style.height = ta.scrollHeight + "px"; send.disabled = !!cBusy || !(ta.value.trim() || cPhoto || cGif); fitChat(); };
   ta.onfocus = () => setTimeout(fitChat, 60); ta.onblur = () => setTimeout(fitChat, 60); ta.onkeydown = e => { if (PANE && e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); sendMsg(); } };
-  row.append(ta, send); if (sender() === "Tim" && !LOCK && !PANE) { const p = el("p", "from", "From Tim."); p.append(btn("", "Not Tim? Sign in", "Not Tim? Sign in", signIn)); wrap.append(p); }
+  row.append(photo, gif, ta, send); if (sender() === "Tim" && !LOCK && !PANE) { const p = el("p", "from", "From Tim."); p.append(btn("", "Not Tim? Sign in", "Not Tim? Sign in", signIn)); wrap.append(p); }
   wrap.append(abt, pre, msg, tools, row); main.append(wrap); clearInterval(cBusy); cBusy = 0; setPic(); composeFrame(wrap); }
 $("chatpic").onchange = () => { const f = $("chatpic").files && $("chatpic").files[0]; $("chatpic").value = ""; if (f) setPic({file: f, url: URL.createObjectURL(f)}); };
 
