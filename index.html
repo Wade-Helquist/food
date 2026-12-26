@@ -11,9 +11,10 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <script>(function(){var q=new URLSearchParams(location.search),sa=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true;
-var k=q.get("k");if(!q.has("app")&&!sa&&!k)return;
-// The phone app is its own page since Dec 26 (app.html); app links and the home screen icon go there.
-if(!q.has("classic")){location.replace("app.html"+location.search);return;}var c=document.documentElement.classList,v=q.get("app");c.add("app");if(sa)c.add("installed");
+var k=q.get("k");
+// The new app page (app.html) is the whole site since Dec 26 (Wade): every link goes there. ?classic=1 still opens this old page.
+if(!q.has("classic")){location.replace("app.html"+location.search);return;}
+if(!q.has("app")&&!sa&&!k)return;var c=document.documentElement.classList,v=q.get("app");c.add("app");if(sa)c.add("installed");
 var ios=v==="ios"||(v!=="android"&&/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent));c.add(ios?"ios":"android");
 // Personal link (Wade, Dec 26: no passwords): ?app=1&k=KEY signs that person in with no typing. The key is kept on the phone.
 // iPhone home screen apps keep their own storage, so there the key stays in the address and the icon is saved from this address

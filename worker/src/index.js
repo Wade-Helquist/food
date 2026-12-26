@@ -87,7 +87,7 @@ async function handle(req, env0) {
     }
     const user = isWade ? "wade" : "fabi", NAMES = { wade: "Wade", fabi: "Fabi" };
     if (b.kind === "whoami") return json({ ok: true, user }, 200, cors);
-    const who = user; // Edit only your own (Wade, Dec 25): passcode decides whose log changes; b.who is ignored.
+    const who = b.who === "wade" || b.who === "fabi" ? b.who : user; // Either key edits either log (Wade, Dec 26): b.who picks the diary; without it, your own.
     const logFile = who === "fabi" ? "fabi.js" : "data.js", logName = who === "fabi" ? "FOOD_LOG_FABI" : "FOOD_LOG";
     // Day: a date from the form (today or earlier, from Oct 2026), else today / yesterday.
     const now = denverNow(), okDate = typeof b.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(b.date) && b.date <= now.date && b.date >= "2026-10-01";
