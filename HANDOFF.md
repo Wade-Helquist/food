@@ -15,7 +15,7 @@ No passwords or keys are in this file or anywhere in the repo. They live only in
 The phone page: phones that open the home page are sent here. Computers and tablets keep the original page.
 
 - Top: Wade / Fabi drop-down (last view and tab are remembered).
-- Bottom buttons: Morning, Night (boxes like the original page's top boxes, chart, then every new low), Add (weight in lbs; drink name and oz; food from camera, phone picture or a reused picture, then item and quantity), Journal (a box per day with Round and Day, weights, badges, liquid and meals; tap a picture for full screen; edit and delete; Edit asks for the picture first, with the same four squares as Add (Camera, Phone picture, Reuse, No photo) and a Keep button when there is a photo, then the words), Chat (everyone's comments on both diaries in date order; "From" is whoever is signed in, "To" picks anyone else), styled like Facebook Messenger, with photos and GIFs. Messages still live in HTML Comment Box: its form is hidden and the app's bar fills it in and presses Send.
+- Bottom buttons: Morning, Night (boxes like the original page's top boxes, chart, then every new low), Add (weight in lbs; drink name and oz; food from camera, phone picture or a reused picture, then item and quantity), Journal (a box per day with Round and Day, weights, badges, liquid and meals; tap a picture for full screen; edit and delete; Edit asks for the picture first, with the same four squares as Add (Camera, Phone picture, Reuse, No photo) and a Keep button when there is a photo, then the words), Chat (everyone's comments on both diaries in date order; "From" is whoever is signed in, "To" picks anyone else), styled like Facebook Messenger, with photos and GIFs. The typing bar copies Messenger's: photo and GIF buttons, a round grey "Aa" box, a blue paper plane, and a thin "To" line over it. Messages still live in HTML Comment Box: its form is hidden and the app's bar fills it in and presses Send.
 - GIF search needs a free Giphy key saved in Cloudflare as the secret `GIPHY_KEY`; without it the GIF button stays hidden. The saver hands the key to the page (`GET /?giphy=1`) because Giphy wants browsers to ask it directly. Free keys allow 100 searches an hour.
 - Entry screens: every button and entry box on a screen is the same height and shares the space above the keyboard (`--btn`, `.row`, `fitSheet`).
 - Look: fills the screen, app-icon style buttons with labels, large text that follows the phone's text size on iPhone.
@@ -34,9 +34,9 @@ Three links (always give them with https://):
 
 - No Add, Edit or Delete buttons; those are only in the app. `?classic=1` opens this page on a phone.
 - Left pane: Wade's and Fabi's pictures switch the diary and point the messages pane at that person.
-- Right pane, 1000 px and wider: messages, written as Tim (`app.html?pane=tim`). Each day also has a Comments button.
+- Right pane, 900 px and wider: messages, written as Tim (`app.html?pane=tim`). On narrower screens a Messages button in the corner opens the same chat. Each day's Messages button opens it for that day.
 - Every day shows its Round and Day, 90 days to a round. Wade's Round 1 Day 1 is Dec 7, 2026; Fabi's is the first day logged.
-- Tim is 70: keep text and buttons in the messages pane easy to read and click, but no larger than the rest of the page.
+- Sizes on this page: body text 18 px (about 25% over normal print), headings 19 to 28 px, nothing under 15 px, the messages pane the same size as the page.
 
 Everything described here is on `main`. Saver version `2026-12-26p`: `who` picks the diary, either password edits either diary. The saver's comment alert skips any sender with "Wade" in the name.
 
