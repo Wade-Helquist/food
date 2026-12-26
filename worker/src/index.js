@@ -97,7 +97,7 @@ async function handle(req, env0) {
     const iso = okDate ? b.date : b.day === "yesterday" ? addDays(now.date, -1) : now.date;
     // Photos, in the order he picked them (Wade, Dec 17: more than one): {new: base64 JPEG} uploads, {site: id} reuses a photo already in the log.
     const rowsIn = (b.kind === "food" || (b.kind === "edit" && b.target === "entry")) && Array.isArray(b.rows) ? b.rows.slice(0, 20) : null;
-    // Edit can also bring one picture for one food: pic is {new} or {site}, picItem the food's place in the entry, picOld the picture it replaces.
+    // Edit can also bring one picture for one food: pic is {new} or {site}, picItem the food's place in the entry, picOld the picture it replaces. picOff takes picOld off with nothing in its place.
     const picIn = b.kind === "edit" && b.target === "entry" && !rowsIn && b.pic && typeof b.pic === "object" ? b.pic : null;
     const picsIn = picIn ? [picIn] : rowsIn ? rowsIn.map(r => r && r.pic).filter(Boolean) : b.kind !== "food" ? [] : rowsIn ? rowsIn.map(r => r && r.pic).filter(Boolean) : Array.isArray(b.pics) ? b.pics : [b.photo ? { new: b.photo } : null, b.reusePhoto ? { site: b.reusePhoto } : null].filter(Boolean);
     if (picsIn.length > 8) return json({ ok: false, error: "Up to 8 photos." }, 400, cors);
@@ -161,6 +161,7 @@ async function handle(req, env0) {
               editEntry(parts.log, iso, Number(b.idx), b.t, b.first, [String(b.text == null ? "" : b.text).slice(0, 300)], nt); }
             else if (rowsIn) { checkSitePics(parts, otherIds); editEntryRows(parts.log, iso, Number(b.idx), b.t, b.first, rowRecords(), nt); }
             else { if (picIn) { checkSitePics(parts, otherIds); setPicture(parts.log, iso, Number(b.idx), b.t, b.first, picIn._id, b.picItem, b.picOld || null, b.picName); }
+              else if (b.picOff === true) setPicture(parts.log, iso, Number(b.idx), b.t, b.first, null, b.picItem, b.picOld);
               editEntry(parts.log, iso, Number(b.idx), b.t, b.first, b.items, nt); }
             what = `edit entry at ${nt || b.t}`; }
         }

@@ -145,7 +145,7 @@ dialog.full[open]{display:flex;flex-direction:column;gap:10px}
 .full .opts{flex:1;flex-direction:column}
 .full .opts button{font-size:min(5rem,calc(var(--vh,100dvh)*.08));min-height:72px;padding:4px}
 .full .opts button span{font-size:1.88rem}
-.full .opts.four{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr}.full .opts.four button{min-width:0}.full .opts.four button span{font-size:min(1.88rem,6.4vw);line-height:1.15}
+.full .opts.four{flex:none;display:grid;grid-template-columns:1fr 1fr;width:min(100%,calc(var(--vh,100dvh) - 270px));margin:auto}.full .opts.four button{min-width:0;min-height:0;aspect-ratio:1/1;font-size:min(4.6rem,17vw,9vh);line-height:1.15}.full .opts.four button span{font-size:min(1.88rem,6.4vw,3.6vh);line-height:1.15}
 .full>.cancel{flex:none;min-height:0;height:var(--btn)}
 .full .grid{flex:1 1 0;min-height:0;max-height:none;align-content:start}
 .full.tight{gap:6px}.full.tight>.row{flex-basis:46px;min-height:46px}.full.tight .opts{gap:6px}.full.tight h2{font-size:1.62rem}
@@ -166,7 +166,8 @@ label.row input::placeholder{color:var(--soft);opacity:.6;font-weight:600}
 .del{border-color:var(--red);background:none;color:var(--red)}
 .out{align-self:center;min-height:44px;border:0;background:none;color:var(--soft);font-size:1.29rem;font-weight:700;text-decoration:underline}
 .prev{display:block;width:100%;object-fit:contain;border-radius:18px;background:var(--chip)}
-.nowpics{display:flex;justify-content:center;gap:10px}.nowpics img{height:100%;min-width:0;border-radius:14px;object-fit:contain}
+.keep,.going{display:flex;align-items:center;gap:14px;padding:6px 14px;border:3px solid var(--accent);border-radius:18px;background:var(--card);color:var(--accent);font-size:min(1.75rem,6.6vw);font-weight:700;line-height:1.15;text-align:left}.keep{cursor:pointer}
+.keep img,.going img{height:100%;aspect-ratio:1/1;border-radius:12px;object-fit:cover}.going{border-color:var(--red);color:var(--red)}.full h2+.keep.row{margin-top:0}
 .spots{flex:1 1 0;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
 .spot{flex:none;display:flex;align-items:center;gap:12px;height:96px;padding:8px 16px;border:0;border-radius:18px;background:var(--chip);font-size:1.62rem;font-weight:700;line-height:1.2;text-align:left;cursor:pointer}
 .spot img{flex:none;width:80px;height:80px;border-radius:12px;object-fit:cover}.spot span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -466,11 +467,12 @@ async function save(body, btn, err, pics) { const pass = ls.get("foodAddPass"); 
 // Edit and delete: only in your own diary. (Before the saver knows the name, a key means Wade.)
 const canSave = () => !!ls.get("foodAddPass") && (view === "wade" ? true : !!me);
 const canEdit = canSave;
-// Edit (Wade, Dec 26): the picture choice comes first, the same four buttons as Add. Then, if the meal has more than one food, which one the picture is for. Then the words.
+// Edit (Wade, Dec 26): the picture choice comes first, the same four squares as Add, with a Keep button on top when there is a picture. No photo takes it off, only at Save. Then, if the meal has more than one food, which one the picture is for. Then the words.
 function editEntry(date, idx, e) { const its = (e.items || []).map(String), title = "✏️ " + shortDate(date) + ", " + String(e.t || ""), spots = picSpots(date, idx, e, its), had = spots.filter(x => x.old);
-  const chose = pic => { if (spots.length === 1) editWords(date, idx, e, its, title, pic, spots[0]); else pickSpot(title, spots, pic, x => editWords(date, idx, e, its, title, pic, x)); };
-  openSheet(title, s => { if (had.length) { const now = el("div", "nowpics row"); had.slice(0, 4).forEach(x => { const im = el("img"); im.src = srcOf(x.old); im.alt = "Picture now: " + x.name; now.append(im); }); s.append(now); }
-    s.append(picChoices(chose, had.length ? ["👍", "Keep picture"] : ["✏️", "No picture"], () => editWords(date, idx, e, its, title, null, null))); }, true); }
+  const words = (pic, x) => editWords(date, idx, e, its, title, pic, x), chose = (pic, list) => { if (list.length === 1) words(pic, list[0]); else pickSpot(pic.off ? "Which photo comes off?" : "Which food is it for?", list, x => words(pic, x)); };
+  openSheet(title, s => { if (had.length) { const keep = el("button", "keep row"); keep.type = "button"; had.slice(0, 2).forEach(x => { const im = el("img"); im.src = srcOf(x.old); im.alt = ""; keep.append(im); });
+      keep.append(el("span", null, had.length > 1 ? "Keep photos" : "Keep this photo")); keep.onclick = () => words(null, null); s.append(keep); }
+    s.append(picChoices(p => chose(p, spots), () => { if (had.length) chose({off: true}, had); else words(null, null); })); }, true); }
 // The places a picture can go: each picture already there (a new one takes its place), and each food without one.
 function picSpots(date, idx, e, its) { const d = logOf(view).find(x => x.date === date) || {}, first = (d.entries || []).findIndex(x => !x.note && String(x.t) === String(e.t)) === idx, out = [];
   const mine = (first && Array.isArray(d.photos) ? d.photos.filter(p => p && typeof p === "object" && String(p.t) === String(e.t)) : []).concat(Array.isArray(e.photos) ? e.photos : []).filter(p => p && srcOf(p));
@@ -478,15 +480,17 @@ function picSpots(date, idx, e, its) { const d = logOf(view).find(x => x.date ==
   whole.forEach(p => out.push({i: null, old: p.id, name: its.length === 1 ? splitItem(its[0]).name : "Whole meal"}));
   its.forEach((t, i) => { const own = mine.filter(p => at(p) === i), name = splitItem(t).name; own.forEach(p => out.push({i, old: p.id, name})); if (!own.length && !(its.length === 1 && whole.length)) out.push({i, old: null, name}); });
   return out; }
-function pickSpot(title, spots, pic, then) { openSheet("Which food is it for?", s => { const box = el("div", "spots"); spots.forEach(x => { const b = el("button", "spot"); b.type = "button";
+function pickSpot(title, spots, then) { openSheet(title, s => { const box = el("div", "spots"); spots.forEach(x => { const b = el("button", "spot"); b.type = "button";
   if (x.old) { const im = el("img"); im.src = srcOf(x.old); im.alt = "Has a picture"; b.append(im); } b.append(el("span", null, x.name)); b.onclick = () => then(x); box.append(b); }); s.append(box); }, true); }
-function editWords(date, idx, e, its, title, pic, spot) { openSheet(title, s => { if (pic) { const im = el("img", "prev row"); im.src = pic.url; im.alt = "New picture"; s.append(im); }
+function editWords(date, idx, e, its, title, pic, spot) { openSheet(title, s => { if (pic && pic.off) { const g = el("div", "going row"), im = el("img"); im.src = srcOf(spot.old); im.alt = ""; g.append(im, el("span", null, "Save takes this photo off")); s.append(g); }
+  else if (pic) { const im = el("img", "prev row"); im.src = pic.url; im.alt = "New picture"; s.append(im); }
   const ins = its.map((t, i) => { const [l, inp] = field("Item " + (i + 1), {type: "text", maxlength: "300", placeholder: "Will be removed", "aria-label": "Item " + (i + 1)}); l.firstChild.remove(); inp.className = "long"; inp.value = t; s.append(l); return inp; });
   const err = el("p", "err"), go = el("button", "go", "Save"), del = el("button", "del row", "🗑️ Delete this entry"); go.type = del.type = "button";
   const base = {date, idx, t: e.t, first: its[0]};
   go.onclick = async () => { const items = ins.map(x => x.value.trim()); if (!items.some(Boolean)) { err.textContent = "Nothing left. Use Delete to remove it."; return; }
     const body = {kind: "edit", target: "entry", ...base, items};
-    if (pic) { if (spot.i != null && !items[spot.i]) { err.textContent = "That food has the new picture. Type what it is."; return; }
+    if (pic && pic.off) Object.assign(body, {picOff: true, picItem: spot.i, picOld: spot.old});
+    else if (pic) { if (spot.i != null && !items[spot.i]) { err.textContent = "That food has the new picture. Type what it is."; return; }
       go.disabled = true; err.textContent = "📷 Getting the picture ready…"; const words = splitItem(items[spot.i == null ? 0 : spot.i]).name;
       try { body.pic = pic.site ? {site: pic.site} : {new: await shrink(pic.file)}; } catch (x) { err.textContent = "Could not read that picture."; go.disabled = false; return; }
       body.picItem = spot.i; body.picOld = spot.old; body.picName = (spot.i != null || its.length === 1) && words !== "Photo" ? words : ""; }
@@ -512,11 +516,11 @@ function recDrink() { openSheet("🥤 Drink", s => { const [l1, name] = field("D
   const err = el("p", "err"), go = el("button", "go", "Save"); go.type = "button";
   go.onclick = () => { const n = name.value.trim() || "Water"; if (!(Number(oz.value) > 0)) { err.textContent = "Type the ounces."; return; } save({kind: "food", rows: [{text: n, qty: oz.value, unit: "oz", note: "", pic: null}]}, go, err); };
   s.append(l1, l2, err, go); setTimeout(() => name.focus(), 50); }, true); }
-function recFood() { openSheet("🥗 Food picture", s => s.append(picChoices(p => foodDetails(p, p.name || ""), ["✏️", "No picture"], () => foodDetails(null, ""))), true); }
-// Camera, Phone picture, Reuse and a last button that goes on without a new picture. Add and Edit share it; then gets the picture.
+function recFood() { openSheet("🥗 Food picture", s => s.append(picChoices(p => foodDetails(p, p.name || ""), () => foodDetails(null, ""))), true); }
+// Four equal squares: Camera, Phone picture, Reuse, No photo. Add and Edit share them; then gets the picture, none runs for No photo.
 let onPic = null;
-function picChoices(then, last, skip) { const o = el("div", "opts four"); onPic = then;
-  [["📸", "Camera", () => $("cam").click()], ["🖼️", "Phone picture", () => $("gal").click()], ["📂", "Reuse", () => pickSite(then)], [...last, skip]].forEach(([e, t, fn]) => { const b = el("button", null, e); b.type = "button"; b.append(el("span", null, t)); b.onclick = fn; o.append(b); }); return o; }
+function picChoices(then, none) { const o = el("div", "opts four"); onPic = then;
+  [["📸", "Camera", () => $("cam").click()], ["🖼️", "Phone picture", () => $("gal").click()], ["📂", "Reuse", () => pickSite(then)], ["🚫", "No photo", none]].forEach(([e, t, fn]) => { const b = el("button", null, e); b.type = "button"; b.append(el("span", null, t)); b.onclick = fn; o.append(b); }); return o; }
 ["cam", "gal"].forEach(id => { $(id).onchange = () => { const f = $(id).files && $(id).files[0]; $(id).value = ""; if (f && onPic) onPic({file: f, url: URL.createObjectURL(f)}); }; });
 // Reuse: pictures already in this person's diary (and Wade's picture library), newest first, with the food's name.
 function sitePics() { const who = view, out = [], seen = new Set(), add = (id, name) => { if (!/^[0-9a-f]{32}$/.test(id || "") || seen.has(id)) return; seen.add(id); out.push({id, name: name || ""}); };

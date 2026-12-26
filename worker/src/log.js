@@ -153,19 +153,20 @@ export function editEntry(log, iso, idx, t, first, items, newTime) {
 }
 
 // Put a picture on one food of an entry, or change the one there (Wade, Dec 26: Edit asks for the picture first).
-// old is the id of the picture to replace, or null to add one beside item i. The same check as editEntry, so it runs before the words change.
+// old is the id of the picture to replace, or null to add one beside item i. No id with an old one takes that picture off the entry (its file stays). The same check as editEntry, so it runs before the words change.
 export function setPicture(log, iso, idx, t, first, id, i, old, name) {
   const stale = "That entry changed. Refresh the page and try again.";
   const d = log.find(x => x.date === iso); if (!d) throw new Error("Day not found.");
   const e = Array.isArray(d.entries) ? d.entries[idx] : null;
   if (!e || String(e.t) !== String(t) || String((e.items || [])[0]) !== String(first)) throw new Error(stale);
-  if (!/^[0-9a-f]{32}$/.test(id || "")) throw new Error("Pick a picture.");
+  if (id ? !/^[0-9a-f]{32}$/.test(id) : !old) throw new Error("Pick a picture.");
   const at = Number.isInteger(i) && i >= 0 && i < (e.items || []).length ? i : null, label = String(name || "").trim().slice(0, 120);
   const make = own => { const p = { id }; if (!own) p.t = e.t; if (at != null) p.i = at; if (label) p.name = label; return p; };
   if (old) {
     const spot = (list, own) => { const k = Array.isArray(list) ? list.findIndex(p => p && typeof p === "object" && p.id === old && (own || String(p.t) === String(e.t)) && (Number.isInteger(p.i) ? p.i : null) === at) : -1;
-      if (k >= 0) list[k] = make(own); return k >= 0; };
+      if (k >= 0) { if (id) list[k] = make(own); else list.splice(k, 1); } return k >= 0; };
     if (!spot(e.photos, true) && !spot(d.photos, false)) throw new Error(stale);
+    if (Array.isArray(e.photos) && !e.photos.length) delete e.photos;
     return d;
   }
   if (at == null) throw new Error(stale);
