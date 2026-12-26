@@ -12,13 +12,14 @@ No passwords or keys are in this file or anywhere in the repo. They live only in
 
 ## The new app: `app.html`
 
-One page that is meant to become the whole site.
+The phone page: phones that open the home page are sent here. Computers and tablets keep the original page.
 
 - Top: Wade / Fabi drop-down (last view and tab are remembered).
-- Bottom buttons: Morning, Night (weight lows chart, then lows newest first), Add (weight in lbs; drink name and oz; food from camera, phone picture or a reused picture, then item and quantity), Journal (big pictures, item and quantity, 7 days at a time, edit and delete), Chat (everyone's comments on both diaries in date order, newest at the bottom, with a To Wade / To Fabi box).
+- Bottom buttons: Morning, Night (boxes like the original page's top boxes, chart, then every new low), Add (weight in lbs; drink name and oz; food from camera, phone picture or a reused picture, then item and quantity), Journal (a box per day with Round and Day, weights, badges, liquid and meals; tap a picture for full screen; edit and delete), Chat (everyone's comments on both diaries in date order; "From" is whoever is signed in, "To" picks anyone else).
+- Entry screens: every button and entry box on a screen is the same height and shares the space above the keyboard (`--btn`, `.row`, `fitSheet`).
 - Look: fills the screen, app-icon style buttons with labels, large text that follows the phone's text size on iPhone.
 
-Three links, nothing to type:
+Three links (always give them with https://):
 
 | Link | For | Gives |
 |---|---|---|
@@ -26,30 +27,22 @@ Three links, nothing to type:
 | `app.html` | Tim | see both, no editing |
 | `app.html?who=wade` | Wade's friends | see Wade only, no drop-down, no editing |
 
-`KEY` is the value of the `WADE_PASS` secret in Cloudflare. Sign-in (on the pull request): tap ＋ and type `WADE_PASS` or `FABI_PASS` once; the phone remembers it and opens on that person's diary. The drop-down still switches.
+`KEY` is the value of the `WADE_PASS` secret in Cloudflare. Sign-in: tap ＋ and type `WADE_PASS` or `FABI_PASS` once; the phone remembers it and opens on that person's diary. The drop-down still switches.
 
-## What is live on `main` now
+## The original page: `index.html` (computers and tablets, what Tim uses)
 
-- `app.html` (latest version) at https://wade-helquist.app/food/app.html
-- The original page `index.html`, unchanged, still the home page.
-- Saver version `2026-12-26m`: reads the passcode from `WADE_PASS` (old `PASSCODE` name still accepted). It writes to Wade's diary only and ignores `who`.
-- Wade's weights added by hand on Dec 26: Dec 25 night 235.8, Dec 26 morning 235.4.
+- No Add, Edit or Delete buttons; those are only in the app. `?classic=1` opens this page on a phone.
+- Left pane: Wade's and Fabi's pictures switch the diary and point the messages pane at that person.
+- Right pane, 1000 px and wider: messages, written as Tim (`app.html?pane=tim`). Each day also has a Comments button.
+- Every day shows its Round and Day, 90 days to a round. Wade's Round 1 Day 1 is Dec 7, 2026; Fabi's is the first day logged.
 
-## What is only on the pull request (not live)
-
-Draft PR 1, branch `claude/add-app-fabi`: https://github.com/Wade-Helquist/food/pull/1
-
-- `fabi.js`, so Fabi's diary exists.
-- Saver changes: `who` picks the diary, either key edits either diary, Fabi can record weight, `whoami`, `FABI_PASS`.
-- `index.html` is the original page plus a phones-only forward to `app.html`. Computers and tablets keep the original page and its comments (Wade, Dec 26). `?classic=1` opens it on a phone. It has no Add, Edit or Delete buttons; those are only in the app.
-- `manifest.webmanifest` and `icons/` for the home-screen icon.
-
-Until the PR is merged, the app refuses to save to Fabi's diary so nothing is misfiled into Wade's.
+Everything described here is on `main`. Saver version `2026-12-26n`: `who` picks the diary, either password edits either diary. The saver's comment alert skips any sender with "Wade" in the name.
 
 ## Open decisions (Wade's to make)
 
-1. Merge PR 1? It sends phones (including Tim's, if he uses one) to the app, leaves computers on the original page, and turns on Fabi's diary. Not approved yet. `main` was merged in on Dec 26 (saver version `2026-12-26n`); main gets a new commit on every save, so merge it again if GitHub shows a conflict, then re-run the checks below.
-2. Fabi's privacy. The Wade-only link hides Fabi but the site and repo are public, so her diary is reachable by anyone with the plain address. Truly private would mean serving the site from the Worker with view keys and making the repo private. Not built, not approved.
+1. Fabi's privacy. The Wade-only link hides Fabi but the site and repo are public, so her diary is reachable by anyone with the plain address. Truly private would mean serving the site from the Worker with view keys and making the repo private. Not built, not approved.
+
+2. `comments.js` holds an HTML Comment Box moderator key, which is public with the rest of the site. Wade can change it at HTML Comment Box.
 
 ## Known harmless red check
 
@@ -66,7 +59,7 @@ Until the PR is merged, the app refuses to save to Fabi's diary so nothing is mi
 
 - Never ask for or paste passwords or tokens in chat; never put a key link in the repo.
 - Ask before merging the PR or changing what Tim sees.
-- Small app changes have been pushed to both the PR branch and `main` (only `app.html`) so Wade can test live on his phone.
+- No separate preview pages: Wade looks at the live site on his own devices.
 - Keep explanations short and plain; send screenshots.
 
 ## Cloud environment
