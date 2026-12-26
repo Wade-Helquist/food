@@ -64,12 +64,23 @@ h1{font-size:28px;line-height:1.15;margin:0 0 8px}
 .cal{display:inline-block;margin-top:8px;font-weight:700;font-size:18px;color:var(--accent)}
 .weight{margin:10px 0 0;font-weight:700;font-size:19px;line-height:1.3}
 ol{list-style:none;margin:0;padding:0}
-.meal{font-weight:700;font-size:18px;color:var(--accent);padding:16px 18px 0}
-.entry{display:grid;grid-template-columns:150px 1fr;gap:14px;padding:14px 18px;border-top:1px solid var(--line)}
-.meal+.entry,.entry:first-child{border-top:0}
+.meal{font-weight:700;font-size:18px;color:var(--accent)}
+/* food: boxes like the weight boxes, 4 across (Wade, Dec 26); fewer only where 4 would be too thin to read */
+.day{container-type:inline-size}
+.foods{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:16px}
+@container(max-width:470px){.foods{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:10px}}
+@container(max-width:330px){.foods{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.foods .wide{grid-column:1/-1}.foods .newrow{grid-column-start:1}
+.meal{padding:4px 2px 0}
+.entry{border:3px solid var(--accent);border-radius:14px;padding:8px;text-align:center;scroll-margin-top:12px}
+.entry.wide{border-width:2px;border-color:var(--line);padding:10px 14px;text-align:left}
+.fpic{position:relative;display:grid;place-items:center;width:100%;aspect-ratio:1/1;margin:6px 0 8px;padding:0;border:0;border-radius:10px;overflow:hidden;background:var(--chip);font:inherit;font-size:56px;line-height:1}
+button.fpic{cursor:pointer}button.fpic:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
+.fpic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.fpic .more{position:absolute;right:6px;bottom:6px;padding:4px 10px;border-radius:999px;background:rgba(0,0,0,.75);color:#fff;font-size:16px;font-weight:700}
 .time{font-weight:700;font-size:18px;white-space:nowrap}
-.items p{margin:0 0 4px;overflow-wrap:anywhere}
-.items .qty{display:inline-block;min-width:1.6em;margin-right:10px;padding:0 10px;border-radius:10px;background:var(--accent);color:var(--bg,#111);font-weight:900;font-size:1.12em;line-height:1.3;text-align:center;vertical-align:1px}
+.items p{margin:0 0 4px;line-height:1.35;overflow-wrap:break-word;hyphens:auto}.items p+p{margin-top:6px;padding-top:6px;border-top:1px solid var(--line)}
+.items .qty{display:table;min-width:1.6em;margin:0 auto 4px;padding:0 10px;border-radius:10px;background:var(--accent);color:var(--bg,#111);font-weight:900;font-size:1.12em;line-height:1.3;text-align:center;vertical-align:1px}
 .tag{display:inline-block;font-weight:700;font-size:16px;padding:1px 8px;border-radius:6px;border:2px solid currentColor;margin-left:6px;vertical-align:2px}
 .tag.est{color:var(--est)}.tag.feel{color:var(--feel)}
 .entry.feel .items p{color:var(--feel);font-style:italic}
@@ -91,7 +102,7 @@ ol{list-style:none;margin:0;padding:0}
 .viewer img{max-width:100%;max-height:100%;object-fit:contain}
 .btn{font:inherit;font-weight:700;font-size:18px;min-height:46px;min-width:46px;padding:8px 18px;border-radius:12px;border:2px solid #fff;background:#222;color:#fff;cursor:pointer}
 .nav{display:flex;gap:10px}
-@media(max-width:560px){body{font-size:18px}h1{font-size:24px}.entry{grid-template-columns:1fr;gap:4px}.pics button{width:calc(50% - 5px);height:auto;aspect-ratio:1}}
+@media(max-width:560px){body{font-size:18px}h1{font-size:24px}.pics button{width:calc(50% - 5px);height:auto;aspect-ratio:1}}
 /* photo sits right beside the meal text it shows */
 .withpic{display:flex;gap:14px;align-items:flex-start;margin:4px 0 10px}
 .withpic>.pics{flex:none;flex-direction:column;margin-top:0;width:150px}
@@ -273,6 +284,7 @@ a.meallink:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
   <div class="stage"><img id="vimg" alt=""></div>
 </div>
 
+<script src="emoji.js"></script>
 <script>/* Fresh copy of the log on every visit (GitHub Pages caches files for 10 minutes). */ document.write('<script src="data.js?v=' + Date.now() + '"><\/script><script src="fabi.js?v=' + Date.now() + '"><\/script><script src="meals.js?v=' + Date.now() + '"><\/script>');</script>
 <script src="comments.js"></script>
 <script>
@@ -280,7 +292,6 @@ a.meallink:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 const fmtDay = iso => { const [y,m,d] = iso.split("-").map(Number);
   return new Date(Date.UTC(y,m-1,d)).toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric",timeZone:"UTC"}); };
-const EMO = [[/^\d{1,2}:\d\d [AP]M: .*bottle/i,"💧"],[/egg ?nog/i,"🥛"],[/coffee|latte|espresso|mocha|frappuccino/i,"☕"],[/hot chocolate|cocoa|cacao|champurrado|atole/i,"☕"],[/monster|energy drink|soda|coke|coca-cola|cola\b|pepsi|sprite|propel|gatorade|powerade/i,"🥤"],[/juice/i,"🧃"],[/milk/i,"🥛"],[/water/i,"💧"],[/tea\b/i,"🍵"],[/beer|wine/i,"🍺"],[/pizza/i,"🍕"],[/burger/i,"🍔"],[/hot ?dog/i,"🌭"],[/taco|tostada|burrito|quesadilla/i,"🌮"],[/sandwich|sub\b/i,"🥪"],[/fries/i,"🍟"],[/salad/i,"🥗"],[/soup|broth|pho|caldo|stew/i,"🍲"],[/curry|korma|masala/i,"🍛"],[/rice/i,"🍚"],[/noodle|ramen|pasta|spaghetti/i,"🍜"],[/sushi/i,"🍣"],[/chicken|drumstick|wing/i,"🍗"],[/steak|beef|meat|ham|pork|bacon/i,"🥩"],[/fish|tuna|salmon|shrimp/i,"🐟"],[/egg/i,"🥚"],[/cheese/i,"🧀"],[/yogurt/i,"🥣"],[/cereal|oat|granola/i,"🥣"],[/bread|toast|bagel|naan/i,"🍞"],[/croissant/i,"🥐"],[/pancake|waffle|crepe/i,"🥞"],[/cookie/i,"🍪"],[/cupcake|muffin/i,"🧁"],[/cake/i,"🍰"],[/pie\b/i,"🥧"],[/pudding|ice cream/i,"🍨"],[/donut|doughnut/i,"🍩"],[/chocolate|candy/i,"🍫"],[/chip/i,"🥔"],[/popcorn/i,"🍿"],[/banana/i,"🍌"],[/apple/i,"🍎"],[/orange|mandarin|clementine/i,"🍊"],[/grape/i,"🍇"],[/strawberr/i,"🍓"],[/blueberr/i,"🫐"],[/mango/i,"🥭"],[/pineapple/i,"🍍"],[/watermelon|melon/i,"🍉"],[/avocado|guacamole/i,"🥑"],[/potato|yam|fries/i,"🥔"],[/corn/i,"🌽"],[/carrot/i,"🥕"],[/onion/i,"🧅"],[/broccoli|vegetable|veggie/i,"🥦"],[/nut|peanut|almond/i,"🥜"],[/mayo|sauce|dip/i,"🥫"]];
 // A comment: a small 💬 button that shows or hides the comment text. Returns [button, comment].
 const noteBtn = (label, text) => { const n = el("p","cnote", String(text)); n.hidden = true;
   const b = el("button","cbtn","💬"); b.type = "button"; b.setAttribute("aria-label", "Comment: " + label); b.setAttribute("aria-expanded","false");
@@ -338,7 +349,6 @@ function commentsRow(date) {
 }
 const hasNote = c => typeof c === "string" && c.trim() !== "";
 const DRINK = /\b(water|coffee|mocha|champurrado|atole|frappuccino|cider|milk|juice|tea|soda|coke|coca-cola|pepsi|sprite|monster|eggnog|egg nog|hot chocolate|cocoa|cacao|lemonade|smoothie|shake|latte|espresso|gatorade|propel|powerade|kombucha)\b/i;
-const emo = s => { for (const [re,e] of EMO) if (re.test(s)) return e + " "; return "🍴 "; };
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
 // A photo is {id, t}; the picture is photos/<id>.jpg in this site.
 // Photos just posted from this phone show from the phone until the site has them.
@@ -390,6 +400,9 @@ function qtySplit(t) { const m = /^(.+?),\s*(\d+(?:\.\d+)?)(\s+(?:large|medium|s
 function ozSplit(t, liq) { const m = /^(.+?),\s*(~?\d+(?:\.\d+)?)\s*oz\b(.*)$/i.exec(t); if (!m || !(liq || DRINK.test(m[1]))) return null;
   let rest = m[3].trim(); if (rest.startsWith(",")) rest = " " + rest.replace(/^,\s*/, ""); else if (rest && !rest.startsWith("(")) rest = " (" + rest + ")"; else if (rest) rest = " " + rest;
   return {n: m[2], name: m[1] + rest}; }
+// A food box's picture. More than one shows a count; a tap opens the first, and Next goes through the rest.
+function foodPic(items, group) { const at = group.push(...items) - items.length, b = el("button","fpic"), im = el("img"); b.type = "button"; b.setAttribute("aria-label","Open photo: " + items[0].cap);
+  im.src = items[0].src; im.loading = "lazy"; im.decoding = "async"; im.alt = ""; b.append(im); if (items.length > 1) b.append(el("span","more","📷 " + items.length)); b.onclick = () => openViewer(group, at, b); return b; }
 function picRow(items, group) {
   const row = el("div", "pics");
   items.forEach(it => { const i = group.push(it) - 1; const b = el("button"); b.type = "button"; b.setAttribute("aria-label", "Open photo: " + it.cap); b.title = "Click to enlarge";
@@ -982,7 +995,7 @@ window.addEventListener("hashchange", () => { const r = fromHash(), hd = hashDay
   const m = /^#meal-([a-z0-9-]+)$/.exec(location.hash); if (m) toMeal(m[1]); if (/^#e-/.test(location.hash)) toEntry(location.hash.slice(1)); if (/^#d-\d{4}-\d{2}-\d{2}$/.test(location.hash)) toDay(location.hash.slice(1)); });
 const toDay = id => setTimeout(() => { const t = document.getElementById(id); if (t) t.scrollIntoView({block:"start"}); }, 0);
 function toEntry(id) { setTimeout(() => { const t = document.getElementById(id); if (!t) return; t.scrollIntoView({block:"start"});
-  t.classList.add("flash"); setTimeout(() => t.classList.remove("flash"), 2500); }, 0); }
+  document.querySelectorAll('[data-e="' + id + '"]').forEach(b => { b.classList.add("flash"); setTimeout(() => b.classList.remove("flash"), 2500); }); }, 0); }
 // Weight change: (morning minus the earlier morning + night minus the earlier night) / 2; one pair if only one exists; null if none.
 function weightChange(docs, date) {
   const ws = docs.filter(d => ISO.test(d.date || "") && d.weight && typeof d.weight === "object" && d.date <= date).sort((a,b) => a.date.localeCompare(b.date));
@@ -1044,42 +1057,42 @@ function renderDays(docs) {
     sec.append(head);
     const entries = Array.isArray(d.entries) ? d.entries : [];
     const dayPhotos = (Array.isArray(d.photos) ? d.photos : []).map(p => ({p, src: srcOf(p), used:false})).filter(x => x.src);
-    const ol = el("ol"); let lastMeal = null;
+    const ol = el("ol","foods"); let lastMeal = null;
     entries.forEach((e, k) => {
       if (!e.note) count++;
-      if (e.meal && e.meal !== lastMeal) ol.append(el("li","meal", "🍽️ " + String(e.meal)));
-      lastMeal = e.meal || null;
-      const li = el("li","entry" + (e.feel ? " feel" : "") + (e.note ? " noteonly" : "")); if (ISO.test(d.date || "")) li.id = "e-" + d.date + "-" + k;
-      li.append(el("div","time", "🕒 " + String(e.t || "No time")));
-      const box = el("div","items");
-      const its = Array.isArray(e.items) ? e.items : [];
-      // A photo with i (item number from 0) sits beside that food; one without i sits beside the whole meal.
+      if (e.meal && e.meal !== lastMeal) ol.append(el("li","meal wide", "🍽️ " + String(e.meal)));
+      const after = !e.meal && lastMeal; lastMeal = e.meal || null; // food after a named meal starts on its own line
+      const its = Array.isArray(e.items) ? e.items : [], plain = e.note || e.feel, cap = dayName + ", " + (e.t || "no time");
+      // A photo with i (item number from 0) goes with that food; one without i goes with the whole meal.
       const whole = [], byItem = its.map(() => []);
-      const inOrder = [];
-      const add = p => { const s = srcOf(p); if (!s) return; inOrder.push(s); const k = p && typeof p === "object" ? Number(p.i) : NaN;
-        (Number.isInteger(k) && k >= 0 && k < its.length ? byItem[k] : whole).push(s); };
+      const add = p => { const s = srcOf(p); if (!s) return; const n = p && typeof p === "object" ? Number(p.i) : NaN;
+        (Number.isInteger(n) && n >= 0 && n < its.length ? byItem[n] : whole).push(s); };
       (Array.isArray(e.photos) ? e.photos : []).forEach(add);
       dayPhotos.forEach(x => { if (!x.used && typeof x.p === "object" && x.p.t && String(x.p.t) === String(e.t)) { x.used = true; add(x.p); } });
-      // If some of the meal's photos go with one item and some with the whole meal, keep them all in one column, in order (Wade, Dec 17).
-      if (whole.length && byItem.some(a => a.length)) { whole.splice(0, whole.length, ...inOrder); byItem.forEach(a => a.splice(0)); }
-      const cap = dayName + ", " + (e.t || "no time");
-      const lines = el("div","lines");
-      its.forEach((it,i) => { const p = el("p", null, e.feel ? "💭 " : e.note ? "📝 " : emo(String(it)));
+      const line = (it, i) => { const p = el("p", null, e.feel ? "💭 " : e.note ? "📝 " : "");
         const lk = (Array.isArray(e.links) ? e.links : []).find(l => l && Number(l.i) === i && typeof l.meal === "string" && /^[a-z0-9-]+$/.test(l.meal));
         if (lk) { const a = el("a","meallink", String(it)); a.href = "#meal-" + lk.meal;
           a.onclick = ev => { ev.preventDefault(); current = "meals"; try { location.hash = "meal-" + lk.meal; } catch (err) {} render(allDocs); toMeal(lk.meal); };
-          p.append(a); } else if (e.note) p.append(document.createTextNode(String(it))); else { const z = ozSplit(String(it), Array.isArray(e.liq) && e.liq.includes(i)), q = z ? null : qtySplit(String(it));
+          p.append(a); } else if (plain) p.append(document.createTextNode(String(it))); else { const z = ozSplit(String(it), Array.isArray(e.liq) && e.liq.includes(i)), q = z ? null : qtySplit(String(it));
             if (z) p.append(el("span","qty oz", z.n + " oz"), document.createTextNode(z.name));
             else if (q) { if (q.n) p.append(el("span","qty","×" + q.n)); p.append(document.createTextNode(q.name)); } else p.append(document.createTextNode(String(it))); }
         { const nt = Array.isArray(e.notes) ? String(e.notes[i] || "").trim() : ""; if (nt) p.append(el("span","inote","📝 " + nt)); }
         if (i === its.length - 1) { if (e.est) p.append(el("span","tag est","estimated")); if (e.feel) p.append(el("span","tag feel","how I felt")); }
-        if (byItem[i].length) { photoCount += byItem[i].length; const row = el("div","withpic"); row.append(picRow(byItem[i].map(s => ({src:s, cap: cap + ": " + String(it)})), group), p); lines.append(row); }
-        else lines.append(p); });
-      if (whole.length) { photoCount += whole.length; const row = el("div","withpic"); row.append(picRow(whole.map(s => ({src:s, cap})), group), lines); box.append(row); }
-      else box.append(lines);
-      li.append(box); ol.append(li);
+        return p; };
+      // One box per food: time, picture (or the food's symbol), then the count and the name. Foods that share one photo share one box.
+      const boxOf = (idxs, srcs, first) => { const li = el("li","entry" + (e.feel ? " feel" : "") + (e.note ? " noteonly" : "") + (plain ? " wide" : first && after ? " newrow" : ""));
+        if (ISO.test(d.date || "")) { li.dataset.e = "e-" + d.date + "-" + k; if (first) li.id = li.dataset.e; }
+        li.append(el("div","time", String(e.t || "No time")));
+        const c = cap + (idxs.length ? ": " + idxs.map(i => String(its[i])).join(", ") : "");
+        if (srcs.length) { photoCount += srcs.length; li.append(foodPic(srcs.map(src => ({src, cap: c})), group)); }
+        else if (!plain) { const f = el("div","fpic", emo(idxs.map(i => String(its[i])).join(", ")).trim()); f.setAttribute("aria-hidden","true"); li.append(f); }
+        const box = el("div","items"); idxs.forEach(i => box.append(line(its[i], i))); li.append(box); ol.append(li); };
+      const all = its.map((_, i) => i), shared = whole.length ? all.filter(i => !byItem[i].length) : [];
+      if (plain) boxOf(all, whole.concat(...byItem), true);
+      else { if (whole.length || !its.length) boxOf(shared, whole, true);
+        all.filter(i => !shared.includes(i)).forEach((i, n) => boxOf([i], byItem[i], !n && !whole.length)); }
     });
-    sec.append(ol);
+    if (ol.childNodes.length) sec.append(ol);
     const left = dayPhotos.filter(x => !x.used).map(x => ({src:x.src, cap: dayName + ", photo"}));
     if (left.length) { photoCount += left.length; const ex = el("div","extra"); ex.append(el("h3",null,"📸 More photos from this day"), picRow(left, group)); sec.append(ex); }
     if (d.note && !(w && /^Weight:/i.test(String(d.note)))) sec.append(el("div","daynote", String(d.note)));

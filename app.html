@@ -71,12 +71,16 @@ main{padding:10px 8px}
 .ms.am{color:light-dark(#7a5b00,#ffd60a);background:light-dark(#fff4cc,#2e2600)}.ms.pm{color:light-dark(#00646f,#00e5ff);background:light-dark(#d8f6fa,#002a30)}
 .dwt{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:min(6.2vw,1.75rem);font-weight:800}.dwt .lab{flex:1;white-space:nowrap}
 .dwt .edit{padding:4px}.dwt.carried{color:var(--red);font-size:1.4rem}
-.jent{border-top:2px solid var(--line)}
-/* small pictures beside the food, like the original page; a tap opens the full-screen viewer */
-.jpic{flex:none;width:min(34vw,150px);aspect-ratio:1/1;padding:0;border:2px solid var(--line);border-radius:14px;overflow:hidden;background:var(--chip);cursor:pointer}
-.jpic img{display:block;width:100%;height:100%;object-fit:cover}
-.jpics{display:flex;flex-wrap:wrap;gap:10px;padding:10px 14px 0}.jpics.alone{padding-bottom:12px}
-.jent li.haspic{align-items:center;padding:6px 0}.jent li .itx{flex:1;overflow-wrap:break-word;line-height:1.4}.itx .qty{margin-right:4px;white-space:nowrap}
+/* food: boxes like the weight boxes, 3 across (Wade, Dec 26); a tap on a picture opens the full-screen viewer */
+.foods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:10px 8px;border-top:2px solid var(--line)}
+.fbox{display:flex;flex-direction:column;gap:6px;padding:6px;border:1px solid var(--line);border-radius:16px;background:var(--chip);text-align:center}
+.ft{font-size:min(4.4vw,1.4rem);font-weight:800;line-height:1.2;white-space:nowrap;color:var(--accent)}
+.jpic{position:relative;flex:none;display:grid;place-items:center;width:100%;aspect-ratio:1/1;padding:0;border:0;border-radius:12px;overflow:hidden;background:var(--card);font-size:min(14vw,4rem);line-height:1}button.jpic{cursor:pointer}
+.jpic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.jpic .n{position:absolute;right:4px;bottom:4px;padding:2px 8px;border-radius:999px;background:rgba(0,0,0,.75);color:#fff;font-size:min(4.2vw,1.2rem);font-weight:700;line-height:1.3}
+.itx{font-size:min(4.7vw,1.5rem);font-weight:700;line-height:1.22;overflow-wrap:break-word;hyphens:auto}.itx+.itx{padding-top:6px;border-top:2px solid var(--line)}
+.itx .qty{display:table;margin:0 auto 3px;white-space:nowrap}
+.fbox .edit{width:100%;min-width:0;min-height:48px;margin-top:auto;padding:0 2px;font-size:min(4.6vw,1.4rem);white-space:nowrap;background:var(--card)}
 #pic{width:100%;height:100dvh;max-height:none;margin:0;border-radius:0;background:#000;color:#fff;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);overflow:hidden}
 #pic[open]{display:flex;flex-direction:column}
 #pic .vbar{padding:10px 12px;font-size:1.49rem;font-weight:700}
@@ -85,11 +89,7 @@ main{padding:10px 8px}
 #pic .vnav{display:flex;gap:10px;padding:10px 12px}
 #pic .vnav button{flex:1;min-height:var(--btn);border:2px solid #fff;border-radius:18px;background:#222;color:#fff;font-size:1.49rem;font-weight:700;cursor:pointer}
 #pic .vnav button[hidden]{display:none}
-.jent .jt{padding:10px 14px 0;font-weight:700;color:var(--accent)}
-.jent ul{list-style:none;margin:0;padding:6px 14px 12px}
-.jent li{display:flex;gap:10px;align-items:baseline;padding:3px 0;font-size:1.62rem}
 .qty{flex:none;font-weight:800;padding:0 10px;border-radius:10px;background:var(--accent);color:var(--on)}
-.jent .jt{display:flex;align-items:center;gap:8px}.jent .jt span{flex:1}
 .edit{flex:none;border:2px solid var(--line);border-radius:999px;background:var(--chip);min-width:56px;min-height:56px;padding:4px 16px;font-size:1.49rem;font-weight:700;cursor:pointer}
 button.jw{border:2px solid var(--line);cursor:pointer;min-height:40px}
 .more{display:block;width:100%;min-height:var(--btn);border:0;border-radius:18px;font-size:1.62rem;background:var(--card);color:var(--accent);font-weight:700;margin-top:6px}
@@ -213,6 +213,7 @@ label.row input::placeholder{color:var(--soft);opacity:.6;font-weight:600}
 <input id="chatpic" type="file" accept="image/*" hidden>
 <p class="toast" id="toast" role="status" hidden></p>
 <script>document.write('<script src="data.js?v=' + Date.now() + '"><\/script><script src="fabi.js?v=' + Date.now() + '"><\/script>');</script>
+<script src="emoji.js"></script>
 <script src="comments.js"></script>
 <script>
 "use strict";
@@ -309,8 +310,9 @@ const pic = $("pic"); let vList = [], vAt = 0;
 const vShow = () => { const it = vList[vAt]; $("vimg").src = it.src; $("vimg").alt = it.cap; $("vcap").textContent = it.cap + (vList.length > 1 ? " (" + (vAt + 1) + " of " + vList.length + ")" : ""); $("vprev").hidden = $("vnext").hidden = vList.length < 2; };
 $("vprev").onclick = () => { vAt = (vAt - 1 + vList.length) % vList.length; vShow(); }; $("vnext").onclick = () => { vAt = (vAt + 1) % vList.length; vShow(); };
 $("vclose").onclick = () => pic.close(); pic.querySelector(".stage").onclick = () => pic.close();
-const picBtn = (p, cap, group) => { const src = srcOf(p); if (!src) return null; const i = group.push({src, cap}) - 1, b = el("button", "jpic"), im = el("img"); b.type = "button"; b.setAttribute("aria-label", "Open photo: " + cap);
-  im.src = src; im.loading = "lazy"; im.decoding = "async"; im.alt = ""; b.append(im); b.onclick = () => { vList = group; vAt = i; vShow(); if (!pic.open) pic.showModal(); }; return b; };
+// A food box's picture. More than one shows a count; a tap opens the first, and Next goes through the rest.
+const picBtn = (ps, cap, group) => { const srcs = ps.map(srcOf).filter(Boolean); if (!srcs.length) return null; const i = group.push(...srcs.map(src => ({src, cap}))) - srcs.length, b = el("button", "jpic"), im = el("img"); b.type = "button"; b.setAttribute("aria-label", "Open photo: " + cap);
+  im.src = srcs[0]; im.loading = "lazy"; im.decoding = "async"; im.alt = ""; b.append(im); if (srcs.length > 1) b.append(el("span", "n", "📷 " + srcs.length)); b.onclick = () => { vList = group; vAt = i; vShow(); if (!pic.open) pic.showModal(); }; return b; };
 const DRINK = /\b(water|coffee|mocha|champurrado|atole|frappuccino|cider|milk|juice|tea|soda|coke|coca-cola|pepsi|sprite|monster|eggnog|egg nog|hot chocolate|cocoa|cacao|lemonade|smoothie|shake|latte|espresso|gatorade|propel|powerade|kombucha)\b/i;
 // Achievements, same rule as the original page: a badge on the day the morning (or night) loss first reaches a new 0.2 lb step.
 // Round 1 Day 1: Dec 7, 2026 for Wade; for Fabi, the first day logged. Rounds are 90 days (Wade, Dec 26).
@@ -339,17 +341,20 @@ function drawJournal(main) { const days = logOf(view).filter(d => (Array.isArray
     { const oz = liquidOz(d); if (oz != null) h.append(el("div", "dwt", "💧 " + oz + " oz total liquid")); }
     card.append(h); main.append(card);
     const es = (Array.isArray(d.entries) ? d.entries : []), ph = (Array.isArray(d.photos) ? d.photos : []), used = new Set(), group = [];
-    es.forEach(e => { if (e.note) return; const box = el("div", "jent"), its = Array.isArray(e.items) ? e.items : [], first = es.find(z => !z.note && String(z.t) === String(e.t)) === e;
-      const mine = (first ? ph.filter(p => p && typeof p === "object" && String(p.t) === String(e.t)) : []).concat(Array.isArray(e.photos) ? e.photos : []);
-      const cap = its.map(it => splitItem(it).name).join(", ") || String(e.t || "Photo");
-      const thumb = (p, c, to) => { const b = picBtn(p, c, group); if (b) { used.add(p); to.append(b); } };
-      const whole = el("div", "jpics"); mine.filter(p => !(p && Number.isInteger(p.i) && p.i >= 0 && p.i < its.length)).forEach(p => thumb(p, cap, whole));
-      const jt = el("div", "jt"); jt.append(el("span", null, "🕒 " + String(e.t || "")));
-      if (can) { const eb = el("button", "edit", "✏️ Edit"); eb.type = "button"; eb.onclick = () => { at = {date: d.date, t: String(e.t || "")}; editEntry(d.date, es.indexOf(e), e); }; jt.append(eb); } box.append(jt); if (whole.children.length) box.append(whole);
-      const ul = el("ul"); its.forEach((it, i) => { const li = el("li"), s = splitItem(it), tx = el("span", "itx"); mine.filter(p => p && p.i === i).forEach(p => thumb(p, s.name, li)); if (li.children.length) li.className = "haspic";
-        if (s.qty) tx.append(el("span", "qty", /oz$/.test(s.qty) ? s.qty : "×" + s.qty), " "); tx.append(el("span", null, s.name)); li.append(tx); ul.append(li); }); if (its.length) box.append(ul);
-      card.append(box); });
-    ph.filter(p => !used.has(p) && (typeof p === "string" || !es.some(e => !e.note && String(e.t) === String(p.t)))).forEach(p => { const b = picBtn(p, dayName(d.date), group); if (!b) return; const box = el("div", "jent"), row = el("div", "jpics alone"); row.append(b); box.append(row); card.append(box); }); });
+    const foods = el("div", "foods");
+    es.forEach(e => { if (e.note) return; const its = Array.isArray(e.items) ? e.items : [], first = es.find(z => !z.note && String(z.t) === String(e.t)) === e;
+      const mine = (first ? ph.filter(p => p && typeof p === "object" && String(p.t) === String(e.t)) : []).concat(Array.isArray(e.photos) ? e.photos : []).filter(srcOf); mine.forEach(p => used.add(p));
+      const own = its.map((_, i) => mine.filter(p => p && p.i === i)), whole = mine.filter(p => !own.some(o => o.includes(p)));
+      // One box per food: time, picture (or the food's symbol), count, name, Edit. Foods that share one photo share one box.
+      const boxOf = (idxs, pics) => { const box = el("div", "fbox"), names = idxs.map(i => splitItem(its[i]).name).join(", ") || its.map(it => splitItem(it).name).join(", ") || String(e.t || "Photo"); box.append(el("div", "ft", String(e.t || "")));
+        let top = picBtn(pics, names, group); if (!top) { top = el("div", "jpic", emo(names).trim()); top.setAttribute("aria-hidden", "true"); } box.append(top);
+        idxs.forEach(i => { const s = splitItem(its[i]), tx = el("div", "itx"); if (s.qty) tx.append(el("span", "qty", /oz$/.test(s.qty) ? s.qty : "×" + s.qty)); tx.append(el("span", null, s.name)); box.append(tx); });
+        if (can) { const eb = el("button", "edit", "✏️ Edit"); eb.type = "button"; eb.setAttribute("aria-label", "Edit " + names); eb.onclick = () => { at = {date: d.date, t: String(e.t || "")}; editEntry(d.date, es.indexOf(e), e); }; box.append(eb); } foods.append(box); };
+      const all = its.map((_, i) => i), shared = whole.length ? all.filter(i => !own[i].length) : [];
+      if (whole.length || !its.length) boxOf(shared, whole);
+      all.filter(i => !shared.includes(i)).forEach(i => boxOf([i], own[i])); });
+    ph.filter(p => !used.has(p) && (typeof p === "string" || !es.some(e => !e.note && String(e.t) === String(p.t)))).forEach(p => { const b = picBtn([p], dayName(d.date), group); if (!b) return; const box = el("div", "fbox"); box.append(b); foods.append(box); });
+    if (foods.children.length) card.append(foods); });
   if (days.length > jShown) { const b = el("button", "more", "Load 7 more days"); b.type = "button"; const more = () => { jShown += 7; draw(true); }; b.onclick = more; main.append(b);
     if ("IntersectionObserver" in window) { jWatch = new IntersectionObserver(en => { if (en.some(x => x.isIntersecting)) more(); }, {rootMargin: "300px"}); jWatch.observe(b); } } }
 
