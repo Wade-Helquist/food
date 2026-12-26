@@ -209,14 +209,39 @@ a.meallink:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
 .notel{display:block;margin:8px 0;font-weight:700}.notel input{width:100%;box-sizing:border-box;font-weight:400;margin-top:4px}
 .entry.noteonly .items p{font-style:italic;color:var(--soft)}
 #notetext{width:100%;box-sizing:border-box;font:inherit}
+/* sign-in, the same passwords as the phone app: until then only this card shows (Wade, Dec 26) */
+.signin{display:none}
+html.locked body{padding:0}html.locked body>:not(.signin){display:none!important}
+html.locked .signin{display:grid;place-items:center;min-height:100vh;min-height:100dvh;padding:24px 16px}
+.signin form{width:100%;max-width:420px;padding:28px 26px;border:2px solid var(--line);border-radius:14px;background:var(--card)}
+.signin h1{margin:0 0 6px}.signin p{margin:0 0 14px}.signin label{display:block;font-weight:700}
+.signin input{display:block;width:100%;font:inherit;font-size:20px;min-height:52px;margin-top:4px;padding:8px 12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.signin .err{min-height:1.5em;margin:10px 0;color:var(--red);font-weight:700}
+.signin button{width:100%;font:inherit;font-size:20px;font-weight:700;min-height:52px;border:0;border-radius:12px;background:var(--accent);color:var(--bg);cursor:pointer}
+.signin button:disabled{opacity:.6}
+.signin input:focus-visible,.signin button:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
+.whopane .signout{width:auto;padding:8px 4px;font-size:16px;font-weight:700;text-decoration:underline;text-underline-offset:4px;color:var(--soft)}
+@media(min-width:900px){.whopane .signout{margin-top:auto;width:100%}}
+.whopane button[hidden]{display:none}
 /* empty boxes waiting for Fabi's first day (Wade, Dec 26) */
 .avgbox.hold,.lowbox.hold,.hold .entry{border:3px dashed var(--line)}.avgbox.hold .avgchg:not(.wnum),.hold .lbw,.hold .weight,.hold .items,.hold .time{color:var(--soft)}.hold .fpic{filter:grayscale(1);opacity:.5}
 </style>
 </head>
 <body>
+<script>document.documentElement.classList.add("locked");</script>
+<section class="signin" aria-label="Sign in">
+  <form id="signform">
+    <h1>Sign in</h1>
+    <p>Just once on this computer. Use the same password as on your phone.</p>
+    <label>Password <input id="signpass" type="password" autocomplete="current-password" autocapitalize="none"></label>
+    <p class="err" id="signerr" role="alert"></p>
+    <button id="signgo" type="submit">Sign in</button>
+  </form>
+</section>
 <aside class="whopane" aria-label="Whose diary">
   <button type="button" data-diary="wade" aria-pressed="true"><img src="icons/wade.jpg" alt=""><span>Wade</span></button>
   <button type="button" data-diary="fabi" aria-pressed="false"><img src="icons/fabi.jpg" alt=""><span>Fabi</span></button>
+  <button type="button" class="signout" id="signout">Sign out</button>
 </aside>
 <div class="wrap">
   <div class="topavg" id="topavg" hidden></div>
@@ -304,9 +329,9 @@ const FC = window.FOOD_COMMENTS || {};
 let diary = "wade"; const DIARIES = {wade: "Wade", fabi: "Fabi"};
 const dayPage = date => "https://wade-helquist.app/food/" + (diary === "fabi" ? "fabi/" : "") + "day/" + date;
 const COMMENTS = FC.hcb ? FC : null;
-// Tim's messages (Wade, Dec 26): the app's own Messenger-style chat, written as Tim. Beside the diary where there is room; on narrower screens a
+// Messages (Wade, Dec 26): the app's own Messenger-style chat, written as whoever is signed in. Beside the diary where there is room; on narrower screens a
 // Messages button opens the same chat over the page. Each day's button opens it too, with the message kept with that day.
-let openChat = () => {};
+let openChat = () => {}, startChat = () => {};
 if (COMMENTS) { const wide = window.matchMedia("(min-width:900px)"), mk = (t, c, x) => { const n = document.createElement(t); if (c) n.className = c; if (x) n.textContent = x; return n; };
   const pane = mk("aside", "chatpane"), h = mk("h2"), x = mk("button", "btnx", "✕ Close"), b = mk("button", "chatopen", "💬 Messages"); let f = null, ready = false, want = null, shown = false;
   pane.setAttribute("aria-label", "Messages"); x.type = b.type = "button"; h.append(mk("span", "", "💬 Messages"), x); pane.append(h); document.body.append(b, pane);
@@ -316,7 +341,7 @@ if (COMMENTS) { const wide = window.matchMedia("(min-width:900px)"), mk = (t, c,
   openChat = date => { shown = true; if (date) want = {who: diary, date}; fit(); go(); };
   const shut = () => { if (!shown || wide.matches) return; shown = false; fit(); b.focus(); };
   b.onclick = () => openChat(); x.onclick = shut; document.addEventListener("keydown", e => { if (e.key === "Escape") shut(); });
-  fit(); wide.addEventListener("change", fit); }
+  startChat = () => { fit(); wide.addEventListener("change", fit); }; }
 // The chat calls this after a message is sent, so that day's number goes up.
 window.foodSent = (who, date) => { if (who === diary && date in HCB_COUNT) { HCB_COUNT[date]++; showCount(date); } };
 // Comment counts: each day's thread is read in a hidden frame on its own.
@@ -1134,12 +1159,14 @@ function renderDays(docs) {
 
 // Data comes from data.js (window.FOOD_LOG), loaded before this script.
 allMeals = Array.isArray(window.FOOD_MEALS) ? window.FOOD_MEALS : [];
+function startPage() {
 if (Array.isArray(window.FOOD_LOG)) { { const hd = hashDay(); if (hd) reveal(window.FOOD_LOG, hd); } { const w0 = withPending(window.FOOD_LOG); render(w0.docs); if (w0.left) watchForUpdate(); } const m = /^#meal-([a-z0-9-]+)$/.exec(location.hash); if (m) toMeal(m[1]); if (/^#e-/.test(location.hash)) toEntry(location.hash.slice(1)); if (/^#d-\d{4}-\d{2}-\d{2}$/.test(location.hash)) toDay(location.hash.slice(1)); }
 else document.getElementById("summary").textContent = "The log couldn't be opened.";
+}
 // Pick a diary in the left pane: shows that diary and points the messages pane at the same person (Tim can still change "To").
 const wadeTitle = document.getElementById("ptitle").innerHTML, wadeTab = document.title;
 function pickDiary(who) { if (who === diary || !DIARIES[who]) return; diary = who;
-  document.querySelectorAll(".whopane button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.diary === who)));
+  document.querySelectorAll(".whopane [data-diary]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.diary === who)));
   const docs = who === "fabi" ? (Array.isArray(window.FOOD_LOG_FABI) ? window.FOOD_LOG_FABI : []) : window.FOOD_LOG || [];
   R1 = who === "fabi" ? FABI_R1 : WADE_R1;
   HCB_WAIT.length = 0; Object.keys(HCB_COUNT).forEach(k => delete HCB_COUNT[k]);
@@ -1148,7 +1175,44 @@ function pickDiary(who) { if (who === diary || !DIARIES[who]) return; diary = wh
   try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
   current = null; daysShown = 7; allMeals = who === "wade" && Array.isArray(window.FOOD_MEALS) ? window.FOOD_MEALS : []; render(docs); window.scrollTo(0, 0);
   const f = document.getElementById("chatframe"); try { f.contentWindow.foodChatTo(who); } catch (e) {} }
-document.querySelectorAll(".whopane button").forEach(b => { b.onclick = () => pickDiary(b.dataset.diary); });
+document.querySelectorAll(".whopane [data-diary]").forEach(b => { b.onclick = () => pickDiary(b.dataset.diary); });
+// Sign-in (Wade, Dec 26): the same passwords, saver and storage names as app.html, so the one address asks the same way on a phone and a computer.
+// foodMem: a browser that blocks saving still keeps the password until the page is closed; the messages pane reads it from here.
+const SAVER = "https://food.wadeut.workers.dev/", SIGN = ["foodAddPass", "foodAddUser", "foodGuestPass", "foodGuest", "foodGuestName"], mem = window.foodMem = {};
+const got = k => { try { return localStorage.getItem(k) || mem[k] || ""; } catch (e) { return mem[k] || ""; } };
+const keep = (k, v) => { delete mem[k]; try { localStorage.setItem(k, v); } catch (e) { mem[k] = v; } };
+const forget = () => SIGN.forEach(k => { delete mem[k]; try { localStorage.removeItem(k); } catch (e) {} });
+const ask = async pass => { const res = await fetch(SAVER, {method: "POST", headers: {"Content-Type": "text/plain;charset=UTF-8"}, body: JSON.stringify({passcode: pass, kind: "whoami"})}); return {res, j: await res.json().catch(() => ({}))}; };
+// Keeps what the saver said about a password; false when it is not one of ours.
+const accept = (pass, {res, j}) => { if (!res.ok || !j.ok) return false;
+  if (DIARIES[j.user]) { forget(); keep("foodAddPass", pass); keep("foodAddUser", j.user); return true; }
+  if (j.user === "guest" && (DIARIES[j.guest] || j.guest === "both")) { forget(); keep("foodGuestPass", pass); keep("foodGuest", j.guest); keep("foodGuestName", j.name === "Tim" ? "Tim" : "Guest"); return true; }
+  return false; };
+const guestSees = () => got("foodAddPass") || !got("foodGuestPass") ? "" : got("foodGuest");
+const signedIn = () => !!(got("foodAddPass") || DIARIES[guestSees()] || guestSees() === "both");
+// Opens the page: a one-diary guest sees only that diary; Wade and Fabi start on their own, unless the link points at a day.
+function enter() { const one = DIARIES[guestSees()] ? guestSees() : "", linked = location.hash.length > 1;
+  document.querySelectorAll(".whopane [data-diary]").forEach(b => { b.hidden = !!one && b.dataset.diary !== one; });
+  document.documentElement.classList.remove("locked");
+  const first = one || (!linked && got("foodAddPass") ? got("foodAddUser") : "");
+  if (first === "fabi") pickDiary("fabi"); else startPage();
+  startChat(); }
+document.getElementById("signout").onclick = () => { forget(); location.reload(); };
+document.getElementById("signform").onsubmit = async e => { e.preventDefault(); const i = document.getElementById("signpass"), err = document.getElementById("signerr"), go = document.getElementById("signgo"), pass = i.value.trim();
+  if (!pass) { err.textContent = "Type your password."; i.focus(); return; }
+  go.disabled = true; err.textContent = "Checking…";
+  try { const a = await ask(pass); if (accept(pass, a)) { i.value = ""; err.textContent = ""; enter(); }
+    else { err.textContent = a.res.status === 401 ? "That password is not right." : "Can't sign in yet (" + a.res.status + ")."; i.select(); } }
+  catch (e2) { err.textContent = "Can't reach the saver. Check your connection."; }
+  go.disabled = false; };
+// Already signed in: open at once, then check the password again, so a changed one stops working. A key link has no name yet, so that waits for the answer.
+(async () => { if (!signedIn()) { document.getElementById("signpass").focus(); return; }
+  const pass = got("foodAddPass") || got("foodGuestPass"), named = !got("foodAddPass") || !!DIARIES[got("foodAddUser")], was = guestSees() + got("foodGuestName");
+  if (named) enter();
+  try { const a = await ask(pass); if (pass !== (got("foodAddPass") || got("foodGuestPass"))) return;
+    if (a.res.status === 401) { forget(); location.reload(); return; }
+    if (accept(pass, a) && named && was !== guestSees() + got("foodGuestName")) { location.reload(); return; } } catch (e) {}
+  if (!named) enter(); })();
 }
 </script>
 </body>
