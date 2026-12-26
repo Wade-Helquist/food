@@ -11,8 +11,14 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <script>(function(){var q=new URLSearchParams(location.search),sa=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true;
-if(!q.has("app")&&!sa)return;var c=document.documentElement.classList,v=q.get("app");c.add("app");if(sa)c.add("installed");
-c.add(v==="ios"||v==="android"?v:/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent)?"ios":"android");})();</script>
+var k=q.get("k");if(!q.has("app")&&!sa&&!k)return;var c=document.documentElement.classList,v=q.get("app");c.add("app");if(sa)c.add("installed");
+var ios=v==="ios"||(v!=="android"&&/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent));c.add(ios?"ios":"android");
+// Personal link (Wade, Dec 26: no passwords): ?app=1&k=KEY signs that person in with no typing. The key is kept on the phone.
+// iPhone home screen apps keep their own storage, so there the key stays in the address and the icon is saved from this address
+// (no manifest); on Android the key is taken out of the address once it is stored.
+if(k){try{localStorage.setItem("foodAddPass",k);localStorage.removeItem("foodAddUser");}catch(e){}
+if(ios){var m=document.querySelector("link[rel=manifest]");if(m)m.remove();}
+else{q.delete("k");try{history.replaceState(null,"",location.pathname+"?"+q.toString()+location.hash);}catch(e){}}}})();</script>
 <title>Tim&#39;s Project: Wade&#39;s 75 lb Weight Loss Journey</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
@@ -307,7 +313,7 @@ a.meallink:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
         <label>Weight (lb) <input id="addw" type="number" inputmode="decimal" step="0.1" min="80" max="600"></label>
         <label>When <select id="addwhich"><option value="morning">☀️ Morning</option><option value="night">🌙 Night</option></select></label>
       </div>
-      <label id="addpasswrap">Passcode <input id="addpass" type="password" autocomplete="current-password"></label>
+      <label id="addpasswrap">Key (or open your personal link) <input id="addpass" type="password" autocomplete="current-password"></label>
       <p class="addmsg" id="addmsg" role="status"></p>
       <div class="addbtns"><button class="abtn" id="addsave" type="button">Save</button><button class="abtn" id="addcancel" type="button">Close</button></div>
       <h3 class="appcolshead" id="appcolshead"></h3>
@@ -599,6 +605,11 @@ const ADD_URL = "https://food.wadeut.workers.dev/";
   // App sign-in: once a passcode has worked, the app shows who is signed in instead of the passcode box.
   const syncUser = () => { const u = lsGet("foodAddUser"), has = !!$("addpass").value, inn = APP && has && !!NAMES[u];
     $("addpasswrap").hidden = inn; $("appuser").textContent = inn ? "👤 " + NAMES[u] + " · Sign out" : ""; };
+  // With a key but no name yet (first open from a personal link), ask the saver whose key it is.
+  const whoAmI = async () => { const pass = $("addpass").value; if (!APP || !pass || NAMES[lsGet("foodAddUser")]) return;
+    try { const r = await fetch(ADD_URL, {method: "POST", headers: {"Content-Type": "text/plain;charset=UTF-8"}, body: JSON.stringify({passcode: pass, kind: "whoami"})}), j = await r.json().catch(() => ({}));
+      if (r.ok && j.ok && NAMES[j.user]) { try { localStorage.setItem("foodAddUser", j.user); } catch (e) {} setWho(j.user); syncUser(); }
+      else if (r.status === 401) { $("addmsg").textContent = "⚠️ This link's key is not right. Ask Wade for a new link."; } } catch (e) {} };
   $("appuser").onclick = () => { try { localStorage.removeItem("foodAddPass"); localStorage.removeItem("foodAddUser"); } catch (e) {} $("addpass").value = ""; syncUser(); $("addpass").focus(); };
   // Water with a food post (Wade, Dec 17): 10, 17, 32, 64 oz or another amount; logged as its own item, "Water, N oz".
   $("addwater").onchange = () => { $("addwaterotherwrap").hidden = $("addwater").value !== "other"; };
@@ -679,7 +690,7 @@ const ADD_URL = "https://food.wadeut.workers.dev/";
     const h = Number(new Intl.DateTimeFormat("en-US",{timeZone:"America/Denver",hour:"numeric",hour12:false}).format(new Date()));
     $("addwhich").value = h < 14 ? "morning" : "night"; fillDays(iso); if (!rows.length) rows = [newRow()]; drawRows(); $("addkind").value = kind || "food";
     if (APP) dlg.setAttribute("open",""); else dlg.showModal ? dlg.showModal() : dlg.setAttribute("open","");
-    setWho(who); if (!dlg.open) show(); syncUser(); drawCols(); };
+    setWho(who); if (!dlg.open) show(); syncUser(); drawCols(); whoAmI(); };
   if (APP) { setTimeout(() => open(null, "food"), 0);
     if (!document.documentElement.classList.contains("installed")) { const h = $("apphint"); h.hidden = false;
       h.textContent = document.documentElement.classList.contains("ios") ? "📲 To keep this as an app: in Safari tap Share, then Add to Home Screen." : "📲 To keep this as an app: in Chrome tap ⋮, then Add to Home screen (or Install app)."; } }
