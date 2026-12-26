@@ -2,7 +2,7 @@
 // POST JSON {passcode, kind:"food"|"weight", day:"today"|"yesterday",
 // text, photo (base64 JPEG, already shrunk by the page), weight, which:"morning"|"night"}.
 // It commits the change to the repo with one commit; GitHub Pages then rebuilds the site.
-// Two users (Dec 26): PASSCODE is Wade's, PASSCODE_FABI is Fabi's. who:"wade"|"fabi" picks whose food it is
+// Two users (Dec 26): WADE_PASS is Wade's, FABI_PASS is Fabi's (old PASSCODE/PASSCODE_FABI names still accepted). who:"wade"|"fabi" picks whose food it is
 // (default: the person whose passcode it is). Wade's food is in data.js, Fabi's in fabi.js, same shape.
 // kind:"whoami" only checks the passcode and answers with the user, for the app's sign-in.
 import { parseDataJs, buildDataJs, denverNow, addDays, addFood, addWeight, removeEntry, removeWeight, pickedTime, addFoodRows, editEntry, editEntryRows, addNote, setNotes } from "./log.js";
@@ -34,7 +34,7 @@ function setting(env, name) {
   return null;
 }
 async function handle(req, env0) {
-  const env = { ...env0, GITHUB_TOKEN: setting(env0, "GITHUB_TOKEN"), PASSCODE: setting(env0, "PASSCODE"), PASSCODE_FABI: setting(env0, "PASSCODE_FABI") };
+  const env = { ...env0, GITHUB_TOKEN: setting(env0, "GITHUB_TOKEN"), PASSCODE: setting(env0, "WADE_PASS") || setting(env0, "PASSCODE"), PASSCODE_FABI: setting(env0, "FABI_PASS") || setting(env0, "PASSCODE_FABI") };
   // Opening the address in a browser shows which settings the saver can see: names and yes/no only, never values.
   if (req.method === "GET") {
     const names = Object.keys(env0 || {}).sort().join(", ") || "none";
