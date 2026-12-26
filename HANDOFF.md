@@ -20,6 +20,7 @@ The phone page: phones that open the home page are sent here. Computers and tabl
 - Entry screens: every button and entry box on a screen is the same height and shares the space above the keyboard (`--btn`, `.row`, `fitSheet`).
 - Date and time: every Add and Edit screen has the date, the time and a sun or moon, big and centered on top (`.when`, `at`, `showWhen`). Add shows now; Edit shows the entry's own. A weight follows its Morning or Night button; otherwise 4 AM to 6 PM is the sun.
 - Look (Dec 26): one drawn icon set (`ICONS`, `ic("name")`) instead of emoji, white cards with a soft shadow, app-icon style buttons with labels, the diary's photo on the name button, large text that follows the phone's text size on iPhone. These styles sit together at the end of the style block and must not change `html.pane`, the messages on Tim's page.
+- Foods saved together show under one line, "7:54 PM Meal" (or "Drinks" when all are drinks), with one Edit. Tim's page still repeats the time on each box.
 - Weight squares, here and on the original page, show just the day ("Day 19"), or "Round 0" before Round 1.
 
 Three links (always give them with https://):

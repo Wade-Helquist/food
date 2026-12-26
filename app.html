@@ -220,6 +220,8 @@ html.android .bar button[aria-current=page]{background:light-dark(#d5efe5,#123d3
 .ms{border:0;padding:5px min(3vw,12px);font-weight:700}.ms .ic{stroke-width:3}
 .edit{border:0;color:var(--accent)}.dwt .edit{display:grid;place-items:center}
 .foods{border-top:1px solid var(--line)}
+.meal{grid-column:1/-1;padding:10px 0 2px}.mhead{display:flex;align-items:center;gap:10px;margin:0 6px 8px}.mhead h3{flex:1;margin:0;font-size:min(6vw,1.6rem);font-weight:800;letter-spacing:-.01em;line-height:1.2;color:var(--accent)}
+.mhead .edit{min-height:48px;font-size:min(4.6vw,1.4rem)}.mfoods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 html:not(.pane) .more{box-shadow:var(--shadow)}
 dialog.full{background:var(--bg)}
 .full h2{font-weight:800;letter-spacing:-.02em}
@@ -428,10 +430,14 @@ function drawJournal(main) { const days = logOf(view).filter(d => (Array.isArray
       const mine = (first ? ph.filter(p => p && typeof p === "object" && String(p.t) === String(e.t)) : []).concat(Array.isArray(e.photos) ? e.photos : []).filter(srcOf); mine.forEach(p => used.add(p));
       const own = its.map((_, i) => mine.filter(p => p && p.i === i)), whole = mine.filter(p => !own.some(o => o.includes(p)));
       // One box per food: time, picture (or the food's symbol), count, name, Edit. Foods that share one photo share one box.
-      const boxOf = (idxs, pics) => { const box = el("div", "fbox"), names = idxs.map(i => splitItem(its[i]).name).join(", ") || its.map(it => splitItem(it).name).join(", ") || String(e.t || "Photo"); box.append(el("div", "ft", String(e.t || "")));
+      // Several foods saved together: one line, "7:54 PM Meal" (or Drinks), with one Edit, over their boxes (Wade, Dec 26).
+      const many = its.length > 1, drinks = its.every((t, i) => (Array.isArray(e.liq) && e.liq.includes(i)) || DRINK.test(t) || /\bpropel\b/i.test(t)), into = many ? el("div", "mfoods") : foods;
+      const editBtn = names => { const eb = el("button", "edit", "Edit"); eb.type = "button"; eb.setAttribute("aria-label", "Edit " + names); eb.onclick = () => { at = {date: d.date, t: String(e.t || "")}; editEntry(d.date, es.indexOf(e), e); }; return eb; };
+      if (many) { const m = el("div", "meal"), h = el("div", "mhead"); h.append(el("h3", null, (String(e.t || "") + (drinks ? " Drinks" : " Meal")).trim())); if (can) h.append(editBtn(its.map(it => splitItem(it).name).join(", "))); m.append(h, into); foods.append(m); }
+      const boxOf = (idxs, pics) => { const box = el("div", "fbox"), names = idxs.map(i => splitItem(its[i]).name).join(", ") || its.map(it => splitItem(it).name).join(", ") || String(e.t || "Photo"); if (!many) box.append(el("div", "ft", String(e.t || "")));
         let top = picBtn(pics, names, group); if (!top) { top = el("div", "jpic", emo(names).trim()); top.setAttribute("aria-hidden", "true"); } box.append(top);
         idxs.forEach(i => { const s = splitItem(its[i]), tx = el("div", "itx"); if (s.qty) tx.append(el("span", "qty", /oz$/.test(s.qty) ? s.qty : "×" + s.qty)); tx.append(el("span", null, s.name)); box.append(tx); });
-        if (can) { const eb = el("button", "edit", "Edit"); eb.type = "button"; eb.setAttribute("aria-label", "Edit " + names); eb.onclick = () => { at = {date: d.date, t: String(e.t || "")}; editEntry(d.date, es.indexOf(e), e); }; box.append(eb); } foods.append(box); };
+        if (can && !many) box.append(editBtn(names)); into.append(box); };
       const all = its.map((_, i) => i), shared = whole.length ? all.filter(i => !own[i].length) : [];
       if (whole.length || !its.length) boxOf(shared, whole);
       all.filter(i => !shared.includes(i)).forEach(i => boxOf([i], own[i])); });
