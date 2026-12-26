@@ -8,8 +8,8 @@
 // kind:"whoami" only checks the passcode and answers with the user, for the app's sign-in.
 import { parseDataJs, buildDataJs, denverNow, addDays, addFood, addWeight, removeEntry, removeWeight, pickedTime, timeMinutes, addFoodRows, editEntry, editEntryRows, addNote, setNotes, setPicture, moveEntry, moveWeight } from "./log.js";
 
-// Look-only guest passwords for the phone app. Wade says they aren't secret (Dec 26), so they are kept here; a Cloudflare setting with the same name replaces one.
-const GUESTS = { GUEST_BOTH: "guest-wfh", GUEST_FABI: "guest-fjh", GUEST_WADE: "guest-wah" };
+// Look-only guest passwords for the phone app. Wade says they aren't secret (Dec 26), so they are kept here. Only WADE_PASS and FABI_PASS, which can edit, are in Cloudflare.
+const GUESTS = { both: "guest-wfh", fabi: "guest-fjh", wade: "guest-wah" };
 const json = (obj, status, headers) => new Response(JSON.stringify(obj), { status, headers: { ...headers, "Content-Type": "application/json" } });
 const hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
 async function sameSecret(a, b) {
@@ -88,7 +88,7 @@ async function handle(req, env0) {
     const isWade = typeof b.passcode === "string" && await sameSecret(b.passcode, env.PASSCODE);
     const isFabi = typeof b.passcode === "string" && !!env.PASSCODE_FABI && await sameSecret(b.passcode, env.PASSCODE_FABI);
     // Guest passwords (Wade, Dec 26) only open the phone app for looking: Wade's diary, Fabi's, or both. They never save anything.
-    let guest = ""; for (const [g, name] of [["both", "GUEST_BOTH"], ["fabi", "GUEST_FABI"], ["wade", "GUEST_WADE"]]) { const v = setting(env0, name) || GUESTS[name]; if (typeof b.passcode === "string" && await sameSecret(b.passcode, v)) guest = g; }
+    let guest = ""; for (const [g, v] of Object.entries(GUESTS)) { if (typeof b.passcode === "string" && await sameSecret(b.passcode, v)) guest = g; }
     if (guest && !isWade && !isFabi) return b.kind === "whoami" ? json({ ok: true, user: "guest", guest }, 200, cors) : json({ ok: false, error: "A guest password is for looking only." }, 403, cors);
     if (!isWade && !isFabi) {
       await new Promise(r => setTimeout(r, 1000));
