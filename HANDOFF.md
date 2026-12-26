@@ -41,7 +41,7 @@ Draft PR 1, branch `claude/add-app-fabi`: https://github.com/Wade-Helquist/food/
 
 - `fabi.js`, so Fabi's diary exists.
 - Saver changes: `who` picks the diary, either key edits either diary, Fabi can record weight, `whoami`, `FABI_PASS`.
-- `index.html` is the original page plus a phones-only forward to `app.html`. Computers and tablets keep the original page and its comments (Wade, Dec 26). `?classic=1` opens it on a phone.
+- `index.html` is the original page plus a phones-only forward to `app.html`. Computers and tablets keep the original page and its comments (Wade, Dec 26). `?classic=1` opens it on a phone. It has no Add, Edit or Delete buttons; those are only in the app.
 - `manifest.webmanifest` and `icons/` for the home-screen icon.
 
 Until the PR is merged, the app refuses to save to Fabi's diary so nothing is misfiled into Wade's.
