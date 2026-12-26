@@ -54,12 +54,12 @@ main{padding:10px 8px}
 .bar button[aria-current=page] .ico{filter:none;opacity:1;outline:4px solid var(--accent);outline-offset:2px}
 .bar button[aria-current=page],.bar .rec{color:var(--ink)}
 /* weight tabs */
-.big{font-size:3.43rem;font-weight:800;line-height:1.1}
+.big{font-size:min(24vw,6.2rem);font-weight:800;line-height:1.05;white-space:nowrap}.big small{font-size:.4em}
 .chart svg{display:block;width:100%;height:auto;overflow:visible}
 .lows{list-style:none;margin:0;padding:0}
-.lows li{display:flex;align-items:baseline;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.lows li{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px;padding:10px 0;border-top:1px solid var(--line)}
 .lows li:first-child{border-top:0}
-.lows .lv{font-size:2.01rem;font-weight:800}.lows .ld{flex:1;color:var(--soft)}.lows .ldn{font-weight:700;color:var(--accent)}
+.lows .lv{font-size:min(12vw,3rem);line-height:1.1;font-weight:800}.lows .ld{order:3;flex:0 0 100%;color:var(--soft)}.lows .ldn{margin-left:auto;white-space:nowrap;font-weight:700;color:var(--accent)}
 /* journal */
 .jday{margin:22px 0 8px;font-size:1.68rem;font-weight:800;display:flex;flex-wrap:wrap;gap:8px;align-items:baseline}
 .jday:first-child{margin-top:0}
@@ -194,7 +194,8 @@ function drawWeight(main, which) { const label = which === "morning" ? "☀️ M
   if (!pts.length) { main.append(el("p", "empty", "No " + which + " weight yet for " + NAMES[view] + ". Tap ＋ to record one.")); return; }
   const lows = pts.filter(p => p.low), start = pts[0].v, last = pts[pts.length - 1], best = lows[lows.length - 1];
   const head = el("div", "card"); head.append(el("h2", null, label + " weight"));
-  head.append(el("div", "big", last.v.toFixed(1) + " lb"), el("div", "muted", "Last weigh-in, " + dayName(last.date) + ". Lowest " + best.v.toFixed(1) + " lb, down " + (start - best.v).toFixed(1) + " lb from " + start.toFixed(1) + "."));
+  const bigW = el("div", "big", last.v.toFixed(1)); bigW.append(el("small", null, " lb"));
+  head.append(bigW, el("div", "muted", "Last weigh-in, " + dayName(last.date) + ". Lowest " + best.v.toFixed(1) + " lb, down " + (start - best.v).toFixed(1) + " lb from " + start.toFixed(1) + "."));
   main.append(head);
   // chart
   const W = 340, H = 190, L = 44, R = 12, T = 14, B = 26, t0 = Date.parse(pts[0].date), t1 = Math.max(Date.parse(last.date), t0 + 86400000);
