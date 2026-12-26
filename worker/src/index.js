@@ -88,8 +88,6 @@ async function handle(req, env0) {
     const user = isWade ? "wade" : "fabi", NAMES = { wade: "Wade", fabi: "Fabi" };
     if (b.kind === "whoami") return json({ ok: true, user }, 200, cors);
     const who = user; // Edit only your own (Wade, Dec 25): passcode decides whose log changes; b.who is ignored.
-    // Weigh-ins are Wade's only for now.
-    if (who === "fabi" && (b.kind === "weight" || b.target === "weight")) return json({ ok: false, error: "Weight is only kept for Wade." }, 400, cors);
     const logFile = who === "fabi" ? "fabi.js" : "data.js", logName = who === "fabi" ? "FOOD_LOG_FABI" : "FOOD_LOG";
     // Day: a date from the form (today or earlier, from Oct 2026), else today / yesterday.
     const now = denverNow(), okDate = typeof b.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(b.date) && b.date <= now.date && b.date >= "2026-10-01";

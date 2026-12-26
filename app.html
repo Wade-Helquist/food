@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- Phone app (Wade, Dec 26): its own page. Top: Wade / Fabi drop-down (last view is remembered).
+     Bottom: ☀️ morning, 🌙 night, ● record (⚖️ 🥤 🥗), 📓 journal, 💬 one chat for everyone.
+     A personal link (app.html?k=KEY) signs that person in; Record always saves to the signed-in person's own diary. -->
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Food">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<title>Food</title>
+<script>(function(){var q=new URLSearchParams(location.search),k=q.get("k"),v=q.get("app"),c=document.documentElement.classList;
+var ios=v==="ios"||(v!=="android"&&/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent));c.add(ios?"ios":"android");
+// The key from a personal link is kept on the phone. iPhone home screen apps keep their own storage, so there the key stays in
+// the address and the icon is saved from this address (no manifest); on Android it is taken out of the address once stored.
+if(k){try{localStorage.setItem("foodAddPass",k);localStorage.removeItem("foodAddUser");}catch(e){}
+if(ios){var m=document.querySelector("link[rel=manifest]");if(m)m.remove();}
+else{q.delete("k");try{history.replaceState(null,"",location.pathname+(q.toString()?"?"+q.toString():""));}catch(e){}}}})();</script>
+<style>
+:root{color-scheme:light dark;--accent:light-dark(#006b54,#7fd8bc);--on:light-dark(#ffffff,#00382b);--bg:light-dark(#f5fbf6,#101412);--card:light-dark(#ffffff,#1c211e);
+  --ink:light-dark(#111111,#f2f2f2);--soft:light-dark(#555555,#b8b8b8);--line:light-dark(#d0d7d2,#3a403c);--chip:light-dark(#e6efe9,#2a302c);
+  --am:light-dark(#b38600,#ffd60a);--pm:light-dark(#008b99,#00e5ff);--red:light-dark(#c5221f,#ff6b6b)}
+html.ios{--accent:light-dark(#007aff,#0a84ff);--on:#ffffff;--bg:light-dark(#f2f2f7,#000000);--card:light-dark(#ffffff,#1c1c1e);--line:light-dark(#d1d1d6,#38383a);--chip:light-dark(#e9e9ee,#2c2c2e)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:19px/1.4 Roboto,"Noto Sans",system-ui,sans-serif;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+html.ios body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",sans-serif}
+button,select,input{font:inherit;color:inherit}
+.top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;background:var(--bg);border-bottom:1px solid var(--line)}
+.top h1{flex:1;margin:0;font-size:24px}
+.top select{font-size:20px;font-weight:700;min-height:46px;padding:6px 12px;border:0;border-radius:12px;background:var(--card);color:var(--accent)}
+main{padding:14px 16px;max-width:640px;margin:0 auto}
+.card{background:var(--card);border-radius:16px;padding:14px;margin-bottom:14px}
+.card h2{margin:0 0 8px;font-size:21px}
+.muted{color:var(--soft)}
+.empty{text-align:center;color:var(--soft);padding:36px 10px}
+/* bottom bar */
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;align-items:center;justify-content:space-around;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+.bar button{flex:1;border:0;background:none;font-size:28px;min-height:58px;border-radius:14px;cursor:pointer;opacity:.55}
+.bar button[aria-current=page]{opacity:1;background:var(--chip)}
+.bar .rec{flex:none;width:68px;height:68px;min-height:0;border-radius:50%;background:var(--accent);color:var(--on);opacity:1;font-size:34px;font-weight:700;margin:-22px 6px 0;box-shadow:0 3px 10px rgba(0,0,0,.3)}
+/* weight tabs */
+.big{font-size:44px;font-weight:800;line-height:1.1}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.lows{list-style:none;margin:0;padding:0}
+.lows li{display:flex;align-items:baseline;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.lows li:first-child{border-top:0}
+.lows .lv{font-size:26px;font-weight:800}.lows .ld{flex:1;color:var(--soft)}.lows .ldn{font-weight:700;color:var(--accent)}
+/* journal */
+.jday{margin:22px 0 8px;font-size:22px;font-weight:800;display:flex;flex-wrap:wrap;gap:8px;align-items:baseline}
+.jday:first-child{margin-top:0}
+.jw{font-size:16px;font-weight:700;padding:2px 10px;border-radius:999px;background:var(--chip)}
+.jent{background:var(--card);border-radius:16px;overflow:hidden;margin-bottom:12px}
+.jent img{display:block;width:100%;max-height:70vh;object-fit:cover;background:var(--chip)}
+.jent .jt{padding:10px 14px 0;font-weight:700;color:var(--accent)}
+.jent ul{list-style:none;margin:0;padding:6px 14px 12px}
+.jent li{display:flex;gap:10px;align-items:baseline;padding:3px 0;font-size:21px}
+.qty{flex:none;font-weight:800;padding:0 10px;border-radius:999px;background:var(--chip)}
+.more{display:block;width:100%;min-height:54px;border:0;border-radius:14px;background:var(--card);color:var(--accent);font-weight:700;margin-top:6px}
+/* comments */
+.cday{text-align:center;color:var(--soft);font-size:15px;font-weight:700;margin:16px 0 8px}
+.msg{max-width:84%;margin:6px 0;padding:9px 13px;border-radius:18px;background:var(--card);width:fit-content;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.me{margin-left:auto;background:var(--accent);color:var(--on)}
+.msg .who{display:block;font-size:14px;font-weight:700;opacity:.8}
+.msg .when{display:block;font-size:13px;opacity:.7;margin-top:2px}
+.compose{margin-top:16px;border-radius:16px;overflow:hidden;background:var(--card)}
+.compose iframe{display:block;width:100%;height:236px;border:0}
+.compose .tosel{margin:0;padding:10px 12px 0}
+/* sheets */
+dialog{width:100%;max-width:640px;margin:auto auto 0;border:0;border-radius:22px 22px 0 0;background:var(--card);color:var(--ink);padding:18px 16px calc(20px + env(safe-area-inset-bottom));max-height:92vh;overflow-y:auto}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+dialog h2{margin:0 0 14px;font-size:24px}
+.opts{display:flex;gap:10px}
+.opts button{flex:1;min-height:104px;border:0;border-radius:18px;background:var(--chip);font-size:44px;cursor:pointer}
+.opts button span{display:block;font-size:16px;font-weight:700;margin-top:4px}
+label{display:block;font-size:16px;font-weight:700;color:var(--soft);margin:12px 0}
+label input{display:block;width:100%;margin-top:4px;font-size:24px;min-height:56px;padding:8px 12px;border:0;border-radius:12px;background:var(--chip);color:var(--ink)}
+.seg{display:flex;gap:8px;margin:12px 0}
+.seg button{flex:1;min-height:52px;border:0;border-radius:12px;background:var(--chip);font-size:19px;font-weight:700;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--on)}
+.go{display:block;width:100%;min-height:58px;border:0;border-radius:16px;background:var(--accent);color:var(--on);font-size:21px;font-weight:700;margin-top:14px;cursor:pointer}
+.go:disabled{opacity:.5}
+.cancel{display:block;width:100%;min-height:48px;border:0;background:none;color:var(--soft);font-weight:700;margin-top:6px;cursor:pointer}
+.prev{display:block;width:100%;max-height:38vh;object-fit:cover;border-radius:14px;margin-bottom:6px}
+.err{color:var(--red);font-weight:700;min-height:1.3em;margin:8px 0 0}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-height:60vh;overflow-y:auto}
+.grid button{position:relative;padding:0;border:0;background:none;aspect-ratio:1/1;cursor:pointer}
+.grid img{width:100%;height:100%;object-fit:cover;border-radius:10px;display:block}
+.grid span{position:absolute;left:4px;right:4px;bottom:4px;padding:1px 6px;border-radius:6px;background:rgba(0,0,0,.7);color:#fff;font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grid span:empty{display:none}
+.toast{position:fixed;left:50%;bottom:calc(110px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:40;background:var(--ink);color:var(--bg);font-weight:700;padding:10px 18px;border-radius:999px;max-width:90vw;text-align:center}
+.toast[hidden]{display:none}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1 id="title">Food</h1>
+  <select id="view" aria-label="Whose diary"><option value="wade">Wade</option><option value="fabi">Fabi</option></select>
+</header>
+<main id="main"></main>
+<nav class="bar" aria-label="Sections">
+  <button type="button" data-tab="am" aria-label="Morning weight">☀️</button>
+  <button type="button" data-tab="pm" aria-label="Night weight">🌙</button>
+  <button type="button" class="rec" id="rec" aria-label="Record">＋</button>
+  <button type="button" data-tab="journal" aria-label="Journal">📓</button>
+  <button type="button" data-tab="comments" aria-label="Comments">💬</button>
+</nav>
+<dialog id="sheet"></dialog>
+<input id="cam" type="file" accept="image/*" capture="environment" hidden>
+<input id="gal" type="file" accept="image/*" hidden>
+<p class="toast" id="toast" role="status" hidden></p>
+<script>document.write('<script src="data.js?v=' + Date.now() + '"><\/script><script src="fabi.js?v=' + Date.now() + '"><\/script>');</script>
+<script src="comments.js"></script>
+<script>
+"use strict";
+const ADD_URL = "https://food.wadeut.workers.dev/";
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+const ISO = /^\d{4}-\d{2}-\d{2}$/, NAMES = {wade: "Wade", fabi: "Fabi"};
+const ls = { get: k => { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} }, del: k => { try { localStorage.removeItem(k); } catch (e) {} } };
+const todayIso = () => new Date().toLocaleDateString("en-CA", {timeZone: "America/Denver"});
+const isoAdd = (iso, n) => { const [y, m, d] = iso.split("-").map(Number); return new Date(Date.UTC(y, m - 1, d) + n * 86400000).toISOString().slice(0, 10); };
+const dayName = iso => iso === todayIso() ? "Today" : iso === isoAdd(todayIso(), -1) ? "Yesterday" : new Date(iso + "T12:00:00Z").toLocaleDateString("en-US", {weekday: "long", month: "short", day: "numeric", timeZone: "UTC"});
+const shortDate = iso => new Date(iso + "T12:00:00Z").toLocaleDateString("en-US", {month: "short", day: "numeric", timeZone: "UTC"});
+const num = v => typeof v === "number" && isFinite(v) ? v : (typeof v === "string" && isFinite(parseFloat(v)) ? parseFloat(v) : null);
+const LOCAL_PICS = {};
+const srcOf = p => { const v = typeof p === "string" ? p : (p && p.id); if (typeof v !== "string") return null; if (LOCAL_PICS[v]) return LOCAL_PICS[v];
+  return /^[A-Za-z0-9_-]{8,}$/.test(v) ? "photos/" + v + ".jpg" + (v === "ff5b8445e18d8c6847c8894ff467540f" || v === "7cc390f0700f4ebeecf1776d059c6408" ? "?v=2" : "") : null; };
+
+// Each person's days. A fresh save stays on screen for up to 20 minutes while the site's copy catches up (same store as the website).
+const PEND = {wade: "foodPending", fabi: "foodFabiPending"};
+const dayKey = d => d ? JSON.stringify({e: d.entries || [], w: d.weight || {}, p: (d.photos || []).map(x => x && x.id || x)}) : "";
+const pendLoad = who => { try { return JSON.parse(localStorage.getItem(PEND[who]) || "{}") || {}; } catch (e) { return {}; } };
+const logOf = who => { const src = who === "fabi" ? window.FOOD_LOG_FABI : window.FOOD_LOG, base = Array.isArray(src) ? src.slice() : [], p = pendLoad(who), now = Date.now();
+  Object.keys(p).forEach(date => { if (!p[date] || !p[date].day || now - p[date].at >= 20 * 60000) return; const at = base.findIndex(d => d && d.date === date);
+    if (at >= 0 && dayKey(base[at]) === dayKey(p[date].day)) return; if (at >= 0) base[at] = p[date].day; else base.push(p[date].day); });
+  return base.filter(d => d && ISO.test(d.date || "") && d.date <= todayIso()).sort((a, b) => a.date.localeCompare(b.date)); };
+const pendSave = (who, day) => { const p = pendLoad(who); p[day.date] = {day, at: Date.now()}; ls.set(PEND[who], JSON.stringify(p)); };
+
+// State: who is signed in (from the key), whose diary is showing, which tab. The last view and tab are remembered.
+const q0 = new URLSearchParams(location.search);
+let me = NAMES[ls.get("foodAddUser")] ? ls.get("foodAddUser") : "";
+let view = NAMES[q0.get("who")] ? q0.get("who") : NAMES[ls.get("foodAppView")] ? ls.get("foodAppView") : (me || "wade");
+let tab = ["am", "pm", "journal", "comments"].includes(ls.get("foodAppTab")) ? ls.get("foodAppTab") : "journal";
+const toast = t => { const n = $("toast"); n.textContent = t; n.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { n.hidden = true; }, 3500); };
+const post = async body => { const r = await fetch(ADD_URL, {method: "POST", headers: {"Content-Type": "text/plain;charset=UTF-8"}, body: JSON.stringify(body)}); const j = await r.json().catch(() => ({})); return {r, j}; };
+async function whoAmI() { const pass = ls.get("foodAddPass"); if (!pass || me) return;
+  try { const {r, j} = await post({passcode: pass, kind: "whoami"});
+    if (r.ok && j.ok && NAMES[j.user]) { me = j.user; ls.set("foodAddUser", me); if (!NAMES[q0.get("who")] && !ls.get("foodAppView")) { view = me; } draw(); }
+    else if (r.status === 401) toast("This link's key is not right. Ask Wade for a new link."); } catch (e) {} }
+
+// ---------- weight tabs: a line through the new lows, then the lows newest first ----------
+const sv = (tag, at) => { const n = document.createElementNS("http://www.w3.org/2000/svg", tag); Object.entries(at || {}).forEach(([k, v]) => n.setAttribute(k, v)); return n; };
+function weightPoints(who, which) { const pre = who === "wade" ? (window.FOOD_BASELINE || {}) : {};
+  const pts = logOf(who).filter(d => d.weight && typeof d.weight === "object" && num(d.weight[which]) != null && (!pre.date || d.date >= pre.date)).map(d => ({date: d.date, v: num(d.weight[which])}));
+  if (num(pre[which]) != null && pre.date && !pts.some(p => p.date === pre.date)) pts.push({date: pre.date, v: num(pre[which])});
+  pts.sort((a, b) => a.date.localeCompare(b.date)); let min = Infinity; pts.forEach(p => { p.low = p.v < min; if (p.low) min = p.v; }); return pts; }
+function drawWeight(main, which) { const label = which === "morning" ? "☀️ Morning" : "🌙 Night", color = which === "morning" ? "var(--am)" : "var(--pm)", pts = weightPoints(view, which);
+  if (!pts.length) { main.append(el("p", "empty", "No " + which + " weight yet for " + NAMES[view] + ". Tap ＋ to record one.")); return; }
+  const lows = pts.filter(p => p.low), start = pts[0].v, last = pts[pts.length - 1], best = lows[lows.length - 1];
+  const head = el("div", "card"); head.append(el("h2", null, label + " weight"));
+  head.append(el("div", "big", last.v.toFixed(1) + " lb"), el("div", "muted", "Last weigh-in, " + dayName(last.date) + ". Lowest " + best.v.toFixed(1) + " lb, down " + (start - best.v).toFixed(1) + " lb from " + start.toFixed(1) + "."));
+  main.append(head);
+  // chart
+  const W = 340, H = 190, L = 44, R = 12, T = 14, B = 26, t0 = Date.parse(pts[0].date), t1 = Math.max(Date.parse(last.date), t0 + 86400000);
+  const vs = pts.map(p => p.v), lo = Math.floor(Math.min(...vs) - 1), hi = Math.ceil(Math.max(...vs) + 1);
+  const x = d => L + (Date.parse(d) - t0) / (t1 - t0) * (W - L - R), y = v => T + (hi - v) / (hi - lo) * (H - T - B);
+  const svg = sv("svg", {viewBox: "0 0 " + W + " " + H, role: "img", "aria-label": label + " weight, new lows"});
+  [hi, (hi + lo) / 2, lo].forEach(v => { svg.append(sv("line", {x1: L, x2: W - R, y1: y(v), y2: y(v), stroke: "var(--line)", "stroke-width": 1}));
+    const tx = sv("text", {x: L - 6, y: y(v) + 5, "text-anchor": "end", "font-size": 13, fill: "var(--soft)"}); tx.textContent = v.toFixed(0); svg.append(tx); });
+  [[pts[0].date, "start"], [last.date, "end"]].forEach(([d, a]) => { const tx = sv("text", {x: x(d), y: H - 6, "text-anchor": a, "font-size": 13, fill: "var(--soft)"}); tx.textContent = shortDate(d); svg.append(tx); });
+  pts.forEach(p => { if (!p.low) svg.append(sv("circle", {cx: x(p.date), cy: y(p.v), r: 3.5, fill: color, "fill-opacity": .35})); });
+  if (lows.length > 1) svg.append(sv("polyline", {points: lows.map(p => x(p.date) + "," + y(p.v)).join(" "), fill: "none", stroke: color, "stroke-width": 3, "stroke-linejoin": "round", "stroke-linecap": "round"}));
+  lows.forEach(p => svg.append(sv("circle", {cx: x(p.date), cy: y(p.v), r: 5.5, fill: color})));
+  const cc = el("div", "card chart"); cc.append(svg); main.append(cc);
+  // lows, newest at the top
+  const lc = el("div", "card"), ul = el("ul", "lows"); lc.append(el("h2", null, "🏆 Lowest points"));
+  lows.slice().reverse().forEach(p => { const li = el("li"); li.append(el("span", "lv", p.v.toFixed(1)), el("span", "ld", dayName(p.date)), el("span", "ldn", p.v < start ? "↓ " + (start - p.v).toFixed(1) + " lb" : "Start")); ul.append(li); });
+  lc.append(ul); main.append(lc); }
+
+// ---------- journal: days newest first, big pictures, item and quantity only; 7 days at a time ----------
+let jShown = 7, jWatch = null;
+const splitItem = (t, liq) => { const s = String(t); let m = /^(.*\S),\s*(~?\d+(?:\.\d+)?)\s*oz\b/i.exec(s); if (m) return {name: m[1], qty: m[2] + " oz"};
+  m = /^(.*\S),\s*(\d+(?:\.\d+)?)$/.exec(s); if (m) return {name: m[1], qty: m[2]}; return {name: s, qty: ""}; };
+function drawJournal(main) { const days = logOf(view).filter(d => (Array.isArray(d.entries) && d.entries.some(e => !e.note)) || (Array.isArray(d.photos) && d.photos.length)).reverse();
+  if (!days.length) { main.append(el("p", "empty", "Nothing in " + NAMES[view] + "'s journal yet. Tap ＋ to record.")); return; }
+  days.slice(0, jShown).forEach(d => { const h = el("div", "jday", dayName(d.date)), w = d.weight && typeof d.weight === "object" ? d.weight : {};
+    if (num(w.morning) != null) h.append(el("span", "jw", "☀️ " + num(w.morning).toFixed(1))); if (num(w.night) != null) h.append(el("span", "jw", "🌙 " + num(w.night).toFixed(1))); main.append(h);
+    const es = (Array.isArray(d.entries) ? d.entries : []), ph = (Array.isArray(d.photos) ? d.photos : []), used = new Set();
+    es.forEach(e => { if (e.note) return; const box = el("div", "jent"), its = Array.isArray(e.items) ? e.items : [], first = es.find(z => !z.note && String(z.t) === String(e.t)) === e;
+      const mine = (first ? ph.filter(p => p && typeof p === "object" && String(p.t) === String(e.t)) : []).concat(Array.isArray(e.photos) ? e.photos : []);
+      const img = p => { const s = srcOf(p); if (!s) return; used.add(p); const im = el("img"); im.src = s; im.loading = "lazy"; im.decoding = "async"; im.alt = ""; box.append(im); };
+      mine.filter(p => !(p && Number.isInteger(p.i) && p.i >= 0 && p.i < its.length)).forEach(img);
+      box.append(el("div", "jt", "🕒 " + String(e.t || "")));
+      const ul = el("ul"); its.forEach((it, i) => { mine.filter(p => p && p.i === i).forEach(p => { if (ul.children.length) { box.append(ul.cloneNode(false)); } img(p); });
+        const li = el("li"), s = splitItem(it); if (s.qty) li.append(el("span", "qty", s.qty)); li.append(el("span", null, s.name)); ul.append(li); box.append(ul); });
+      main.append(box); });
+    ph.filter(p => !used.has(p) && (typeof p === "string" || !es.some(e => !e.note && String(e.t) === String(p.t)))).forEach(p => { const s = srcOf(p); if (!s) return; const box = el("div", "jent"), im = el("img"); im.src = s; im.loading = "lazy"; im.alt = ""; box.append(im); main.append(box); }); });
+  if (days.length > jShown) { const b = el("button", "more", "Load 7 more days"); b.type = "button"; const more = () => { jShown += 7; draw(true); }; b.onclick = more; main.append(b);
+    if ("IntersectionObserver" in window) { jWatch = new IntersectionObserver(en => { if (en.some(x => x.isIntersecting)) more(); }, {rootMargin: "300px"}); jWatch.observe(b); } } }
+
+// ---------- comments: every day's HTML Comment Box thread in one scroll, like a messenger ----------
+const FC = window.FOOD_COMMENTS || {}, HCB = {}; let cDays = 30, cRun = 0;
+const dayUrl = (who, date) => "https://wade-helquist.app/food/" + (who === "fabi" ? "fabi/" : "") + "day/" + date;
+const hcbSrc = (who, date, n) => "https://www.htmlcommentbox.com/jread?page=" + encodeURIComponent(dayUrl(who, date)).replace("+", "%2B") + "&mod=" + (FC.hcbMod || "") + "&opts=" + (FC.hcbOpts || 16670) + "&num=" + n + "&ts=" + Date.now();
+function loadThread(who, date) { return new Promise(res => { const f = document.createElement("iframe"); f.style.cssText = "display:none;width:0;height:0;border:0"; f.setAttribute("aria-hidden", "true"); f.tabIndex = -1;
+  let done = false; const fin = () => { if (done) return; done = true; let c = []; try { const v = f.contentWindow.comments; if (Array.isArray(v)) c = v.map(x => ({author: String(x.author || ""), comment: String(x.comment || ""), date: Number(x.date) || 0, key: x.key})); } catch (e) {} f.remove(); res(c); };
+  f.onload = fin; setTimeout(fin, 15000); f.srcdoc = '<div id="HCB_comment_box"></div><script src="' + hcbSrc(who, date, 200) + '"><\/script>'; document.body.append(f); }); }
+const plain = h => { const d = new DOMParser().parseFromString(String(h).replace(/<br\s*\/?>/gi, "\n"), "text/html"); return (d.body.textContent || "").trim(); };
+const BOTH = ["wade", "fabi"]; let cTo = "", cStick = true;
+async function fetchComments(from, to) { const run = ++cRun, todo = [];
+  for (let i = from; i < to; i++) BOTH.forEach(w => { const d = isoAdd(todayIso(), -i); if (!((w + d) in HCB)) todo.push([w, d]); });
+  let at = 0; const worker = async () => { while (at < todo.length && run === cRun) { const [w, d] = todo[at++]; HCB[w + d] = await loadThread(w, d); if (run === cRun && tab === "comments") paintComments(); } };
+  await Promise.all([worker(), worker(), worker(), worker()]); }
+// One chat for everyone (Wade, Dec 26): Tim to Wade, Tim to Fabi, Fabi to Wade and so on, in date order, newest at the bottom.
+function paintComments() { const box = $("cbox"); if (!box) return; const all = []; let loading = false;
+  for (let i = 0; i < cDays; i++) BOTH.forEach(w => { const d = isoAdd(todayIso(), -i), c = HCB[w + d]; if (!c) { loading = true; return; } c.forEach(x => all.push({...x, to: w, day: d})); });
+  all.sort((a, b) => (a.date - b.date) || a.day.localeCompare(b.day));
+  const nearEnd = cStick || window.innerHeight + window.scrollY >= document.body.scrollHeight - 80, h0 = document.body.scrollHeight;
+  box.replaceChildren();
+  const older = el("button", "more", loading ? "Loading messages…" : "Load older messages"); older.type = "button"; older.disabled = loading;
+  older.onclick = () => { const from = cDays; cDays += 30; cStick = false; paintComments(); fetchComments(from, cDays); }; box.append(older);
+  if (!all.length && !loading) box.append(el("p", "empty", "No messages in the last " + cDays + " days."));
+  let last = "";
+  all.forEach(c => { const day = c.date ? new Date(c.date * 1000).toLocaleDateString("en-CA", {timeZone: "America/Denver"}) : c.day; if (day !== last) { box.append(el("div", "cday", dayName(day))); last = day; }
+    const from = c.author || "Visitor", mine = !!me && new RegExp("^\\s*" + NAMES[me] + "\\b", "i").test(from), m = el("div", "msg" + (mine ? " me" : ""));
+    const own = new RegExp("^\\s*" + NAMES[c.to] + "\\b", "i").test(from);
+    m.append(el("span", "who", own ? from : from + " → " + NAMES[c.to]), document.createTextNode(plain(c.comment)));
+    if (c.date) m.append(el("span", "when", new Date(c.date * 1000).toLocaleTimeString("en-US", {hour: "numeric", minute: "2-digit", timeZone: "America/Denver"}))); box.append(m); });
+  // Like a messenger: stay at the newest message; when older ones are added above, keep the place.
+  if (nearEnd) window.scrollTo(0, document.body.scrollHeight); else window.scrollBy(0, document.body.scrollHeight - h0); }
+// The box to write in is HTML Comment Box's own form (your name and the message) for today's page of the person picked in "To".
+window.foodCommentSent = () => { const w = cTo, d = todayIso(); delete HCB[w + d]; cStick = true; setTimeout(() => fetchComments(0, 1), 1500);
+  try { fetch(ADD_URL, {method: "POST", headers: {"Content-Type": "text/plain;charset=UTF-8"}, body: JSON.stringify({kind: "comment-ping", date: d, who: w}), keepalive: true}).catch(() => {}); } catch (e) {} };
+function composeFrame(wrap) { const who = cTo, f = document.createElement("iframe"); f.title = "Write a message to " + NAMES[who];
+  const dark = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches;
+  const cfg = {PAGE: dayUrl(who, todayIso()), comments_header: "", name_label: "Your name", anonymous: "Visitor", content_label: "Message to " + NAMES[who], submit: "Send",
+    no_comments_msg: "", msg_thankyou: "Sent to " + NAMES[who] + ".", RELATIVE_DATES: false, PAGE_SIZE: 1};
+  f.srcdoc = '<style>body{margin:0;padding:10px 12px;font:17px -apple-system,Roboto,system-ui,sans-serif;' + (dark ? "background:#1c211e;color:#f2f2f2" : "background:#fff;color:#111") + '}#HCB_comment_box .comment,#HCB_comment_box #comments_list,#HCB_comment_box .hcb-link,#HCB_comment_box h3{display:none!important}textarea,input[type=text]{width:100%!important;box-sizing:border-box;font:inherit;padding:8px;border-radius:10px;border:1px solid #999}input[type=submit],button{font:inherit;font-weight:700;padding:10px 18px;border-radius:12px}</style>' +
+    '<div id="HCB_comment_box">Loading…</div><script>window.hcb_user=' + JSON.stringify(cfg).replace(/</g, "\\u003c") + ';window.hcb_user.ON_COMMENT=function(){try{parent.foodCommentSent();}catch(e){}};<\/script><script src="' + hcbSrc(who, todayIso(), 1) + '"><\/script>';
+  wrap.querySelectorAll("iframe").forEach(x => x.remove()); wrap.append(f);
+  // Your own name is filled in for you when this phone is signed in.
+  if (me) { let n = 0; const t = setInterval(() => { let i = null; try { i = f.contentDocument.querySelector("#hcb_form_name, input[type=text]"); } catch (e) {}
+    if (i && !i.value) i.value = NAMES[me]; if (i || ++n > 40 || !f.isConnected) clearInterval(t); }, 250); } }
+function drawComments(main) { if (!cTo) cTo = view; cStick = true; main.append(Object.assign(el("div"), {id: "cbox"})); paintComments(); fetchComments(0, cDays);
+  const wrap = el("div", "compose"), seg = el("div", "seg tosel");
+  BOTH.forEach(w => { const b = el("button", null, "To " + NAMES[w]); b.type = "button"; b.setAttribute("aria-pressed", String(w === cTo));
+    b.onclick = () => { cTo = w; [...seg.children].forEach(c => c.setAttribute("aria-pressed", String(c === b))); composeFrame(wrap); }; seg.append(b); });
+  wrap.append(seg); composeFrame(wrap); main.append(wrap); }
+
+// ---------- record: ⚖️ weight (lbs), 🥤 drink (name + oz), 🥗 food (📸 🖼️ 📂, then item + quantity) ----------
+const sheet = $("sheet"), closeSheet = () => { if (sheet.open) sheet.close(); };
+const openSheet = (title, build) => { sheet.replaceChildren(el("h2", null, title)); build(sheet); const c = el("button", "cancel", "Cancel"); c.type = "button"; c.onclick = closeSheet; sheet.append(c); if (!sheet.open) sheet.showModal(); };
+const field = (text, attrs) => { const l = el("label", null, text), i = el("input"); Object.entries(attrs).forEach(([k, v]) => i.setAttribute(k, v)); l.append(i); return [l, i]; };
+const shrink = async f => { const bmp = await createImageBitmap(f, {imageOrientation: "from-image"}); const k = Math.min(1, 1200 / Math.max(bmp.width, bmp.height));
+  const c = document.createElement("canvas"); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k); c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+  const blob = await new Promise(r => c.toBlob(r, "image/jpeg", 0.82)); const buf = new Uint8Array(await blob.arrayBuffer()); let s = "";
+  for (let i = 0; i < buf.length; i += 0x8000) s += String.fromCharCode(...buf.subarray(i, i + 0x8000)); return btoa(s); };
+async function save(body, btn, err, pics) { const pass = ls.get("foodAddPass"); btn.disabled = true; err.textContent = "Saving…";
+  try { const {r, j} = await post({passcode: pass, date: todayIso(), ...body});
+    if (r.ok && j.ok) { const who = NAMES[j.who] ? j.who : me; if (NAMES[j.user]) { me = j.user; ls.set("foodAddUser", me); }
+      if (Array.isArray(j.ids)) (pics || []).forEach((u, k) => { if (u && /^[0-9a-f]{32}$/.test(j.ids[k] || "")) LOCAL_PICS[j.ids[k]] = u; });
+      if (j.day && j.day.date) pendSave(who, j.day);
+      closeSheet(); toast("✅ Saved to " + NAMES[who] + "'s diary" + (j.time && body.kind === "food" ? " at " + j.time : "") + "."); draw(); }
+    else { err.textContent = "⚠️ " + (j.error || "Not saved (" + r.status + ")."); btn.disabled = false; }
+  } catch (e) { err.textContent = "⚠️ Not saved: can't reach the saver. Check your connection."; btn.disabled = false; } }
+function recordMenu() {
+  if (!ls.get("foodAddPass")) { openSheet("Record", s => s.append(el("p", null, "To record, open your personal link from Wade on this phone. Without it this app is for looking only."))); return; }
+  openSheet("Record" + (me ? " for " + NAMES[me] : ""), s => { const o = el("div", "opts");
+    [["⚖️", "Weight", recWeight], ["🥤", "Drink", recDrink], ["🥗", "Food", recFood]].forEach(([e, t, fn]) => { const b = el("button", null, e); b.type = "button"; b.append(el("span", null, t)); b.onclick = fn; o.append(b); }); s.append(o); }); }
+function recWeight() { openSheet("⚖️ Weight", s => { const [l, i] = field("Pounds", {type: "number", inputmode: "decimal", step: "0.1", min: "80", max: "600", placeholder: "lbs"});
+  const h = Number(new Intl.DateTimeFormat("en-US", {timeZone: "America/Denver", hour: "numeric", hour12: false}).format(new Date())); let which = h < 14 ? "morning" : "night";
+  const seg = el("div", "seg"); [["morning", "☀️ Morning"], ["night", "🌙 Night"]].forEach(([v, t]) => { const b = el("button", null, t); b.type = "button"; b.setAttribute("aria-pressed", String(v === which));
+    b.onclick = () => { which = v; [...seg.children].forEach(c => c.setAttribute("aria-pressed", String(c === b))); }; seg.append(b); });
+  const err = el("p", "err"), go = el("button", "go", "Save"); go.type = "button";
+  go.onclick = () => { if (!i.value) { err.textContent = "Type the weight."; return; } save({kind: "weight", weight: i.value, which}, go, err); };
+  s.append(l, seg, err, go); setTimeout(() => i.focus(), 50); }); }
+function recDrink() { openSheet("🥤 Drink", s => { const [l1, name] = field("Drink", {type: "text", maxlength: "120", placeholder: "Water"}), [l2, oz] = field("Ounces", {type: "number", inputmode: "decimal", step: "0.5", min: "0.5", max: "200", placeholder: "oz"});
+  const err = el("p", "err"), go = el("button", "go", "Save"); go.type = "button";
+  go.onclick = () => { const n = name.value.trim() || "Water"; if (!(Number(oz.value) > 0)) { err.textContent = "Type the ounces."; return; } save({kind: "food", rows: [{text: n, qty: oz.value, unit: "oz", note: "", pic: null}]}, go, err); };
+  s.append(l1, l2, err, go); setTimeout(() => name.focus(), 50); }); }
+function recFood() { openSheet("🥗 Food picture", s => { const o = el("div", "opts");
+  [["📸", "Camera", () => $("cam").click()], ["🖼️", "Phone picture", () => $("gal").click()], ["📂", "Reuse", pickSite]].forEach(([e, t, fn]) => { const b = el("button", null, e); b.type = "button"; b.append(el("span", null, t)); b.onclick = fn; o.append(b); }); s.append(o); }); }
+["cam", "gal"].forEach(id => { $(id).onchange = () => { const f = $(id).files && $(id).files[0]; $(id).value = ""; if (f) foodDetails({file: f, url: URL.createObjectURL(f)}, ""); }; });
+// Reuse: pictures already in this person's diary (and Wade's picture library), newest first, with the food's name.
+function sitePics() { const who = me || view, out = [], seen = new Set(), add = (id, name) => { if (!/^[0-9a-f]{32}$/.test(id || "") || seen.has(id)) return; seen.add(id); out.push({id, name: name || ""}); };
+  logOf(who).slice().reverse().forEach(d => (Array.isArray(d.photos) ? d.photos : []).forEach(p => { if (!p || typeof p !== "object") return; const e = (d.entries || []).find(x => !x.note && String(x.t) === String(p.t)), its = e && e.items || [];
+    add(p.id, p.name || splitItem(Number.isInteger(p.i) && its[p.i] != null ? its[p.i] : its.length === 1 ? its[0] : "").name); }));
+  if (who === "wade" && Array.isArray(window.PHOTO_LIBRARY)) window.PHOTO_LIBRARY.forEach(x => x && add(x.id, x.name)); return out; }
+function pickSite() { const pics = sitePics(); openSheet("📂 Reuse a picture", s => { if (!pics.length) { s.append(el("p", "muted", "No pictures to reuse yet.")); return; }
+  const g = el("div", "grid"); pics.forEach(p => { const b = el("button"), im = el("img"); b.type = "button"; im.src = srcOf(p.id); im.loading = "lazy"; im.alt = p.name || "Picture"; b.append(im, el("span", null, p.name));
+    b.onclick = () => foodDetails({site: p.id, url: srcOf(p.id)}, p.name); g.append(b); }); s.append(g); }); }
+function foodDetails(pic, name0) { openSheet("🥗 Food", s => { const im = el("img", "prev"); im.src = pic.url; im.alt = "";
+  const [l1, name] = field("Item", {type: "text", maxlength: "200", placeholder: "What is it?"}), [l2, qty] = field("Quantity", {type: "number", inputmode: "decimal", step: "0.5", min: "0", max: "999", placeholder: "1"}); name.value = name0 || "";
+  const err = el("p", "err"), go = el("button", "go", "Save"); go.type = "button";
+  go.onclick = async () => { go.disabled = true; err.textContent = "📷 Getting the picture ready…"; let p;
+    try { p = pic.site ? {site: pic.site} : {new: await shrink(pic.file)}; } catch (e) { err.textContent = "Could not read that picture."; go.disabled = false; return; }
+    save({kind: "food", rows: [{text: name.value.trim(), qty: qty.value, unit: "", note: "", pic: p}]}, go, err, [pic.file ? pic.url : null]); };
+  s.append(im, l1, l2, err, go); setTimeout(() => (name.value ? qty : name).focus(), 50); }); }
+
+// ---------- shell ----------
+function draw(keepScroll) { if (jWatch) { jWatch.disconnect(); jWatch = null; } const main = $("main"), y = window.scrollY; main.replaceChildren();
+  $("view").value = view; $("title").textContent = {am: "Morning", pm: "Night", journal: "Journal", comments: "Messages"}[tab];
+  document.querySelectorAll(".bar [data-tab]").forEach(b => { if (b.dataset.tab === tab) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
+  if (tab === "am") drawWeight(main, "morning"); else if (tab === "pm") drawWeight(main, "night"); else if (tab === "comments") drawComments(main); else drawJournal(main);
+  if (keepScroll) window.scrollTo(0, y); }
+document.querySelectorAll(".bar [data-tab]").forEach(b => { b.onclick = () => { tab = b.dataset.tab; ls.set("foodAppTab", tab); jShown = 7; draw(); if (tab !== "comments") window.scrollTo(0, 0); }; });
+$("view").onchange = () => { view = $("view").value; ls.set("foodAppView", view); jShown = 7; cTo = view; draw(); if (tab !== "comments") window.scrollTo(0, 0); };
+$("rec").onclick = recordMenu;
+sheet.addEventListener("click", e => { if (e.target === sheet) closeSheet(); });
+draw(); whoAmI();
+</script>
+</body>
+</html>

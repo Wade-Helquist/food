@@ -1,8 +1,8 @@
 {
-  "name": "Food Add",
-  "short_name": "Food Add",
+  "name": "Food",
+  "short_name": "Food",
   "description": "Add food for Wade and Fabi.",
-  "start_url": "./?app=1",
+  "start_url": "./app.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
