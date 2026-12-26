@@ -141,7 +141,7 @@ export function editEntry(log, iso, idx, t, first, items, newTime) {
   if (!keep.length) throw new Error("Nothing left. Use Delete to remove it.");
   const oldT = String(e.t), shared = d.entries.some((x, k) => k !== idx && String(x.t) === oldT);
   const mine = Array.isArray(d.photos) ? d.photos.filter(p => p && typeof p === "object" && String(p.t) === oldT) : [];
-  mine.forEach(p => { if (Number.isInteger(p.i)) { if (map[p.i] == null) delete p.i; else p.i = map[p.i]; } });
+  mine.concat(Array.isArray(e.photos) ? e.photos : []).forEach(p => { if (p && Number.isInteger(p.i)) { if (map[p.i] == null) delete p.i; else p.i = map[p.i]; } });
   e.items = keep;
   if (newTime && newTime !== oldT) {
     e.t = newTime; if (!shared) mine.forEach(p => { p.t = newTime; });
@@ -149,6 +149,31 @@ export function editEntry(log, iso, idx, t, first, items, newTime) {
       const at = d.entries.findIndex(x => { const v = timeMinutes(x.t); return v != null && v > m; });
       if (at < 0) d.entries.push(e); else d.entries.splice(at, 0, e); }
   }
+  return d;
+}
+
+// Put a picture on one food of an entry, or change the one there (Wade, Dec 26: Edit asks for the picture first).
+// old is the id of the picture to replace, or null to add one beside item i. No id with an old one takes that picture off the entry (its file stays). The same check as editEntry, so it runs before the words change.
+export function setPicture(log, iso, idx, t, first, id, i, old, name) {
+  const stale = "That entry changed. Refresh the page and try again.";
+  const d = log.find(x => x.date === iso); if (!d) throw new Error("Day not found.");
+  const e = Array.isArray(d.entries) ? d.entries[idx] : null;
+  if (!e || String(e.t) !== String(t) || String((e.items || [])[0]) !== String(first)) throw new Error(stale);
+  if (id ? !/^[0-9a-f]{32}$/.test(id) : !old) throw new Error("Pick a picture.");
+  const at = Number.isInteger(i) && i >= 0 && i < (e.items || []).length ? i : null, label = String(name || "").trim().slice(0, 120);
+  const make = own => { const p = { id }; if (!own) p.t = e.t; if (at != null) p.i = at; if (label) p.name = label; return p; };
+  if (old) {
+    const spot = (list, own) => { const k = Array.isArray(list) ? list.findIndex(p => p && typeof p === "object" && p.id === old && (own || String(p.t) === String(e.t)) && (Number.isInteger(p.i) ? p.i : null) === at) : -1;
+      if (k >= 0) { if (id) list[k] = make(own); else list.splice(k, 1); } return k >= 0; };
+    if (!spot(e.photos, true) && !spot(d.photos, false)) throw new Error(stale);
+    if (Array.isArray(e.photos) && !e.photos.length) delete e.photos;
+    return d;
+  }
+  if (at == null) throw new Error(stale);
+  // Another entry at the same minute would claim a picture kept by time, so it stays on this entry instead.
+  const own = d.entries.some((x, k) => k !== idx && String(x.t) === String(e.t)), box = own ? e : d;
+  if (!Array.isArray(box.photos)) box.photos = [];
+  box.photos.push(make(own));
   return d;
 }
 

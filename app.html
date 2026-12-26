@@ -45,7 +45,7 @@ main{padding:10px 8px}
 .bar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;align-items:flex-start;gap:2.4vw;background:var(--bg);border-top:1px solid var(--line);padding:10px 2.4vw calc(6px + env(safe-area-inset-bottom))}
 .bar button{flex:1;padding:0;border:0;background:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:min(4.4vw,1.3rem);font-weight:800;color:var(--soft)}
 .bar .ico{width:100%;aspect-ratio:1/1;border-radius:24%;font-size:min(11.5vw,70px);line-height:1;display:grid;place-items:center;box-shadow:0 4px 9px rgba(0,0,0,.3),inset 0 2px 0 rgba(255,255,255,.35),inset 0 -3px 0 rgba(0,0,0,.14);filter:saturate(.45) brightness(.97);opacity:.8}
-.bar [data-tab=am] .ico{background:linear-gradient(160deg,#ffe27a,#ff9f1a)}
+.bar [data-tab=am] .ico{background:linear-gradient(160deg,#fff27a,#ffc800);filter:none;opacity:1}
 .bar [data-tab=pm] .ico{background:linear-gradient(160deg,#5b6ee1,#1d2466)}
 .bar .rec .ico{background:linear-gradient(160deg,#4cd964,#0a9d3c);color:#fff;font-weight:800;filter:none;opacity:1}
 .bar [data-tab=journal] .ico{background:linear-gradient(160deg,#ffb36b,#e2571e)}
@@ -104,27 +104,29 @@ button.jw{border:2px solid var(--line);cursor:pointer;min-height:40px}
 .me .msg{background:#0a6cf0;color:#fff}
 .mpic{display:block;max-width:100%;width:min(70vw,320px);min-height:90px;border-radius:22px;background:var(--chip);object-fit:cover}
 button.mshow{padding:0;border:0;background:none;cursor:pointer}
-.compose{position:fixed;left:0;right:0;bottom:var(--barh,0px);z-index:19;padding:8px 10px;background:var(--bg);border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+/* the bar itself: white, one row of blue picture buttons, a round grey box and a blue paper plane, with a thin To line over it (Wade, Dec 26: "doesn't look like Messenger") */
+.compose{--blue:light-dark(#0a6cf0,#5aa9ff);position:fixed;left:0;right:0;bottom:var(--barh,0px);z-index:19;padding:6px 8px 8px;background:light-dark(#ffffff,#1c211e);border-top:1px solid light-dark(#e4e6eb,#3a3b3c);display:flex;flex-direction:column;gap:4px}
 .compose iframe{position:absolute;left:-9999px;width:320px;height:200px;border:0;opacity:0;pointer-events:none}
-.ctools,.cwrite{display:flex;align-items:center;gap:8px}.tosel{flex:1;display:flex;align-items:center;gap:8px;font-size:1.49rem;font-weight:700}
-.tosel select{flex:1;min-height:56px;padding:4px 10px;border:0;border-radius:28px;background:var(--chip);color:var(--ink);font-size:1.62rem;font-weight:700}
-.cbtn{flex:none;min-width:64px;height:56px;padding:0 12px;border:0;border-radius:28px;background:var(--chip);color:light-dark(#0a6cf0,#5aa9ff);font-size:1.62rem;font-weight:800;cursor:pointer}.cbtn[hidden]{display:none}
-.cwrite textarea{flex:1;min-height:56px;max-height:170px;padding:9px 18px;border:3px solid transparent;border-radius:28px;outline:0;background:var(--chip);color:var(--ink);font:inherit;font-size:1.9rem;line-height:1.25;resize:none}
-.cwrite textarea:focus{border-color:#0a6cf0}
-.csend{flex:none;width:60px;height:60px;border:0;border-radius:50%;background:#0a6cf0;color:#fff;font-size:1.75rem;line-height:1;cursor:pointer}.csend:disabled{opacity:.4}
+.ctools{display:flex}.cwrite{display:flex;align-items:flex-end;gap:2px}.tosel{display:flex;align-items:center;gap:2px;padding-left:8px;font-size:1.4rem;font-weight:400;color:var(--soft)}
+.tosel select{min-height:44px;padding:0 4px;border:0;border-radius:12px;background:none;color:var(--ink);font-size:1.4rem;font-weight:700}
+.cbtn{flex:none;min-width:64px;height:56px;padding:0 12px;border:0;border-radius:28px;background:var(--chip);color:var(--blue);font-size:1.62rem;font-weight:800;cursor:pointer}
+.cico,.csend{flex:none;display:grid;place-items:center;width:52px;height:60px;padding:0;border:0;border-radius:50%;background:none;color:var(--blue);cursor:pointer}.cico[hidden]{display:none}.cico svg,.csend svg{display:block;width:34px;height:34px;fill:currentColor}
+.cico:focus-visible,.csend:focus-visible,.tosel select:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
+.cwrite textarea{flex:1;min-height:60px;max-height:170px;margin:0 2px;padding:10px 18px;border:0;border-radius:28px;outline:0;background:light-dark(#f0f2f5,#3a3b3c);color:var(--ink);font:inherit;font-size:1.9rem;line-height:1.25;resize:none}.cwrite textarea::placeholder{color:light-dark(#65676b,#b0b3b8);opacity:1}
+.csend:disabled{color:light-dark(#bcc0c4,#65676b);cursor:default}
 .cpre{display:flex;align-items:center;gap:12px}.cpre img{height:96px;max-width:60%;border-radius:16px;object-fit:cover}.cpre[hidden]{display:none}
 .cmsg{margin:0;font-size:1.29rem;font-weight:700;color:var(--soft)}.cmsg.bad{color:var(--red)}.cmsg:empty{display:none}
 .from{margin:0;font-size:1.29rem;font-weight:700;color:var(--soft)}.from button{min-height:44px;padding:0 6px;border:0;background:none;color:light-dark(#0a6cf0,#5aa9ff);font-weight:700;text-decoration:underline}
 html.kbopen .bar{display:none}html.kbopen body{padding-bottom:0}
-@media(max-width:350px){.ctools{gap:6px}.tosel{gap:4px}.tosel select{padding:4px 2px 4px 10px;font-size:1.4rem}.cbtn{min-width:56px;padding:0 8px;font-size:1.4rem}}
+@media(max-width:350px){.cico,.csend{width:44px}.cico svg,.csend svg{width:30px;height:30px}}
 .full>.gifs{flex:1 1 0;min-height:0;overflow-y:auto;columns:2;column-gap:8px}.gifs button{display:block;width:100%;margin:0 0 8px;padding:0;border:0;border-radius:14px;overflow:hidden;background:var(--chip);cursor:pointer}.gifs img{display:block;width:100%}
 .giphy{margin:0;text-align:center;font-size:1.1rem;font-weight:800;color:var(--soft)}
 /* the messages pane on the original page */
-html.pane{font-size:16px;--ava:40px}html.pane .top,html.pane .bar{display:none}html.pane body{padding-bottom:0}html.pane .mpic{width:min(70vw,220px)}
-/* sized to match the page beside it, with a medium typing box: easy to read and click (Wade, Dec 26) */
-html.pane .msg{font-size:22px;padding:8px 14px;border-radius:20px}html.pane .who,html.pane .cday,html.pane .cmsg{font-size:18px}html.pane .ava{font-size:20px}html.pane .more{min-height:52px;font-size:20px}
-html.pane .tosel,html.pane .tosel select,html.pane .cbtn{font-size:20px}html.pane .tosel select,html.pane .cbtn{min-height:50px;height:50px}
-html.pane .cwrite textarea{min-height:54px;font-size:22px;padding:9px 16px;border-width:2px;border-color:var(--line)}html.pane .cwrite textarea:focus{border-color:#0a6cf0}html.pane .csend{width:54px;height:54px;font-size:24px}
+html.pane{font-size:15px;--ava:38px}html.pane .top,html.pane .bar{display:none}html.pane body{padding-bottom:0}html.pane .mpic{width:min(70vw,220px)}
+/* sized to match the page beside it: about 25% over normal print, easy to read and click but not large (Wade, Dec 26) */
+html.pane .msg{font-size:18px;line-height:1.35;padding:7px 13px;border-radius:18px}html.pane .who,html.pane .cday,html.pane .cmsg,html.pane .from,html.pane .from button{font-size:16px}html.pane .cday{margin:16px 0 6px}html.pane .who{margin-top:8px}html.pane .ava{font-size:18px}html.pane .more{min-height:44px;font-size:17px}
+html.pane .tosel,html.pane .tosel select,html.pane .cbtn{font-size:17px}html.pane .tosel select{min-height:36px}html.pane .cbtn{min-height:44px;height:44px}
+html.pane .cwrite textarea{min-height:44px;font-size:18px;line-height:24px;padding:10px 16px;border-radius:22px}html.pane .cico,html.pane .csend{width:44px;height:44px}html.pane .cico svg,html.pane .csend svg{width:28px;height:28px}
 /* sheets */
 dialog{width:100%;max-width:none;margin:auto auto 0;border:0;border-radius:22px 22px 0 0;background:var(--card);color:var(--ink);padding:18px 16px calc(20px + env(safe-area-inset-bottom));max-height:92vh;overflow-y:auto}
 dialog::backdrop{background:rgba(0,0,0,.5)}
@@ -145,7 +147,7 @@ dialog.full[open]{display:flex;flex-direction:column;gap:10px}
 .full .opts{flex:1;flex-direction:column}
 .full .opts button{font-size:min(5rem,calc(var(--vh,100dvh)*.08));min-height:72px;padding:4px}
 .full .opts button span{font-size:1.88rem}
-.full .opts.four{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr}.full .opts.four button{min-width:0}.full .opts.four button span{font-size:min(1.88rem,6.4vw);line-height:1.15}
+.full .opts.four{flex:none;display:grid;grid-template-columns:1fr 1fr;width:min(100%,calc(var(--vh,100dvh) - 270px));margin:auto}.full .opts.four button{min-width:0;min-height:0;aspect-ratio:1/1;font-size:min(4.6rem,17vw,9vh);line-height:1.15}.full .opts.four button span{font-size:min(1.88rem,6.4vw,3.6vh);line-height:1.15}
 .full>.cancel{flex:none;min-height:0;height:var(--btn)}
 .full .grid{flex:1 1 0;min-height:0;max-height:none;align-content:start}
 .full.tight{gap:6px}.full.tight>.row{flex-basis:46px;min-height:46px}.full.tight .opts{gap:6px}.full.tight h2{font-size:1.62rem}
@@ -175,6 +177,11 @@ label.row input::placeholder{color:var(--soft);opacity:.6;font-weight:600}
 .del{border-color:var(--red);background:none;color:var(--red)}
 .out{align-self:center;min-height:44px;border:0;background:none;color:var(--soft);font-size:1.29rem;font-weight:700;text-decoration:underline}
 .prev{display:block;width:100%;object-fit:contain;border-radius:18px;background:var(--chip)}
+.keep,.going{display:flex;align-items:center;gap:14px;padding:6px 14px;border:3px solid var(--accent);border-radius:18px;background:var(--card);color:var(--accent);font-size:min(1.75rem,6.6vw);font-weight:700;line-height:1.15;text-align:left}.keep{cursor:pointer}
+.keep img,.going img{height:100%;aspect-ratio:1/1;border-radius:12px;object-fit:cover}.going{border-color:var(--red);color:var(--red)}.full h2+.keep.row{margin-top:0}
+.spots{flex:1 1 0;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+.spot{flex:none;display:flex;align-items:center;gap:12px;height:96px;padding:8px 16px;border:0;border-radius:18px;background:var(--chip);font-size:1.62rem;font-weight:700;line-height:1.2;text-align:left;cursor:pointer}
+.spot img{flex:none;width:80px;height:80px;border-radius:12px;object-fit:cover}.spot span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .err{color:var(--red);font-weight:700;min-height:1.3em;margin:8px 0 0}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-height:60vh;overflow-y:auto}
 .grid button{position:relative;padding:0;border:0;background:none;aspect-ratio:1/1;cursor:pointer}
@@ -357,7 +364,7 @@ function loadThread(who, date) { return new Promise(res => { const f = document.
 const plain = h => { const d = new DOMParser().parseFromString(String(h).replace(/<br\s*\/?>/gi, "\n"), "text/html"); return (d.body.textContent || "").trim(); };
 // A GIF is sent as its giphy.com address; a photo as HTML Comment Box's own picture. Both are drawn in the chat.
 const GIF = /https:\/\/media\d*\.giphy\.com\/media\/([A-Za-z0-9]{6,40})\/\S*/, gifUrl = id => "https://media.giphy.com/media/" + id + "/giphy.gif", FACE = {wade: "icons/wade.jpg", fabi: "icons/fabi.jpg"};
-const BOTH = LOCK ? ["wade"] : ["wade", "fabi"]; let cTo = "", cStick = true;
+const BOTH = LOCK ? ["wade"] : ["wade", "fabi"]; let cTo = "", cDay = "", cStick = true;
 async function fetchComments(from, to) { const run = ++cRun, todo = [];
   for (let i = from; i < to; i++) BOTH.forEach(w => { const d = isoAdd(todayIso(), -i); if (!((w + d) in HCB)) todo.push([w, d]); });
   let at = 0; const worker = async () => { while (at < todo.length && run === cRun) { const [w, d] = todo[at++]; HCB[w + d] = await loadThread(w, d); if (run === cRun && tab === "comments") paintComments(); } };
@@ -382,8 +389,8 @@ function paintComments() { const box = $("cbox"); if (!box) return; const all = 
   all.forEach(c => { const day = c.date ? new Date(c.date * 1000).toLocaleDateString("en-CA", {timeZone: "America/Denver"}) : c.day, gap = !prev || day !== last || c.date - prev.date > 3600;
     if (gap) { box.append(el("div", "cday", dayName(day) + (c.date ? ", " + new Date(c.date * 1000).toLocaleTimeString("en-US", {hour: "numeric", minute: "2-digit", timeZone: "America/Denver"}) : ""))); last = day; }
     const from = (c.author || "Visitor").trim(), mine = new RegExp("^" + sender() + "\\b", "i").test(from), own = new RegExp("^" + NAMES[c.to] + "\\b", "i").test(from), tag = /^(Wade|Fabi|Tim) to (Tim|Everyone)\b/i.exec(from);
-    if (gap || prev.author !== c.author || prev.to !== c.to) { const to = tag ? tag[2] : own ? "" : NAMES[c.to], name = tag ? tag[1] : from, row = el("div", "mrow" + (mine ? " me" : "")); col = el("div", "mcol");
-      box.append(el("div", "who" + (mine ? " me" : ""), mine ? (to ? "To " + to : "You") : name + (to ? " → " + to : "")));
+    if (gap || prev.author !== c.author || prev.to !== c.to || prev.day !== c.day) { const to = tag ? tag[2] : own ? "" : NAMES[c.to], name = tag ? tag[1] : from, row = el("div", "mrow" + (mine ? " me" : "")); col = el("div", "mcol");
+      const wh = el("div", "who" + (mine ? " me" : ""), (mine ? (to ? "To " + to : "You") : name + (to ? " → " + to : "")) + (c.date && c.day < day ? " · about " + dayName(c.day).replace(/^(Today|Yesterday)$/, t => t.toLowerCase()) : "")); wh.dataset.day = c.to + c.day; box.append(wh);
       if (!mine) { const k = (/^(wade|fabi)\b/i.exec(name) || [""])[0].toLowerCase(); let a; if (k) { a = el("img", "ava"); a.src = FACE[k]; a.alt = ""; } else { a = el("span", "ava", name.charAt(0).toUpperCase()); a.setAttribute("aria-hidden", "true"); } row.append(a); }
       row.append(col); box.append(row); }
     prev = c; const t = plain(c.comment), g = GIF.exec(t), pics = [g && gifUrl(g[1]), c.img].filter(Boolean), text = (g ? t.replace(g[0], "") : t).trim();
@@ -394,13 +401,19 @@ function paintComments() { const box = $("cbox"); if (!box) return; const all = 
   if (nearEnd) window.scrollTo(0, document.body.scrollHeight); else window.scrollBy(0, document.body.scrollHeight - h0); }
 // Sending goes through HTML Comment Box's own form for today's page of that thread. The form is kept out of sight; the bar at the bottom fills it in and presses its Send.
 let cBusy = 0, cSent = 0, cPhoto = null, cGif = "", gifKey = null;
+// A message can be about an earlier day (Tim's page opens the chat from a day): it goes in that day's thread, then the chat is back on today.
+const sendDay = () => cDay || todayIso();
+function setDay(d) { cDay = d && d !== todayIso() ? d : ""; const b = $("cabout"), wrap = document.querySelector(".compose"); if (wrap) composeFrame(wrap); if (!b) return; b.replaceChildren(); b.hidden = !cDay;
+  if (cDay) { const x = el("button", null, "✕ Today instead"); x.type = "button"; x.onclick = () => { if (!cBusy) setDay(""); }; b.append("About " + dayName(cDay).replace(/^(Today|Yesterday)$/, t => t.toLowerCase()), x); } fitChat(); }
+window.foodChatDay = (who, date) => { if (cBusy || tab !== "comments" || !toList().includes(who) || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return; cTo = who; const s = document.querySelector(".tosel select"); if (s) s.value = who; setDay(date); $("ctext").focus();
+  const m = [...document.querySelectorAll('.who[data-day="' + who + date + '"]')].pop(); if (m && cDay) { cStick = false; m.scrollIntoView({block: "center"}); } };
 const say = (t, bad) => { const m = $("cmsg"); if (m) { m.textContent = t; m.className = "cmsg" + (bad ? " bad" : ""); } };
-window.foodCommentSent = () => { const w = threadOf(cTo), d = todayIso(); clearInterval(cBusy); cBusy = 0; delete HCB[w + d]; cStick = true; setTimeout(() => fetchComments(0, 1), 1500);
-  const ta = $("ctext"), wrap = document.querySelector(".compose"); if (ta) { ta.value = ""; ta.oninput(); } setPic(); say("Sent"); clearTimeout(cSent); cSent = setTimeout(() => { if ($("cmsg") && $("cmsg").textContent === "Sent") say(""); }, 4000); if (wrap) composeFrame(wrap);
+window.foodCommentSent = () => { const w = threadOf(cTo), d = sendDay(); clearInterval(cBusy); cBusy = 0; delete HCB[w + d]; cStick = true; setTimeout(() => fetchComments(0, cDays), 1500);
+  const ta = $("ctext"); if (ta) { ta.value = ""; ta.oninput(); } setPic(); say("Sent"); clearTimeout(cSent); cSent = setTimeout(() => { if ($("cmsg") && $("cmsg").textContent === "Sent") say(""); }, 4000); setDay(""); try { if (PANE) parent.foodSent(w, d); } catch (e) {}
   try { fetch(ADD_URL, {method: "POST", headers: {"Content-Type": "text/plain;charset=UTF-8"}, body: JSON.stringify({kind: "comment-ping", date: d, who: w}), keepalive: true}).catch(() => {}); } catch (e) {} };
 function composeFrame(wrap) { const who = threadOf(cTo), f = document.createElement("iframe"); f.title = "Message form"; f.tabIndex = -1; f.setAttribute("aria-hidden", "true");
-  const cfg = {PAGE: dayUrl(who, todayIso()), comments_header: "", name_label: "Your name", anonymous: "Visitor", content_label: "Your message", submit: "Send", no_comments_msg: "", msg_thankyou: "Sent.", RELATIVE_DATES: false, PAGE_SIZE: 1};
-  f.srcdoc = '<div id="HCB_comment_box">Loading…</div><script>window.hcb_user=' + JSON.stringify(cfg).replace(/</g, "\\u003c") + ';window.hcb_user.ON_COMMENT=function(){try{parent.foodCommentSent();}catch(e){}};<\/script><script src="' + hcbSrc(who, todayIso(), 1) + '"><\/script>';
+  const cfg = {PAGE: dayUrl(who, sendDay()), comments_header: "", name_label: "Your name", anonymous: "Visitor", content_label: "Your message", submit: "Send", no_comments_msg: "", msg_thankyou: "Sent.", RELATIVE_DATES: false, PAGE_SIZE: 1};
+  f.srcdoc = '<div id="HCB_comment_box">Loading…</div><script>window.hcb_user=' + JSON.stringify(cfg).replace(/</g, "\\u003c") + ';window.hcb_user.ON_COMMENT=function(){try{parent.foodCommentSent();}catch(e){}};<\/script><script src="' + hcbSrc(who, sendDay(), 1) + '"><\/script>';
   wrap.querySelectorAll("iframe").forEach(x => x.remove()); wrap.append(f); }
 // A picked photo or GIF waits above the box until Send, with ✕ to drop it.
 function setPic(p) { if (cPhoto) URL.revokeObjectURL(cPhoto.url); cPhoto = p && p.file ? p : null; cGif = p && p.gif || ""; const b = $("cpre"); if (!b) return; b.replaceChildren(); b.hidden = !p;
@@ -434,17 +447,19 @@ const fitChat = () => { const c = document.querySelector(".compose"), v = window
   const near = window.innerHeight + window.scrollY >= document.body.scrollHeight - 80; if (box) box.style.paddingBottom = c.offsetHeight + (kb > 120 ? Math.max(0, kb) : 0) + 8 + "px"; if (near || cStick) window.scrollTo(0, document.body.scrollHeight); };
 if (window.visualViewport) ["resize", "scroll"].forEach(n => window.visualViewport.addEventListener(n, fitChat)); window.addEventListener("resize", fitChat);
 // The original page calls this when the other diary is picked beside the messages pane.
-window.foodChatTo = k => { if (!toList().includes(k)) return; const s = document.querySelector(".tosel select"); if (s) { s.value = k; s.onchange(); } else cTo = k; };
+window.foodChatTo = k => { if (!toList().includes(k)) return; if (cDay && !cBusy) setDay(""); const s = document.querySelector(".tosel select"); if (s) { s.value = k; s.onchange(); } else cTo = k; };
 function drawComments(main) { if (!toList().includes(cTo)) cTo = PANE && toList().includes(q0.get("to")) ? q0.get("to") : toList()[0]; cStick = true; main.append(Object.assign(el("div"), {id: "cbox"})); paintComments(); fetchComments(0, cDays);
   const wrap = el("div", "compose"), tools = el("div", "ctools"), lab = el("label", "tosel", "To"), sel = el("select"), btn = (cls, t, name, fn) => { const b = el("button", cls, t); b.type = "button"; b.setAttribute("aria-label", name); b.onclick = fn; return b; };
   toList().forEach(k => { const o = el("option", null, TO[k]); o.value = k; sel.append(o); }); sel.value = cTo;
   sel.onchange = () => { const was = threadOf(cTo); cTo = sel.value; if (threadOf(cTo) !== was) composeFrame(wrap); }; lab.append(sel);
-  const gif = btn("cbtn", "GIF", "Add a GIF", pickGif); gif.hidden = true; tools.append(lab, btn("cbtn", PANE ? "🖼️ Photo" : "🖼️", "Add a photo", () => $("chatpic").click()), gif); gifReady(gif);
-  const pre = el("div", "cpre"), msg = el("p", "cmsg"), row = el("div", "cwrite"), ta = el("textarea"), send = btn("csend", "➤", "Send", sendMsg); pre.id = "cpre"; pre.hidden = true; msg.id = "cmsg"; msg.setAttribute("role", "status"); send.id = "csend"; ta.id = "ctext"; ta.rows = 1; ta.maxLength = 3000; ta.placeholder = "Message"; ta.setAttribute("aria-label", "Your message");
-  ta.oninput = () => { ta.style.height = "auto"; ta.style.height = ta.scrollHeight + 6 + "px"; send.disabled = !!cBusy || !(ta.value.trim() || cPhoto || cGif); fitChat(); };
+  const icon = (cls, d, name, fn) => { const b = btn(cls, null, name, fn); b.title = name; b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="' + d + '"/></svg>'; return b; };
+  const gif = icon("cico", "M6 4h12a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4ZM10.6 11.3H7.9v1.4h1.1v.9c-.3.2-.6.2-.9.2-1 0-1.6-.7-1.6-1.8s.6-1.8 1.6-1.8c.6 0 1 .2 1.4.6l1-1.1C9.900 9 9.100 8.700 8.100 8.700 6.100 8.700 4.800 10 4.800 12s1.300 3.300 3.300 3.300c1 0 1.900-.3 2.500-.9ZM12 8.900h1.700v6.200H12ZM15.200 8.900h4.200v1.500h-2.500v1h2.200v1.400h-2.200v2.300h-1.700Z", "Add a GIF", pickGif); gif.hidden = true; tools.append(lab); gifReady(gif);
+  const photo = icon("cico", "M6 3h12a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4ZM8 6.500a2 2 0 1 0 0 4 2 2 0 0 0 0-4ZM4.500 17.200c.2.800.8 1.300 1.700 1.300h11.600c.9 0 1.600-.6 1.700-1.500v-1.600l-3.700-3.700a1.200 1.200 0 0 0-1.700 0l-3.600 3.600-1.300-1.300a1.200 1.200 0 0 0-1.700 0Z", "Add a photo", () => $("chatpic").click());
+  const pre = el("div", "cpre"), abt = el("p", "from"), msg = el("p", "cmsg"), row = el("div", "cwrite"), ta = el("textarea"), send = icon("csend", "M3.400 20.400 21.300 12.800a.9.9 0 0 0 0-1.600L3.400 3.600a.9.9 0 0 0-1.250 1.050L4.200 10.700 14 12 4.200 13.300 2.150 19.350a.9.9 0 0 0 1.250 1.050Z", "Send", sendMsg); abt.id = "cabout"; abt.hidden = true; cDay = ""; pre.id = "cpre"; pre.hidden = true; msg.id = "cmsg"; msg.setAttribute("role", "status"); send.id = "csend"; ta.id = "ctext"; ta.rows = 1; ta.maxLength = 3000; ta.placeholder = "Aa"; ta.setAttribute("aria-label", "Your message");
+  ta.oninput = () => { ta.style.height = "auto"; ta.style.height = ta.scrollHeight + "px"; send.disabled = !!cBusy || !(ta.value.trim() || cPhoto || cGif); fitChat(); };
   ta.onfocus = () => setTimeout(fitChat, 60); ta.onblur = () => setTimeout(fitChat, 60); ta.onkeydown = e => { if (PANE && e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); sendMsg(); } };
-  row.append(ta, send); if (sender() === "Tim" && !LOCK && !PANE) { const p = el("p", "from", "From Tim."); p.append(btn("", "Not Tim? Sign in", "Not Tim? Sign in", signIn)); wrap.append(p); }
-  wrap.append(pre, msg, tools, row); main.append(wrap); clearInterval(cBusy); cBusy = 0; setPic(); composeFrame(wrap); }
+  row.append(photo, gif, ta, send); if (sender() === "Tim" && !LOCK && !PANE) { const p = el("p", "from", "From Tim."); p.append(btn("", "Not Tim? Sign in", "Not Tim? Sign in", signIn)); wrap.append(p); }
+  wrap.append(abt, pre, msg, tools, row); main.append(wrap); clearInterval(cBusy); cBusy = 0; setPic(); composeFrame(wrap); }
 $("chatpic").onchange = () => { const f = $("chatpic").files && $("chatpic").files[0]; $("chatpic").value = ""; if (f) setPic({file: f, url: URL.createObjectURL(f)}); };
 
 // ---------- record: ⚖️ weight (lbs), 🥤 drink (name + oz), 🥗 food (📸 🖼️ 📂, then item + quantity) ----------
@@ -482,11 +497,34 @@ async function save(body, btn, err, pics) { const pass = ls.get("foodAddPass"); 
 // Edit and delete: only in your own diary. (Before the saver knows the name, a key means Wade.)
 const canSave = () => !!ls.get("foodAddPass") && (view === "wade" ? true : !!me);
 const canEdit = canSave;
-function editEntry(date, idx, e) { const its = (e.items || []).map(String); openSheet("✏️ " + shortDate(date) + ", " + String(e.t || ""), s => {
+// Edit (Wade, Dec 26): the picture choice comes first, the same four squares as Add, with a Keep button on top when there is a picture. No photo takes it off, only at Save. Then, if the meal has more than one food, which one the picture is for. Then the words.
+function editEntry(date, idx, e) { const its = (e.items || []).map(String), title = "✏️ " + shortDate(date) + ", " + String(e.t || ""), spots = picSpots(date, idx, e, its), had = spots.filter(x => x.old);
+  const words = (pic, x) => editWords(date, idx, e, its, title, pic, x), chose = (pic, list) => { if (list.length === 1) words(pic, list[0]); else pickSpot(pic.off ? "Which photo comes off?" : "Which food is it for?", list, x => words(pic, x)); };
+  openSheet(title, s => { if (had.length) { const keep = el("button", "keep row"); keep.type = "button"; had.slice(0, 2).forEach(x => { const im = el("img"); im.src = srcOf(x.old); im.alt = ""; keep.append(im); });
+      keep.append(el("span", null, had.length > 1 ? "Keep photos" : "Keep this photo")); keep.onclick = () => words(null, null); s.append(keep); }
+    s.append(picChoices(p => chose(p, spots), () => { if (had.length) chose({off: true}, had); else words(null, null); })); }, true); }
+// The places a picture can go: each picture already there (a new one takes its place), and each food without one.
+function picSpots(date, idx, e, its) { const d = logOf(view).find(x => x.date === date) || {}, first = (d.entries || []).findIndex(x => !x.note && String(x.t) === String(e.t)) === idx, out = [];
+  const mine = (first && Array.isArray(d.photos) ? d.photos.filter(p => p && typeof p === "object" && String(p.t) === String(e.t)) : []).concat(Array.isArray(e.photos) ? e.photos : []).filter(p => p && srcOf(p));
+  const at = p => Number.isInteger(p.i) && p.i >= 0 && p.i < its.length ? p.i : null, whole = mine.filter(p => at(p) == null);
+  whole.forEach(p => out.push({i: null, old: p.id, name: its.length === 1 ? splitItem(its[0]).name : "Whole meal"}));
+  its.forEach((t, i) => { const own = mine.filter(p => at(p) === i), name = splitItem(t).name; own.forEach(p => out.push({i, old: p.id, name})); if (!own.length && !(its.length === 1 && whole.length)) out.push({i, old: null, name}); });
+  return out; }
+function pickSpot(title, spots, then) { openSheet(title, s => { const box = el("div", "spots"); spots.forEach(x => { const b = el("button", "spot"); b.type = "button";
+  if (x.old) { const im = el("img"); im.src = srcOf(x.old); im.alt = "Has a picture"; b.append(im); } b.append(el("span", null, x.name)); b.onclick = () => then(x); box.append(b); }); s.append(box); }, true); }
+function editWords(date, idx, e, its, title, pic, spot) { openSheet(title, s => { if (pic && pic.off) { const g = el("div", "going row"), im = el("img"); im.src = srcOf(spot.old); im.alt = ""; g.append(im, el("span", null, "Save takes this photo off")); s.append(g); }
+  else if (pic) { const im = el("img", "prev row"); im.src = pic.url; im.alt = "New picture"; s.append(im); }
   const ins = its.map((t, i) => { const [l, inp] = field("Item " + (i + 1), {type: "text", maxlength: "300", placeholder: "Will be removed", "aria-label": "Item " + (i + 1)}); l.firstChild.remove(); inp.className = "long"; inp.value = t; s.append(l); return inp; });
   const err = el("p", "err"), go = el("button", "go", "Save"), del = el("button", "del row", "🗑️ Delete this entry"); go.type = del.type = "button";
   const base = {date, idx, t: e.t, first: its[0]};
-  go.onclick = () => { if (!ins.some(x => x.value.trim())) { err.textContent = "Nothing left. Use Delete to remove it."; return; } save({kind: "edit", target: "entry", ...base, items: ins.map(x => x.value.trim())}, go, err); };
+  go.onclick = async () => { const items = ins.map(x => x.value.trim()); if (!items.some(Boolean)) { err.textContent = "Nothing left. Use Delete to remove it."; return; }
+    const body = {kind: "edit", target: "entry", ...base, items};
+    if (pic && pic.off) Object.assign(body, {picOff: true, picItem: spot.i, picOld: spot.old});
+    else if (pic) { if (spot.i != null && !items[spot.i]) { err.textContent = "That food has the new picture. Type what it is."; return; }
+      go.disabled = true; err.textContent = "📷 Getting the picture ready…"; const words = splitItem(items[spot.i == null ? 0 : spot.i]).name;
+      try { body.pic = pic.site ? {site: pic.site} : {new: await shrink(pic.file)}; } catch (x) { err.textContent = "Could not read that picture."; go.disabled = false; return; }
+      body.picItem = spot.i; body.picOld = spot.old; body.picName = (spot.i != null || its.length === 1) && words !== "Photo" ? words : ""; }
+    save(body, go, err, [pic && pic.file ? pic.url : null]); };
   let sure = false; del.onclick = () => { if (!sure) { sure = true; del.textContent = "Tap again to delete"; return; } save({kind: "delete", target: "entry", ...base}, del, err); };
   s.append(err, go, del); }, true); }
 function recordMenu() {
@@ -508,17 +546,20 @@ function recDrink() { openSheet("🥤 Drink", s => { const [l1, name] = field("D
   const err = el("p", "err"), go = el("button", "go", "Save"); go.type = "button";
   go.onclick = () => { const n = name.value.trim() || "Water"; if (!(Number(oz.value) > 0)) { err.textContent = "Type the ounces."; return; } save({kind: "food", rows: [{text: n, qty: oz.value, unit: "oz", note: "", pic: null}]}, go, err); };
   s.append(l1, l2, err, go); setTimeout(() => name.focus(), 50); }, true); }
-function recFood() { openSheet("🥗 Food picture", s => { const o = el("div", "opts four");
-  [["📸", "Camera", () => $("cam").click()], ["🖼️", "Phone picture", () => $("gal").click()], ["📂", "Reuse", pickSite], ["✏️", "No picture", () => foodDetails(null, "")]].forEach(([e, t, fn]) => { const b = el("button", null, e); b.type = "button"; b.append(el("span", null, t)); b.onclick = fn; o.append(b); }); s.append(o); }, true); }
-["cam", "gal"].forEach(id => { $(id).onchange = () => { const f = $(id).files && $(id).files[0]; $(id).value = ""; if (f) foodDetails({file: f, url: URL.createObjectURL(f)}, ""); }; });
+function recFood() { openSheet("🥗 Food picture", s => s.append(picChoices(p => foodDetails(p, p.name || ""), () => foodDetails(null, ""))), true); }
+// Four equal squares: Camera, Phone picture, Reuse, No photo. Add and Edit share them; then gets the picture, none runs for No photo.
+let onPic = null;
+function picChoices(then, none) { const o = el("div", "opts four"); onPic = then;
+  [["📸", "Camera", () => $("cam").click()], ["🖼️", "Phone picture", () => $("gal").click()], ["📂", "Reuse", () => pickSite(then)], ["🚫", "No photo", none]].forEach(([e, t, fn]) => { const b = el("button", null, e); b.type = "button"; b.append(el("span", null, t)); b.onclick = fn; o.append(b); }); return o; }
+["cam", "gal"].forEach(id => { $(id).onchange = () => { const f = $(id).files && $(id).files[0]; $(id).value = ""; if (f && onPic) onPic({file: f, url: URL.createObjectURL(f)}); }; });
 // Reuse: pictures already in this person's diary (and Wade's picture library), newest first, with the food's name.
 function sitePics() { const who = view, out = [], seen = new Set(), add = (id, name) => { if (!/^[0-9a-f]{32}$/.test(id || "") || seen.has(id)) return; seen.add(id); out.push({id, name: name || ""}); };
   logOf(who).slice().reverse().forEach(d => (Array.isArray(d.photos) ? d.photos : []).forEach(p => { if (!p || typeof p !== "object") return; const e = (d.entries || []).find(x => !x.note && String(x.t) === String(p.t)), its = e && e.items || [];
     add(p.id, p.name || splitItem(Number.isInteger(p.i) && its[p.i] != null ? its[p.i] : its.length === 1 ? its[0] : "").name); }));
   if (who === "wade" && Array.isArray(window.PHOTO_LIBRARY)) window.PHOTO_LIBRARY.forEach(x => x && add(x.id, x.name)); return out; }
-function pickSite() { const pics = sitePics(); openSheet("📂 Reuse a picture", s => { if (!pics.length) { s.append(el("p", "muted", "No pictures to reuse yet.")); return; }
+function pickSite(then) { const pics = sitePics(); openSheet("📂 Reuse a picture", s => { if (!pics.length) { s.append(el("p", "muted", "No pictures to reuse yet.")); return; }
   const g = el("div", "grid"); pics.forEach(p => { const b = el("button"), im = el("img"); b.type = "button"; im.src = srcOf(p.id); im.loading = "lazy"; im.alt = p.name || "Picture"; b.append(im, el("span", null, p.name));
-    b.onclick = () => foodDetails({site: p.id, url: srcOf(p.id)}, p.name); g.append(b); }); s.append(g); }, true); }
+    b.onclick = () => then({site: p.id, url: srcOf(p.id), name: p.name}); g.append(b); }); s.append(g); }, true); }
 function foodDetails(pic, name0) { openSheet("🥗 Food", s => { const im = pic && el("img", "prev row"); if (im) { im.src = pic.url; im.alt = ""; }
   const [l1, name] = field("Item", {type: "text", maxlength: "200", placeholder: "What is it?"}), [l2, qty] = field("Quantity", {type: "number", inputmode: "decimal", step: "0.5", min: "0", max: "999", placeholder: "1"}); name.value = name0 || "";
   const err = el("p", "err"), go = el("button", "go", "Save"); go.type = "button";
