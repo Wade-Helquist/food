@@ -94,19 +94,37 @@ main{padding:10px 8px}
 button.jw{border:2px solid var(--line);cursor:pointer;min-height:40px}
 .more{display:block;width:100%;min-height:var(--btn);border:0;border-radius:18px;font-size:1.62rem;background:var(--card);color:var(--accent);font-weight:700;margin-top:6px}
 /* comments */
-.cday{text-align:center;color:var(--soft);font-size:1.4rem;font-weight:700;margin:16px 0 8px}
-.msg{max-width:94%;font-size:1.75rem;line-height:1.3;margin:6px 0;padding:9px 13px;border-radius:18px;background:var(--card);width:fit-content;white-space:pre-wrap;overflow-wrap:anywhere}
-.msg.me{margin-left:auto;background:var(--accent);color:var(--on)}
-.msg .who{display:block;font-size:1.35rem;font-weight:700;opacity:.8}
-.msg .when{display:block;font-size:1.23rem;opacity:.7;margin-top:2px}
-.compose{margin-top:16px;border-radius:16px;overflow:hidden;background:var(--card)}
-.compose iframe{display:block;width:100%;height:345px;border:0}
-.compose .tosel{padding:12px 12px 0}.tosel label{font-weight:700;display:flex;align-items:center;gap:12px;margin:0;font-size:1.62rem;color:var(--ink)}
-.tosel select{flex:1;min-height:var(--btn);padding:6px 12px;border:0;border-radius:18px;background:var(--chip);color:var(--accent);font-size:1.75rem;font-weight:700}
-.tosel .from{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin:8px 0 0;font-size:1.4rem;font-weight:700;color:var(--soft)}.tosel .from button{min-height:44px;padding:0;border:0;background:none;color:var(--accent);font-weight:700;text-decoration:underline}
+.cday{text-align:center;color:var(--soft);font-size:1.29rem;font-weight:700;margin:22px 0 10px}
+/* like Facebook Messenger (Wade, Dec 26): blue bubbles on the right for you, grey with a round picture for the others, a bar at the bottom to write in */
+.who{margin:12px 14px 3px 64px;color:var(--soft);font-size:1.23rem;font-weight:700}.who.me{margin-right:10px;text-align:right}
+.mrow{display:flex;align-items:flex-end;gap:8px;margin:3px 4px}.mrow.me{justify-content:flex-end}
+.ava{flex:none;width:48px;height:48px;border-radius:50%;object-fit:cover;display:grid;place-items:center;background:#7a5af8;color:#fff;font-size:1.49rem;font-weight:800}.ava.none{visibility:hidden}
+.mcol{display:flex;flex-direction:column;align-items:flex-start;gap:4px;max-width:80%}.me .mcol{align-items:flex-end}
+.msg{font-size:1.75rem;line-height:1.3;padding:9px 16px;border-radius:24px;background:light-dark(#e4e6eb,#303236);white-space:pre-wrap;overflow-wrap:anywhere}
+.me .msg{background:#0a6cf0;color:#fff}
+.mpic{display:block;max-width:100%;width:min(70vw,320px);min-height:90px;border-radius:22px;background:var(--chip);object-fit:cover}
+button.mshow{padding:0;border:0;background:none;cursor:pointer}
+.compose{position:fixed;left:0;right:0;bottom:var(--barh,0px);z-index:19;padding:8px 10px;background:var(--bg);border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.compose iframe{position:absolute;left:-9999px;width:320px;height:200px;border:0;opacity:0;pointer-events:none}
+.ctools,.cwrite{display:flex;align-items:center;gap:8px}.tosel{flex:1;display:flex;align-items:center;gap:8px;font-size:1.49rem;font-weight:700}
+.tosel select{flex:1;min-height:56px;padding:4px 10px;border:0;border-radius:28px;background:var(--chip);color:var(--ink);font-size:1.62rem;font-weight:700}
+.cbtn{flex:none;min-width:64px;height:56px;padding:0 12px;border:0;border-radius:28px;background:var(--chip);color:light-dark(#0a6cf0,#5aa9ff);font-size:1.62rem;font-weight:800;cursor:pointer}.cbtn[hidden]{display:none}
+.cwrite textarea{flex:1;min-height:56px;max-height:170px;padding:9px 18px;border:3px solid transparent;border-radius:28px;outline:0;background:var(--chip);color:var(--ink);font:inherit;font-size:1.75rem;line-height:1.25;resize:none}
+.cwrite textarea:focus{border-color:#0a6cf0}
+.csend{flex:none;width:60px;height:60px;border:0;border-radius:50%;background:#0a6cf0;color:#fff;font-size:1.75rem;line-height:1;cursor:pointer}.csend:disabled{opacity:.4}
+.cpre{display:flex;align-items:center;gap:12px}.cpre img{height:96px;max-width:60%;border-radius:16px;object-fit:cover}.cpre[hidden]{display:none}
+.cmsg{margin:0;font-size:1.29rem;font-weight:700;color:var(--soft)}.cmsg.bad{color:var(--red)}.cmsg:empty{display:none}
+.from{margin:0;font-size:1.29rem;font-weight:700;color:var(--soft)}.from button{min-height:44px;padding:0 6px;border:0;background:none;color:light-dark(#0a6cf0,#5aa9ff);font-weight:700;text-decoration:underline}
+html.kbopen .bar{display:none}html.kbopen body{padding-bottom:0}
+@media(max-width:350px){.ctools{gap:6px}.tosel{gap:4px}.tosel select{padding:4px 2px 4px 10px;font-size:1.4rem}.cbtn{min-width:56px;padding:0 8px;font-size:1.4rem}}
+.full>.gifs{flex:1 1 0;min-height:0;overflow-y:auto;columns:2;column-gap:8px}.gifs button{display:block;width:100%;margin:0 0 8px;padding:0;border:0;border-radius:14px;overflow:hidden;background:var(--chip);cursor:pointer}.gifs img{display:block;width:100%}
+.giphy{margin:0;text-align:center;font-size:1.1rem;font-weight:800;color:var(--soft)}
 /* the messages pane on the original page */
-html.pane{font-size:16px}html.pane .top,html.pane .bar{display:none}html.pane body{padding-bottom:0}
-html.pane .compose{position:sticky;bottom:0;margin:12px 0 0;border-top:2px solid var(--line);border-radius:0;box-shadow:0 -6px 14px rgba(0,0,0,.12)}html.pane .compose iframe{height:270px}
+html.pane{font-size:16px}html.pane .top,html.pane .bar{display:none}html.pane body{padding-bottom:0}html.pane .mpic{width:min(70vw,220px)}
+/* sized to match the page beside it, with a medium typing box: easy to read and click (Wade, Dec 26) */
+html.pane .msg{font-size:22px;padding:8px 14px;border-radius:20px}html.pane .who{margin-left:54px}html.pane .who,html.pane .cday,html.pane .cmsg{font-size:18px}html.pane .ava{width:40px;height:40px;font-size:20px}html.pane .more{min-height:52px;font-size:20px}
+html.pane .tosel,html.pane .tosel select,html.pane .cbtn{font-size:20px}html.pane .tosel select,html.pane .cbtn{min-height:50px;height:50px}
+html.pane .cwrite textarea{min-height:54px;font-size:22px;padding:9px 16px;border-width:2px;border-color:var(--line)}html.pane .cwrite textarea:focus{border-color:#0a6cf0}html.pane .csend{width:54px;height:54px;font-size:24px}
 /* sheets */
 dialog{width:100%;max-width:none;margin:auto auto 0;border:0;border-radius:22px 22px 0 0;background:var(--card);color:var(--ink);padding:18px 16px calc(20px + env(safe-area-inset-bottom));max-height:92vh;overflow-y:auto}
 dialog::backdrop{background:rgba(0,0,0,.5)}
@@ -175,6 +193,7 @@ label.row input::placeholder{color:var(--soft);opacity:.6;font-weight:600}
   <div class="vnav"><button type="button" id="vprev">Back</button><button type="button" id="vnext">Next</button><button type="button" id="vclose">Close</button></div></dialog>
 <input id="cam" type="file" accept="image/*" capture="environment" hidden>
 <input id="gal" type="file" accept="image/*" hidden>
+<input id="chatpic" type="file" accept="image/*" hidden>
 <p class="toast" id="toast" role="status" hidden></p>
 <script>document.write('<script src="data.js?v=' + Date.now() + '"><\/script><script src="fabi.js?v=' + Date.now() + '"><\/script>');</script>
 <script src="comments.js"></script>
@@ -320,9 +339,11 @@ const FC = window.FOOD_COMMENTS || {}, HCB = {}; let cDays = 30, cRun = 0;
 const dayUrl = (who, date) => "https://wade-helquist.app/food/" + (who === "fabi" ? "fabi/" : "") + "day/" + date;
 const hcbSrc = (who, date, n) => "https://www.htmlcommentbox.com/jread?page=" + encodeURIComponent(dayUrl(who, date)).replace("+", "%2B") + "&mod=" + (FC.hcbMod || "") + "&opts=" + (FC.hcbOpts || 16670) + "&num=" + n + "&ts=" + Date.now();
 function loadThread(who, date) { return new Promise(res => { const f = document.createElement("iframe"); f.style.cssText = "display:none;width:0;height:0;border:0"; f.setAttribute("aria-hidden", "true"); f.tabIndex = -1;
-  let done = false; const fin = () => { if (done) return; done = true; let c = []; try { const v = f.contentWindow.comments; if (Array.isArray(v)) c = v.map(x => ({author: String(x.author || ""), comment: String(x.comment || ""), date: Number(x.date) || 0, key: x.key})); } catch (e) {} f.remove(); res(c); };
+  let done = false; const fin = () => { if (done) return; done = true; let c = []; try { const v = f.contentWindow.comments; if (Array.isArray(v)) c = v.map(x => ({author: String(x.author || ""), comment: String(x.comment || ""), date: Number(x.date) || 0, key: x.key, img: /^\/storage\/[\w\/.%-]+$/.test(x.image_path || "") ? "https://www.htmlcommentbox.com" + x.image_path.replace("/storage/", "/storage/lg_") : ""})); } catch (e) {} f.remove(); res(c); };
   f.onload = fin; setTimeout(fin, 15000); f.srcdoc = '<div id="HCB_comment_box"></div><script src="' + hcbSrc(who, date, 200) + '"><\/script>'; document.body.append(f); }); }
 const plain = h => { const d = new DOMParser().parseFromString(String(h).replace(/<br\s*\/?>/gi, "\n"), "text/html"); return (d.body.textContent || "").trim(); };
+// A GIF is sent as its giphy.com address; a photo as HTML Comment Box's own picture. Both are drawn in the chat.
+const GIF = /https:\/\/media\d*\.giphy\.com\/media\/([A-Za-z0-9]{6,40})\/\S*/, gifUrl = id => "https://media.giphy.com/media/" + id + "/giphy.gif", FACE = {wade: "icons/wade.jpg", fabi: "icons/fabi.jpg"};
 const BOTH = LOCK ? ["wade"] : ["wade", "fabi"]; let cTo = "", cStick = true;
 async function fetchComments(from, to) { const run = ++cRun, todo = [];
   for (let i = from; i < to; i++) BOTH.forEach(w => { const d = isoAdd(todayIso(), -i); if (!((w + d) in HCB)) todo.push([w, d]); });
@@ -344,37 +365,74 @@ function paintComments() { const box = $("cbox"); if (!box) return; const all = 
   const older = el("button", "more", loading ? "Loading messages…" : "Load older messages"); older.type = "button"; older.disabled = loading;
   older.onclick = () => { const from = cDays; cDays += 30; cStick = false; paintComments(); fetchComments(from, cDays); }; box.append(older);
   if (!all.length && !loading) box.append(el("p", "empty", "No messages in the last " + cDays + " days."));
-  let last = "";
-  all.forEach(c => { const day = c.date ? new Date(c.date * 1000).toLocaleDateString("en-CA", {timeZone: "America/Denver"}) : c.day; if (day !== last) { box.append(el("div", "cday", dayName(day))); last = day; }
-    const from = c.author || "Visitor", mine = new RegExp("^\\s*" + sender() + "\\b", "i").test(from), m = el("div", "msg" + (mine ? " me" : ""));
-    const own = new RegExp("^\\s*" + NAMES[c.to] + "\\b", "i").test(from), tag = /^\s*(Wade|Fabi|Tim) to (Tim|Everyone)\b/i.exec(from);
-    m.append(el("span", "who", tag ? tag[1] + " → " + tag[2] : own ? from : from + " → " + NAMES[c.to]), document.createTextNode(plain(c.comment)));
-    if (c.date) m.append(el("span", "when", new Date(c.date * 1000).toLocaleTimeString("en-US", {hour: "numeric", minute: "2-digit", timeZone: "America/Denver"}))); box.append(m); });
+  let last = "", prev = null, col = null; const group = [];
+  all.forEach(c => { const day = c.date ? new Date(c.date * 1000).toLocaleDateString("en-CA", {timeZone: "America/Denver"}) : c.day, gap = !prev || day !== last || c.date - prev.date > 3600;
+    if (gap) { box.append(el("div", "cday", dayName(day) + (c.date ? ", " + new Date(c.date * 1000).toLocaleTimeString("en-US", {hour: "numeric", minute: "2-digit", timeZone: "America/Denver"}) : ""))); last = day; }
+    const from = (c.author || "Visitor").trim(), mine = new RegExp("^" + sender() + "\\b", "i").test(from), own = new RegExp("^" + NAMES[c.to] + "\\b", "i").test(from), tag = /^(Wade|Fabi|Tim) to (Tim|Everyone)\b/i.exec(from);
+    if (gap || prev.author !== c.author || prev.to !== c.to) { const to = tag ? tag[2] : own ? "" : NAMES[c.to], name = tag ? tag[1] : from, row = el("div", "mrow" + (mine ? " me" : "")); col = el("div", "mcol");
+      box.append(el("div", "who" + (mine ? " me" : ""), mine ? (to ? "To " + to : "You") : name + (to ? " → " + to : "")));
+      if (!mine) { const k = (/^(wade|fabi)\b/i.exec(name) || [""])[0].toLowerCase(); let a; if (k) { a = el("img", "ava"); a.src = FACE[k]; a.alt = ""; } else { a = el("span", "ava", name.charAt(0).toUpperCase()); a.setAttribute("aria-hidden", "true"); } row.append(a); }
+      row.append(col); box.append(row); }
+    prev = c; const t = plain(c.comment), g = GIF.exec(t), pics = [g && gifUrl(g[1]), c.img].filter(Boolean), text = (g ? t.replace(g[0], "") : t).trim();
+    if (text && !(pics.length && text === "📷")) col.append(el("div", "msg", text));
+    pics.forEach(src => { const at = group.push({src, cap: from}) - 1, b = el("button", "mshow"), im = el("img", "mpic"); b.type = "button"; b.setAttribute("aria-label", "Open picture from " + from); im.alt = ""; im.onload = () => { if (cStick) window.scrollTo(0, document.body.scrollHeight); }; im.src = src;
+      b.append(im); b.onclick = () => { vList = group; vAt = at; vShow(); if (!pic.open) pic.showModal(); }; col.append(b); }); });
   // Like a messenger: stay at the newest message; when older ones are added above, keep the place.
   if (nearEnd) window.scrollTo(0, document.body.scrollHeight); else window.scrollBy(0, document.body.scrollHeight - h0); }
-// The box to write in is HTML Comment Box's own form for today's page of that thread. Its name box is hidden and filled in for you.
-window.foodCommentSent = () => { const w = threadOf(cTo), d = todayIso(); delete HCB[w + d]; cStick = true; setTimeout(() => fetchComments(0, 1), 1500);
+// Sending goes through HTML Comment Box's own form for today's page of that thread. The form is kept out of sight; the bar at the bottom fills it in and presses its Send.
+let cBusy = 0, cSent = 0, cPhoto = null, cGif = "", gifKey = null;
+const say = (t, bad) => { const m = $("cmsg"); if (m) { m.textContent = t; m.className = "cmsg" + (bad ? " bad" : ""); } };
+window.foodCommentSent = () => { const w = threadOf(cTo), d = todayIso(); clearInterval(cBusy); cBusy = 0; delete HCB[w + d]; cStick = true; setTimeout(() => fetchComments(0, 1), 1500);
+  const ta = $("ctext"), wrap = document.querySelector(".compose"); if (ta) { ta.value = ""; ta.oninput(); } setPic(); say("Sent"); clearTimeout(cSent); cSent = setTimeout(() => { if ($("cmsg") && $("cmsg").textContent === "Sent") say(""); }, 4000); if (wrap) composeFrame(wrap);
   try { fetch(ADD_URL, {method: "POST", headers: {"Content-Type": "text/plain;charset=UTF-8"}, body: JSON.stringify({kind: "comment-ping", date: d, who: w}), keepalive: true}).catch(() => {}); } catch (e) {} };
-function composeFrame(wrap) { const who = threadOf(cTo), old = wrap.querySelector("iframe"), f = document.createElement("iframe"); f.title = "Write a message";
-  let typed = ""; try { typed = old.contentDocument.getElementById("hcb_form_content").value; } catch (e) {}
-  const dark = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches;
-  const cfg = {PAGE: dayUrl(who, todayIso()), comments_header: "", name_label: "Your name", anonymous: "Visitor", content_label: "Your message", submit: "Send",
-    no_comments_msg: "", msg_thankyou: "Sent.", RELATIVE_DATES: false, PAGE_SIZE: 1};
-  f.srcdoc = '<style>body{margin:0;padding:10px 12px;font:26px -apple-system,Roboto,system-ui,sans-serif;' + (dark ? "background:#1c211e;color:#f2f2f2" : "background:#fff;color:#111") + '}#HCB_comment_box .comment,#HCB_comment_box #comments_list,#HCB_comment_box .hcb-link,#HCB_comment_box h3,#hcb_form_name{display:none!important}#HCB_comment_box,#HCB_comment_box *{font-family:-apple-system,Roboto,system-ui,sans-serif!important}#HCB_comment_box textarea{width:100%!important;box-sizing:border-box;min-height:120px;font-size:28px!important;line-height:1.3!important;padding:10px!important;border-radius:12px;border:2px solid #888}#hcb_submit{font-size:26px!important;font-weight:700!important;padding:12px 30px!important;border-radius:12px!important}#hcb_file_label{font-size:20px!important;padding:12px!important;border-radius:12px}#HCB_comment_box .admin-link,#HCB_comment_box .login-link,#hcb_subscribe{display:none!important}#HCB_comment_box{font-size:16px!important}#HCB_comment_box .hcb-err,#HCB_comment_box .hcb-msg{font-size:22px!important}' + (PANE ? '#HCB_comment_box textarea{height:96px!important;min-height:0;font-size:24px!important}#hcb_submit{font-size:22px!important;padding:8px 26px!important}' : '') + '</style>' +
-    '<div id="HCB_comment_box">Loading…</div><script>window.hcb_user=' + JSON.stringify(cfg).replace(/</g, "\\u003c") + ';window.hcb_user.ON_COMMENT=function(){try{parent.foodCommentSent();}catch(e){}};<\/script><script src="' + hcbSrc(who, todayIso(), 1) + '"><\/script>';
-  wrap.querySelectorAll("iframe").forEach(x => x.remove()); wrap.append(f);
-  // Fill in the hidden name now and again right before anything is sent, so it always matches the "To" drop-down.
-  const setName = () => { try { const i = f.contentDocument.getElementById("hcb_form_name"); if (i) i.value = signedName(cTo); return i; } catch (e) { return null; } };
-  f.onload = () => { try { ["focusin", "input", "keydown", "pointerdown", "click", "submit"].forEach(n => f.contentDocument.addEventListener(n, setName, true)); } catch (e) {} };
-  let n = 0; const t = setInterval(() => { if (setName()) { if (typed) try { f.contentDocument.getElementById("hcb_form_content").value = typed; } catch (e) {} n = 99; } if (++n > 60 || !f.isConnected) clearInterval(t); }, 250); }
+function composeFrame(wrap) { const who = threadOf(cTo), f = document.createElement("iframe"); f.title = "Message form"; f.tabIndex = -1; f.setAttribute("aria-hidden", "true");
+  const cfg = {PAGE: dayUrl(who, todayIso()), comments_header: "", name_label: "Your name", anonymous: "Visitor", content_label: "Your message", submit: "Send", no_comments_msg: "", msg_thankyou: "Sent.", RELATIVE_DATES: false, PAGE_SIZE: 1};
+  f.srcdoc = '<div id="HCB_comment_box">Loading…</div><script>window.hcb_user=' + JSON.stringify(cfg).replace(/</g, "\\u003c") + ';window.hcb_user.ON_COMMENT=function(){try{parent.foodCommentSent();}catch(e){}};<\/script><script src="' + hcbSrc(who, todayIso(), 1) + '"><\/script>';
+  wrap.querySelectorAll("iframe").forEach(x => x.remove()); wrap.append(f); }
+// A picked photo or GIF waits above the box until Send, with ✕ to drop it.
+function setPic(p) { if (cPhoto) URL.revokeObjectURL(cPhoto.url); cPhoto = p && p.file ? p : null; cGif = p && p.gif || ""; const b = $("cpre"); if (!b) return; b.replaceChildren(); b.hidden = !p;
+  if (p) { const im = el("img"), x = el("button", "cbtn", "✕ Remove"); im.src = p.url; im.alt = p.gif ? "GIF to send" : "Photo to send"; x.type = "button"; x.onclick = () => setPic(); b.append(im, x); say(""); } $("ctext").oninput(); }
+async function sendMsg() { if (cBusy) return; const text = $("ctext").value.trim(); if (!text && !cPhoto && !cGif) return;
+  const f = document.querySelector(".compose iframe"), d = f && f.contentDocument, go = d && d.getElementById("hcb_submit"), body = d && d.getElementById("hcb_form_content"), name = d && d.getElementById("hcb_form_name"), file = d && d.getElementById("hcb_file");
+  if (!go || !body || !name) { say("Still getting ready. Try again in a moment.", true); return; }
+  if (cPhoto && !file) { say("Photos can't be sent right now.", true); return; }
+  say("Sending…"); $("csend").disabled = true; let tries = 0; const stop = m => { clearInterval(cBusy); cBusy = 0; say(m, true); $("ctext").oninput(); }; cBusy = -1;
+  try { if (file) { const dt = new DataTransfer(); if (cPhoto) { const raw = atob(await shrink(cPhoto.file)); dt.items.add(new File([Uint8Array.from(raw, c => c.charCodeAt(0))], "photo.jpg", {type: "image/jpeg"})); } file.files = dt.files; } }
+  catch (e) { cBusy = 0; stop("Could not read that photo."); return; }
+  if (!f.isConnected) { cBusy = 0; return; }
+  body.value = [text, cGif ? gifUrl(cGif) : ""].filter(Boolean).join("\n") || "📷"; name.value = signedName(cTo); const note = d.getElementById("hcb_msg"); if (note) note.textContent = "";
+  cBusy = setInterval(() => { const m = (d.getElementById("hcb_msg") || {}).textContent || ""; if (m.trim() && !go.disabled) stop("⚠️ Not sent: " + m.trim()); else if (++tries > 120) stop("⚠️ No answer yet. Check whether it shows above before sending again."); }, 250);
+  go.click(); }
+// GIF search. Giphy wants the browser to ask it directly, so the saver hands the page the search key kept in Cloudflare (GIPHY_KEY). No key: no GIF button.
+async function gifReady(btn) { if (gifKey === null) try { const j = await (await fetch(ADD_URL + "?giphy=1")).json(); gifKey = j.ok && /^[A-Za-z0-9]{16,64}$/.test(j.key || "") ? j.key : ""; } catch (e) { gifKey = ""; } btn.hidden = !gifKey; }
+function pickGif() { openSheet("GIF", s => { const [l, q] = field("🔍", {type: "search", maxlength: "50", placeholder: "Search GIPHY", "aria-label": "Search GIPHY", enterkeyhint: "search"}), g = el("div", "gifs"), err = el("p", "err"); q.className = "long"; l.style.flex = "none"; let run = 0, t = 0, was = null;
+  const find = async () => { const w = q.value.trim(); if (w === was) return; was = w; const n = ++run; err.textContent = "Loading…";
+    try { const r = await fetch("https://api.giphy.com/v1/gifs/" + (w ? "search" : "trending") + "?" + new URLSearchParams({api_key: gifKey, limit: "24", rating: "pg", ...(w ? {q: w} : {})})), j = await r.json(); if (n !== run) return;
+      if (!r.ok) { err.textContent = r.status === 429 ? "Too many searches this hour. Try again later." : "GIPHY isn't answering (" + r.status + ")."; return; }
+      const list = (j.data || []).filter(x => /^[A-Za-z0-9]{6,40}$/.test(x.id || "")); err.textContent = list.length ? "" : "No GIFs found."; g.scrollTop = 0;
+      g.replaceChildren(...list.map(x => { const b = el("button"), im = el("img"), z = x.images && x.images.fixed_width || {}; b.type = "button"; b.setAttribute("aria-label", x.title || "GIF"); im.alt = ""; im.loading = "lazy"; if (z.width && z.height) im.style.aspectRatio = z.width + "/" + z.height; im.src = /^https:\/\/[\w.-]+\.giphy\.com\//.test(z.url || "") ? z.url : gifUrl(x.id);
+        b.append(im); b.onclick = () => { closeSheet(); setPic({gif: x.id, url: im.src}); }; return b; })); }
+    catch (e) { if (n === run) err.textContent = "Can't reach GIPHY. Check your connection."; } };
+  q.oninput = () => { clearTimeout(t); t = setTimeout(find, 800); }; q.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); clearTimeout(t); find(); q.blur(); } };
+  s.append(l, err, g, el("p", "giphy", "Powered by GIPHY")); find(); }, true); }
+// Keep the bar just above the buttons, or just above the keyboard while typing.
+const fitChat = () => { const c = document.querySelector(".compose"), v = window.visualViewport, box = $("cbox"), typing = !!c && document.activeElement === $("ctext"), kb = typing && v && v.scale < 1.01 ? document.documentElement.clientHeight - v.height : 0;
+  document.documentElement.classList.toggle("kbopen", kb > 120); if (!c) return; c.style.setProperty("--barh", kb > 120 ? Math.max(0, kb - v.offsetTop) + "px" : document.querySelector(".bar").offsetHeight + "px");
+  const near = window.innerHeight + window.scrollY >= document.body.scrollHeight - 80; if (box) box.style.paddingBottom = c.offsetHeight + (kb > 120 ? Math.max(0, kb) : 0) + 8 + "px"; if (near || cStick) window.scrollTo(0, document.body.scrollHeight); };
+if (window.visualViewport) ["resize", "scroll"].forEach(n => window.visualViewport.addEventListener(n, fitChat)); window.addEventListener("resize", fitChat);
 // The original page calls this when the other diary is picked beside the messages pane.
 window.foodChatTo = k => { if (!toList().includes(k)) return; const s = document.querySelector(".tosel select"); if (s) { s.value = k; s.onchange(); } else cTo = k; };
 function drawComments(main) { if (!toList().includes(cTo)) cTo = PANE && toList().includes(q0.get("to")) ? q0.get("to") : toList()[0]; cStick = true; main.append(Object.assign(el("div"), {id: "cbox"})); paintComments(); fetchComments(0, cDays);
-  const wrap = el("div", "compose"), seg = el("div", "tosel"), lab = el("label", null, "To"), sel = el("select");
+  const wrap = el("div", "compose"), tools = el("div", "ctools"), lab = el("label", "tosel", "To"), sel = el("select"), btn = (cls, t, name, fn) => { const b = el("button", cls, t); b.type = "button"; b.setAttribute("aria-label", name); b.onclick = fn; return b; };
   toList().forEach(k => { const o = el("option", null, TO[k]); o.value = k; sel.append(o); }); sel.value = cTo;
-  sel.onchange = () => { const was = threadOf(cTo); cTo = sel.value; if (threadOf(cTo) !== was) composeFrame(wrap); }; lab.append(sel); seg.append(lab);
-  const from = el("p", "from", "From " + sender()); if (sender() === "Tim" && !LOCK && !PANE) { const b = el("button", null, "Not Tim? Sign in"); b.type = "button"; b.onclick = signIn; from.append(b); } seg.append(from);
-  wrap.append(seg); composeFrame(wrap); main.append(wrap); }
+  sel.onchange = () => { const was = threadOf(cTo); cTo = sel.value; if (threadOf(cTo) !== was) composeFrame(wrap); }; lab.append(sel);
+  const gif = btn("cbtn", "GIF", "Add a GIF", pickGif); gif.hidden = true; tools.append(lab, btn("cbtn", PANE ? "🖼️ Photo" : "🖼️", "Add a photo", () => $("chatpic").click()), gif); gifReady(gif);
+  const pre = el("div", "cpre"), msg = el("p", "cmsg"), row = el("div", "cwrite"), ta = el("textarea"), send = btn("csend", "➤", "Send", sendMsg); pre.id = "cpre"; pre.hidden = true; msg.id = "cmsg"; msg.setAttribute("role", "status"); send.id = "csend"; ta.id = "ctext"; ta.rows = 1; ta.maxLength = 3000; ta.placeholder = "Message"; ta.setAttribute("aria-label", "Your message");
+  ta.oninput = () => { ta.style.height = "auto"; ta.style.height = ta.scrollHeight + 6 + "px"; send.disabled = !!cBusy || !(ta.value.trim() || cPhoto || cGif); fitChat(); };
+  ta.onfocus = () => setTimeout(fitChat, 60); ta.onblur = () => setTimeout(fitChat, 60); ta.onkeydown = e => { if (PANE && e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); sendMsg(); } };
+  row.append(ta, send); if (sender() === "Tim" && !LOCK && !PANE) { const p = el("p", "from", "From Tim."); p.append(btn("", "Not Tim? Sign in", "Not Tim? Sign in", signIn)); wrap.append(p); }
+  wrap.append(pre, msg, tools, row); main.append(wrap); clearInterval(cBusy); cBusy = 0; setPic(); composeFrame(wrap); }
+$("chatpic").onchange = () => { const f = $("chatpic").files && $("chatpic").files[0]; $("chatpic").value = ""; if (f) setPic({file: f, url: URL.createObjectURL(f)}); };
 
 // ---------- record: ⚖️ weight (lbs), 🥤 drink (name + oz), 🥗 food (📸 🖼️ 📂, then item + quantity) ----------
 const sheet = $("sheet"), closeSheet = () => { if (sheet.open) sheet.close(); };
@@ -446,7 +504,7 @@ function foodDetails(pic, name0) { openSheet("🥗 Food", s => { const im = el("
   s.append(im, l1, l2, err, go); setTimeout(() => (name.value ? qty : name).focus(), 50); }, true); }
 
 // ---------- shell ----------
-function draw(keepScroll) { if (jWatch) { jWatch.disconnect(); jWatch = null; } const main = $("main"), y = window.scrollY; main.replaceChildren();
+function draw(keepScroll) { setTimeout(fitChat); if (jWatch) { jWatch.disconnect(); jWatch = null; } const main = $("main"), y = window.scrollY; main.replaceChildren();
   $("view").value = view; $("title").textContent = {am: "Morning", pm: "Night", journal: "Journal", comments: "Messages"}[tab];
   document.querySelectorAll(".bar [data-tab]").forEach(b => { if (b.dataset.tab === tab) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
   if (tab === "am") drawWeight(main, "morning"); else if (tab === "pm") drawWeight(main, "night"); else if (tab === "comments") drawComments(main); else drawJournal(main);
