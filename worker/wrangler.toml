@@ -1,5 +1,5 @@
 # Cloudflare Worker that lets Wade add food and weigh-ins from the site's Add button.
-# Secrets (set in the Cloudflare dashboard, never in this repo): GITHUB_TOKEN, PASSCODE.
+# Secrets (set in the Cloudflare dashboard, never in this repo): GITHUB_TOKEN, PASSCODE, PASSCODE_FABI.
 name = "food"
 main = "src/index.js"
 compatibility_date = "2026-12-01"

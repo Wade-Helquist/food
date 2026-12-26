@@ -2,16 +2,18 @@
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 
 // Split data.js into the text before the array, the array, and the text after it.
-export function parseDataJs(text) {
-  const start = text.indexOf("window.FOOD_LOG = ");
-  if (start < 0) throw new Error("FOOD_LOG not found");
+// name is the list to read: FOOD_LOG in data.js (Wade), FOOD_LOG_FABI in fabi.js (Fabi).
+export function parseDataJs(text, name = "FOOD_LOG") {
+  const start = text.indexOf("window." + name + " = ");
+  if (start < 0) throw new Error(name + " not found");
   const open = text.indexOf("[", start);
   const close = text.indexOf("\n];", open);
   if (open < 0 || close < 0) throw new Error("FOOD_LOG array not found");
   const log = JSON.parse(text.slice(open, close + 2));
   return { before: text.slice(0, open), log, after: text.slice(close + 2) };
 }
-export function buildDataJs(parts) { return parts.before + JSON.stringify(parts.log, null, 1) + parts.after; }
+// An empty list is written as "[\n]" so the closing "\n];" that parseDataJs looks for is still there.
+export function buildDataJs(parts) { return parts.before + (parts.log.length ? JSON.stringify(parts.log, null, 1) : "[\n]") + parts.after; }
 
 // Denver date (YYYY-MM-DD) and time ("7:05 PM") for a moment.
 export function denverNow(date = new Date()) {

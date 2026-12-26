@@ -2,7 +2,17 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- Add app (Dec 26): opened from the home screen, or with ?app=1, the page shows only the Add screen, styled for iPhone or Android. -->
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Food Add">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<script>(function(){var q=new URLSearchParams(location.search),sa=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true;
+if(!q.has("app")&&!sa)return;var c=document.documentElement.classList,v=q.get("app");c.add("app");if(sa)c.add("installed");
+c.add(v==="ios"||v==="android"?v:/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent)?"ios":"android");})();</script>
 <title>Tim&#39;s Project: Wade&#39;s 75 lb Weight Loss Journey</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
@@ -126,6 +136,79 @@ ol{list-style:none;margin:0;padding:0}
 .sitepic img{width:100%;height:100%;object-fit:cover;display:block;border-radius:4px}
 .addpics{display:flex;gap:12px;flex-wrap:wrap;margin:10px 0}
 .addbtns{display:flex;gap:12px;justify-content:flex-end}
+/* Whose food: Wade or Fabi (Dec 26). Two columns on a computer, one under the other on a narrow screen. */
+.seg{display:flex;border:2px solid var(--accent);border-radius:12px;overflow:hidden;margin:10px 0}
+.seg button{flex:1;font:inherit;font-weight:700;font-size:21px;min-height:52px;border:0;background:var(--card);color:var(--accent);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--bg)}
+body.two .wrap{max-width:1180px}
+.pcols{display:grid;grid-template-columns:1fr 1fr;border-top:2px solid var(--line)}
+.pcol+.pcol{border-left:2px solid var(--line)}
+.pcolname{margin:0;padding:10px 18px;font-size:26px;background:var(--chip);border-bottom:2px solid var(--line)}
+.pcolnone{padding:10px 18px;color:var(--soft);margin:0}
+.pent{padding:10px 18px;border-bottom:1px solid var(--line)}.pent:last-child{border-bottom:0}
+.pent .ptime{font-weight:700;color:var(--accent)}.pent ul{margin:4px 0;padding-left:1.1em}
+.pent .pics{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.pent .pics button{width:112px;height:112px;padding:0;border:0;background:none;cursor:pointer}
+.pent .pics img{width:100%;height:100%;object-fit:cover;border-radius:10px;display:block}
+@media(max-width:760px){.pcols{grid-template-columns:1fr}.pcol+.pcol{border-left:0;border-top:2px solid var(--line)}}
+/* Add app: only the Add screen, no website around it. */
+.chips,.apphead,.apphint,.appdiary,.appcols,.appcolshead{display:none}
+html.app{--appbg:var(--bg)}
+html.app body{background:var(--appbg);font-size:19px}
+html.app .wrap{max-width:640px;padding:0}
+html.app .wrap>*:not(#adddlg):not(#notedlg){display:none!important}
+html.app #adddlg{position:static;display:block;width:auto;max-width:none;margin:0;border:0;border-radius:0;background:transparent;font-size:19px;
+  padding:0 16px calc(28px + env(safe-area-inset-bottom))}
+html.app #adddlg h2,html.app #addkindwrap,html.app #addcancel,html.app .addbar{display:none}
+html.app .apphead{display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:0;z-index:5;margin:0 -16px 12px;
+  padding:calc(12px + env(safe-area-inset-top)) 16px 10px;background:var(--appbg)}
+html.app .apptitle{font-weight:800;font-size:30px}
+html.app .applink{font:inherit;font-size:17px;font-weight:600;border:0;background:none;color:var(--accent);cursor:pointer;padding:8px 0;min-height:44px}
+html.app .chips{display:flex;gap:8px;overflow-x:auto;margin:12px -16px;padding:2px 16px;scrollbar-width:none}
+html.app .chips button{flex:none;font:inherit;font-size:17px;font-weight:600;min-height:44px;padding:6px 16px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+html.app .chips button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+html.app .adddlg label{font-size:16px;font-weight:600;color:var(--soft);margin:12px 0}
+html.app .adddlg select,html.app .adddlg textarea,html.app .adddlg input{font-size:19px;min-height:50px;color:var(--ink)}
+html.app .itemrow{background:var(--card)}
+html.app .addbtns{display:block}
+html.app #addsave{width:100%;min-height:56px;font-size:20px;border:0;background:var(--accent);color:#fff}
+html.app #addsave:disabled{opacity:.5}
+html.app .apphint{display:block;font-size:16px;margin:16px 0 0;padding:12px 14px;border-radius:12px;background:var(--card);border:1.5px solid var(--line)}
+html.app .adddlg [hidden]{display:none!important}
+html.app .appdiary{display:block;text-align:center;margin:18px 0 0;font-size:17px;font-weight:600;color:var(--accent)}
+html.app .appcolshead{display:block;font-size:20px;margin:26px 0 8px}
+html.app .appcols{display:grid;grid-template-columns:1fr 1fr;border:1.5px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card);font-size:16px}
+html.app .appcols .pcol+.pcol{border-left:1.5px solid var(--line);border-top:0}
+html.app .appcols .pcolname{font-size:17px;padding:8px 10px;border-bottom-width:1.5px}
+html.app .appcols .pent,html.app .appcols .pcolnone{padding:8px 10px}
+html.app .appcols .pent .pics button{width:64px;height:64px}
+/* iPhone look: grouped grey background, white rounded fields, blue accent, system font. */
+html.app.ios{--accent:light-dark(#007aff,#0a84ff);--appbg:light-dark(#f2f2f7,#000000);--card:light-dark(#ffffff,#1c1c1e);--bg:light-dark(#ffffff,#1c1c1e);--line:light-dark(#c6c6c8,#38383a);--chip:light-dark(#f2f2f7,#2c2c2e)}
+html.app.ios body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",sans-serif}
+html.app.ios .seg{border:0;border-radius:10px;padding:2px;background:light-dark(#e3e3e8,#2c2c2e)}
+html.app.ios .seg button{min-height:40px;font-size:17px;font-weight:600;border-radius:8px;background:transparent;color:var(--ink)}
+html.app.ios .seg button[aria-pressed=true]{background:light-dark(#ffffff,#636366);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.2)}
+html.app.ios .chips button{border-radius:999px;border-color:transparent}
+html.app.ios .adddlg select,html.app.ios .adddlg textarea,html.app.ios .adddlg input{border:0;border-radius:12px;background:var(--card)}
+html.app.ios .itemrow{border:0;border-radius:14px}
+html.app.ios .itemrow select,html.app.ios .itemrow textarea,html.app.ios .itemrow input{background:var(--chip)}
+html.app.ios .abtn{border:0;border-radius:12px;background:var(--card);font-size:18px;min-height:48px}
+html.app.ios #addsave{border-radius:14px;font-weight:600}
+html.app.ios .appcols,html.app.ios .apphint{border:0}
+/* Android look: Material style, filled fields with an underline, pill buttons, left title. */
+html.app.android{--accent:light-dark(#006b54,#7fd8bc);--appbg:light-dark(#f5fbf6,#101412);--card:light-dark(#e9f0ea,#1c211e);--bg:light-dark(#e3eae5,#262b28);--line:light-dark(#707973,#8a938c);--chip:light-dark(#dbe5de,#2a302c)}
+html.app.android body{font-family:Roboto,"Noto Sans",system-ui,sans-serif}
+html.app.android .apptitle{font-weight:500;font-size:24px}
+html.app.android .seg{border:1.5px solid var(--line);border-radius:999px}
+html.app.android .seg button{min-height:44px;font-size:16px;font-weight:500;background:transparent;color:var(--ink)}
+html.app.android .seg button+button{border-left:1.5px solid var(--line)}
+html.app.android .seg button[aria-pressed=true]{background:light-dark(#cde8dc,#33503f);color:var(--ink)}
+html.app.android .chips button{border-radius:8px;background:transparent;font-weight:500}
+html.app.android .chips button[aria-pressed=true]{background:light-dark(#cde8dc,#33503f);border-color:transparent;color:var(--ink)}
+html.app.android .adddlg select,html.app.android .adddlg textarea,html.app.android .adddlg input{border:0;border-bottom:2px solid var(--line);border-radius:6px 6px 0 0;background:var(--bg)}
+html.app.android .adddlg :is(select,textarea,input):focus{outline:0;border-bottom-color:var(--accent)}
+html.app.android .itemrow{border:0;border-radius:16px}
+html.app.android .abtn{border:1.5px solid var(--line);border-radius:999px;background:transparent;font-size:16px;font-weight:500;min-height:44px}
+html.app.android #addsave{border-radius:999px;font-weight:500;color:light-dark(#ffffff,#00382b);box-shadow:0 1px 3px rgba(0,0,0,.3)}
 .toploss{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;width:100%;font:inherit;font-weight:700;font-size:30px;text-align:left;padding:12px 18px;margin:4px 0 12px;border-radius:14px;border:2px solid var(--accent);background:var(--card);color:var(--ink);cursor:pointer}
 .toploss .tlv{font-size:34px;font-weight:900}
 .toploss .tlrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;width:100%}
@@ -193,8 +276,11 @@ a.meallink:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
   <div class="addbar"><button class="abtn" id="addbtn" type="button" hidden>➕ Add</button></div>
   <dialog class="adddlg" id="adddlg" aria-label="Add">
     <form id="addform" method="dialog">
+      <div class="apphead"><span class="apptitle">Food</span><button class="applink" id="appuser" type="button"></button></div>
       <h2>➕ Add</h2>
-      <label>What <select id="addkind"><option value="food">🍽️ Food</option><option value="drink">🥤 Drink</option><option value="weight">⚖️ Weight</option><option value="note">📝 Note</option><option value="edit">✏️ Edit</option><option value="delete">🗑️ Delete</option></select></label>
+      <div class="seg" id="addwho" role="group" aria-label="Whose food"><button type="button" data-who="wade">Wade</button><button type="button" data-who="fabi">Fabi</button></div>
+      <div class="chips" id="addchips" role="group" aria-label="What"></div>
+      <label id="addkindwrap">What <select id="addkind"><option value="food">🍽️ Food</option><option value="drink">🥤 Drink</option><option value="weight">⚖️ Weight</option><option value="note">📝 Note</option><option value="edit">✏️ Edit</option><option value="delete">🗑️ Delete</option></select></label>
       <label>Day <select id="addday"></select></label>
       <div id="addedit" hidden>
         <label>Edit <select id="editwhat"></select></label>
@@ -221,9 +307,13 @@ a.meallink:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
         <label>Weight (lb) <input id="addw" type="number" inputmode="decimal" step="0.1" min="80" max="600"></label>
         <label>When <select id="addwhich"><option value="morning">☀️ Morning</option><option value="night">🌙 Night</option></select></label>
       </div>
-      <label>Passcode <input id="addpass" type="password" autocomplete="current-password"></label>
+      <label id="addpasswrap">Passcode <input id="addpass" type="password" autocomplete="current-password"></label>
       <p class="addmsg" id="addmsg" role="status"></p>
       <div class="addbtns"><button class="abtn" id="addsave" type="button">Save</button><button class="abtn" id="addcancel" type="button">Close</button></div>
+      <h3 class="appcolshead" id="appcolshead"></h3>
+      <div class="appcols" id="appcols"></div>
+      <p class="apphint" id="apphint" hidden></p>
+      <a class="appdiary" href="./">📖 Open the diary</a>
     </form>
   </dialog>
   <dialog class="adddlg" id="notedlg" aria-label="Notes">
@@ -255,7 +345,7 @@ a.meallink:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
   <div class="stage"><img id="vimg" alt=""></div>
 </div>
 
-<script>/* Fresh copy of the log on every visit (GitHub Pages caches files for 10 minutes). */ document.write('<script src="data.js?v=' + Date.now() + '"><\/script><script src="meals.js?v=' + Date.now() + '"><\/script>');</script>
+<script>/* Fresh copy of the log on every visit (GitHub Pages caches files for 10 minutes). */ document.write('<script src="data.js?v=' + Date.now() + '"><\/script><script src="meals.js?v=' + Date.now() + '"><\/script><script src="fabi.js?v=' + Date.now() + '"><\/script>');</script>
 <script src="comments.js"></script>
 <script>
 {
@@ -345,6 +435,24 @@ const withPending = docs => { const p = loadPending(), out = docs.slice(); let l
     if (at >= 0 && dayKey(out[at]) === dayKey(p[date].day)) { delete p[date]; return; }
     left = true; if (at >= 0) out[at] = p[date].day; else out.push(p[date].day); });
   savePending(p); return {docs: out, left}; };
+// Fabi's food (Dec 26): its own list in fabi.js (window.FOOD_LOG_FABI), same shape as Wade's. A fresh save stays on screen
+// for up to 20 minutes while the site's copy catches up, like Wade's above.
+const FABI_KEY = "foodFabiPending";
+const fabiLog = () => { const base = Array.isArray(window.FOOD_LOG_FABI) ? window.FOOD_LOG_FABI.slice() : [];
+  try { const p = JSON.parse(localStorage.getItem(FABI_KEY) || "{}"), now = Date.now();
+    Object.keys(p).forEach(date => { if (!p[date] || !p[date].day || now - p[date].at >= 20 * 60000) return; const at = base.findIndex(d => d && d.date === date);
+      if (at >= 0 && dayKey(base[at]) === dayKey(p[date].day)) return; if (at >= 0) base[at] = p[date].day; else base.push(p[date].day); }); } catch (e) {}
+  return base; };
+const fabiPending = day => { try { const p = JSON.parse(localStorage.getItem(FABI_KEY) || "{}"); p[day.date] = {day, at: Date.now()}; localStorage.setItem(FABI_KEY, JSON.stringify(p)); } catch (e) {} };
+// One person's day as a plain column: time, foods, small photos.
+function personCol(d, label) { const c = el("div","pcol"); c.append(el("h3","pcolname",label)); const es = d && Array.isArray(d.entries) ? d.entries : [];
+  if (!es.length) { c.append(el("p","pcolnone","Nothing yet")); return c; }
+  const group = []; es.forEach(e => { const b = el("div","pent"); b.append(el("div","ptime","🕒 " + String(e.t || "No time"))); const ul = el("ul");
+    (Array.isArray(e.items) ? e.items : []).forEach(it => ul.append(el("li", null, (e.note ? "📝 " : "") + String(it)))); b.append(ul);
+    const first = es.find(z => String(z.t) === String(e.t)) === e;
+    const ph = (Array.isArray(d.photos) ? d.photos : []).filter(p => first && p && typeof p === "object" && String(p.t) === String(e.t)).map(p => ({src: srcOf(p), cap: label + ", " + String(e.t || "")})).filter(x => x.src);
+    if (ph.length) b.append(picRow(ph, group)); c.append(b); });
+  return c; }
 let watching = null;
 const watchForUpdate = () => { let tries = 0; clearInterval(watching);
   watching = setInterval(() => { if (++tries > 40) { clearInterval(watching); return; }
@@ -405,7 +513,13 @@ const ADD_URL = "https://food.wadeut.workers.dev/";
 (function setupAdd() {
   const $ = id => document.getElementById(id), btn = $("addbtn"), dlg = $("adddlg");
   if (!ADD_URL || !btn || !dlg) return;
-  btn.hidden = false;
+  // Adding, editing and deleting live only in the phone app now (Wade, Dec 26); the website is for reading and comments.
+  btn.hidden = true;
+  // Whose food the form adds to, edits or deletes: Wade's (data.js) or Fabi's (fabi.js). Starts on whoever signed in last.
+  const APP = document.documentElement.classList.contains("app"), NAMES = {wade: "Wade", fabi: "Fabi"};
+  const lsGet = k => { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } };
+  let who = lsGet("foodAddUser") === "fabi" ? "fabi" : "wade";
+  const docsFor = () => who === "fabi" ? fabiLog() : allDocs;
   const dayLabel = iso => iso === todayIso() ? "Today" : iso === isoAdd(todayIso(), -1) ? "Yesterday" : new Date(isoT(iso)).toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric",timeZone:"UTC"});
   // Day: the last 7 days, plus the day whose button opened the form (Wade, Dec 17: add to or fix any earlier day).
   const fillDays = pick => { const sel = $("addday"), days = []; for (let i = 0; i < 7; i++) days.push(isoAdd(todayIso(), -i));
@@ -413,7 +527,7 @@ const ADD_URL = "https://food.wadeut.workers.dev/";
     sel.replaceChildren(...days.map(iso => { const o = el("option", null, dayLabel(iso)); o.value = iso; return o; })); sel.value = pick || todayIso(); };
   // Delete (Wade, Dec 17): pick any entry or weigh-in of the chosen day, listed by time. Asks again before deleting.
   let delOpts = [], editOpts = [];
-  const dayOpts = () => { const iso = $("addday").value, d = allDocs.find(x => x.date === iso), out = [];
+  const dayOpts = () => { const iso = $("addday").value, d = docsFor().find(x => x.date === iso), out = [];
     if (d) { const w = d.weight && typeof d.weight === "object" ? d.weight : {};
       if (num(w.morning) != null) out.push({v: "w:morning", target: "weight", which: "morning", lb: num(w.morning), label: "☀️ Morning weight " + num(w.morning).toFixed(1)});
       (Array.isArray(d.entries) ? d.entries : []).forEach((e, i) => { const items = e.items || [];
@@ -427,17 +541,17 @@ const ADD_URL = "https://food.wadeut.workers.dev/";
   const to12 = hhmm => { const m = /^(\d{1,2}):(\d{2})$/.exec(String(hhmm || "")); if (!m) return ""; const h = Number(m[1]); return (h % 12 || 12) + ":" + m[2] + " " + (h < 12 ? "AM" : "PM"); };
   // The notes pop-up. The entry is already saved, so Skip or closing loses nothing; Save sets the notes on that entry only.
   const ndlg = $("notedlg"); let noteFor = null;
-  const openNotes = (iso, idx, e, pass) => { noteFor = {iso, idx, t: e.t, first: (e.items || [])[0], pass}; $("notemsg").textContent = "";
+  const openNotes = (iso, idx, e, pass) => { noteFor = {iso, idx, t: e.t, first: (e.items || [])[0], pass, who}; $("notemsg").textContent = "";
     $("notelist").replaceChildren(...(e.items || []).map((it, i) => { const l = el("label","notel", String(it)); const inp = el("input","noteone"); inp.type = "text"; inp.maxLength = 300;
       inp.value = Array.isArray(e.notes) ? String(e.notes[i] || "") : ""; l.append(inp); return l; }));
     ndlg.showModal ? ndlg.showModal() : ndlg.setAttribute("open",""); };
   const closeNotes = () => { ndlg.close ? ndlg.close() : ndlg.removeAttribute("open"); };
   $("noteskip").onclick = closeNotes;
   $("notesave").onclick = async () => { if (!noteFor) return closeNotes(); const m = $("notemsg"), b = $("notesave");
-    const body = {passcode: noteFor.pass, kind: "notes", date: noteFor.iso, idx: noteFor.idx, t: noteFor.t, first: noteFor.first, notes: [...document.querySelectorAll("#notelist .noteone")].map(x => x.value.trim())};
+    const body = {passcode: noteFor.pass, kind: "notes", who: noteFor.who, date: noteFor.iso, idx: noteFor.idx, t: noteFor.t, first: noteFor.first, notes: [...document.querySelectorAll("#notelist .noteone")].map(x => x.value.trim())};
     b.disabled = true; m.textContent = "Saving…";
     try { const r = await fetch(ADD_URL, {method: "POST", headers: {"Content-Type": "text/plain;charset=UTF-8"}, body: JSON.stringify(body)}); const j = await r.json().catch(() => ({}));
-      if (r.ok && j.ok) { if (j.day && j.day.date === body.date) { const p = loadPending(); p[body.date] = {day: j.day, at: Date.now()}; savePending(p); try { render(withPending(allDocs).docs); } catch (e) {} }
+      if (r.ok && j.ok) { if (j.day && j.day.date === body.date) { if (body.who === "fabi") fabiPending(j.day); else { const p = loadPending(); p[body.date] = {day: j.day, at: Date.now()}; savePending(p); } try { render(withPending(allDocs).docs); } catch (e) {} drawCols(); }
         watchForUpdate(); closeNotes(); }
       else m.textContent = "⚠️ " + (j.error || ("Not saved (" + r.status + ")."));
     } catch (e) { m.textContent = "⚠️ Not saved: can't reach " + new URL(ADD_URL).host + "."; }
@@ -458,7 +572,7 @@ const ADD_URL = "https://food.wadeut.workers.dev/";
     $("editwwrap").hidden = !(x && x.target === "weight"); $("addfood").hidden = !(x && x.target === "entry");
     $("addnote").hidden = !(x && x.target === "note"); $("notetext").value = x && x.target === "note" ? String(x.first || "") : ""; $("notetime").value = x && x.target === "note" ? to24(x.t) : "";
     $("editw").value = x && x.target === "weight" ? x.lb.toFixed(1) : "";
-    rows = x && x.target === "entry" ? rowsFromEntry(allDocs.find(d => d.date === $("addday").value), x) : []; if (!rows.length) rows = [newRow()];
+    rows = x && x.target === "entry" ? rowsFromEntry(docsFor().find(d => d.date === $("addday").value), x) : []; if (!rows.length) rows = [newRow()];
     $("addtime").value = x && x.target === "entry" ? to24(x.t) : ""; $("addwater").value = ""; $("addwaterother").value = ""; $("addwaterotherwrap").hidden = true;
     editLoaded = true; drawRows(); };
   const fillEdit = () => { const out = editOpts = dayOpts(); $("editwhat").replaceChildren(...optEls(out)); fillEditOne(); };
@@ -468,11 +582,27 @@ const ADD_URL = "https://food.wadeut.workers.dev/";
     if (k === "food" || k === "drink") drawRows();
     $("addnote").hidden = k !== "note";
     if (k !== "edit" && editLoaded) { editLoaded = false; rows = [newRow()]; $("addtime").value = ""; $("notetext").value = ""; $("notetime").value = ""; drawRows(); } $("addweight").hidden = k !== "weight"; $("adddel").hidden = k !== "delete"; $("addedit").hidden = k !== "edit";
-    $("addsave").textContent = k === "delete" ? "🗑️ Delete" : "Save"; if (k === "delete") fillDel(); if (k === "edit") fillEdit(); };
+    $("addsave").textContent = k === "delete" ? "🗑️ Delete" : "Save"; if (k === "delete") fillDel(); if (k === "edit") fillEdit();
+    [...$("addchips").children].forEach(c => c.setAttribute("aria-pressed", String(c.dataset.kind === k))); };
   $("addkind").onchange = show;
+  // The app shows What as a row of chips instead of a drop-down.
+  [...$("addkind").options].forEach(o => { const c = el("button", null, o.textContent); c.type = "button"; c.dataset.kind = o.value; c.onclick = () => { $("addkind").value = o.value; show(); }; $("addchips").append(c); });
+  // Today's (or the picked day's) food, Wade and Fabi side by side, under the app's form.
+  const drawCols = () => { if (!APP) return; const iso = $("addday").value || todayIso();
+    $("appcolshead").textContent = dayLabel(iso); $("appcols").replaceChildren(personCol(allDocs.find(d => d.date === iso), "Wade"), personCol(fabiLog().find(d => d.date === iso), "Fabi")); };
+  // Weigh-ins are Wade's only for now, so Weight is hidden while Fabi is picked.
+  const setWho = w => { who = w === "fabi" ? "fabi" : "wade"; [...$("addwho").children].forEach(b2 => b2.setAttribute("aria-pressed", String(b2.dataset.who === who)));
+    const wo = [...$("addkind").options].find(o => o.value === "weight"), wc = [...$("addchips").children].find(c => c.dataset.kind === "weight");
+    wo.hidden = wo.disabled = who === "fabi"; if (wc) wc.hidden = who === "fabi"; if (who === "fabi" && $("addkind").value === "weight") $("addkind").value = "food";
+    if (dlg.open) show(); };
+  [...$("addwho").children].forEach(b2 => { b2.onclick = () => setWho(b2.dataset.who); });
+  // App sign-in: once a passcode has worked, the app shows who is signed in instead of the passcode box.
+  const syncUser = () => { const u = lsGet("foodAddUser"), has = !!$("addpass").value, inn = APP && has && !!NAMES[u];
+    $("addpasswrap").hidden = inn; $("appuser").textContent = inn ? "👤 " + NAMES[u] + " · Sign out" : ""; };
+  $("appuser").onclick = () => { try { localStorage.removeItem("foodAddPass"); localStorage.removeItem("foodAddUser"); } catch (e) {} $("addpass").value = ""; syncUser(); $("addpass").focus(); };
   // Water with a food post (Wade, Dec 17): 10, 17, 32, 64 oz or another amount; logged as its own item, "Water, N oz".
   $("addwater").onchange = () => { $("addwaterotherwrap").hidden = $("addwater").value !== "other"; };
-  $("addday").onchange = () => { if ($("addkind").value === "delete") fillDel(); if ($("addkind").value === "edit") fillEdit(); };
+  $("addday").onchange = () => { if ($("addkind").value === "delete") fillDel(); if ($("addkind").value === "edit") fillEdit(); drawCols(); };
   // Food as item rows (Wade, Dec 17): each row has a name, a quantity and its own photo (📷 take, 🖼️ choose or 🗂️ a site photo).
   // ➕ Add item adds rows. A photo is saved with its row's name, and picking that site photo later fills the name back in.
   let rows = [], active = 0;
@@ -547,8 +677,12 @@ const ADD_URL = "https://food.wadeut.workers.dev/";
     rowEl.after(g); g.hidden = false; };
   const open = (iso, kind) => { $("addmsg").textContent = ""; try { $("addpass").value = localStorage.getItem("foodAddPass") || ""; } catch (e) {}
     const h = Number(new Intl.DateTimeFormat("en-US",{timeZone:"America/Denver",hour:"numeric",hour12:false}).format(new Date()));
-    $("addwhich").value = h < 14 ? "morning" : "night"; fillDays(iso); if (!rows.length) rows = [newRow()]; drawRows(); $("addkind").value = kind || "food"; show();
-    dlg.showModal ? dlg.showModal() : dlg.setAttribute("open",""); };
+    $("addwhich").value = h < 14 ? "morning" : "night"; fillDays(iso); if (!rows.length) rows = [newRow()]; drawRows(); $("addkind").value = kind || "food";
+    if (APP) dlg.setAttribute("open",""); else dlg.showModal ? dlg.showModal() : dlg.setAttribute("open","");
+    setWho(who); if (!dlg.open) show(); syncUser(); drawCols(); };
+  if (APP) { setTimeout(() => open(null, "food"), 0);
+    if (!document.documentElement.classList.contains("installed")) { const h = $("apphint"); h.hidden = false;
+      h.textContent = document.documentElement.classList.contains("ios") ? "📲 To keep this as an app: in Safari tap Share, then Add to Home Screen." : "📲 To keep this as an app: in Chrome tap ⋮, then Add to Home screen (or Install app)."; } }
   window.openAdd = open;
   btn.onclick = () => open(null, "food");
   $("addcancel").onclick = () => dlg.close ? dlg.close() : dlg.removeAttribute("open");
@@ -557,7 +691,7 @@ const ADD_URL = "https://food.wadeut.workers.dev/";
     const blob = await new Promise(r => c.toBlob(r, "image/jpeg", 0.82)); const buf = new Uint8Array(await blob.arrayBuffer()); let s = "";
     for (let i = 0; i < buf.length; i += 0x8000) s += String.fromCharCode(...buf.subarray(i, i + 0x8000)); return btoa(s); };
   $("addsave").onclick = async () => {
-    const msg = $("addmsg"), save = $("addsave"), kind0 = $("addkind").value, kind = kind0 === "drink" ? "food" : kind0, body = {passcode: $("addpass").value, kind, date: $("addday").value};
+    const msg = $("addmsg"), save = $("addsave"), kind0 = $("addkind").value, kind = kind0 === "drink" ? "food" : kind0, body = {passcode: $("addpass").value, kind, who, date: $("addday").value};
     let use = [];
     if (kind === "delete") { const x = delOpts.find(o => o.v === $("delwhat").value);
       if (!x) { msg.textContent = "Nothing to delete."; return; }
@@ -584,13 +718,13 @@ const ADD_URL = "https://food.wadeut.workers.dev/";
     else { body.weight = $("addw").value; body.which = $("addwhich").value; if (!body.weight) { msg.textContent = "Add the weight."; return; } }
     save.disabled = true; msg.textContent = "Saving…";
     try { const r = await fetch(ADD_URL, {method: "POST", headers: {"Content-Type": "text/plain;charset=UTF-8"}, body: JSON.stringify(body)}); const j = await r.json().catch(() => ({}));
-      if (r.ok && j.ok) { try { localStorage.setItem("foodAddPass", body.passcode); } catch (e) {} 
+      if (r.ok && j.ok) { try { localStorage.setItem("foodAddPass", body.passcode); if (NAMES[j.user]) localStorage.setItem("foodAddUser", j.user); } catch (e) {} syncUser();
         // Show the change right away from the saver's answer; the site's own copy replaces it when it lands.
         if (j.day && typeof j.day === "object" && j.day.date === body.date) { const newPics = kind === "food" || kind === "edit" ? use.map(r => r.pic).filter(Boolean) : [];
           if (Array.isArray(j.ids)) newPics.forEach((pc, k) => { const id = j.ids[k]; if (pc && pc.file && typeof id === "string" && /^[0-9a-f]{32}$/.test(id)) LOCAL_PICS[id] = pc.url; });
-          const p = loadPending(); p[body.date] = {day: j.day, at: Date.now()}; savePending(p);
-          try { render(withPending(allDocs).docs); } catch (e) {} }
-        watchForUpdate();
+          if (body.who === "fabi") fabiPending(j.day); else { const p = loadPending(); p[body.date] = {day: j.day, at: Date.now()}; savePending(p); }
+          try { render(withPending(allDocs).docs); } catch (e) {} drawCols(); }
+        if (body.who !== "fabi") watchForUpdate();
         // Notes pop-up after a food or drink is added or an entry is edited (Wade, Dec 25): one note box per food of the saved entry.
         if ((kind === "food" || (kind === "edit" && body.target === "entry")) && j.day && j.day.date === body.date && Array.isArray(j.day.entries)) {
           const at = kind === "edit" ? (body.time ? to12(body.time) : body.t) : j.time, n = body.rows ? body.rows.length : 0;
@@ -600,7 +734,7 @@ const ADD_URL = "https://food.wadeut.workers.dev/";
         if (kind === "delete") { const o = $("delwhat").selectedOptions[0]; if (o) o.remove(); delOpts = delOpts.filter(z => z.v !== (o && o.value)); }
         $("addtime").value = ""; $("addwater").value = ""; $("addwaterother").value = ""; $("addwaterotherwrap").hidden = true; rows = [newRow()]; drawRows(); $("addsitegrid").hidden = true; $("addw").value = ""; $("notetext").value = ""; $("notetime").value = "";
         if (kind === "edit") { const keep = $("editwhat").value; fillEdit(); if (editOpts.some(o => o.v === keep)) { $("editwhat").value = keep; fillEditOne(); } } }
-      else msg.textContent = "⚠️ " + (j.error || ("Not saved: the saver answered " + r.status + " but is not running the food code yet. Check its latest build in Cloudflare."));
+      else { if (r.status === 401) $("addpasswrap").hidden = false; msg.textContent = "⚠️ " + (j.error || ("Not saved: the saver answered " + r.status + " but is not running the food code yet. Check its latest build in Cloudflare.")); }
     } catch (e) {
       // Tell apart "can't reach the saver at all" from "it answers but is not running the food code" (no reply header).
       let reach = false; try { await fetch(ADD_URL, {mode: "no-cors"}); reach = true; } catch (e2) {}
@@ -1072,8 +1206,12 @@ function renderDays(docs) {
     const left = dayPhotos.filter(x => !x.used).map(x => ({src:x.src, cap: dayName + ", photo"}));
     if (left.length) { photoCount += left.length; const ex = el("div","extra"); ex.append(el("h3",null,"📸 More photos from this day"), picRow(left, group)); sec.append(ex); }
     if (d.note && !(w && /^Weight:/i.test(String(d.note)))) sec.append(el("div","daynote", String(d.note)));
-    // Add, Edit and Delete for this day, above its comments (Wade, Dec 17).
-    if (ADD_URL && ISO.test(d.date || "") && d.date <= todayIso() && window.openAdd) { const row = el("div","dayadd");
+    // Fabi's food beside Wade's (Dec 26): when she logged that day, the day splits into a Wade column and a Fabi column.
+    { const fd = ISO.test(d.date || "") ? fabiLog().find(x => x && x.date === d.date) : null;
+      if (fd && Array.isArray(fd.entries) && fd.entries.length) { const cols = el("div","pcols"), wc = el("div","pcol wadecol"); wc.append(el("h3","pcolname","Wade"));
+        [...sec.children].filter(n => n !== head).forEach(n => wc.append(n)); cols.append(wc, personCol(fd, "Fabi")); sec.append(cols); document.body.classList.add("two"); } }
+    // Add, Edit and Delete for this day, above its comments (Wade, Dec 17). App only since Dec 26; the app hides the day list, so these no longer show.
+    if (ADD_URL && document.documentElement.classList.contains("app") && ISO.test(d.date || "") && d.date <= todayIso() && window.openAdd) { const row = el("div","dayadd");
       const a = el("button","abtn","➕ Add"), ed = el("button","abtn","✏️ Edit"), x = el("button","abtn","🗑️ Delete"); a.type = ed.type = x.type = "button";
       a.onclick = () => window.openAdd(d.date, "food"); ed.onclick = () => window.openAdd(d.date, "edit"); x.onclick = () => window.openAdd(d.date, "delete"); row.append(a, ed, x); sec.append(row); }
     if (COMMENTS && ISO.test(d.date || "")) sec.append(commentsRow(d.date, dayName));
