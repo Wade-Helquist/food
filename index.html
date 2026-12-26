@@ -816,7 +816,7 @@ function weightChart(points, from, to) {
   return svg;
 }
 // Lows graphs (Wade, Dec 22): morning, then night, each a line through only the new lows (each weigh-in lower than every one
-// before it of that kind, from the start), ending at the lowest; under each, a table of every weigh-in of that kind with lbs down on the new lows.
+// before it of that kind, from the start); every other weigh-in is a light dot on the same days scale, like the app (Wade, Dec 26); under each, a table of every weigh-in of that kind with lbs down on the new lows.
 function lowsCharts(docs) {
   const today = todayIso(), pre = baseline(), wrap = el("div","lowscharts"); wrap.id = "overallchart";
   [["am","morning","☀️ Morning","var(--am)"],["pm","night","🌙 Night","var(--pm)"]].forEach(([k,bk,label,c]) => {
@@ -827,13 +827,14 @@ function lowsCharts(docs) {
     const start = pts[0].v; let min = Infinity; pts.forEach(p => { p.low = p.v < min; if (p.low) min = p.v; });
     const lows = pts.filter(p => p.low), sec = el("section","chart lowchart " + k); sec.append(el("h2", null, label));
     const W = 480, H = 260, L = 62, R = 18, T = 18, B = 44, svg = sv("svg", {viewBox:`0 0 ${W} ${H}`, role:"img"});
-    let lo = Math.floor(Math.min(...lows.map(p => p.v)) - 0.5), hi = Math.ceil(Math.max(...lows.map(p => p.v)) + 0.5); if (hi - lo < 2) hi = lo + 2;
-    const from = lows[0].date, to = lows[lows.length-1].date, t0 = isoT(from), span = isoT(to) - t0;
+    let lo = Math.floor(Math.min(...pts.map(p => p.v)) - 0.5), hi = Math.ceil(Math.max(...pts.map(p => p.v)) + 0.5); if (hi - lo < 2) hi = lo + 2;
+    const from = pts[0].date, to = pts[pts.length-1].date, t0 = isoT(from), span = isoT(to) - t0;
     const x = iso => span ? L + (isoT(iso) - t0) / span * (W - L - R) : L + (W - L - R) / 2, y = v => T + (hi - v) / (hi - lo) * (H - T - B);
     const step = Math.max(1, Math.ceil((hi - lo) / 4));
     for (let v = lo; v <= hi; v += step) { svg.append(sv("line", {x1:L, x2:W-R, y1:y(v), y2:y(v), stroke:"var(--line)", "stroke-width":1}));
       svg.append(sv("text", {x:L-8, y:y(v)+6, "text-anchor":"end", "font-size":17}, String(v))); }
     (span ? [from, to] : [from]).forEach((d,i) => svg.append(sv("text", {x:x(d), y:H-12, "text-anchor": span ? (i ? "end" : "start") : "middle", "font-size":17}, shortDay(d))));
+    pts.forEach(p => { if (!p.low) svg.append(sv("circle", {cx:x(p.date), cy:y(p.v), r:6, fill:c, "fill-opacity":.4})); });
     if (lows.length > 1) svg.append(sv("polyline", {points: lows.map(p => `${x(p.date)},${y(p.v)}`).join(" "), fill:"none", stroke:c, "stroke-width":5, "stroke-linejoin":"round", "stroke-linecap":"round"}));
     lows.forEach(p => svg.append(sv("circle", {cx:x(p.date), cy:y(p.v), r:7, fill:c})));
     svg.setAttribute("aria-label", label + " lows: " + lows.map(p => shortDay(p.date) + " " + p.v.toFixed(1) + " lb").join(", "));
