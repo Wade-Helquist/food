@@ -371,14 +371,14 @@ function hcbInto(slot, date, title) {
   document.querySelectorAll("script.hcb-js").forEach(x => x.remove());
   const t = el("div",null,"Loading comments..."); t.id = "HCB_comment_box";
   slot.append(t);
-  const page = "https://wade-helquist.app/food/day/" + date;
+  const page = DAY_URL + date;
   window.hcb_user = {PAGE: page, comments_header: "Comments for " + title, name_label: "Your name", anonymous: "Visitor",
     content_label: "Write your comment here", submit: "Send", no_comments_msg: "No comments yet.",
     msg_thankyou: "Thank you! Your comment was sent.", RELATIVE_DATES: false,
     ON_COMMENT: () => { HCB_COUNT[date] = (HCB_COUNT[date] || 0) + 1; showCount(date);
       // Instant alert (Wade, Dec 24): ping the Worker, which verifies the comment and emails Nimbus.
       try { fetch("https://food.wadeut.workers.dev/", {method: "POST", headers: {"Content-Type": "text/plain;charset=UTF-8"},
-        body: JSON.stringify({kind: "comment-ping", date}), keepalive: true}).catch(() => {}); } catch (e) {} }};
+        body: JSON.stringify({kind: "comment-ping", date, who: FABI_VIEW ? "fabi" : "wade"}), keepalive: true}).catch(() => {}); } catch (e) {} }};
   const sc = document.createElement("script"); sc.className = "hcb-js";
   sc.src = "https://www.htmlcommentbox.com/jread?page=" + encodeURIComponent(page).replace("+","%2B") +
     "&mod=" + (COMMENTS.hcbMod || "") + "&opts=" + (COMMENTS.hcbOpts || 16670) + "&num=10&ts=" + Date.now();
@@ -394,7 +394,7 @@ function showCount(date) {
 function countNext() {
   while (hcbBusy < 3 && HCB_WAIT.length) {
     const date = HCB_WAIT.shift(); hcbBusy++;
-    const page = "https://wade-helquist.app/food/day/" + date;
+    const page = DAY_URL + date;
     const src = "https://www.htmlcommentbox.com/jread?page=" + encodeURIComponent(page).replace("+","%2B") +
       "&mod=" + (COMMENTS.hcbMod || "") + "&opts=" + (COMMENTS.hcbOpts || 16670) + "&num=200&ts=" + Date.now();
     const f = document.createElement("iframe");
@@ -423,6 +423,9 @@ function commentsRow(date, title) {
   return box;
 }
 const hasNote = c => typeof c === "string" && c.trim() !== "";
+// Two reading links (Wade, Dec 26): the plain address is Wade's diary; ?who=fabi is Fabi's diary, with its own comments.
+const FABI_VIEW = new URLSearchParams(location.search).get("who") === "fabi" && !document.documentElement.classList.contains("app");
+const DAY_URL = FABI_VIEW ? "https://wade-helquist.app/food/fabi/day/" : "https://wade-helquist.app/food/day/";
 const DRINK = /\b(water|coffee|mocha|champurrado|atole|frappuccino|cider|milk|juice|tea|soda|coke|coca-cola|pepsi|sprite|monster|eggnog|egg nog|hot chocolate|cocoa|cacao|lemonade|smoothie|shake|latte|espresso|gatorade|propel|powerade|kombucha)\b/i;
 const emo = s => { for (const [re,e] of EMO) if (re.test(s)) return e + " "; return "🍴 "; };
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
@@ -1218,7 +1221,7 @@ function renderDays(docs) {
     if (left.length) { photoCount += left.length; const ex = el("div","extra"); ex.append(el("h3",null,"📸 More photos from this day"), picRow(left, group)); sec.append(ex); }
     if (d.note && !(w && /^Weight:/i.test(String(d.note)))) sec.append(el("div","daynote", String(d.note)));
     // Fabi's food beside Wade's (Dec 26): when she logged that day, the day splits into a Wade column and a Fabi column.
-    { const fd = ISO.test(d.date || "") ? fabiLog().find(x => x && x.date === d.date) : null;
+    { const fd = !FABI_VIEW && ISO.test(d.date || "") ? fabiLog().find(x => x && x.date === d.date) : null;
       if (fd && Array.isArray(fd.entries) && fd.entries.length) { const cols = el("div","pcols"), wc = el("div","pcol wadecol"); wc.append(el("h3","pcolname","Wade"));
         [...sec.children].filter(n => n !== head).forEach(n => wc.append(n)); cols.append(wc, personCol(fd, "Fabi")); sec.append(cols); document.body.classList.add("two"); } }
     // Add, Edit and Delete for this day, above its comments (Wade, Dec 17). App only since Dec 26; the app hides the day list, so these no longer show.
@@ -1240,8 +1243,12 @@ function renderDays(docs) {
 }
 
 // Data comes from data.js (window.FOOD_LOG), loaded before this script.
+if (FABI_VIEW) { window.FOOD_LOG = fabiLog(); window.FOOD_BASELINE = {}; window.FOOD_MEALS = []; document.title = "Fabi's Food Diary";
+  const h = document.querySelector(".wrap > h1"); if (h) h.textContent = "🍽️ Fabi's Food Diary";
+  // Rounds, the weight page and the meals page are Wade's challenge, so Fabi's diary shows only her days.
+  ["tabs","roundinfo"].forEach(id => { const n = document.getElementById(id); if (n) n.style.display = "none"; }); }
 allMeals = Array.isArray(window.FOOD_MEALS) ? window.FOOD_MEALS : [];
-if (Array.isArray(window.FOOD_LOG)) { { const hd = hashDay(); if (hd && roundOf(hd) >= 1) curWeek = weekOf(hd); } { const w0 = withPending(window.FOOD_LOG); render(w0.docs); if (w0.left) watchForUpdate(); } const m = /^#meal-([a-z0-9-]+)$/.exec(location.hash); if (m) toMeal(m[1]); if (/^#e-/.test(location.hash)) toEntry(location.hash.slice(1)); if (/^#d-\d{4}-\d{2}-\d{2}$/.test(location.hash)) toDay(location.hash.slice(1)); }
+if (Array.isArray(window.FOOD_LOG)) { { const hd = hashDay(); if (hd && roundOf(hd) >= 1) curWeek = weekOf(hd); } { const w0 = FABI_VIEW ? {docs: window.FOOD_LOG, left: false} : withPending(window.FOOD_LOG); render(w0.docs); if (w0.left) watchForUpdate(); } const m = /^#meal-([a-z0-9-]+)$/.exec(location.hash); if (m) toMeal(m[1]); if (/^#e-/.test(location.hash)) toEntry(location.hash.slice(1)); if (/^#d-\d{4}-\d{2}-\d{2}$/.test(location.hash)) toDay(location.hash.slice(1)); }
 else document.getElementById("summary").textContent = "The log couldn't be opened.";
 }
 </script>

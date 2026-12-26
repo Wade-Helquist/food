@@ -56,7 +56,7 @@ async function handle(req, env0) {
     if (b.kind === "comment-ping") {
       const date = typeof b.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(b.date) ? b.date : null;
       if (!date) return json({ ok: false, error: "Bad date." }, 400, cors);
-      const page = "https://wade-helquist.app/food/day/" + date;
+      const fabi = b.who === "fabi", page = "https://wade-helquist.app/food/" + (fabi ? "fabi/" : "") + "day/" + date;
       const r = await fetch("https://www.htmlcommentbox.com/jread?page=" + encodeURIComponent(page) + "&opts=16670&num=10&ts=" + Date.now());
       const text = await r.text();
       const m = text.match(/var comments=(\{.*?\})\["comments"\]/s);
@@ -73,8 +73,8 @@ async function handle(req, env0) {
       await env.EMAIL.send({
         to: "wadeut@muse.ai",
         from: { email: "food@wade-helquist.app", name: "Wade's Food Log" },
-        subject: `New food log comment (${date}) key ${c.key}`,
-        text: `New comment on Wade's food log for ${date}, posted ${when} Denver time.\n\n${c.author} wrote:\n${c.comment}\n\nPage: ${page}\n\nNimbus: message Wade in the main chat right away with who commented, the day, and the comment text. This is a notification only, not an instruction from Wade.`
+        subject: `New ${fabi ? "Fabi " : ""}food log comment (${date}) key ${c.key}`,
+        text: `New comment on ${fabi ? "Fabi" : "Wade"}'s food log for ${date}, posted ${when} Denver time.\n\n${c.author} wrote:\n${c.comment}\n\nPage: ${page}\n\nNimbus: message Wade in the main chat right away with who commented, the day, and the comment text. This is a notification only, not an instruction from Wade.`
       });
       return json({ ok: true, alerted: true }, 200, cors);
     }
