@@ -233,6 +233,15 @@ label.row{font-weight:600}label.row input{font-weight:700}
 .t-scale,.t-image{background:linear-gradient(160deg,#a07bff,#6a3de8)}.t-cup,.t-camera{background:linear-gradient(160deg,#4db5ff,#1479e6)}.t-food{background:linear-gradient(160deg,#4cd964,#0a9d3c)}.t-reuse{background:linear-gradient(160deg,#ffb36b,#e2571e)}.t-none{background:linear-gradient(160deg,#a5abb8,#6b7280)}
 @media(max-height:620px){.full .opts:not(.four) button{flex-direction:row;justify-content:flex-start;gap:18px;padding:4px 20px}}
 .keep{box-shadow:var(--shadow)}
+/* the popup to write a message in */
+.copen{width:100%;min-height:56px;padding:8px 20px;border:0;border-radius:28px;background:light-dark(#f0f2f5,#3a3b3c);color:light-dark(#65676b,#b0b3b8);font-size:1.4rem;line-height:1.25;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:text}.copen.has{color:var(--ink)}
+html.popopen .compose{z-index:30}html.popopen body{overflow:hidden}
+#cpop{position:fixed;left:0;right:0;top:0;height:100dvh;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(0,0,0,.5)}#cpop[hidden]{display:none}
+.cbx{display:flex;flex-direction:column;gap:10px;width:100%;max-width:480px;max-height:100%;overflow-y:auto;padding:14px;border-radius:24px;background:light-dark(#ffffff,#1c1c1e);box-shadow:0 18px 50px rgba(0,0,0,.35)}
+.cbx>*{flex:none}.cbx .ctools{align-items:center;justify-content:space-between}.cbx .tosel,.cbx .tosel select{font-size:1.25rem}
+.cx{display:grid;place-items:center;width:48px;height:48px;padding:0;border:0;border-radius:50%;background:var(--chip);color:var(--soft);font-size:1.4rem;cursor:pointer}
+.cbx textarea{flex:0 1 auto;width:100%;min-height:112px;max-height:38vh;padding:12px 16px;border:0;border-radius:18px;outline:0;background:light-dark(#f0f2f5,#3a3b3c);color:var(--ink);font:inherit;font-size:1.25rem;line-height:1.35;resize:none}.cbx textarea::placeholder{color:light-dark(#65676b,#b0b3b8);opacity:1}
+.cfoot{display:flex;align-items:center;gap:6px}.cfoot .csend{margin-left:auto}.cfoot button{height:52px}.cbx .cmsg,.cbx .from{font-size:1.15rem}
 .toast{width:max-content;border-radius:18px;padding:14px 20px;box-shadow:0 8px 28px rgba(0,0,0,.28)}
 @media(prefers-reduced-motion:no-preference){html:not(.pane) .bar .ico,html:not(.pane) .opts button,.go,.cancel{transition:transform .12s}.opts button:active,.go:active,.cancel:active{transform:scale(.97)}
 html:not(.pane) dialog.full[open]{animation:up .26s cubic-bezier(.2,.8,.2,1)}@keyframes up{from{transform:translateY(40px);opacity:0}}}
@@ -287,6 +296,7 @@ const ICONS = {
   medal: '<circle cx="12" cy="15" r="6"/><path d="M8.500 10 5 2.500M15.500 10 19 2.500M12 13v4"/>',
   trash: '<path d="M4 6.500h16M9 6.500V3.500h6v3M6 6.500l1 14.500h10l1-14.500M10 11v6M14 11v6"/>',
   clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5.300l3.500 2"/>',
+  x: '<path d="M6 6l12 12M18 6 6 18"/>',
   chev: '<path d="m6 9.500 6 6 6-6"/>' };
 const ic = (name, cls) => { const n = document.createElementNS("http://www.w3.org/2000/svg", "svg"); n.setAttribute("viewBox", "0 0 24 24"); n.setAttribute("class", "ic" + (cls ? " " + cls : "")); n.setAttribute("aria-hidden", "true"); n.innerHTML = ICONS[name]; return n; };
 document.querySelectorAll("[data-ic]").forEach(n => n.append(ic(n.dataset.ic)));
@@ -356,7 +366,7 @@ function drawWeight(main, which) { const label = which === "morning" ? "Morning"
   const boxDay = d => d === todayIso() ? "Today" : new Date(d + "T00:00:00Z").toLocaleDateString("en-US", {weekday: "short", month: "short", day: "numeric", timeZone: "UTC"});
   const box = (cls, title, p) => { const b = el("div", "wbox " + cls), down = Math.round((start - p.v) * 10) / 10; if (title) b.append(withIc("div", "wl", sky, title, sky));
     b.append(down > 0 ? withIc("div", "wd", "down", down.toFixed(1) + " lb" + (title ? " down" : "")) : el("div", "wd flat", p === pts[0] ? "Start" : "No change"), el("div", "ww", p.v.toFixed(1) + " lb"), el("div", "wdate", boxDay(p.date)), el("div", "wdate wnum", dayNum(p.date, roundStart(view)))); return b; };
-  main.append(box("top1", "Lowest weigh-in", best)); if (last !== best) main.append(box("top1", "Last weigh-in", last));
+  main.append(box("top1", "Lowest weigh-in", best));
   // chart
   const W = 340, H = 190, L = 44, R = 12, T = 14, B = 26, t0 = Date.parse(pts[0].date), t1 = Math.max(Date.parse(last.date), t0 + 86400000);
   const vs = pts.map(p => p.v), lo = Math.floor(Math.min(...vs) - 1), hi = Math.ceil(Math.max(...vs) + 1);
@@ -488,7 +498,7 @@ window.foodChatDay = (who, date) => { if (cBusy || tab !== "comments" || !toList
   const m = [...document.querySelectorAll('.who[data-day="' + who + date + '"]')].pop(); if (m && cDay) { cStick = false; m.scrollIntoView({block: "center"}); } };
 const say = (t, bad) => { const m = $("cmsg"); if (m) { m.textContent = t; m.className = "cmsg" + (bad ? " bad" : ""); } };
 window.foodCommentSent = () => { const w = threadOf(cTo), d = sendDay(); clearInterval(cBusy); cBusy = 0; delete HCB[w + d]; cStick = true; setTimeout(() => fetchComments(0, cDays), 1500);
-  const ta = $("ctext"); if (ta) { ta.value = ""; ta.oninput(); } setPic(); say("Sent"); clearTimeout(cSent); cSent = setTimeout(() => { if ($("cmsg") && $("cmsg").textContent === "Sent") say(""); }, 4000); setDay(""); try { if (PANE) parent.foodSent(w, d); } catch (e) {}
+  const ta = $("ctext"); if (ta) { ta.value = ""; ta.oninput(); } setPic(); say("Sent"); if (!PANE) { say(""); popChat(false); toast("Sent."); } clearTimeout(cSent); cSent = setTimeout(() => { if ($("cmsg") && $("cmsg").textContent === "Sent") say(""); }, 4000); setDay(""); try { if (PANE) parent.foodSent(w, d); } catch (e) {}
   try { fetch(ADD_URL, {method: "POST", headers: {"Content-Type": "text/plain;charset=UTF-8"}, body: JSON.stringify({kind: "comment-ping", date: d, who: w}), keepalive: true}).catch(() => {}); } catch (e) {} };
 function composeFrame(wrap) { const who = threadOf(cTo), f = document.createElement("iframe"); f.title = "Message form"; f.tabIndex = -1; f.setAttribute("aria-hidden", "true");
   const cfg = {PAGE: dayUrl(who, sendDay()), comments_header: "", name_label: "Your name", anonymous: "Visitor", content_label: "Your message", submit: "Send", no_comments_msg: "", msg_thankyou: "Sent.", RELATIVE_DATES: false, PAGE_SIZE: 1};
@@ -501,7 +511,7 @@ async function sendMsg() { if (cBusy) return; const text = $("ctext").value.trim
   const f = document.querySelector(".compose iframe"), d = f && f.contentDocument, go = d && d.getElementById("hcb_submit"), body = d && d.getElementById("hcb_form_content"), name = d && d.getElementById("hcb_form_name"), file = d && d.getElementById("hcb_file");
   if (!go || !body || !name) { say("Still getting ready. Try again in a moment.", true); return; }
   if (cPhoto && !file) { say("Photos can't be sent right now.", true); return; }
-  say("Sending…"); $("csend").disabled = true; let tries = 0; const stop = m => { clearInterval(cBusy); cBusy = 0; say(m, true); $("ctext").oninput(); }; cBusy = -1;
+  say("Sending…"); $("csend").disabled = true; let tries = 0; const stop = m => { clearInterval(cBusy); cBusy = 0; if (!PANE) popChat(true); say(m, true); $("ctext").oninput(); }; cBusy = -1;
   try { if (file) { const dt = new DataTransfer(); if (cPhoto) { const raw = atob(await shrink(cPhoto.file)); dt.items.add(new File([Uint8Array.from(raw, c => c.charCodeAt(0))], "photo.jpg", {type: "image/jpeg"})); } file.files = dt.files; } }
   catch (e) { cBusy = 0; stop("Could not read that photo."); return; }
   if (!f.isConnected) { cBusy = 0; return; }
@@ -521,10 +531,15 @@ function pickGif() { openSheet("GIF", s => { const [l, q] = field("🔍", {type:
   q.oninput = () => { clearTimeout(t); t = setTimeout(find, 800); }; q.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); clearTimeout(t); find(); q.blur(); } };
   s.append(l, err, g, el("p", "giphy", "Powered by GIPHY")); find(); }, true); }
 // Keep the bar just above the buttons, or just above the keyboard while typing.
-const fitChat = () => { const c = document.querySelector(".compose"), v = window.visualViewport, box = $("cbox"), typing = !!c && document.activeElement === $("ctext"), kb = typing && v && v.scale < 1.01 ? document.documentElement.clientHeight - v.height : 0;
+const fitChat = () => { const c = document.querySelector(".compose"), v = window.visualViewport, box = $("cbox"), typing = PANE && !!c && document.activeElement === $("ctext"), kb = typing && v && v.scale < 1.01 ? document.documentElement.clientHeight - v.height : 0;
   document.documentElement.classList.toggle("kbopen", kb > 120); if (!c) return; c.style.setProperty("--barh", kb > 120 ? Math.max(0, kb - v.offsetTop) + "px" : document.querySelector(".bar").offsetHeight + "px");
   const near = window.innerHeight + window.scrollY >= document.body.scrollHeight - 80; if (box) box.style.paddingBottom = c.offsetHeight + (kb > 120 ? Math.max(0, kb) : 0) + 8 + "px"; if (near || cStick) window.scrollTo(0, document.body.scrollHeight); };
 if (window.visualViewport) ["resize", "scroll"].forEach(n => window.visualViewport.addEventListener(n, fitChat)); window.addEventListener("resize", fitChat);
+// Phone app: messages are written in a popup in the center of the screen, over the keyboard, with the photo and GIF buttons inside (Wade, Dec 26). The bar at the bottom only opens it; closing it keeps what was typed.
+const fitPop = () => { const n = $("cpop"), v = window.visualViewport; if (!n || !v || v.scale > 1.01) return; n.style.top = v.offsetTop + "px"; n.style.height = v.height + "px"; };
+if (window.visualViewport) ["resize", "scroll"].forEach(n => window.visualViewport.addEventListener(n, fitPop));
+const popChat = on => { const n = $("cpop"); if (!n || n.hidden === !on) return; n.hidden = !on; document.documentElement.classList.toggle("popopen", on); if (on) { fitPop(); $("ctext").oninput(); $("ctext").focus(); } else $("copen").focus(); };
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !sheet.open && !pic.open) popChat(false); });
 // The original page calls this when the other diary is picked beside the messages pane.
 window.foodChatTo = k => { if (!toList().includes(k)) return; if (cDay && !cBusy) setDay(""); const s = document.querySelector(".tosel select"); if (s) { s.value = k; s.onchange(); } else cTo = k; };
 function drawComments(main) { if (!toList().includes(cTo)) cTo = PANE && toList().includes(q0.get("to")) ? q0.get("to") : toList()[0]; cStick = true; main.append(Object.assign(el("div"), {id: "cbox"})); paintComments(); fetchComments(0, cDays);
@@ -535,10 +550,14 @@ function drawComments(main) { if (!toList().includes(cTo)) cTo = PANE && toList(
   const gif = icon("cico", "M6 4h12a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4ZM10.6 11.3H7.9v1.4h1.1v.9c-.3.2-.6.2-.9.2-1 0-1.6-.7-1.6-1.8s.6-1.8 1.6-1.8c.6 0 1 .2 1.4.6l1-1.1C9.900 9 9.100 8.700 8.100 8.700 6.100 8.700 4.800 10 4.800 12s1.300 3.300 3.300 3.300c1 0 1.900-.3 2.500-.9ZM12 8.900h1.700v6.200H12ZM15.200 8.900h4.200v1.500h-2.500v1h2.200v1.400h-2.200v2.300h-1.700Z", "Add a GIF", pickGif); gif.hidden = true; tools.append(lab); gifReady(gif);
   const photo = icon("cico", "M6 3h12a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4ZM8 6.500a2 2 0 1 0 0 4 2 2 0 0 0 0-4ZM4.500 17.200c.2.800.8 1.300 1.700 1.300h11.600c.9 0 1.600-.6 1.700-1.500v-1.600l-3.700-3.700a1.200 1.200 0 0 0-1.700 0l-3.600 3.600-1.300-1.300a1.200 1.200 0 0 0-1.700 0Z", "Add a photo", () => $("chatpic").click());
   const pre = el("div", "cpre"), abt = el("p", "from"), msg = el("p", "cmsg"), row = el("div", "cwrite"), ta = el("textarea"), send = icon("csend", "M3.400 20.400 21.300 12.800a.9.9 0 0 0 0-1.600L3.400 3.600a.9.9 0 0 0-1.250 1.050L4.200 10.700 14 12 4.200 13.300 2.150 19.350a.9.9 0 0 0 1.250 1.050Z", "Send", sendMsg); abt.id = "cabout"; abt.hidden = true; cDay = ""; pre.id = "cpre"; pre.hidden = true; msg.id = "cmsg"; msg.setAttribute("role", "status"); send.id = "csend"; ta.id = "ctext"; ta.rows = 1; ta.maxLength = 3000; ta.placeholder = "Aa"; ta.setAttribute("aria-label", "Your message");
-  ta.oninput = () => { ta.style.height = "auto"; ta.style.height = ta.scrollHeight + "px"; send.disabled = !!cBusy || !(ta.value.trim() || cPhoto || cGif); fitChat(); };
+  ta.oninput = () => { ta.style.height = "auto"; ta.style.height = ta.scrollHeight + "px"; send.disabled = !!cBusy || !(ta.value.trim() || cPhoto || cGif); const o = $("copen"); if (o) { const t = ta.value.trim() || (cPhoto ? "Photo ready to send" : cGif ? "GIF ready to send" : ""); o.textContent = t || "Aa"; o.classList.toggle("has", !!t); } fitChat(); };
   ta.onfocus = () => setTimeout(fitChat, 60); ta.onblur = () => setTimeout(fitChat, 60); ta.onkeydown = e => { if (PANE && e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); sendMsg(); } };
   row.append(photo, gif, ta, send); if (sender() === "Tim" && !LOCK && !PANE) { const p = el("p", "from", "From Tim."); p.append(btn("", "Not Tim? Sign in", "Not Tim? Sign in", signIn)); wrap.append(p); }
-  wrap.append(abt, pre, msg, tools, row); main.append(wrap); clearInterval(cBusy); cBusy = 0; setPic(); composeFrame(wrap); }
+  if (PANE) wrap.append(abt, pre, msg, tools, row);
+  else { const pop = el("div"), box = el("div", "cbx"), foot = el("div", "cfoot"), x = btn("cx", null, "Close", () => popChat(false)), open = btn("copen", "Aa", "Write a message", () => popChat(true)), by = wrap.querySelector(".from"); pop.id = "cpop"; pop.hidden = true; open.id = "copen"; x.append(ic("x"));
+    box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-label", "Write a message"); pop.onclick = e => { if (e.target === pop) popChat(false); };
+    tools.append(x); foot.append(photo, gif, send); box.append(tools, ...(by ? [by] : []), abt, pre, ta, msg, foot); pop.append(box); wrap.append(open, pop); }
+  document.documentElement.classList.remove("popopen"); main.append(wrap); clearInterval(cBusy); cBusy = 0; setPic(); composeFrame(wrap); }
 $("chatpic").onchange = () => { const f = $("chatpic").files && $("chatpic").files[0]; $("chatpic").value = ""; if (f) setPic({file: f, url: URL.createObjectURL(f)}); };
 
 // ---------- record: ⚖️ weight (lbs), 🥤 drink (name + oz), 🥗 food (📸 🖼️ 📂, then item + quantity) ----------
@@ -650,7 +669,7 @@ function foodDetails(pic, name0) { openSheet("Food", s => { const im = pic && el
   if (im) s.append(im); s.append(l1, l2, err, go); setTimeout(() => (name.value ? qty : name).focus(), 50); }, true); }
 
 // ---------- shell ----------
-function draw(keepScroll) { setTimeout(fitChat); if (jWatch) { jWatch.disconnect(); jWatch = null; } const main = $("main"), y = window.scrollY; main.replaceChildren();
+function draw(keepScroll) { document.documentElement.classList.remove("popopen"); setTimeout(fitChat); if (jWatch) { jWatch.disconnect(); jWatch = null; } const main = $("main"), y = window.scrollY; main.replaceChildren();
   $("view").value = view; $("face").src = FACE[view]; $("title").textContent = {am: "Morning", pm: "Night", journal: "Journal", comments: "Chat"}[tab];
   document.querySelectorAll(".bar [data-tab]").forEach(b => { if (b.dataset.tab === tab) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
   if (tab === "am") drawWeight(main, "morning"); else if (tab === "pm") drawWeight(main, "night"); else if (tab === "comments") drawComments(main); else drawJournal(main);
