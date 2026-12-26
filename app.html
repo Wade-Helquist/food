@@ -61,6 +61,10 @@ main{padding:14px 16px;max-width:640px;margin:0 auto}
 .jent ul{list-style:none;margin:0;padding:6px 14px 12px}
 .jent li{display:flex;gap:10px;align-items:baseline;padding:3px 0;font-size:21px}
 .qty{flex:none;font-weight:800;padding:0 10px;border-radius:999px;background:var(--chip)}
+.jent .jt{display:flex;align-items:center;gap:8px}.jent .jt span{flex:1}
+.edit{flex:none;border:2px solid var(--line);border-radius:999px;background:var(--chip);min-height:44px;padding:4px 14px;font-size:17px;font-weight:700;cursor:pointer}
+button.jw{border:2px solid var(--line);cursor:pointer;min-height:40px}
+.del{display:block;width:100%;min-height:52px;border:2px solid var(--red);border-radius:16px;background:none;color:var(--red);font-weight:700;margin-top:10px;cursor:pointer}
 .more{display:block;width:100%;min-height:54px;border:0;border-radius:14px;background:var(--card);color:var(--accent);font-weight:700;margin-top:6px}
 /* comments */
 .cday{text-align:center;color:var(--soft);font-size:15px;font-weight:700;margin:16px 0 8px}
@@ -190,13 +194,16 @@ const splitItem = (t, liq) => { const s = String(t); let m = /^(.*\S),\s*(~?\d+(
 function drawJournal(main) { const days = logOf(view).filter(d => (Array.isArray(d.entries) && d.entries.some(e => !e.note)) || (Array.isArray(d.photos) && d.photos.length)).reverse();
   if (!days.length) { main.append(el("p", "empty", "Nothing in " + NAMES[view] + "'s journal yet. Tap ＋ to record.")); return; }
   days.slice(0, jShown).forEach(d => { const h = el("div", "jday", dayName(d.date)), w = d.weight && typeof d.weight === "object" ? d.weight : {};
-    if (num(w.morning) != null) h.append(el("span", "jw", "☀️ " + num(w.morning).toFixed(1))); if (num(w.night) != null) h.append(el("span", "jw", "🌙 " + num(w.night).toFixed(1))); main.append(h);
+    const can = canEdit();
+    [["morning", "☀️ "], ["night", "🌙 "]].forEach(([k, e]) => { if (num(w[k]) == null) return; const c = el(can ? "button" : "span", "jw", e + num(w[k]).toFixed(1) + (can ? " ✏️" : ""));
+      if (can) { c.type = "button"; c.setAttribute("aria-label", "Edit " + k + " weight"); c.onclick = () => recWeight({date: d.date, which: k, value: num(w[k])}); } h.append(c); }); main.append(h);
     const es = (Array.isArray(d.entries) ? d.entries : []), ph = (Array.isArray(d.photos) ? d.photos : []), used = new Set();
     es.forEach(e => { if (e.note) return; const box = el("div", "jent"), its = Array.isArray(e.items) ? e.items : [], first = es.find(z => !z.note && String(z.t) === String(e.t)) === e;
       const mine = (first ? ph.filter(p => p && typeof p === "object" && String(p.t) === String(e.t)) : []).concat(Array.isArray(e.photos) ? e.photos : []);
       const img = p => { const s = srcOf(p); if (!s) return; used.add(p); const im = el("img"); im.src = s; im.loading = "lazy"; im.decoding = "async"; im.alt = ""; box.append(im); };
       mine.filter(p => !(p && Number.isInteger(p.i) && p.i >= 0 && p.i < its.length)).forEach(img);
-      box.append(el("div", "jt", "🕒 " + String(e.t || "")));
+      const jt = el("div", "jt"); jt.append(el("span", null, "🕒 " + String(e.t || "")));
+      if (can) { const eb = el("button", "edit", "✏️ Edit"); eb.type = "button"; eb.onclick = () => editEntry(d.date, es.indexOf(e), e); jt.append(eb); } box.append(jt);
       const ul = el("ul"); its.forEach((it, i) => { mine.filter(p => p && p.i === i).forEach(p => { if (ul.children.length) { box.append(ul.cloneNode(false)); } img(p); });
         const li = el("li"), s = splitItem(it); if (s.qty) li.append(el("span", "qty", s.qty)); li.append(el("span", null, s.name)); ul.append(li); box.append(ul); });
       main.append(box); });
@@ -263,23 +270,34 @@ const shrink = async f => { const bmp = await createImageBitmap(f, {imageOrienta
   for (let i = 0; i < buf.length; i += 0x8000) s += String.fromCharCode(...buf.subarray(i, i + 0x8000)); return btoa(s); };
 async function save(body, btn, err, pics) { const pass = ls.get("foodAddPass"); btn.disabled = true; err.textContent = "Saving…";
   try { const {r, j} = await post({passcode: pass, date: todayIso(), ...body});
-    if (r.ok && j.ok) { const who = NAMES[j.who] ? j.who : me; if (NAMES[j.user]) { me = j.user; ls.set("foodAddUser", me); }
+    if (r.ok && j.ok) { const who = NAMES[j.who] ? j.who : (me || "wade"); if (NAMES[j.user]) { me = j.user; ls.set("foodAddUser", me); }
       if (Array.isArray(j.ids)) (pics || []).forEach((u, k) => { if (u && /^[0-9a-f]{32}$/.test(j.ids[k] || "")) LOCAL_PICS[j.ids[k]] = u; });
-      if (j.day && j.day.date) pendSave(who, j.day);
-      closeSheet(); toast("✅ Saved to " + NAMES[who] + "'s diary" + (j.time && body.kind === "food" ? " at " + j.time : "") + "."); draw(); }
+      pendSave(who, j.day && j.day.date ? j.day : {date: body.date || todayIso(), entries: [], weight: {}, photos: []});
+      closeSheet(); toast(body.kind === "delete" ? "🗑️ Deleted." : "✅ Saved to " + NAMES[who] + "'s diary" + (j.time && body.kind === "food" ? " at " + j.time : "") + "."); draw(body.kind === "edit" || body.kind === "delete"); }
     else { err.textContent = "⚠️ " + (j.error || "Not saved (" + r.status + ")."); btn.disabled = false; }
   } catch (e) { err.textContent = "⚠️ Not saved: can't reach the saver. Check your connection."; btn.disabled = false; } }
+// Edit and delete: only in your own diary. (Before the saver knows the name, a key means Wade.)
+const canEdit = () => !!ls.get("foodAddPass") && view === (me || "wade");
+function editEntry(date, idx, e) { const its = (e.items || []).map(String); openSheet("✏️ " + dayName(date) + ", " + String(e.t || ""), s => {
+  const ins = its.map((t, i) => { const [l, inp] = field("Item " + (i + 1), {type: "text", maxlength: "300"}); inp.value = t; s.append(l); return inp; });
+  const err = el("p", "err"), go = el("button", "go", "Save"), del = el("button", "del", "🗑️ Delete this entry"); go.type = del.type = "button";
+  const base = {date, idx, t: e.t, first: its[0]};
+  go.onclick = () => { if (!ins.some(x => x.value.trim())) { err.textContent = "Nothing left. Use Delete to remove it."; return; } save({kind: "edit", target: "entry", ...base, items: ins.map(x => x.value.trim())}, go, err); };
+  let sure = false; del.onclick = () => { if (!sure) { sure = true; del.textContent = "Tap again to delete"; return; } save({kind: "delete", target: "entry", ...base}, del, err); };
+  s.append(el("p", "muted", "Clear an item to remove it."), err, go, del); }); }
 function recordMenu() {
   if (!ls.get("foodAddPass")) { openSheet("Record", s => s.append(el("p", null, "To record, open your personal link from Wade on this phone. Without it this app is for looking only."))); return; }
   openSheet("Record" + (me ? " for " + NAMES[me] : ""), s => { const o = el("div", "opts");
-    [["⚖️", "Weight", recWeight], ["🥤", "Drink", recDrink], ["🥗", "Food", recFood]].forEach(([e, t, fn]) => { const b = el("button", null, e); b.type = "button"; b.append(el("span", null, t)); b.onclick = fn; o.append(b); }); s.append(o); }); }
-function recWeight() { openSheet("⚖️ Weight", s => { const [l, i] = field("Pounds", {type: "number", inputmode: "decimal", step: "0.1", min: "80", max: "600", placeholder: "lbs"});
-  const h = Number(new Intl.DateTimeFormat("en-US", {timeZone: "America/Denver", hour: "numeric", hour12: false}).format(new Date())); let which = h < 14 ? "morning" : "night";
+    [["⚖️", "Weight", () => recWeight()], ["🥤", "Drink", recDrink], ["🥗", "Food", recFood]].forEach(([e, t, fn]) => { const b = el("button", null, e); b.type = "button"; b.append(el("span", null, t)); b.onclick = fn; o.append(b); }); s.append(o); }); }
+function recWeight(ed) { ed = ed && ed.date ? ed : null; openSheet(ed ? "⚖️ " + dayName(ed.date) + " " + ed.which + " weight" : "⚖️ Weight", s => { const [l, i] = field("Pounds", {type: "number", inputmode: "decimal", step: "0.1", min: "80", max: "600", placeholder: "lbs"});
+  const h = Number(new Intl.DateTimeFormat("en-US", {timeZone: "America/Denver", hour: "numeric", hour12: false}).format(new Date())); let which = ed ? ed.which : h < 14 ? "morning" : "night"; if (ed) i.value = ed.value;
   const seg = el("div", "seg"); [["morning", "☀️ Morning"], ["night", "🌙 Night"]].forEach(([v, t]) => { const b = el("button", null, t); b.type = "button"; b.setAttribute("aria-pressed", String(v === which));
     b.onclick = () => { which = v; [...seg.children].forEach(c => c.setAttribute("aria-pressed", String(c === b))); }; seg.append(b); });
   const err = el("p", "err"), go = el("button", "go", "Save"); go.type = "button";
-  go.onclick = () => { if (!i.value) { err.textContent = "Type the weight."; return; } save({kind: "weight", weight: i.value, which}, go, err); };
-  s.append(l, seg, err, go); setTimeout(() => i.focus(), 50); }); }
+  go.onclick = () => { if (!i.value) { err.textContent = "Type the weight."; return; } save(ed ? {kind: "edit", target: "weight", date: ed.date, weight: i.value, which} : {kind: "weight", weight: i.value, which}, go, err); };
+  s.append(l); if (!ed) s.append(seg); s.append(err, go);
+  if (ed) { const del = el("button", "del", "🗑️ Delete this weight"); del.type = "button"; let sure = false;
+    del.onclick = () => { if (!sure) { sure = true; del.textContent = "Tap again to delete"; return; } save({kind: "delete", target: "weight", date: ed.date, which}, del, err); }; s.append(del); } setTimeout(() => i.focus(), 50); }); }
 function recDrink() { openSheet("🥤 Drink", s => { const [l1, name] = field("Drink", {type: "text", maxlength: "120", placeholder: "Water"}), [l2, oz] = field("Ounces", {type: "number", inputmode: "decimal", step: "0.5", min: "0.5", max: "200", placeholder: "oz"});
   const err = el("p", "err"), go = el("button", "go", "Save"); go.type = "button";
   go.onclick = () => { const n = name.value.trim() || "Water"; if (!(Number(oz.value) > 0)) { err.textContent = "Type the ounces."; return; } save({kind: "food", rows: [{text: n, qty: oz.value, unit: "oz", note: "", pic: null}]}, go, err); };
