@@ -273,6 +273,7 @@ a.meallink:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
 .notel{display:block;margin:8px 0;font-weight:700}.notel input{width:100%;box-sizing:border-box;font-weight:400;margin-top:4px}
 .entry.noteonly .items p{font-style:italic;color:var(--soft)}
 #notetext{width:100%;box-sizing:border-box;font:inherit}
+.whotabs{display:flex;gap:8px;margin:14px 0 4px}.whotabs a{flex:1;text-align:center;font-weight:700;font-size:21px;padding:10px 6px;border:2px solid var(--line);border-radius:12px;color:var(--ink);text-decoration:none;background:var(--card)}.whotabs a[aria-current="page"]{background:var(--accent);color:#fff;border-color:var(--accent)}
 </style>
 </head>
 <body>
@@ -331,6 +332,7 @@ a.meallink:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
     </form>
   </dialog>
   <h1>🍽️ Tim's Project<br>Wade's 75 lb Weight Loss Journey</h1>
+  <nav class="whotabs" id="whotabs" aria-label="Whose diary"><a href="./" data-view="both">Both</a><a href="?who=wade" data-view="wade">Wade</a><a href="?who=fabi" data-view="fabi">Fabi</a></nav>
   <div class="tabs" id="tabs" role="tablist" aria-label="Rounds"></div>
   <div class="jump" id="jump"></div>
   <p class="roundinfo" id="roundinfo"></p>
@@ -427,6 +429,7 @@ const hasNote = c => typeof c === "string" && c.trim() !== "";
 const WHO_VIEW = new URLSearchParams(location.search).get("who");
 const FABI_VIEW = WHO_VIEW === "fabi" && !document.documentElement.classList.contains("app");
 const WADE_VIEW = WHO_VIEW === "wade" && !document.documentElement.classList.contains("app");
+document.querySelectorAll("#whotabs a").forEach(a=>{const v=a.dataset.view;if((v==="both"&&!WHO_VIEW)||v===WHO_VIEW)a.setAttribute("aria-current","page");});
 const DAY_URL = FABI_VIEW ? "https://wade-helquist.app/food/fabi/day/" : "https://wade-helquist.app/food/day/";
 const DRINK = /\b(water|coffee|mocha|champurrado|atole|frappuccino|cider|milk|juice|tea|soda|coke|coca-cola|pepsi|sprite|monster|eggnog|egg nog|hot chocolate|cocoa|cacao|lemonade|smoothie|shake|latte|espresso|gatorade|propel|powerade|kombucha)\b/i;
 const emo = s => { for (const [re,e] of EMO) if (re.test(s)) return e + " "; return "🍴 "; };
