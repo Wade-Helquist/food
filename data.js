@@ -3033,6 +3033,12 @@ window.FOOD_LOG = [
      2,
      3
     ]
+   },
+   {
+    "t": "8:09 AM",
+    "items": [
+     "Warm milk, 9"
+    ]
    }
   ],
   "photos": [
@@ -3058,6 +3064,12 @@ window.FOOD_LOG = [
     "t": "4:44 PM",
     "i": 0,
     "name": "Christmas Brunch"
+   },
+   {
+    "id": "6ecb765f18f1f3d6276b490acd04e04a",
+    "t": "8:09 AM",
+    "i": 0,
+    "name": "Warm milk"
    }
   ],
   "source": "Chat",
