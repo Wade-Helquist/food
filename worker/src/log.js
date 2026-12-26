@@ -223,3 +223,38 @@ export function setNotes(log, iso, idx, t, first, notes) {
   if (n.some(Boolean)) e.notes = n; else delete e.notes;
   return d;
 }
+
+// Move an entry to another day, another time, or both (Wade, Dec 26: "way to edit date time on food drink"). Same check as editEntry.
+// Its pictures go along: the ones kept by time that the page shows with it (the first food entry at that time) and its own.
+// If another entry already has the new time that day, the pictures stay on this entry itself, so they can't show up on the other one.
+export function moveEntry(log, iso, idx, t, first, toIso, newTime) {
+  const d = log.find(x => x.date === iso); if (!d) throw new Error("Day not found.");
+  const e = Array.isArray(d.entries) ? d.entries[idx] : null;
+  if (!e || String(e.t) !== String(t) || String((e.items || [])[0]) !== String(first)) throw new Error("That entry changed. Refresh the page and try again.");
+  const oldT = String(e.t), nt = newTime || e.t;
+  if (toIso === iso && String(nt) === oldT) return d;
+  const timed = p => p && typeof p === "object" && String(p.t) === oldT, leads = !e.note && d.entries.find(x => !x.note && String(x.t) === oldT) === e;
+  const mine = leads && Array.isArray(d.photos) ? d.photos.filter(timed) : [];
+  if (mine.length) d.photos = d.photos.filter(p => !mine.includes(p));
+  d.entries.splice(idx, 1);
+  const to = dayDoc(log, toIso); if (!Array.isArray(to.entries)) to.entries = [];
+  e.t = nt;
+  const same = to.entries.map(x => String(x.t) === String(nt)).lastIndexOf(true), m = timeMinutes(nt);
+  const at = same >= 0 ? same + 1 : m == null ? -1 : to.entries.findIndex(x => { const v = timeMinutes(x.t); return v != null && v > m; });
+  if (at < 0) to.entries.push(e); else to.entries.splice(at, 0, e);
+  if (mine.length) {
+    if (to.entries.some(x => x !== e && !x.note && String(x.t) === String(nt))) e.photos = mine.map(({ t: _, ...p }) => p).concat(Array.isArray(e.photos) ? e.photos : []);
+    else { if (!Array.isArray(to.photos)) to.photos = []; mine.forEach(p => { p.t = nt; to.photos.push(p); }); }
+  }
+  return to;
+}
+// Move a weight to another day, or between morning and night, with the pounds on the screen. A weight already there is never replaced.
+export function moveWeight(log, iso, which, toIso, toWhich, lb) {
+  if (toIso === iso && toWhich === which) return addWeight(log, iso, which, lb);
+  if (toWhich !== "morning" && toWhich !== "night") throw new Error("Pick morning or night.");
+  const there = log.find(x => x.date === toIso), v = there && there.weight && there.weight[toWhich];
+  if (v != null) { const day = new Date(toIso + "T12:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+    throw new Error(`${day} already has a ${toWhich} weight, ${v} lb. Change or delete that one first.`); }
+  removeWeight(log, iso, which);
+  return addWeight(log, toIso, toWhich, lb);
+}
