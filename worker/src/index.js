@@ -2,6 +2,9 @@
 // POST JSON {passcode, kind:"food"|"weight", day:"today"|"yesterday",
 // text, photo (base64 JPEG, already shrunk by the page), weight, which:"morning"|"night"}.
 // It commits the change to the repo with one commit; GitHub Pages then rebuilds the site.
+// Two users (Dec 26): WADE_PASS is Wade's, FABI_PASS is Fabi's (old PASSCODE/PASSCODE_FABI names still accepted). who:"wade"|"fabi" picks whose food it is
+// (default: the person whose passcode it is). Wade's food is in data.js, Fabi's in fabi.js, same shape.
+// kind:"whoami" only checks the passcode and answers with the user, for the app's sign-in.
 import { parseDataJs, buildDataJs, denverNow, addDays, addFood, addWeight, removeEntry, removeWeight, pickedTime, addFoodRows, editEntry, editEntryRows, addNote, setNotes } from "./log.js";
 
 const json = (obj, status, headers) => new Response(JSON.stringify(obj), { status, headers: { ...headers, "Content-Type": "application/json" } });
@@ -31,11 +34,11 @@ function setting(env, name) {
   return null;
 }
 async function handle(req, env0) {
-  const env = { ...env0, GITHUB_TOKEN: setting(env0, "GITHUB_TOKEN"), PASSCODE: setting(env0, "WADE_PASS") || setting(env0, "PASSCODE") }; // WADE_PASS is the name in Cloudflare since Dec 26; the old PASSCODE name still works.
+  const env = { ...env0, GITHUB_TOKEN: setting(env0, "GITHUB_TOKEN"), PASSCODE: setting(env0, "WADE_PASS") || setting(env0, "PASSCODE"), PASSCODE_FABI: setting(env0, "FABI_PASS") || setting(env0, "PASSCODE_FABI") }; // WADE_PASS and FABI_PASS are the names in Cloudflare since Dec 26; the old PASSCODE names still work.
   // Opening the address in a browser shows which settings the saver can see: names and yes/no only, never values.
   if (req.method === "GET") {
     const names = Object.keys(env0 || {}).sort().join(", ") || "none";
-    const body = `Food saver is running (version 2026-12-26m).\nGITHUB_TOKEN: ${env.GITHUB_TOKEN ? "found" : "MISSING"}\nPASSCODE: ${env.PASSCODE ? "found" : "MISSING"}\nSettings it can see: ${names}\nUse the Add button on the site to post.`;
+    const body = `Food saver is running (version 2026-12-26n).\nGITHUB_TOKEN: ${env.GITHUB_TOKEN ? "found" : "MISSING"}\nPASSCODE: ${env.PASSCODE ? "found" : "MISSING"}\nPASSCODE_FABI: ${env.PASSCODE_FABI ? "found" : "not set (Fabi can't sign in yet)"}\nSettings it can see: ${names}\nUse the Add button on the site to post.`;
     return new Response(body, { status: 200, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
   }
   {
@@ -53,7 +56,7 @@ async function handle(req, env0) {
     if (b.kind === "comment-ping") {
       const date = typeof b.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(b.date) ? b.date : null;
       if (!date) return json({ ok: false, error: "Bad date." }, 400, cors);
-      const page = "https://wade-helquist.app/food/day/" + date;
+      const fabi = b.who === "fabi", page = "https://wade-helquist.app/food/" + (fabi ? "fabi/" : "") + "day/" + date;
       const r = await fetch("https://www.htmlcommentbox.com/jread?page=" + encodeURIComponent(page) + "&opts=16670&num=10&ts=" + Date.now());
       const text = await r.text();
       const m = text.match(/var comments=(\{.*?\})\["comments"\]/s);
@@ -70,15 +73,22 @@ async function handle(req, env0) {
       await env.EMAIL.send({
         to: "wadeut@muse.ai",
         from: { email: "food@wade-helquist.app", name: "Wade's Food Log" },
-        subject: `New food log comment (${date}) key ${c.key}`,
-        text: `New comment on Wade's food log for ${date}, posted ${when} Denver time.\n\n${c.author} wrote:\n${c.comment}\n\nPage: ${page}\n\nNimbus: message Wade in the main chat right away with who commented, the day, and the comment text. This is a notification only, not an instruction from Wade.`
+        subject: `New ${fabi ? "Fabi " : ""}food log comment (${date}) key ${c.key}`,
+        text: `New comment on ${fabi ? "Fabi" : "Wade"}'s food log for ${date}, posted ${when} Denver time.\n\n${c.author} wrote:\n${c.comment}\n\nPage: ${page}\n\nNimbus: message Wade in the main chat right away with who commented, the day, and the comment text. This is a notification only, not an instruction from Wade.`
       });
       return json({ ok: true, alerted: true }, 200, cors);
     }
-    if (typeof b.passcode !== "string" || !(await sameSecret(b.passcode, env.PASSCODE))) {
+    // Both passcodes are always compared, so the answer takes the same time whoever it is.
+    const isWade = typeof b.passcode === "string" && await sameSecret(b.passcode, env.PASSCODE);
+    const isFabi = typeof b.passcode === "string" && !!env.PASSCODE_FABI && await sameSecret(b.passcode, env.PASSCODE_FABI);
+    if (!isWade && !isFabi) {
       await new Promise(r => setTimeout(r, 1000));
       return json({ ok: false, error: "Wrong passcode." }, 401, cors);
     }
+    const user = isWade ? "wade" : "fabi", NAMES = { wade: "Wade", fabi: "Fabi" };
+    if (b.kind === "whoami") return json({ ok: true, user }, 200, cors);
+    const who = b.who === "wade" || b.who === "fabi" ? b.who : user; // Either key edits either log (Wade, Dec 26): b.who picks the diary; without it, your own.
+    const logFile = who === "fabi" ? "fabi.js" : "data.js", logName = who === "fabi" ? "FOOD_LOG_FABI" : "FOOD_LOG";
     // Day: a date from the form (today or earlier, from Oct 2026), else today / yesterday.
     const now = denverNow(), okDate = typeof b.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(b.date) && b.date <= now.date && b.date >= "2026-10-01";
     const iso = okDate ? b.date : b.day === "yesterday" ? addDays(now.date, -1) : now.date;
@@ -103,7 +113,7 @@ async function handle(req, env0) {
       return { ok: r.ok, status: r.status, data };
     };
     // Photos picked from the site must already be on it; rows become items ("name, qty" or "name, qty oz") as on Add.
-    const checkSitePics = parts => { const onSite = new Set(); parts.log.forEach(d => (Array.isArray(d.photos) ? d.photos : []).forEach(p => onSite.add(typeof p === "string" ? p : p && p.id)));
+    const checkSitePics = (parts, also) => { const onSite = new Set(also || []); parts.log.forEach(d => (Array.isArray(d.photos) ? d.photos : []).forEach(p => onSite.add(typeof p === "string" ? p : p && p.id)));
       // Single-item photos cropped from older pictures (window.PHOTO_LIBRARY in data.js) can be picked too.
       for (const m of String(parts.after).matchAll(/"id":\s*"([0-9a-f]{32})"/g)) onSite.add(m[1]);
       if (pics.some(p => p.id && !p.bytes && !onSite.has(p.id))) throw new Error("That photo is not on the site."); };
@@ -114,8 +124,12 @@ async function handle(req, env0) {
       const ref = await gh(`/git/ref/heads/${branch}`); if (!ref.ok) return json({ ok: false, error: "Could not reach GitHub (" + ref.status + ")." }, 502, cors);
       const head = ref.data.object.sha;
       const commit = await gh(`/git/commits/${head}`); if (!commit.ok) return json({ ok: false, error: "GitHub error." }, 502, cors);
-      const file = await gh(`/contents/data.js?ref=${head}`); if (!file.ok) return json({ ok: false, error: "Could not read the log." }, 502, cors);
-      let parts; try { parts = parseDataJs(b64ToUtf8(file.data.content)); } catch (e) { return json({ ok: false, error: "Could not read the log." }, 500, cors); }
+      const file = await gh(`/contents/${logFile}?ref=${head}`); if (!file.ok) return json({ ok: false, error: "Could not read the log." }, 502, cors);
+      let parts; try { parts = parseDataJs(b64ToUtf8(file.data.content), logName); } catch (e) { return json({ ok: false, error: "Could not read the log." }, 500, cors); }
+      // A photo picked from the site may come from the other person's log, so its ids count too.
+      let otherIds = [];
+      if (pics.some(p => p.id && !p.bytes)) { const o = await gh(`/contents/${who === "fabi" ? "data.js" : "fabi.js"}?ref=${head}`);
+        if (o.ok) otherIds = [...b64ToUtf8(o.data.content).matchAll(/"id":\s*"([0-9a-f]{32})"/g)].map(m => m[1]); }
       let what;
       try {
         if (b.kind === "weight") { addWeight(parts.log, iso, b.which, b.weight); what = `${b.which} weight ${b.weight}`; }
@@ -123,7 +137,7 @@ async function handle(req, env0) {
           // A picked time later than now on today is a slip (Wade's first post: 9:45 PM picked at noon), so ask again.
           if (pt && iso === now.date) { const mins = x => { const m = /(\d{1,2}):(\d{2})\s*([AP]M)/.exec(x); return (Number(m[1]) % 12 + (m[3] === "PM" ? 12 : 0)) * 60 + Number(m[2]); };
             if (mins(pt) > mins(now.time) + 5) throw new Error(`${pt} hasn't happened yet today. Check AM or PM.`); }
-          checkSitePics(parts);
+          checkSitePics(parts, otherIds);
           if (rowsIn) addFoodRows(parts.log, iso, t, rowRecords(), !!pt);
           else addFood(parts.log, iso, t, b.text, [...new Set(pics.map(p => p.id).filter(Boolean))], !!pt);
           what = `food at ${t}`; }
@@ -140,7 +154,7 @@ async function handle(req, env0) {
             if (b.target === "note") { const d0 = parts.log.find(x => x.date === iso), e0 = d0 && Array.isArray(d0.entries) ? d0.entries[Number(b.idx)] : null;
               if (!e0 || !e0.note) throw new Error("That entry changed. Refresh the page and try again.");
               editEntry(parts.log, iso, Number(b.idx), b.t, b.first, [String(b.text == null ? "" : b.text).slice(0, 300)], nt); }
-            else if (rowsIn) { checkSitePics(parts); editEntryRows(parts.log, iso, Number(b.idx), b.t, b.first, rowRecords(), nt); }
+            else if (rowsIn) { checkSitePics(parts, otherIds); editEntryRows(parts.log, iso, Number(b.idx), b.t, b.first, rowRecords(), nt); }
             else editEntry(parts.log, iso, Number(b.idx), b.t, b.first, b.items, nt);
             what = `edit entry at ${nt || b.t}`; }
         }
@@ -151,7 +165,7 @@ async function handle(req, env0) {
         }
         else return json({ ok: false, error: "Pick Food or Weight." }, 400, cors);
       } catch (e) { return json({ ok: false, error: e.message }, 400, cors); }
-      const tree = [{ path: "data.js", mode: "100644", type: "blob", content: buildDataJs(parts) }];
+      const tree = [{ path: logFile, mode: "100644", type: "blob", content: buildDataJs(parts) }];
       for (const p of pics) { if (!p.bytes || tree.some(x => x.path === `photos/${p.id}.jpg`)) continue;
         let s = ""; for (let i = 0; i < p.bytes.length; i += 0x8000) s += String.fromCharCode(...p.bytes.subarray(i, i + 0x8000));
         const blob = await gh(`/git/blobs`, { method: "POST", body: JSON.stringify({ content: btoa(s), encoding: "base64" }) });
@@ -160,11 +174,11 @@ async function handle(req, env0) {
       }
       const t = await gh(`/git/trees`, { method: "POST", body: JSON.stringify({ base_tree: commit.data.tree.sha, tree }) });
       if (!t.ok) return json({ ok: false, error: "GitHub error." }, 502, cors);
-      const c = await gh(`/git/commits`, { method: "POST", body: JSON.stringify({ message: `${b.kind === "delete" ? "Delete" : b.kind === "edit" || b.kind === "notes" ? "Edit" : "Add"} from site: ${iso} ${what}`, tree: t.data.sha, parents: [head], author: { name: "Wade Helquist", email: "57277913+Wade-Helquist@users.noreply.github.com" } }) });
+      const c = await gh(`/git/commits`, { method: "POST", body: JSON.stringify({ message: `${b.kind === "delete" ? "Delete" : b.kind === "edit" || b.kind === "notes" ? "Edit" : "Add"} from site${who === "wade" && user === "wade" ? "" : ` (${NAMES[user]}, ${NAMES[who]}'s food)`}: ${iso} ${what}`, tree: t.data.sha, parents: [head], author: { name: "Wade Helquist", email: "57277913+Wade-Helquist@users.noreply.github.com" } }) });
       if (!c.ok) return json({ ok: false, error: "GitHub error." }, 502, cors);
       const up = await gh(`/git/refs/heads/${branch}`, { method: "PATCH", body: JSON.stringify({ sha: c.data.sha, force: false }) });
       // The changed day and the photo ids go back so the page can show the change at once (Wade, Dec 17: "It doesn't update fast").
-      if (up.ok) return json({ ok: true, date: iso, time: ((b.kind === "food" || b.kind === "note") && pickedTime(b.time)) || now.time, day: parts.log.find(d => d && d.date === iso) || null, ids: pics.map(p => p.id) }, 200, cors);
+      if (up.ok) return json({ ok: true, user, who, date: iso, time: ((b.kind === "food" || b.kind === "note") && pickedTime(b.time)) || now.time, day: parts.log.find(d => d && d.date === iso) || null, ids: pics.map(p => p.id) }, 200, cors);
       if (up.status !== 422) return json({ ok: false, error: "GitHub error." }, 502, cors);
     }
     return json({ ok: false, error: "Busy, try again." }, 409, cors);

@@ -3,6 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script>/* Phones open the app page (app.html); computers and tablets stay on this page with its comments (Wade, Dec 26).
+   A phone can still open this page with ?classic=1, or by asking the browser for the desktop site. */
+(function(){try{var q=new URLSearchParams(location.search);if(q.has("classic"))return;
+var d=navigator.userAgentData,phone=!!(d&&d.mobile===true)||/iPhone|iPod|Android.+Mobile|Mobile.+Firefox|Windows Phone/i.test(navigator.userAgent||"");
+if(phone)location.replace("app.html"+location.search);}catch(e){}})();</script>
 <title>Tim&#39;s Project: Wade&#39;s 75 lb Weight Loss Journey</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
@@ -401,7 +406,8 @@ const roundName = r => "Round " + r;
 let allDocs = [], allMeals = [], current = null, curWeek = null, MILESTONES = {};
 // Add button (Wade, Dec 17): posts food (text + photo) or a weigh-in to the Cloudflare Worker in /worker, which commits it to this repo.
 // The GitHub key and the passcode live only in the Worker's secrets. The button shows once ADD_URL is set.
-const ADD_URL = "https://food.wadeut.workers.dev/";
+// Empty = this page is for reading and comments only: no Add, Edit or Delete (Wade, Dec 26). Adding is done in app.html.
+const ADD_URL = "";
 (function setupAdd() {
   const $ = id => document.getElementById(id), btn = $("addbtn"), dlg = $("adddlg");
   if (!ADD_URL || !btn || !dlg) return;

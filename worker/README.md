@@ -10,7 +10,10 @@ The page posts to this Worker; the Worker checks the passcode, then commits the 
 
 Secrets live only in Cloudflare (Settings > Variables and Secrets), never in this repo:
 - GITHUB_TOKEN: fine-grained token, only this repo, Contents read and write.
-- PASSCODE: the passcode he types in the Add form.
+- PASSCODE: Wade's passcode for the Add app.
+- PASSCODE_FABI: Fabi's passcode. Until it is set, Fabi can't sign in.
+
+Wade's food is saved in data.js, Fabi's in fabi.js. The app sends `who` (wade or fabi) with each post.
 
 Deployed by Cloudflare Workers Builds from this folder (root directory `worker`).
 Once it has an address, put it in ADD_URL in index.html; the Add button shows only then.
