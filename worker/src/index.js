@@ -5,7 +5,7 @@
 // Two users (Dec 26): WADE_PASS is Wade's, FABI_PASS is Fabi's (old PASSCODE/PASSCODE_FABI names still accepted). who:"wade"|"fabi" picks whose food it is
 // (default: the person whose passcode it is). Wade's food is in data.js, Fabi's in fabi.js, same shape.
 // kind:"whoami" only checks the passcode and answers with the user, for the app's sign-in.
-import { parseDataJs, buildDataJs, denverNow, addDays, addFood, addWeight, removeEntry, removeWeight, pickedTime, addFoodRows, editEntry, editEntryRows, addNote, setNotes } from "./log.js";
+import { parseDataJs, buildDataJs, denverNow, addDays, addFood, addWeight, removeEntry, removeWeight, pickedTime, addFoodRows, editEntry, editEntryRows, addNote, setNotes, setPicture } from "./log.js";
 
 const json = (obj, status, headers) => new Response(JSON.stringify(obj), { status, headers: { ...headers, "Content-Type": "application/json" } });
 const hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
@@ -41,7 +41,7 @@ async function handle(req, env0) {
     if (new URL(req.url).searchParams.has("giphy")) { const key = setting(env0, "GIPHY_KEY"), origin = req.headers.get("Origin") || "", list = String(env.ALLOW_ORIGIN || "https://wade-helquist.app").split(",").map(x => x.trim());
       return json(key ? { ok: true, key } : { ok: false, error: "GIPHY_KEY is not set." }, 200, { "Access-Control-Allow-Origin": list.includes(origin) ? origin : list[0], "Vary": "Origin", "Cache-Control": "no-store" }); }
     const names = Object.keys(env0 || {}).sort().join(", ") || "none";
-    const body = `Food saver is running (version 2026-12-26o).\nGITHUB_TOKEN: ${env.GITHUB_TOKEN ? "found" : "MISSING"}\nPASSCODE: ${env.PASSCODE ? "found" : "MISSING"}\nPASSCODE_FABI: ${env.PASSCODE_FABI ? "found" : "not set (Fabi can't sign in yet)"}\nGIPHY_KEY: ${setting(env0, "GIPHY_KEY") ? "found" : "not set (no GIF search)"}\nSettings it can see: ${names}\nUse the Add button on the site to post.`;
+    const body = `Food saver is running (version 2026-12-26p).\nGITHUB_TOKEN: ${env.GITHUB_TOKEN ? "found" : "MISSING"}\nPASSCODE: ${env.PASSCODE ? "found" : "MISSING"}\nPASSCODE_FABI: ${env.PASSCODE_FABI ? "found" : "not set (Fabi can't sign in yet)"}\nGIPHY_KEY: ${setting(env0, "GIPHY_KEY") ? "found" : "not set (no GIF search)"}\nSettings it can see: ${names}\nUse the Add button on the site to post.`;
     return new Response(body, { status: 200, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
   }
   {
@@ -97,7 +97,9 @@ async function handle(req, env0) {
     const iso = okDate ? b.date : b.day === "yesterday" ? addDays(now.date, -1) : now.date;
     // Photos, in the order he picked them (Wade, Dec 17: more than one): {new: base64 JPEG} uploads, {site: id} reuses a photo already in the log.
     const rowsIn = (b.kind === "food" || (b.kind === "edit" && b.target === "entry")) && Array.isArray(b.rows) ? b.rows.slice(0, 20) : null;
-    const picsIn = rowsIn ? rowsIn.map(r => r && r.pic).filter(Boolean) : b.kind !== "food" ? [] : rowsIn ? rowsIn.map(r => r && r.pic).filter(Boolean) : Array.isArray(b.pics) ? b.pics : [b.photo ? { new: b.photo } : null, b.reusePhoto ? { site: b.reusePhoto } : null].filter(Boolean);
+    // Edit can also bring one picture for one food: pic is {new} or {site}, picItem the food's place in the entry, picOld the picture it replaces. picOff takes picOld off with nothing in its place.
+    const picIn = b.kind === "edit" && b.target === "entry" && !rowsIn && b.pic && typeof b.pic === "object" ? b.pic : null;
+    const picsIn = picIn ? [picIn] : rowsIn ? rowsIn.map(r => r && r.pic).filter(Boolean) : b.kind !== "food" ? [] : rowsIn ? rowsIn.map(r => r && r.pic).filter(Boolean) : Array.isArray(b.pics) ? b.pics : [b.photo ? { new: b.photo } : null, b.reusePhoto ? { site: b.reusePhoto } : null].filter(Boolean);
     if (picsIn.length > 8) return json({ ok: false, error: "Up to 8 photos." }, 400, cors);
     const pics = [];
     for (const p of picsIn) {
@@ -158,7 +160,9 @@ async function handle(req, env0) {
               if (!e0 || !e0.note) throw new Error("That entry changed. Refresh the page and try again.");
               editEntry(parts.log, iso, Number(b.idx), b.t, b.first, [String(b.text == null ? "" : b.text).slice(0, 300)], nt); }
             else if (rowsIn) { checkSitePics(parts, otherIds); editEntryRows(parts.log, iso, Number(b.idx), b.t, b.first, rowRecords(), nt); }
-            else editEntry(parts.log, iso, Number(b.idx), b.t, b.first, b.items, nt);
+            else { if (picIn) { checkSitePics(parts, otherIds); setPicture(parts.log, iso, Number(b.idx), b.t, b.first, picIn._id, b.picItem, b.picOld || null, b.picName); }
+              else if (b.picOff === true) setPicture(parts.log, iso, Number(b.idx), b.t, b.first, null, b.picItem, b.picOld);
+              editEntry(parts.log, iso, Number(b.idx), b.t, b.first, b.items, nt); }
             what = `edit entry at ${nt || b.t}`; }
         }
         else if (b.kind === "delete") {
