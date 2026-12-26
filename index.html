@@ -607,13 +607,16 @@ const ADD_URL = "https://food.wadeut.workers.dev/";
     wo.hidden = wo.disabled = who === "fabi"; if (wc) wc.hidden = who === "fabi"; if (who === "fabi" && $("addkind").value === "weight") $("addkind").value = "food";
     if (dlg.open) show(); };
   [...$("addwho").children].forEach(b2 => { b2.onclick = () => setWho(b2.dataset.who); });
+  // Edit only your own (Wade, Dec 25): lock the switch to the signed-in person; reading still shows both.
+  const lockWho = () => { const u = lsGet("foodAddUser"); if (!NAMES[u]) return; setWho(u); [...$("addwho").children].forEach(b2 => { b2.disabled = b2.dataset.who !== u; }); };
+  lockWho();
   // App sign-in: once a passcode has worked, the app shows who is signed in instead of the passcode box.
   const syncUser = () => { const u = lsGet("foodAddUser"), has = !!$("addpass").value, inn = APP && has && !!NAMES[u];
     $("addpasswrap").hidden = inn; $("appuser").textContent = inn ? "👤 " + NAMES[u] + " · Sign out" : ""; };
   // With a key but no name yet (first open from a personal link), ask the saver whose key it is.
   const whoAmI = async () => { const pass = $("addpass").value; if (!APP || !pass || NAMES[lsGet("foodAddUser")]) return;
     try { const r = await fetch(ADD_URL, {method: "POST", headers: {"Content-Type": "text/plain;charset=UTF-8"}, body: JSON.stringify({passcode: pass, kind: "whoami"})}), j = await r.json().catch(() => ({}));
-      if (r.ok && j.ok && NAMES[j.user]) { try { localStorage.setItem("foodAddUser", j.user); } catch (e) {} setWho(j.user); syncUser(); }
+      if (r.ok && j.ok && NAMES[j.user]) { try { localStorage.setItem("foodAddUser", j.user); } catch (e) {} setWho(j.user); syncUser(); if (typeof lockWho === "function") lockWho(); }
       else if (r.status === 401) { $("addmsg").textContent = "⚠️ This link's key is not right. Ask Wade for a new link."; } } catch (e) {} };
   $("appuser").onclick = () => { try { localStorage.removeItem("foodAddPass"); localStorage.removeItem("foodAddUser"); } catch (e) {} $("addpass").value = ""; syncUser(); $("addpass").focus(); };
   // Water with a food post (Wade, Dec 17): 10, 17, 32, 64 oz or another amount; logged as its own item, "Water, N oz".

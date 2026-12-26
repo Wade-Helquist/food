@@ -87,7 +87,7 @@ async function handle(req, env0) {
     }
     const user = isWade ? "wade" : "fabi", NAMES = { wade: "Wade", fabi: "Fabi" };
     if (b.kind === "whoami") return json({ ok: true, user }, 200, cors);
-    const who = b.who === "wade" || b.who === "fabi" ? b.who : user;
+    const who = user; // Edit only your own (Wade, Dec 25): passcode decides whose log changes; b.who is ignored.
     // Weigh-ins are Wade's only for now.
     if (who === "fabi" && (b.kind === "weight" || b.target === "weight")) return json({ ok: false, error: "Weight is only kept for Wade." }, 400, cors);
     const logFile = who === "fabi" ? "fabi.js" : "data.js", logName = who === "fabi" ? "FOOD_LOG_FABI" : "FOOD_LOG";
