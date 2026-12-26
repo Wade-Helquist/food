@@ -120,11 +120,11 @@ html.kbopen .bar{display:none}html.kbopen body{padding-bottom:0}
 .full>.gifs{flex:1 1 0;min-height:0;overflow-y:auto;columns:2;column-gap:8px}.gifs button{display:block;width:100%;margin:0 0 8px;padding:0;border:0;border-radius:14px;overflow:hidden;background:var(--chip);cursor:pointer}.gifs img{display:block;width:100%}
 .giphy{margin:0;text-align:center;font-size:1.1rem;font-weight:800;color:var(--soft)}
 /* the messages pane on the original page */
-html.pane{font-size:16px;--ava:40px}html.pane .top,html.pane .bar{display:none}html.pane body{padding-bottom:0}html.pane .mpic{width:min(70vw,220px)}
-/* sized to match the page beside it, with a medium typing box: easy to read and click (Wade, Dec 26) */
-html.pane .msg{font-size:22px;padding:8px 14px;border-radius:20px}html.pane .who,html.pane .cday,html.pane .cmsg{font-size:18px}html.pane .ava{font-size:20px}html.pane .more{min-height:52px;font-size:20px}
-html.pane .tosel,html.pane .tosel select,html.pane .cbtn{font-size:20px}html.pane .tosel select,html.pane .cbtn{min-height:50px;height:50px}
-html.pane .cwrite textarea{min-height:54px;font-size:22px;padding:9px 16px;border-width:2px;border-color:var(--line)}html.pane .cwrite textarea:focus{border-color:#0a6cf0}html.pane .csend{width:54px;height:54px;font-size:24px}
+html.pane{font-size:15px;--ava:38px}html.pane .top,html.pane .bar{display:none}html.pane body{padding-bottom:0}html.pane .mpic{width:min(70vw,220px)}
+/* sized to match the page beside it: about 25% over normal print, easy to read and click but not large (Wade, Dec 26) */
+html.pane .msg{font-size:18px;line-height:1.35;padding:7px 13px;border-radius:18px}html.pane .who,html.pane .cday,html.pane .cmsg,html.pane .from,html.pane .from button{font-size:16px}html.pane .cday{margin:16px 0 6px}html.pane .who{margin-top:8px}html.pane .ava{font-size:18px}html.pane .more{min-height:44px;font-size:17px}
+html.pane .tosel,html.pane .tosel select,html.pane .cbtn{font-size:17px}html.pane .tosel select,html.pane .cbtn{min-height:44px;height:44px}
+html.pane .cwrite textarea{min-height:46px;font-size:18px;padding:8px 14px;border-width:2px;border-color:var(--line)}html.pane .cwrite textarea:focus{border-color:#0a6cf0}html.pane .csend{width:46px;height:46px;font-size:20px}
 /* sheets */
 dialog{width:100%;max-width:none;margin:auto auto 0;border:0;border-radius:22px 22px 0 0;background:var(--card);color:var(--ink);padding:18px 16px calc(20px + env(safe-area-inset-bottom));max-height:92vh;overflow-y:auto}
 dialog::backdrop{background:rgba(0,0,0,.5)}
@@ -348,7 +348,7 @@ function loadThread(who, date) { return new Promise(res => { const f = document.
 const plain = h => { const d = new DOMParser().parseFromString(String(h).replace(/<br\s*\/?>/gi, "\n"), "text/html"); return (d.body.textContent || "").trim(); };
 // A GIF is sent as its giphy.com address; a photo as HTML Comment Box's own picture. Both are drawn in the chat.
 const GIF = /https:\/\/media\d*\.giphy\.com\/media\/([A-Za-z0-9]{6,40})\/\S*/, gifUrl = id => "https://media.giphy.com/media/" + id + "/giphy.gif", FACE = {wade: "icons/wade.jpg", fabi: "icons/fabi.jpg"};
-const BOTH = LOCK ? ["wade"] : ["wade", "fabi"]; let cTo = "", cStick = true;
+const BOTH = LOCK ? ["wade"] : ["wade", "fabi"]; let cTo = "", cDay = "", cStick = true;
 async function fetchComments(from, to) { const run = ++cRun, todo = [];
   for (let i = from; i < to; i++) BOTH.forEach(w => { const d = isoAdd(todayIso(), -i); if (!((w + d) in HCB)) todo.push([w, d]); });
   let at = 0; const worker = async () => { while (at < todo.length && run === cRun) { const [w, d] = todo[at++]; HCB[w + d] = await loadThread(w, d); if (run === cRun && tab === "comments") paintComments(); } };
@@ -373,8 +373,8 @@ function paintComments() { const box = $("cbox"); if (!box) return; const all = 
   all.forEach(c => { const day = c.date ? new Date(c.date * 1000).toLocaleDateString("en-CA", {timeZone: "America/Denver"}) : c.day, gap = !prev || day !== last || c.date - prev.date > 3600;
     if (gap) { box.append(el("div", "cday", dayName(day) + (c.date ? ", " + new Date(c.date * 1000).toLocaleTimeString("en-US", {hour: "numeric", minute: "2-digit", timeZone: "America/Denver"}) : ""))); last = day; }
     const from = (c.author || "Visitor").trim(), mine = new RegExp("^" + sender() + "\\b", "i").test(from), own = new RegExp("^" + NAMES[c.to] + "\\b", "i").test(from), tag = /^(Wade|Fabi|Tim) to (Tim|Everyone)\b/i.exec(from);
-    if (gap || prev.author !== c.author || prev.to !== c.to) { const to = tag ? tag[2] : own ? "" : NAMES[c.to], name = tag ? tag[1] : from, row = el("div", "mrow" + (mine ? " me" : "")); col = el("div", "mcol");
-      box.append(el("div", "who" + (mine ? " me" : ""), mine ? (to ? "To " + to : "You") : name + (to ? " → " + to : "")));
+    if (gap || prev.author !== c.author || prev.to !== c.to || prev.day !== c.day) { const to = tag ? tag[2] : own ? "" : NAMES[c.to], name = tag ? tag[1] : from, row = el("div", "mrow" + (mine ? " me" : "")); col = el("div", "mcol");
+      const wh = el("div", "who" + (mine ? " me" : ""), (mine ? (to ? "To " + to : "You") : name + (to ? " → " + to : "")) + (c.date && c.day < day ? " · about " + dayName(c.day).replace(/^(Today|Yesterday)$/, t => t.toLowerCase()) : "")); wh.dataset.day = c.to + c.day; box.append(wh);
       if (!mine) { const k = (/^(wade|fabi)\b/i.exec(name) || [""])[0].toLowerCase(); let a; if (k) { a = el("img", "ava"); a.src = FACE[k]; a.alt = ""; } else { a = el("span", "ava", name.charAt(0).toUpperCase()); a.setAttribute("aria-hidden", "true"); } row.append(a); }
       row.append(col); box.append(row); }
     prev = c; const t = plain(c.comment), g = GIF.exec(t), pics = [g && gifUrl(g[1]), c.img].filter(Boolean), text = (g ? t.replace(g[0], "") : t).trim();
@@ -385,13 +385,19 @@ function paintComments() { const box = $("cbox"); if (!box) return; const all = 
   if (nearEnd) window.scrollTo(0, document.body.scrollHeight); else window.scrollBy(0, document.body.scrollHeight - h0); }
 // Sending goes through HTML Comment Box's own form for today's page of that thread. The form is kept out of sight; the bar at the bottom fills it in and presses its Send.
 let cBusy = 0, cSent = 0, cPhoto = null, cGif = "", gifKey = null;
+// A message can be about an earlier day (Tim's page opens the chat from a day): it goes in that day's thread, then the chat is back on today.
+const sendDay = () => cDay || todayIso();
+function setDay(d) { cDay = d && d !== todayIso() ? d : ""; const b = $("cabout"), wrap = document.querySelector(".compose"); if (wrap) composeFrame(wrap); if (!b) return; b.replaceChildren(); b.hidden = !cDay;
+  if (cDay) { const x = el("button", null, "✕ Today instead"); x.type = "button"; x.onclick = () => { if (!cBusy) setDay(""); }; b.append("About " + dayName(cDay).replace(/^(Today|Yesterday)$/, t => t.toLowerCase()), x); } fitChat(); }
+window.foodChatDay = (who, date) => { if (cBusy || tab !== "comments" || !toList().includes(who) || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return; cTo = who; const s = document.querySelector(".tosel select"); if (s) s.value = who; setDay(date); $("ctext").focus();
+  const m = [...document.querySelectorAll('.who[data-day="' + who + date + '"]')].pop(); if (m && cDay) { cStick = false; m.scrollIntoView({block: "center"}); } };
 const say = (t, bad) => { const m = $("cmsg"); if (m) { m.textContent = t; m.className = "cmsg" + (bad ? " bad" : ""); } };
-window.foodCommentSent = () => { const w = threadOf(cTo), d = todayIso(); clearInterval(cBusy); cBusy = 0; delete HCB[w + d]; cStick = true; setTimeout(() => fetchComments(0, 1), 1500);
-  const ta = $("ctext"), wrap = document.querySelector(".compose"); if (ta) { ta.value = ""; ta.oninput(); } setPic(); say("Sent"); clearTimeout(cSent); cSent = setTimeout(() => { if ($("cmsg") && $("cmsg").textContent === "Sent") say(""); }, 4000); if (wrap) composeFrame(wrap);
+window.foodCommentSent = () => { const w = threadOf(cTo), d = sendDay(); clearInterval(cBusy); cBusy = 0; delete HCB[w + d]; cStick = true; setTimeout(() => fetchComments(0, cDays), 1500);
+  const ta = $("ctext"); if (ta) { ta.value = ""; ta.oninput(); } setPic(); say("Sent"); clearTimeout(cSent); cSent = setTimeout(() => { if ($("cmsg") && $("cmsg").textContent === "Sent") say(""); }, 4000); setDay(""); try { if (PANE) parent.foodSent(w, d); } catch (e) {}
   try { fetch(ADD_URL, {method: "POST", headers: {"Content-Type": "text/plain;charset=UTF-8"}, body: JSON.stringify({kind: "comment-ping", date: d, who: w}), keepalive: true}).catch(() => {}); } catch (e) {} };
 function composeFrame(wrap) { const who = threadOf(cTo), f = document.createElement("iframe"); f.title = "Message form"; f.tabIndex = -1; f.setAttribute("aria-hidden", "true");
-  const cfg = {PAGE: dayUrl(who, todayIso()), comments_header: "", name_label: "Your name", anonymous: "Visitor", content_label: "Your message", submit: "Send", no_comments_msg: "", msg_thankyou: "Sent.", RELATIVE_DATES: false, PAGE_SIZE: 1};
-  f.srcdoc = '<div id="HCB_comment_box">Loading…</div><script>window.hcb_user=' + JSON.stringify(cfg).replace(/</g, "\\u003c") + ';window.hcb_user.ON_COMMENT=function(){try{parent.foodCommentSent();}catch(e){}};<\/script><script src="' + hcbSrc(who, todayIso(), 1) + '"><\/script>';
+  const cfg = {PAGE: dayUrl(who, sendDay()), comments_header: "", name_label: "Your name", anonymous: "Visitor", content_label: "Your message", submit: "Send", no_comments_msg: "", msg_thankyou: "Sent.", RELATIVE_DATES: false, PAGE_SIZE: 1};
+  f.srcdoc = '<div id="HCB_comment_box">Loading…</div><script>window.hcb_user=' + JSON.stringify(cfg).replace(/</g, "\\u003c") + ';window.hcb_user.ON_COMMENT=function(){try{parent.foodCommentSent();}catch(e){}};<\/script><script src="' + hcbSrc(who, sendDay(), 1) + '"><\/script>';
   wrap.querySelectorAll("iframe").forEach(x => x.remove()); wrap.append(f); }
 // A picked photo or GIF waits above the box until Send, with ✕ to drop it.
 function setPic(p) { if (cPhoto) URL.revokeObjectURL(cPhoto.url); cPhoto = p && p.file ? p : null; cGif = p && p.gif || ""; const b = $("cpre"); if (!b) return; b.replaceChildren(); b.hidden = !p;
@@ -425,17 +431,17 @@ const fitChat = () => { const c = document.querySelector(".compose"), v = window
   const near = window.innerHeight + window.scrollY >= document.body.scrollHeight - 80; if (box) box.style.paddingBottom = c.offsetHeight + (kb > 120 ? Math.max(0, kb) : 0) + 8 + "px"; if (near || cStick) window.scrollTo(0, document.body.scrollHeight); };
 if (window.visualViewport) ["resize", "scroll"].forEach(n => window.visualViewport.addEventListener(n, fitChat)); window.addEventListener("resize", fitChat);
 // The original page calls this when the other diary is picked beside the messages pane.
-window.foodChatTo = k => { if (!toList().includes(k)) return; const s = document.querySelector(".tosel select"); if (s) { s.value = k; s.onchange(); } else cTo = k; };
+window.foodChatTo = k => { if (!toList().includes(k)) return; if (cDay && !cBusy) setDay(""); const s = document.querySelector(".tosel select"); if (s) { s.value = k; s.onchange(); } else cTo = k; };
 function drawComments(main) { if (!toList().includes(cTo)) cTo = PANE && toList().includes(q0.get("to")) ? q0.get("to") : toList()[0]; cStick = true; main.append(Object.assign(el("div"), {id: "cbox"})); paintComments(); fetchComments(0, cDays);
   const wrap = el("div", "compose"), tools = el("div", "ctools"), lab = el("label", "tosel", "To"), sel = el("select"), btn = (cls, t, name, fn) => { const b = el("button", cls, t); b.type = "button"; b.setAttribute("aria-label", name); b.onclick = fn; return b; };
   toList().forEach(k => { const o = el("option", null, TO[k]); o.value = k; sel.append(o); }); sel.value = cTo;
   sel.onchange = () => { const was = threadOf(cTo); cTo = sel.value; if (threadOf(cTo) !== was) composeFrame(wrap); }; lab.append(sel);
   const gif = btn("cbtn", "GIF", "Add a GIF", pickGif); gif.hidden = true; tools.append(lab, btn("cbtn", PANE ? "🖼️ Photo" : "🖼️", "Add a photo", () => $("chatpic").click()), gif); gifReady(gif);
-  const pre = el("div", "cpre"), msg = el("p", "cmsg"), row = el("div", "cwrite"), ta = el("textarea"), send = btn("csend", "➤", "Send", sendMsg); pre.id = "cpre"; pre.hidden = true; msg.id = "cmsg"; msg.setAttribute("role", "status"); send.id = "csend"; ta.id = "ctext"; ta.rows = 1; ta.maxLength = 3000; ta.placeholder = "Message"; ta.setAttribute("aria-label", "Your message");
+  const pre = el("div", "cpre"), abt = el("p", "from"), msg = el("p", "cmsg"), row = el("div", "cwrite"), ta = el("textarea"), send = btn("csend", "➤", "Send", sendMsg); abt.id = "cabout"; abt.hidden = true; cDay = ""; pre.id = "cpre"; pre.hidden = true; msg.id = "cmsg"; msg.setAttribute("role", "status"); send.id = "csend"; ta.id = "ctext"; ta.rows = 1; ta.maxLength = 3000; ta.placeholder = "Message"; ta.setAttribute("aria-label", "Your message");
   ta.oninput = () => { ta.style.height = "auto"; ta.style.height = ta.scrollHeight + 6 + "px"; send.disabled = !!cBusy || !(ta.value.trim() || cPhoto || cGif); fitChat(); };
   ta.onfocus = () => setTimeout(fitChat, 60); ta.onblur = () => setTimeout(fitChat, 60); ta.onkeydown = e => { if (PANE && e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); sendMsg(); } };
   row.append(ta, send); if (sender() === "Tim" && !LOCK && !PANE) { const p = el("p", "from", "From Tim."); p.append(btn("", "Not Tim? Sign in", "Not Tim? Sign in", signIn)); wrap.append(p); }
-  wrap.append(pre, msg, tools, row); main.append(wrap); clearInterval(cBusy); cBusy = 0; setPic(); composeFrame(wrap); }
+  wrap.append(abt, pre, msg, tools, row); main.append(wrap); clearInterval(cBusy); cBusy = 0; setPic(); composeFrame(wrap); }
 $("chatpic").onchange = () => { const f = $("chatpic").files && $("chatpic").files[0]; $("chatpic").value = ""; if (f) setPic({file: f, url: URL.createObjectURL(f)}); };
 
 // ---------- record: ⚖️ weight (lbs), 🥤 drink (name + oz), 🥗 food (📸 🖼️ 📂, then item + quantity) ----------
