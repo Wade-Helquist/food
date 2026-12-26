@@ -41,14 +41,14 @@ Draft PR 1, branch `claude/add-app-fabi`: https://github.com/Wade-Helquist/food/
 
 - `fabi.js`, so Fabi's diary exists.
 - Saver changes: `who` picks the diary, either key edits either diary, Fabi can record weight, `whoami`, `FABI_PASS`.
-- `index.html` forwards every visit to `app.html` (`?classic=1` still opens the old page). This is what drops the original view.
+- `index.html` is the original page plus a phones-only forward to `app.html`. Computers and tablets keep the original page and its comments (Wade, Dec 26). `?classic=1` opens it on a phone.
 - `manifest.webmanifest` and `icons/` for the home-screen icon.
 
 Until the PR is merged, the app refuses to save to Fabi's diary so nothing is misfiled into Wade's.
 
 ## Open decisions (Wade's to make)
 
-1. Merge PR 1? It replaces the original page with the app for everyone, including Tim, and turns on Fabi's diary. Not approved yet. Before merging: merge the latest `main` into the branch (main gets a new commit on every save, and `worker/src/index.js` was changed on both sides), then re-run the checks below.
+1. Merge PR 1? It sends phones (including Tim's, if he uses one) to the app, leaves computers on the original page, and turns on Fabi's diary. Not approved yet. `main` was merged in on Dec 26 (saver version `2026-12-26n`); main gets a new commit on every save, so merge it again if GitHub shows a conflict, then re-run the checks below.
 2. Fabi's privacy. The Wade-only link hides Fabi but the site and repo are public, so her diary is reachable by anyone with the plain address. Truly private would mean serving the site from the Worker with view keys and making the repo private. Not built, not approved.
 
 ## Known harmless red check

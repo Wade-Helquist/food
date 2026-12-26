@@ -3062,7 +3062,17 @@ window.FOOD_LOG = [
   ],
   "source": "Chat",
   "weight": {
-   "morning": 235
+   "morning": 235,
+   "night": 235.8
+  }
+ },
+ {
+  "date": "2026-12-26",
+  "entries": [],
+  "photos": [],
+  "source": "Chat",
+  "weight": {
+   "morning": 235.4
   }
  },
  {
