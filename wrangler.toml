@@ -17,3 +17,12 @@ BRANCH = "main"
 [[send_email]]
 name = "EMAIL"
 destination_address = "wadeut@muse.ai"
+
+# Private messages: the saver's own storage (free plan). Cloudflare makes it on the first deploy. Never rename or delete this class: the messages are in it.
+[[durable_objects.bindings]]
+name = "MAIL"
+class_name = "Mail"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Mail"]
