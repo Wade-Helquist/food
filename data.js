@@ -3094,6 +3094,12 @@ window.FOOD_LOG = [
     "items": [
      "Yam"
     ]
+   },
+   {
+    "t": "3:52 PM",
+    "items": [
+     "Pizole/w Avacado"
+    ]
    }
   ],
   "photos": [
@@ -3108,6 +3114,12 @@ window.FOOD_LOG = [
     "t": "10:41 AM",
     "i": 0,
     "name": "Yam"
+   },
+   {
+    "id": "416914a1dabd44786b5a936527fabf7f",
+    "t": "3:52 PM",
+    "i": 0,
+    "name": "Pizole/w Avacado"
    }
   ],
   "source": "Chat",
