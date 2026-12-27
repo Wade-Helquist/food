@@ -82,7 +82,10 @@ export function removeEntry(log, iso, idx, t, first) {
   const d = log.find(x => x.date === iso); if (!d) throw new Error("Day not found.");
   const e = Array.isArray(d.entries) ? d.entries[idx] : null;
   if (!e || String(e.t) !== String(t) || String((e.items || [])[0]) !== String(first)) throw new Error("That entry changed. Refresh the page and try again.");
+  // Another food at the same time: this one's named photos go with it instead of passing to the other food.
+  const led = !e.note && d.entries.find(x => !x.note && String(x.t) === String(t)) === e;
   d.entries.splice(idx, 1);
+  if (led && Array.isArray(d.photos)) d.photos = d.photos.filter(p => !(p && typeof p === "object" && String(p.t) === String(t) && Number.isInteger(p.i) && p.name && String((e.items || [])[p.i] || "").startsWith(p.name)));
   if (!d.entries.some(x => String(x.t) === String(t)) && Array.isArray(d.photos)) d.photos = d.photos.filter(p => !(p && typeof p === "object" && String(p.t) === String(t)));
   return d;
 }
@@ -125,8 +128,10 @@ export function addFoodRows(log, iso, time, rows, ordered = false) {
   if (clean.some(r => r.note)) entry.notes = clean.map(r => r.note);
   const at = ordered && mine != null ? d.entries.findIndex(e => { const v = timeMinutes(e.t); return v != null && v > mine; }) : -1;
   if (at < 0) d.entries.push(entry); else d.entries.splice(at, 0, entry);
-  clean.forEach((r, i) => { if (!r.photoId) return; if (!Array.isArray(d.photos)) d.photos = [];
-    const p = { id: r.photoId, t: time, i }; if (r.name) p.name = r.name; d.photos.push(p); });
+  // The day's photos go to the first entry with their time, so when another entry already has this time the new one keeps its own (as moveEntry does).
+  const shared = d.entries.some(x => x !== entry && !x.note && String(x.t) === String(time));
+  clean.forEach((r, i) => { if (!r.photoId) return; const p = { id: r.photoId, i }; if (r.name) p.name = r.name;
+    if (shared) (entry.photos = entry.photos || []).push(p); else { if (!Array.isArray(d.photos)) d.photos = []; d.photos.push({ id: p.id, t: time, ...p }); } });
   return d;
 }
 // Change an entry's words and time (Wade, Dec 17: "Include a way to edit text"). Checks it is the same entry the page showed.
