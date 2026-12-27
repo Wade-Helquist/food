@@ -3130,6 +3130,12 @@ window.FOOD_LOG = [
     "items": [
      "Hawaiian slice with ranch, 2"
     ]
+   },
+   {
+    "t": "10:45 PM",
+    "items": [
+     "Hawaiian stuffed crust 12 inch slice, 2"
+    ]
    }
   ],
   "photos": [
