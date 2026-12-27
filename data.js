@@ -3084,7 +3084,7 @@ window.FOOD_LOG = [
   "date": "2026-12-26",
   "entries": [
    {
-    "t": "5:30 PM",
+    "t": "8:30 AM",
     "items": [
      "Soft boiled eggs, 4"
     ]
@@ -3093,7 +3093,7 @@ window.FOOD_LOG = [
   "photos": [
    {
     "id": "e1021a644b4e1a88e64eb1e6c5f5fe8b",
-    "t": "5:30 PM",
+    "t": "8:30 AM",
     "i": 0,
     "name": "Soft boiled eggs"
    }
