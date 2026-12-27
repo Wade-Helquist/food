@@ -3009,8 +3009,7 @@ window.FOOD_LOG = [
    {
     "t": "12:15 PM",
     "items": [
-     "Rockstar sugar free, 17 oz",
-     "Water, 17 oz"
+     "Rockstar sugar free, 17 oz"
     ],
     "liq": [
      0,
