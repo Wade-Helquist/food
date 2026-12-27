@@ -11,8 +11,8 @@ globalThis.foodName = {
   // Wade's old ones, signed only "Wade" in Wade's own diary, were all to Tim (Wade, Dec 27). to: empty means Everyone.
   parts: (diary, author) => { const m = /^(.+?) to (.+)$/i.exec(String(author || "").trim()), from = foodName.clean(m ? m[1] : author) || "Visitor", owner = diary === "fabi" ? "Fabi" : "Wade";
     const to = m ? m[2].split(" & ").map(foodName.clean) : from !== owner ? [owner] : from === "Wade" ? ["Tim"] : []; return {from, to: to.some(n => /^everyone$/i.test(n)) ? [] : to}; },
-  // Old public messages sent without a name, by their number in HTML Comment Box, and who wrote them (Wade, Dec 26).
-  signed: {"17362598": "Wade"},
+  // Old public messages sent without a full name, by their number in HTML Comment Box, and who wrote them (Wade, Dec 26 and 27).
+  signed: {"17360638": "Tim", "17361126": "Tim", "17362598": "Wade"},
   // Whether a message is in the chat of this diary (Wade, Dec 27). Wade's chat has all that Wade sent or got, Fabi's all that Fabi did, and it is the same for whichever
   // of the two opens it. Tim's has only what is between him and that person. Messages to Everyone are in every one.
   shows: (me, diary, from, to) => { const all = [from, ...to], owner = diary === "fabi" ? "Fabi" : "Wade"; return !to.length || (all.includes(owner) && (me !== "Tim" || all.includes("Tim"))); },
