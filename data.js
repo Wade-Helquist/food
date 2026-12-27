@@ -3096,6 +3096,12 @@ window.FOOD_LOG = [
     ]
    },
    {
+    "t": "12:58 PM",
+    "items": [
+     "Rotisserie on Wheat"
+    ]
+   },
+   {
     "t": "2:15 PM",
     "items": [
      "Propel Water, 32 oz"
@@ -3132,6 +3138,12 @@ window.FOOD_LOG = [
     "t": "2:15 PM",
     "i": 0,
     "name": "Propel Water, 32 oz"
+   },
+   {
+    "id": "1df52102b6a14fe0995df007945138ea",
+    "t": "12:58 PM",
+    "i": 0,
+    "name": "Rotisserie on Wheat"
    }
   ],
   "source": "Chat",
