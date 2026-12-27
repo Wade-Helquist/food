@@ -1,6 +1,6 @@
-// Names people type with their password (Wade, Dec 27): the name signs their chat messages and shows in "To" for everyone. Shared by app.html and index.html.
+// Names people type with their password (Wade, Dec 27): the name signs their chat messages and shows in "To" for everyone. Shared by app.html, index.html and the saver.
 // Tidied so it is safe to send and to read back out of a signature like "Ann to Tim"; the three known people always get their usual name.
-window.foodName = {
+globalThis.foodName = {
   max: 24,
   clean: v => { const n = String(v || "").replace(/[^\p{L}\p{M}\p{N} .'’-]/gu, " ").replace(/\bto\b/gi, " ").replace(/\s+/g, " ").trim().slice(0, 24).trim();
     const k = /^(wade|tim|timothy|fabi|fabiana|fabiola)(?![\p{L}\p{N}'’])/iu.exec(n); return k ? {w: "Wade", t: "Tim", f: "Fabi"}[k[1][0].toLowerCase()] : n; },

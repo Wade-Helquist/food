@@ -344,14 +344,16 @@ if (COMMENTS) { const wide = window.matchMedia("(min-width:900px)"), mk = (t, c,
   const shut = () => { if (!shown || wide.matches) return; shown = false; fit(); b.focus(); };
   b.onclick = () => openChat(); x.onclick = shut; document.addEventListener("keydown", e => { if (e.key === "Escape") shut(); });
   startChat = () => { fit(); wide.addEventListener("change", fit); }; }
-// The chat calls this after a message is sent, so that day's number goes up.
+// The chat calls this after a message to Everyone is sent, so that day's number goes up.
 window.foodSent = (who, date) => { if (who === diary && date in HCB_COUNT) { HCB_COUNT[date]++; showCount(date); } };
+// Private messages (Dec 27) are only readable by the chat, so it hands over how many there are for each diary and day.
+let PRIVATE = {}; window.foodPrivate = n => { PRIVATE = n; Object.keys(HCB_COUNT).forEach(showCount); };
 // Comment counts: each day's thread is read in a hidden frame on its own.
 const HCB_COUNT = {}, HCB_WAIT = [];
 let hcbBusy = 0;
 function showCount(date) {
   document.querySelectorAll('.pubbtn[data-date="' + date + '"]').forEach(b =>
-    b.textContent = "💬 Messages" + (date in HCB_COUNT ? " (" + HCB_COUNT[date] + ")" : ""));
+    b.textContent = "💬 Messages" + (date in HCB_COUNT ? " (" + (HCB_COUNT[date] + (PRIVATE[diary + date] || 0)) + ")" : ""));
 }
 function countNext() {
   while (hcbBusy < 3 && HCB_WAIT.length) {
@@ -1200,7 +1202,7 @@ function enter() { const one = DIARIES[guestSees()] ? guestSees() : "", linked =
   const first = one || (!linked && got("foodAddPass") ? got("foodAddUser") : "");
   if (first === "fabi") pickDiary("fabi"); else startPage();
   startChat(); }
-document.getElementById("signout").onclick = () => { forget(); location.reload(); };
+document.getElementById("signout").onclick = () => { forget(); delete mem.foodDm; try { localStorage.removeItem("foodDm"); } catch (e) {} location.reload(); };
 document.getElementById("signform").onsubmit = async e => { e.preventDefault(); const i = document.getElementById("signpass"), err = document.getElementById("signerr"), go = document.getElementById("signgo"), pass = i.value.trim(), who = document.getElementById("signname"), name = foodName.clean(who.value), bad = foodName.wrong(name);
   if (bad) { err.textContent = bad; who.focus(); return; }
   if (!pass) { err.textContent = "Type your password."; i.focus(); return; }
