@@ -2,6 +2,8 @@
 // Tidied so it is safe to send and to read back out of a signature like "Ann to Tim"; the three known people always get their usual name.
 globalThis.foodName = {
   max: 24,
+  // Who can be picked in "To", before Everyone. Only Wade adds a name here, such as a guest who starts a weight loss journey; nobody is added on their own (Wade, Dec 27).
+  list: ["Wade", "Fabi"],
   clean: v => { const n = String(v || "").replace(/[^\p{L}\p{M}\p{N} .'’-]/gu, " ").replace(/\bto\b/gi, " ").replace(/\s+/g, " ").trim().slice(0, 24).trim();
     const k = /^(wade|tim|timothy|fabi|fabiana|fabiola)(?![\p{L}\p{N}'’])/iu.exec(n); return k ? {w: "Wade", t: "Tim", f: "Fabi"}[k[1][0].toLowerCase()] : n; },
   // Tim's messages to Wade from before there were direct ones show as direct (Wade, Dec 27): in Wade's public thread, signed "Tim" or "Tim to Wade".

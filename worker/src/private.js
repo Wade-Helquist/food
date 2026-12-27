@@ -1,4 +1,4 @@
-// Private messages (Wade, Dec 27): each goes to Wade & Fabi, only Wade or only Fabi, and is seen only by its writer and whoever was picked. They are kept here, in
+// Private messages (Wade, Dec 27): each goes to one person, and is seen only by the two of them (a few early ones went to two people). They are kept here, in
 // the saver's own storage (a Durable Object with SQLite), never in the public comment threads (HTML Comment Box, still used for Everyone) and never in the repo.
 // People are told apart by their password and name, with nothing more to type (Wade, Dec 27: "no extra password"). Wade's, Fabi's and Tim's names need their
 // own password. A guest's name goes with the guest password it first wrote with; guests who share a password are told apart only by the name they type.
@@ -29,13 +29,8 @@ export class Mail extends DurableObject {
       CREATE TABLE IF NOT EXISTS box (k TEXT NOT NULL, id INTEGER NOT NULL, PRIMARY KEY (k, id)) WITHOUT ROWID;`); }
   one(q, ...a) { return this.sql.exec(q, ...a).toArray()[0] || null; }
   person(k) { return this.one("SELECT * FROM people WHERE k = ?", k); }
-  // Who this person can write to. Guests (never to Tim, Wade says) and Tim: Wade and Fabi, or the one whose diary they see. Wade and Fabi: each other, Tim, and whoever shares a
-  // message with them already, so they can answer. box: whose copy a message is in, its writer's and each reader's.
-  people(k, scope) {
-    const met = this.sql.exec("SELECT DISTINCT o.k FROM box m JOIN box o ON o.id = m.id WHERE m.k = ?", k).toArray().map(r => r.k), team = k === "wade" || k === "fabi";
-    const always = team ? KNOWN : scope === "wade" ? ["Wade"] : scope === "fabi" ? ["Fabi"] : ["Wade", "Fabi"], more = met.map(x => this.nameOf(x)).filter(n => team || n === "Wade" || n === "Fabi").sort();
-    return [...KNOWN.filter(n => always.includes(n) || more.includes(n)), ...more.filter(n => !KNOWN.includes(n))].filter(n => key(n) !== k);
-  }
+  // Who this person can write to: the names in names.js (list), or only the one whose diary they see. Guests are never added on their own (Wade, Dec 27).
+  people(k, scope) { return (scope === "wade" ? ["Wade"] : scope === "fabi" ? ["Fabi"] : globalThis.foodName.list).filter(n => key(n) !== k); }
   nameOf(k) { return KNOWN.find(n => key(n) === k) || (this.person(k) || {}).name || k; }
   async call(b, name, scope) {
     const k = key(name), p = this.person(k), since = p ? p.since : 0, known = KNOWN.includes(name);
@@ -50,8 +45,7 @@ export class Mail extends DurableObject {
       return m ? { status: 200, photo: m.photo } : no("That photo isn't here.", 404); }
     if (b.kind === "dm-send") {
       const can = this.people(k, scope), to = [...new Set((Array.isArray(b.to) ? b.to : []).slice(0, 5).map(x => key(String(x))))], text = String(b.text || "").trim(), nonce = /^[\w-]{16,64}$/.test(b.nonce || "") ? k + ":" + b.nonce : null;
-      // One person, or Wade or Fabi and one more.
-      if (!to.length || to.length > 2 || (to.length > 1 && !to.some(x => x === "wade" || x === "fabi")) || !to.every(x => can.some(n => key(n) === x))) return no("Pick who it is for again.");
+      if (to.length !== 1 || !can.some(n => key(n) === to[0])) return no("Pick who it is for again.");
       const about = /^(wade|fabi)\d{4}-\d{2}-\d{2}$/.test(b.about || "") ? b.about : ""; // The diary and day it is about.
       if (text.length > 3200) return no("That message is too long.");
       let photo = null;

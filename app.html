@@ -564,7 +564,7 @@ async function fetchComments(from, to) { const run = ++cRun, todo = [];
 // Who is writing (Wade, Dec 26): the signed-in person; a guest password writes as Guest, or as Tim with his own.
 // The name typed with the password comes first (Wade, Dec 27); without one, the name that goes with the password.
 const sender = () => ls.get("foodName") || (me ? NAMES[me] : ls.get("foodAddPass") ? "Wade" : guest() && ls.get("foodGuestName") !== "Tim" ? "Guest" : "Tim");
-// ---------- messages (Wade, Dec 27): to Wade & Fabi, only Wade or only Fabi are private: seen only by the writer and whoever was picked ----------
+// ---------- direct messages (Wade, Dec 27): seen only by the writer and the person picked in "To" ----------
 // They are kept in the saver (worker/src/private.js), never in the public threads, which hold what is sent to Everyone. The password and the name say whose
 // they are, with nothing more to type (Wade, Dec 27: "no extra password"). If the saver can't be reached a private message is not sent: it never goes out in public instead.
 let DM = {state: "", list: [], people: null}, dmRun = 0; const dmPics = {};
@@ -584,7 +584,7 @@ document.addEventListener("visibilitychange", () => { if (tab === "comments" && 
 function dmCard() { return DM.state === "no" ? el("p", "dmcard", DM.why) : null; }
 async function dmPhoto(id) { if (!dmPics[id]) { const run = DM, r = await fetch(ADD_URL, {method: "POST", headers: {"Content-Type": "text/plain;charset=UTF-8"}, body: JSON.stringify(dmBody("dm-photo", {id}))}); if (!r.ok) throw 0; const u = URL.createObjectURL(await r.blob()); if (run !== DM) { URL.revokeObjectURL(u); throw 0; } dmPics[id] = u; } return dmPics[id]; }
 let dmNonce = "", dmWas = "";
-async function dmSend(text) { const to = cTo.split(","), about = threadOf() + sendDay(), who = sender(), words = [text, cGif ? gifUrl(cGif) : ""].filter(Boolean).join("\n"), photo = cPhoto;
+async function dmSend(text) { const to = [cTo], about = threadOf() + sendDay(), who = sender(), words = [text, cGif ? gifUrl(cGif) : ""].filter(Boolean).join("\n"), photo = cPhoto;
   // A second try at the same message carries the same mark, so it is kept only once.
   const sig = JSON.stringify([who, to, about, words, photo && photo.url]); if (sig !== dmWas) { dmWas = sig; dmNonce = [...crypto.getRandomValues(new Uint8Array(12))].map(x => x.toString(16).padStart(2, "0")).join(""); }
   const stop = m => { cBusy = 0; if (!$("ctext")) return; if (!PANE) popChat(true); say(m, true); $("ctext").oninput(); };
@@ -593,18 +593,16 @@ async function dmSend(text) { const to = cTo.split(","), about = threadOf() + se
   try { const {r, j} = await post(dmBody("dm-send", {to, text: words, photo: pic64 || undefined, about, nonce: dmNonce}));
     if (r.ok && j.ok) { cBusy = 0; dmWas = ""; if (sender() !== who) return; cStick = true; sentNow(); dmLoad(); return; }
     stop("⚠️ Not sent: " + (j.error || r.status)); } catch (e) { stop("⚠️ Not sent. Check your connection and try again."); } }
-// "To" (Wade, Dec 27): Wade & Fabi, Only Wade, Only Fabi, whichever fit the person writing, then Everyone, the group chat. Guests can't pick Tim. Wade and Fabi also get Tim, and anyone who wrote to them, so
-// they can answer: alone, or with the other of the two. The value is the names with a comma between.
-const same = (a, b) => a.toLowerCase() === b.toLowerCase(), both = names => names.join(" & "), nameTo = k => k === "all" ? "Everyone" : k.includes(",") ? both(k.split(",")) : "Only " + k;
-const toList = () => { const ps = (DM.people || (only() ? [NAMES[only()]] : ["Wade", "Fabi", ...(ls.get("foodAddPass") ? ["Tim"] : [])])).filter(n => !same(n, sender())), team = ps.filter(n => n === "Wade" || n === "Fabi"), rest = ps.filter(n => !team.includes(n));
-  return [...(team.length > 1 ? [team.join(",")] : []), ...team, ...rest.flatMap(n => [n, ...team.map(t => t + "," + n)]), "all"]; };
+// "To" (Wade, Dec 27): Wade, Fabi and Everyone, "that's it", minus yourself and a diary you can't see. The names are in names.js (list); the saver holds to it too.
+const same = (a, b) => a.toLowerCase() === b.toLowerCase(), both = names => names.join(" & "), nameTo = k => k === "all" ? "Everyone" : k;
+const toList = () => [...(DM.people || (only() ? [NAMES[only()]] : foodName.list)).filter(n => !same(n, sender())), "all"];
 // Fills "To" again when a new name turns up or your own changes. The person picked stays picked; not while a message is on its way.
 function showTo() { const s = document.querySelector(".tosel select"); if (!s || cBusy) return; const ks = toList();
   if (!ks.includes(cTo)) cTo = ks[0];
   if ([...s.options].map(o => o.value).join("\n") !== ks.join("\n")) s.replaceChildren(...ks.map(k => { const o = el("option", null, nameTo(k)); o.value = k; return o; }));
   s.value = cTo; showWho(); }
 // Says who will see the message, under "To".
-function showWho() { const p = $("cwho"); if (p) p.textContent = cTo === "all" ? "Everyone can see this." : "🔒 Only you" + (cTo.includes(",") ? ", " : " and ") + cTo.replace(",", " and ") + " can see this."; }
+function showWho() { const p = $("cwho"); if (p) p.textContent = cTo === "all" ? "Everyone can see this." : "🔒 Only you and " + cTo + " can see this."; }
 // "From Ann, Change" in the message popup, and on the original page for guests only.
 function showFrom() { const p = $("cfrom"); if (!p) return; p.hidden = needName() || (PANE && (!guest() || ls.get("foodGuestName") === "Tim")); const b = el("button", null, "Change"); b.type = "button"; b.setAttribute("aria-label", "Change your name"); b.onclick = () => { if (!cBusy) askName(); }; p.replaceChildren("From " + sender(), b); }
 // Whose diary the message is about: the one the day was picked from, else the only one this person sees, else Wade's. A message to Everyone goes in that
