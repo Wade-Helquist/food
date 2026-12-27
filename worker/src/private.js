@@ -45,7 +45,14 @@ export class Mail extends DurableObject {
     if (b.kind === "dm-pin") return yes({ me: name, token: "none", people: this.people(k, scope) });
     if (b.kind === "dm-list") { const after = Number.isSafeInteger(b.after) ? b.after : 0;
       const list = this.sql.exec("SELECT id, at, sender, rcpts, about, text, photo IS NOT NULL AS pic FROM box JOIN mail USING (id) WHERE k = ? AND id > ? AND at >= ? ORDER BY id DESC LIMIT 1000", k, after, since).toArray().reverse();
-      return yes({ me: name, list: list.map(m => ({ id: m.id, at: m.at, from: this.nameOf(m.sender), to: JSON.parse(m.rcpts).map(x => this.nameOf(x)), about: m.about, text: m.text, pic: !!m.pic })), people: this.people(k, scope) }); }
+      return yes({ me: name, list: list.map(m => ({ id: m.id, at: m.at, from: this.nameOf(m.sender), to: JSON.parse(m.rcpts).map(x => this.nameOf(x)), about: m.about, text: m.text, pic: !!m.pic })), people: this.people(k, scope),
+        // The older messages still here, so an open page drops one its writer has undone.
+        ...(after ? { kept: this.sql.exec("SELECT id FROM box WHERE k = ? AND id <= ?", k, after).toArray().map(r => r.id) } : {}) }); }
+    // Undo (Wade, Dec 27): the writer takes a message back. It goes for good, with its photo, for everyone it was sent to. Undoing one already gone is fine.
+    if (b.kind === "dm-undo") { if (!Number.isSafeInteger(b.id)) return no("Bad request."); const m = this.one("SELECT sender FROM mail WHERE id = ?", b.id);
+      if (m && m.sender !== k) return no("You can only undo your own messages.", 403);
+      if (m) this.ctx.storage.transactionSync(() => { this.sql.exec("DELETE FROM box WHERE id = ?", b.id); this.sql.exec("DELETE FROM mail WHERE id = ?", b.id); });
+      return yes({ id: b.id }); }
     if (b.kind === "dm-photo") { const m = this.one("SELECT photo FROM box JOIN mail USING (id) WHERE k = ? AND id = ? AND at >= ? AND photo IS NOT NULL", k, Number(b.id) || 0, since);
       return m ? { status: 200, photo: m.photo } : no("That photo isn't here.", 404); }
     if (b.kind === "dm-send") {

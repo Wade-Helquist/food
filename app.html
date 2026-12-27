@@ -112,7 +112,7 @@ button.jw{border:2px solid var(--line);cursor:pointer;min-height:40px}
 .msg{font-size:var(--t-body);line-height:1.28;padding:9px 16px;border-radius:24px;background:light-dark(#e4e6eb,#303236);white-space:pre-wrap;overflow-wrap:anywhere}
 .me .msg{background:#0a6cf0;color:#fff}
 /* a direct message sits in the same chat in its own color, purple (Wade, Dec 27) */
-.dm .msg{background:light-dark(#e6d6ff,#4b3478)}.me.dm .msg{background:#7638e0}.who.dm{color:light-dark(#6a2bd0,#c4a5ff)}
+.dm .msg{background:light-dark(#e6d6ff,#4b3478)}.me.dm .msg{background:#7638e0}.undo{min-height:44px;margin:-4px 0;padding:0 10px;border:0;background:none;color:light-dark(#6a2bd0,#c4a5ff);font:inherit;font-size:var(--t-sub);font-weight:700;cursor:pointer}.undo.sure{color:var(--red)}.who.dm{color:light-dark(#6a2bd0,#c4a5ff)}
 .mpic{display:block;max-width:100%;width:min(70vw,320px);min-height:90px;border-radius:22px;background:var(--chip);object-fit:cover}
 button.mshow{padding:0;border:0;background:none;cursor:pointer}
 /* the bar itself: white, one row of blue picture buttons, a round grey box and a blue paper plane, with a thin To line over it (Wade, Dec 26: "doesn't look like Messenger") */
@@ -138,7 +138,7 @@ html.kbopen .bar{display:none}html.kbopen body{padding-bottom:0}
 html.pane{font-size:15px;--ava:38px}html.pane .top,html.pane .bar{display:none}html.pane body{padding-bottom:0}html.pane .mpic{width:min(70vw,220px)}
 /* sized to match the page beside it: about 25% over normal print, easy to read and click but not large (Wade, Dec 26) */
 html.pane .msg{font-size:18px;line-height:1.35;padding:7px 13px;border-radius:18px}html.pane .who,html.pane .cday,html.pane .cmsg,html.pane .from,html.pane .from button{font-size:16px}html.pane .cday{margin:16px 0 6px}html.pane .who{margin-top:8px}html.pane .ava{font-size:18px}html.pane .more{min-height:44px;font-size:17px}
-html.pane .cwho{font-size:16px}html.pane .dmcard{font-size:17px}html.pane .tosel,html.pane .tosel select,html.pane .cbtn{font-size:17px}html.pane .tosel select{min-height:36px}html.pane .cbtn{min-height:44px;height:44px}
+html.pane .cwho{font-size:16px}html.pane .dmcard{font-size:17px}html.pane .undo{min-height:36px;font-size:16px}html.pane .tosel,html.pane .tosel select,html.pane .cbtn{font-size:17px}html.pane .tosel select{min-height:36px}html.pane .cbtn{min-height:44px;height:44px}
 html.pane .cwrite textarea{min-height:44px;font-size:18px;line-height:24px;padding:10px 16px;border-radius:22px}html.pane .cico,html.pane .csend{width:44px;height:44px}html.pane .cico svg,html.pane .csend svg{width:28px;height:28px}
 /* sheets */
 dialog{width:100%;max-width:none;margin:auto auto 0;border:0;border-radius:22px 22px 0 0;background:var(--card);color:var(--ink);padding:18px 16px calc(20px + env(safe-area-inset-bottom));max-height:92vh;overflow-y:auto}
@@ -573,7 +573,8 @@ const dmBody = (kind, more) => ({passcode: ls.get("foodAddPass") || ls.get("food
 // state: "" not known yet, "open" ready, "no" this name can't (why says it).
 async function dmLoad() { if (gated() || needName()) return; const run = ++dmRun, had = DM.list.length;
   try { const {r, j} = await post(dmBody("dm-list", {after: had ? DM.list[had - 1].id : 0})); if (run !== dmRun) return;
-    if (r.ok && j.ok) { const news = j.list.length, same0 = DM.state === "open" && String(DM.people) === String(j.people); DM.state = "open"; DM.people = j.people; DM.list.push(...j.list); if (news || !same0) dmPaint(); if (news) dmTell(); }
+    if (r.ok && j.ok) { const news = j.list.length, same0 = DM.state === "open" && String(DM.people) === String(j.people); DM.state = "open"; DM.people = j.people; // One that was undone leaves this page too.
+      const kept = new Set(j.kept || []), gone = j.kept ? DM.list.filter(m => !kept.has(m.id)) : []; gone.forEach(m => dmDrop(m.id)); DM.list.push(...j.list); if (news || gone.length || !same0) dmPaint(); if (news || gone.length) dmTell(); }
     else if (j.name && (DM.state !== "no" || DM.why !== j.error)) { dmForget(); DM.state = "no"; DM.why = j.error; dmPaint(); } } catch (e) {} }
 // The original page adds these to the number on each day's Messages button.
 function dmTell() { if (!PANE) return; const n = {}; DM.list.forEach(m => { if (m.about) n[m.about] = (n[m.about] || 0) + 1; }); try { parent.foodPrivate(n); } catch (e) {} }
@@ -583,6 +584,14 @@ document.addEventListener("visibilitychange", () => { if (tab === "comments" && 
 // The box at the end of the chat when this name can't have private messages: it says why.
 function dmCard() { return DM.state === "no" ? el("p", "dmcard", DM.why) : null; }
 async function dmPhoto(id) { if (!dmPics[id]) { const run = DM, r = await fetch(ADD_URL, {method: "POST", headers: {"Content-Type": "text/plain;charset=UTF-8"}, body: JSON.stringify(dmBody("dm-photo", {id}))}); if (!r.ok) throw 0; const u = URL.createObjectURL(await r.blob()); if (run !== DM) { URL.revokeObjectURL(u); throw 0; } dmPics[id] = u; } return dmPics[id]; }
+// Undo (Wade, Dec 27): under each direct message you sent. The second tap takes it back for everyone it went to. undoing: the message asked about, undoBusy: it is on its way out.
+let undoing = 0, undoBusy = false;
+function dmDrop(id) { DM.list = DM.list.filter(m => m.id !== id); if (undoing === id) undoing = 0; if (dmPics[id]) { URL.revokeObjectURL(dmPics[id]); delete dmPics[id]; } }
+async function dmUndo(id) { if (undoBusy) return; if (undoing !== id) { undoing = id; paintComments(); return; }
+  undoBusy = true; paintComments(); let bad = "";
+  try { const {r, j} = await post(dmBody("dm-undo", {id})); if (r.ok && j.ok) { dmRun++; dmDrop(id); dmTell(); } else bad = "Not undone: " + (j.error || r.status); } catch (e) { bad = "Not undone. Check your connection and try again."; }
+  undoBusy = false; undoing = 0; dmPaint(); dmLoad(); if (PANE) say(bad || "Message removed", !!bad); else toast(bad || "Message removed."); }
+function undoBtn(id) { const b = el("button", "undo" + (undoing === id ? " sure" : ""), undoing !== id ? "Undo" : undoBusy ? "Removing…" : "Tap again to remove it"); b.type = "button"; b.disabled = undoBusy; b.onclick = () => dmUndo(id); return b; }
 let dmNonce = "", dmWas = "";
 async function dmSend(text) { const to = cTo.split(","), about = threadOf() + sendDay(), who = sender(), words = [text, cGif ? gifUrl(cGif) : ""].filter(Boolean).join("\n"), photo = cPhoto;
   // A second try at the same message carries the same mark, so it is kept only once.
@@ -632,7 +641,8 @@ function paintComments() { const box = $("cbox"); if (!box) return; showTo(); co
     prev = c; const t = c.dm ? c.comment : plain(c.comment), g = GIF.exec(t), pics = [g && gifUrl(g[1]), c.img, c.dm && c.dm.pic && {id: c.dm.id}].filter(Boolean), text = (g ? t.replace(g[0], "") : t).trim();
     if (text && !(pics.length && text === "📷")) col.append(el("div", "msg", text));
     pics.forEach(src => { const at = group.push({src, cap: from}) - 1, b = el("button", "mshow"), im = el("img", "mpic"); b.type = "button"; b.setAttribute("aria-label", "Open picture from " + from); im.alt = ""; im.onload = () => { if (cStick) window.scrollTo(0, document.body.scrollHeight); }; if (src.id) { const p = group[at]; p.src = ""; dmPhoto(src.id).then(u => { im.src = p.src = u; }, () => { im.alt = "Photo didn't load"; }); } else im.src = src;
-      b.append(im); b.onclick = () => { if (!group[at].src) return; vList = group; vAt = at; vShow(); if (!pic.open) pic.showModal(); }; col.append(b); }); });
+      b.append(im); b.onclick = () => { if (!group[at].src) return; vList = group; vAt = at; vShow(); if (!pic.open) pic.showModal(); }; col.append(b); });
+    if (c.dm && mine) col.append(undoBtn(c.dm.id)); });
   const card = dmCard(); if (card) box.append(card);
   // Like a messenger: stay at the newest message; when older ones are added above, keep the place.
   if (nearEnd) window.scrollTo(0, document.body.scrollHeight); else window.scrollBy(0, document.body.scrollHeight - h0); }

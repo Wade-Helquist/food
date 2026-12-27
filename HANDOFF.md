@@ -47,6 +47,7 @@ Private messages (Dec 27): "To" offers Wade & Fabi, Only Wade, Only Fabi, whiche
 - Everyone is the group chat, still in HTML Comment Box, which anyone on the internet can read. So are the direct messages sent before this, which were only labelled.
 - The password and name say who somebody is, with nothing more to type (Wade, Dec 27: "no extra password"; a PIN was live for a few minutes and removed, don't bring it back). Wade's, Fabi's and Tim's names need their own password; Fabi's works with Wade's too. A guest's name goes with the guest password it first wrote with.
 - Limits: guests who share a password are told apart only by the name they type, so one who types another's name can read that person's private messages and write as them. A phone signed in with Wade's password and no name counts as Wade. Whoever runs the Cloudflare account could read the storage.
+- Undo (Dec 27): under each direct message you sent, tap twice. It deletes the message and its photo from the saver for everyone (`dm-undo`; only the writer's name can), and open pages drop it within 30 seconds. There is no undo for messages to Everyone: those are in HTML Comment Box.
 - The email alert for a private message to Wade says who wrote, never the words.
 
 ## The original page: `index.html` (computers and tablets, what Tim uses)
@@ -60,7 +61,7 @@ Private messages (Dec 27): "To" offers Wade & Fabi, Only Wade, Only Fabi, whiche
 - Every day shows its Round and Day, 90 days to a round. Wade's Round 1 Day 1 is Dec 7, 2026; Fabi's is Dec 28, 2026, and Fabi has no Round 0 (anything earlier shows as "Before Day 1" and its weights don't count). Until something is logged, Fabi's charts, weight boxes and Day 1 show empty with "--"; these are display only.
 - Sizes on this page: body text 18 px (about 25% over normal print), headings 19 to 28 px, nothing under 15 px, the messages pane the same size as the page.
 
-Everything described here is on `main`. Saver version `2026-12-27b`: `who` picks the diary, either password edits either diary. The saver's comment alert skips any sender with "Wade" in the name.
+Everything described here is on `main`. Saver version `2026-12-27c`: `who` picks the diary, either password edits either diary. The saver's comment alert skips any sender with "Wade" in the name.
 
 ## Open decisions (Wade's to make)
 
