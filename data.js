@@ -3092,7 +3092,7 @@ window.FOOD_LOG = [
    {
     "t": "10:41 AM",
     "items": [
-     "Yam"
+     "Papaya"
     ]
    },
    {
@@ -3119,7 +3119,7 @@ window.FOOD_LOG = [
     "id": "460978fcd14319eae6959693925c1d16",
     "t": "10:41 AM",
     "i": 0,
-    "name": "Yam"
+    "name": "Papaya"
    },
    {
     "id": "416914a1dabd44786b5a936527fabf7f",
