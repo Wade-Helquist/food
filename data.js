@@ -3034,7 +3034,7 @@ window.FOOD_LOG = [
     ]
    },
    {
-    "t": "8:09 AM",
+    "t": "8:09 PM",
     "items": [
      "Warm milk, 9 oz"
     ],
@@ -3069,7 +3069,7 @@ window.FOOD_LOG = [
    },
    {
     "id": "6ecb765f18f1f3d6276b490acd04e04a",
-    "t": "8:09 AM",
+    "t": "8:09 PM",
     "i": 0,
     "name": "Warm milk"
    }
