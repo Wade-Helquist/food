@@ -85,6 +85,7 @@ main{padding:10px 8px}
 .ft{font-size:min(4.4vw,var(--t-sub));font-weight:800;line-height:1.2;white-space:nowrap;color:var(--accent)}
 .jpic{position:relative;flex:none;display:grid;place-items:center;width:100%;aspect-ratio:1/1;padding:0;border:0;border-radius:12px;overflow:hidden;background:var(--card);font-size:min(14vw,2.88rem);line-height:1}button.jpic{cursor:pointer}
 .jpic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.jpic .wait{padding:6px;color:var(--soft);font-size:var(--t-cap);font-weight:600;line-height:1.3;text-align:center}
 .jpic .n{position:absolute;right:4px;bottom:4px;padding:2px 8px;border-radius:999px;background:rgba(0,0,0,.75);color:#fff;font-size:min(4.2vw,var(--t-cap));font-weight:700;line-height:1.3}
 .itx{font-size:min(4.7vw,var(--t-sub));font-weight:700;line-height:1.22;overflow-wrap:break-word;hyphens:auto}.itx+.itx{padding-top:6px;border-top:2px solid var(--line)}
 .itx .qty{display:table;margin:0 auto 3px;white-space:nowrap}
@@ -463,9 +464,13 @@ const pic = $("pic"); let vList = [], vAt = 0;
 const vShow = () => { const it = vList[vAt]; $("vimg").src = it.src; $("vimg").alt = it.cap; $("vcap").textContent = it.cap + (vList.length > 1 ? " (" + (vAt + 1) + " of " + vList.length + ")" : ""); $("vprev").hidden = $("vnext").hidden = vList.length < 2; };
 $("vprev").onclick = () => { vAt = (vAt - 1 + vList.length) % vList.length; vShow(); }; $("vnext").onclick = () => { vAt = (vAt + 1) % vList.length; vShow(); };
 $("vclose").onclick = () => pic.close(); pic.querySelector(".stage").onclick = () => pic.close();
+// The site needs about a minute to show a new photo. If the app is opened again before that, the box says so and keeps trying, instead of staying blank (Dec 26).
+const picWait = (im, b) => { const src = im.src; let n = 0, note = null;
+  im.onload = () => { if (note) note.remove(); note = null; im.hidden = false; };
+  im.onerror = () => { im.hidden = true; if (!note) { note = el("span", "wait"); b.prepend(note); } note.textContent = n < 24 ? "Loading photo…" : "Photo didn't load"; if (n++ < 24) setTimeout(() => { if (b.isConnected) { im.loading = "eager"; im.src = src + (src.includes("?") ? "&" : "?") + "again=" + Date.now(); } }, 5000); }; };
 // A food box's picture. More than one shows a count; a tap opens the first, and Next goes through the rest.
 const picBtn = (ps, cap, group) => { const srcs = ps.map(srcOf).filter(Boolean); if (!srcs.length) return null; const i = group.push(...srcs.map(src => ({src, cap}))) - srcs.length, b = el("button", "jpic"), im = el("img"); b.type = "button"; b.setAttribute("aria-label", "Open photo: " + cap);
-  im.src = srcs[0]; im.loading = "lazy"; im.decoding = "async"; im.alt = ""; b.append(im); if (srcs.length > 1) b.append(el("span", "n", srcs.length + " photos")); b.onclick = () => { vList = group; vAt = i; vShow(); if (!pic.open) pic.showModal(); }; return b; };
+  im.src = srcs[0]; im.loading = "lazy"; im.decoding = "async"; im.alt = ""; b.append(im); picWait(im, b); if (srcs.length > 1) b.append(el("span", "n", srcs.length + " photos")); b.onclick = () => { vList = group; vAt = i; vShow(); if (!pic.open) pic.showModal(); }; return b; };
 const DRINK = /\b(water|coffee|mocha|champurrado|atole|frappuccino|cider|milk|juice|tea|soda|coke|coca-cola|pepsi|sprite|monster|eggnog|egg nog|hot chocolate|cocoa|cacao|lemonade|smoothie|shake|latte|espresso|gatorade|propel|powerade|kombucha)\b/i;
 // Achievements, same rule as the original page: a badge on the day the morning (or night) loss first reaches a new 0.2 lb step.
 // Round 1 Day 1: Dec 7, 2026 for Wade; Dec 28, 2026 for Fabi, who has no Round 0. Rounds are 90 days (Wade, Dec 26).
