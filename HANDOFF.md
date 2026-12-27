@@ -41,7 +41,7 @@ Guest passwords (Dec 26), look and message but no add, edit or delete: one shows
 
 Names (Dec 27): both sign-ins ask for a name with the password, and that name (`foodName` on the device) signs the person's messages. Anyone signed in before stays signed in: Wade, Fabi and Tim keep their names, and a guest is asked for a name once, before writing. "From ... Change" in the message popup changes it. `names.js`, shared by both pages, tidies names; a look-only password can't use Wade's or Fabi's name.
 
-Private messages (Dec 27): "To" offers Wade & Fabi, Only Wade, Only Fabi, whichever fit the person writing, then Everyone. Guests can't write to Tim. Wade and Fabi also get Tim, and anyone who shares a private message with them, so they can answer.
+Private messages (Dec 27): "To" offers Wade, Fabi and Everyone, nothing else, minus yourself and a diary a guest can't see. Wade and Fabi can also pick Tim, so they can answer. Guests can write but can't be written to, and can't pick Tim. Names are never added on their own: only when Wade says so, for example when a guest starts a weight loss journey, add the name to `list` in `names.js` (the pages and the saver both read it).
 - One chat for all (Wade, Dec 27): a direct message shows in it only for its writer and whoever was picked, in purple; messages to Everyone stay blue and gray.
 - Tim's old messages to Wade show as direct (Wade, Dec 27): those signed "Tim" or "Tim to Wade" in Wade's public threads are purple and show only to Tim and Wade (`timToWade` in `names.js`). That is only how the pages show them: they are still on the public comment site, not moved or deleted.
 - All but Everyone are private: only the writer and whoever was picked can read them. They are in the saver's own storage (`worker/src/private.js`, a Durable Object named `Mail`, set up by `wrangler.toml` on deploy), not in the repo or the comment threads. Never rename or delete that class: the messages are in it. There is no backup.
@@ -61,7 +61,7 @@ Private messages (Dec 27): "To" offers Wade & Fabi, Only Wade, Only Fabi, whiche
 - Every day shows its Round and Day, 90 days to a round. Wade's Round 1 Day 1 is Dec 7, 2026; Fabi's is Dec 28, 2026, and Fabi has no Round 0 (anything earlier shows as "Before Day 1" and its weights don't count). Until something is logged, Fabi's charts, weight boxes and Day 1 show empty with "--"; these are display only.
 - Sizes on this page: body text 18 px (about 25% over normal print), headings 19 to 28 px, nothing under 15 px, the messages pane the same size as the page.
 
-Everything described here is on `main`. Saver version `2026-12-27b`: `who` picks the diary, either password edits either diary. The saver's comment alert skips any sender with "Wade" in the name.
+Everything described here is on `main`. Saver version `2026-12-27c`: `who` picks the diary, either password edits either diary. The saver's comment alert skips any sender with "Wade" in the name.
 
 ## Open decisions (Wade's to make)
 
