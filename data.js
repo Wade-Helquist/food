@@ -3100,6 +3100,12 @@ window.FOOD_LOG = [
     "items": [
      "Pizole/w Avacado"
     ]
+   },
+   {
+    "t": "6:09 PM",
+    "items": [
+     "Propel Water, 32 oz"
+    ]
    }
   ],
   "photos": [
@@ -3120,6 +3126,12 @@ window.FOOD_LOG = [
     "t": "3:52 PM",
     "i": 0,
     "name": "Pizole/w Avacado"
+   },
+   {
+    "id": "79cbd26059b9a7283347b32fe1207f44",
+    "t": "6:09 PM",
+    "i": 0,
+    "name": "Propel Water, 32 oz"
    }
   ],
   "source": "Chat",
