@@ -355,6 +355,8 @@ function showCount(date) {
   document.querySelectorAll('.pubbtn[data-date="' + date + '"]').forEach(b =>
     b.textContent = "💬 Messages" + (date in HCB_COUNT ? " (" + (HCB_COUNT[date] + (PRIVATE[diary + date] || 0)) + ")" : ""));
 }
+// Tim's messages to Wade are only for the two of them, so nobody else's number counts them.
+const seesTim = () => got("foodAddPass") ? got("foodAddUser") === "wade" && (got("foodName") || "Wade") === "Wade" : got("foodGuestName") === "Tim" && (got("foodName") || "Tim") === "Tim";
 function countNext() {
   while (hcbBusy < 3 && HCB_WAIT.length) {
     const date = HCB_WAIT.shift(); hcbBusy++;
@@ -365,7 +367,7 @@ function countNext() {
     f.style.cssText = "display:none;width:0;height:0;border:0"; f.setAttribute("aria-hidden","true"); f.tabIndex = -1;
     let done = false;
     const finish = () => { if (done) return; done = true; hcbBusy--;
-      try { const c = f.contentWindow.comments; if (Array.isArray(c) && who === diary) { HCB_COUNT[date] = c.length; showCount(date); } } catch (e) {}
+      try { const c = f.contentWindow.comments; if (Array.isArray(c) && who === diary) { HCB_COUNT[date] = c.filter(x => seesTim() || !foodName.timToWade(who, x.author)).length; showCount(date); } } catch (e) {}
       f.remove(); countNext(); };
     f.onload = finish; setTimeout(finish, 15000);
     f.srcdoc = '<div id="HCB_comment_box"></div><script src="' + src + '"><\/script>';

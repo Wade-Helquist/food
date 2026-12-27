@@ -4,6 +4,8 @@ globalThis.foodName = {
   max: 24,
   clean: v => { const n = String(v || "").replace(/[^\p{L}\p{M}\p{N} .'’-]/gu, " ").replace(/\bto\b/gi, " ").replace(/\s+/g, " ").trim().slice(0, 24).trim();
     const k = /^(wade|tim|timothy|fabi|fabiana|fabiola)(?![\p{L}\p{N}'’])/iu.exec(n); return k ? {w: "Wade", t: "Tim", f: "Fabi"}[k[1][0].toLowerCase()] : n; },
+  // Tim's messages to Wade from before there were direct ones show as direct (Wade, Dec 27): in Wade's public thread, signed "Tim" or "Tim to Wade".
+  timToWade: (who, author) => { const [from, to = "Wade"] = String(author || "").trim().split(/\s+to\s+/i); return who === "wade" && foodName.clean(from) === "Tim" && foodName.clean(to) === "Wade"; },
   // What is wrong with a name, or "". look: signed in with a look-only password, so not Wade or Fabi, who have their own.
   // A name with Wade in it would also be skipped by the saver's comment alert.
   wrong: (n, look) => (n.match(/\p{L}/gu) || []).length < 2 || /^(guest|visitor|everyone|you)$/i.test(n) ? "Type your name." : look && (/wade/i.test(n) || n === "Fabi") ? "Wade and Fabi have their own passwords. Type your own name." : ""
