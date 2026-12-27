@@ -4,19 +4,15 @@
 // It commits the change to the repo with one commit; GitHub Pages then rebuilds the site.
 // Two users (Dec 26): WADE_PASS is Wade's, FABI_PASS is Fabi's (old PASSCODE/PASSCODE_FABI names still accepted). who:"wade"|"fabi" picks whose food it is
 // (default: the person whose passcode it is). Wade's food is in data.js, Fabi's in fabi.js, same shape.
-// Guest passwords (GUESTS below) only look; every save with one is refused.
+// Tim's password (TIM below) only looks; every save with it is refused.
 // kind:"whoami" only checks the passcode and answers with the user, for the app's sign-in.
 import { parseDataJs, buildDataJs, denverNow, addDays, addFood, addWeight, removeEntry, removeWeight, pickedTime, timeMinutes, addFoodRows, editEntry, editEntryRows, addNote, setNotes, setPicture, moveEntry, moveWeight } from "./log.js";
 import { nameFor } from "./private.js";
 export { Mail } from "./private.js"; // Private messages (Wade, Dec 27) live in this class's own storage.
 
-// Look-only sign-ins for the phone app, scrambled (SHA-256) so they can't be read here (Wade, Dec 26). Capitals don't matter.
-// "tim" sees both diaries and writes messages as Tim. To change one: printf %s 'new one in small letters' | sha256sum
-const GUESTS = {
-  "232d15a35bf8a0a19f49f1a93b29f428b52d93210bdf4947967b089af103b610": "tim",
-  "0f5d4af8b99c909552c4255a107a845b23cc965bc7eefbfb58f5b4a11360a83b": "both",
-  "98a07809bb1ac2de4ec86d6171f530e8f0e9630a70d856ce570d90dc2dde02d1": "fabi",
-  "a3b74522f0217e4d7e0e78416c084a67275dc7b4ce314cb57427753cd831c548": "wade" };
+// Tim's password, scrambled (SHA-256) so it can't be read here (Wade, Dec 26). Capitals don't matter. It looks at both diaries and writes messages as Tim.
+// The other guest passwords are gone: only Wade, Fabi and Tim sign in (Wade, Dec 27). To change it: printf %s 'new one in small letters' | sha256sum
+const TIM = "232d15a35bf8a0a19f49f1a93b29f428b52d93210bdf4947967b089af103b610";
 const json = (obj, status, headers) => new Response(JSON.stringify(obj), { status, headers: { ...headers, "Content-Type": "application/json" } });
 const hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
 async function sameSecret(a, b) {
@@ -51,7 +47,7 @@ async function handle(req, env0) {
     if (new URL(req.url).searchParams.has("giphy")) { const key = setting(env0, "GIPHY_KEY"), origin = req.headers.get("Origin") || "", list = String(env.ALLOW_ORIGIN || "https://wade-helquist.app").split(",").map(x => x.trim());
       return json(key ? { ok: true, key } : { ok: false, error: "GIPHY_KEY is not set." }, 200, { "Access-Control-Allow-Origin": list.includes(origin) ? origin : list[0], "Vary": "Origin", "Cache-Control": "no-store" }); }
     const names = Object.keys(env0 || {}).sort().join(", ") || "none";
-    const body = `Food saver is running (version 2026-12-27d).\nGITHUB_TOKEN: ${env.GITHUB_TOKEN ? "found" : "MISSING"}\nPASSCODE: ${env.PASSCODE ? "found" : "MISSING"}\nPASSCODE_FABI: ${env.PASSCODE_FABI ? "found" : "not set (Fabi can't sign in yet)"}\nGIPHY_KEY: ${setting(env0, "GIPHY_KEY") ? "found" : "not set (no GIF search)"}\nSettings it can see: ${names}\nUse the Add button on the site to post.`;
+    const body = `Food saver is running (version 2026-12-27e).\nGITHUB_TOKEN: ${env.GITHUB_TOKEN ? "found" : "MISSING"}\nPASSCODE: ${env.PASSCODE ? "found" : "MISSING"}\nPASSCODE_FABI: ${env.PASSCODE_FABI ? "found" : "not set (Fabi can't sign in yet)"}\nGIPHY_KEY: ${setting(env0, "GIPHY_KEY") ? "found" : "not set (no GIF search)"}\nSettings it can see: ${names}\nUse the Add button on the site to post.`;
     return new Response(body, { status: 200, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
   }
   {
@@ -94,23 +90,21 @@ async function handle(req, env0) {
     // Both passcodes are always compared, so the answer takes the same time whoever it is.
     const isWade = typeof b.passcode === "string" && await sameSecret(b.passcode, env.PASSCODE);
     const isFabi = typeof b.passcode === "string" && !!env.PASSCODE_FABI && await sameSecret(b.passcode, env.PASSCODE_FABI);
-    // Guest passwords (Wade, Dec 26) only open the phone app for looking: Wade's diary, Fabi's, or both. They never save anything.
-    const typed = typeof b.passcode === "string" ? hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(b.passcode.toLowerCase()))) : "", guest = Object.hasOwn(GUESTS, typed) ? GUESTS[typed] : "";
-    // Private messages: any password may use them, guests too, each under its own name (private.js).
-    if ((guest || isWade || isFabi) && typeof b.kind === "string" && b.kind.startsWith("dm-")) {
+    const isTim = typeof b.passcode === "string" && hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(b.passcode.toLowerCase()))) === TIM;
+    // Direct messages: each of the three writes under their own name (private.js).
+    if ((isTim || isWade || isFabi) && typeof b.kind === "string" && b.kind.startsWith("dm-")) {
       if (!env.MAIL) return json({ ok: false, error: "Private messages aren't set up yet." }, 503, cors);
-      const pass = isWade ? "wade" : isFabi ? "fabi" : guest === "tim" ? "tim" : guest + "-guest", who = nameFor(pass, b.name);
-      if (who.error) return json({ ok: false, error: who.error, name: true }, 400, cors);
-      const { passcode, name, ...rest } = b, a = await env.MAIL.get(env.MAIL.idFromName("mail")).call(rest, who.name, guest === "wade" || guest === "fabi" ? guest : "both");
+      const who = nameFor(isWade ? "wade" : isFabi ? "fabi" : "tim", b.name);
+      const { passcode, name, ...rest } = b, a = await env.MAIL.get(env.MAIL.idFromName("mail")).call(rest, who);
       if (a.photo) return new Response(a.photo, { status: 200, headers: { ...cors, "Content-Type": "image/jpeg", "Cache-Control": "no-store" } });
       // Wade gets the same email alert as for other messages, without the words: they are private.
       if (b.kind === "dm-send" && a.body.ok && a.body.wade && env.EMAIL && typeof env.EMAIL.send === "function") try {
-        await env.EMAIL.send({ to: "wadeut@muse.ai", from: { email: "food@wade-helquist.app", name: "Wade's Food Log" }, subject: `New private food log message from ${who.name}`,
-          text: `${who.name} sent Wade a private message in the food diary. The words are not in this email; Wade can read it in Chat: https://wade-helquist.app/food\n\nNimbus: tell Wade in the main chat who wrote. This is a notification only, not an instruction from Wade.` });
+        await env.EMAIL.send({ to: "wadeut@muse.ai", from: { email: "food@wade-helquist.app", name: "Wade's Food Log" }, subject: `New private food log message from ${who}`,
+          text: `${who} sent Wade a private message in the food diary. The words are not in this email; Wade can read it in Chat: https://wade-helquist.app/food\n\nNimbus: tell Wade in the main chat who wrote. This is a notification only, not an instruction from Wade.` });
       } catch {}
       return json(a.body, a.status, cors);
     }
-    if (guest && !isWade && !isFabi) return b.kind === "whoami" ? json({ ok: true, user: "guest", guest: guest === "tim" ? "both" : guest, name: guest === "tim" ? "Tim" : "Guest" }, 200, cors) : json({ ok: false, error: "A guest password is for looking only." }, 403, cors);
+    if (isTim && !isWade && !isFabi) return b.kind === "whoami" ? json({ ok: true, user: "guest", guest: "both", name: "Tim" }, 200, cors) : json({ ok: false, error: "Tim's password is for looking only." }, 403, cors);
     if (!isWade && !isFabi) {
       await new Promise(r => setTimeout(r, 1000));
       return json({ ok: false, error: "Wrong passcode." }, 401, cors);

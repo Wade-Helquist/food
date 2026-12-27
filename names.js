@@ -1,16 +1,20 @@
-// Names people type with their password (Wade, Dec 27): the name signs their chat messages and shows in "To" for everyone. Shared by app.html, index.html and the saver.
-// Tidied so it is safe to send and to read back out of a signature like "Ann to Tim"; the three known people always get their usual name.
+// The three people who sign in (Wade, Dec 27: "keep only the three logins"), and whose messages show in which chat. Shared by app.html, index.html and the saver.
 globalThis.foodName = {
-  max: 24,
-  // Who can be picked in "To", before Everyone. Only Wade adds a name here, such as a guest who starts a weight loss journey; nobody is added on their own (Wade, Dec 27).
-  list: ["Wade", "Fabi"],
-  // The names one person can pick: the list, or only the one whose diary they see (sees: "wade", "fabi" or "both"), never themselves. Wade and Fabi can also pick Tim; guests can't.
-  to: (me, sees) => [...(sees === "wade" ? ["Wade"] : sees === "fabi" ? ["Fabi"] : foodName.list), ...(/^(wade|fabi)$/i.test(me) ? ["Tim"] : [])].filter(n => n.toLowerCase() !== me.toLowerCase()),
-  clean: v => { const n = String(v || "").replace(/[^\p{L}\p{M}\p{N} .'’-]/gu, " ").replace(/\bto\b/gi, " ").replace(/\s+/g, " ").trim().slice(0, 24).trim();
-    const k = /^(wade|tim|timothy|fabi|fabiana|fabiola)(?![\p{L}\p{N}'’])/iu.exec(n); return k ? {w: "Wade", t: "Tim", f: "Fabi"}[k[1][0].toLowerCase()] : n; },
-  // Tim's messages to Wade from before there were direct ones show as direct (Wade, Dec 27): in Wade's public thread, signed "Tim" or "Tim to Wade".
-  timToWade: (who, author) => { const [from, to = "Wade"] = String(author || "").trim().split(/\s+to\s+/i); return who === "wade" && foodName.clean(from) === "Tim" && foodName.clean(to) === "Wade"; },
-  // What is wrong with a name, or "". look: signed in with a look-only password, so not Wade or Fabi, who have their own.
-  // A name with Wade in it would also be skipped by the saver's comment alert.
-  wrong: (n, look) => (n.match(/\p{L}/gu) || []).length < 2 || /^(guest|visitor|everyone|you)$/i.test(n) ? "Type your name." : look && (/wade/i.test(n) || n === "Fabi") ? "Wade and Fabi have their own passwords. Type your own name." : ""
+  // Only Wade adds a name here. Everyone can be written to by the other two.
+  list: ["Wade", "Fabi", "Tim"],
+  to: me => foodName.list.filter(n => n !== me),
+  // Who is signed in on this device; get reads its storage. The password says it. A phone that used Wade's password with Fabi's name, from when a name was typed, stays Fabi.
+  me: get => !get("foodAddPass") ? "Tim" : get("foodAddUser") === "fabi" || get("foodName") === "Fabi" ? "Fabi" : "Wade",
+  // Messages are signed the same way here whatever was typed: "Timothy ..." is Tim, "wade alex ..." is Wade. Anyone else keeps the name they typed.
+  clean: v => { const n = String(v || "").replace(/\s+/g, " ").trim(), k = /^(wade|tim|timothy|fabi|fabiana|fabiola)(?![\p{L}\p{N}'’])/iu.exec(n); return k ? {w: "Wade", t: "Tim", f: "Fabi"}[k[1][0].toLowerCase()] : n; },
+  // A public message is signed "Tim to Everyone"; older ones "Tim to Wade", or only "Tim" for the owner of the diary it is in. to: empty means Everyone.
+  parts: (diary, author) => { const m = /^(.+?) to (.+)$/i.exec(String(author || "").trim()), from = foodName.clean(m ? m[1] : author) || "Visitor", owner = diary === "fabi" ? "Fabi" : "Wade";
+    const to = m ? m[2].split(" & ").map(foodName.clean) : from === owner ? [] : [owner]; return {from, to: to.some(n => /^everyone$/i.test(n)) ? [] : to}; },
+  // Whether a message is in the chat of this diary (Wade, Dec 27). Wade's chat has all that Wade sent or got, Fabi's all that Fabi did, and it is the same for whichever
+  // of the two opens it. Tim's has only what is between him and that person. Messages to Everyone are in every one.
+  shows: (me, diary, from, to) => { const all = [from, ...to], owner = diary === "fabi" ? "Fabi" : "Wade"; return !to.length || (all.includes(owner) && (me !== "Tim" || all.includes("Tim"))); },
+  // The heading over a chat, or "" over your own.
+  title: (me, diary) => { const owner = diary === "fabi" ? "Fabi" : "Wade"; return me === "Tim" ? "You and " + owner : me === owner ? "" : owner + "’s chat"; },
+  // Only for pages still open from before Dec 27, which ask for a name and use these.
+  max: 24, wrong: () => "", timToWade: () => false
 };
