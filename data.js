@@ -3118,6 +3118,12 @@ window.FOOD_LOG = [
     "items": [
      "Cacao 100% Drink, 17 oz"
     ]
+   },
+   {
+    "t": "8:16 PM",
+    "items": [
+     "Apple  nut Mexican dessert, 0.25"
+    ]
    }
   ],
   "photos": [
@@ -3156,6 +3162,12 @@ window.FOOD_LOG = [
     "t": "7:54 PM",
     "i": 0,
     "name": "Cacao 100% Drink, 17 oz"
+   },
+   {
+    "id": "0a7db15b68ba028b9daf8c3af70620b9",
+    "t": "8:16 PM",
+    "i": 0,
+    "name": "Apple  nut Mexican dessert"
    }
   ],
   "source": "Chat",
