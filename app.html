@@ -18,7 +18,7 @@
 var ios=v==="ios"||(v!=="android"&&/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent));c.add(ios?"ios":"android");
 // The key from a personal link is kept on the phone. iPhone home screen apps keep their own storage, so there the key stays in
 // the address and the icon is saved from this address (no manifest); on Android it is taken out of the address once stored.
-if(k){try{localStorage.setItem("foodAddPass",k);localStorage.removeItem("foodAddUser");}catch(e){}
+if(k){try{if(localStorage.getItem("foodAddPass")!==k)localStorage.removeItem("foodName");localStorage.setItem("foodAddPass",k);localStorage.removeItem("foodAddUser");}catch(e){}
 if(ios){var m=document.querySelector("link[rel=manifest]");if(m)m.remove();}
 else{q.delete("k");try{history.replaceState(null,"",location.pathname+(q.toString()?"?"+q.toString():""));}catch(e){}}}
 // One address for everyone, wade-helquist.app/food (Wade, Dec 26): on a phone the address bar shows the folder, not this file. The home page brings phones back here; the test is the same as there.
@@ -259,7 +259,7 @@ html.popopen .compose{z-index:30}html.popopen body{overflow:hidden}
 .cbx textarea{flex:0 1 auto;width:100%;min-height:112px;max-height:38vh;padding:12px 16px;border:0;border-radius:18px;outline:0;background:light-dark(#f0f2f5,#3a3b3c);color:var(--ink);font:inherit;font-size:max(16px,var(--t-body));line-height:1.35;resize:none}.cbx textarea::placeholder{color:light-dark(#65676b,#b0b3b8);opacity:1}
 .cfoot{display:flex;align-items:center;gap:6px}.cfoot .csend{margin-left:auto}.cfoot button{height:52px}.cbx .cmsg,.cbx .from{font-size:var(--t-sub)}
 /* little room over the keyboard: a small phone, or one on its side */
-#cpop.tight{padding:6px}#cpop.tight .cbx{gap:6px;padding:8px}#cpop.tight textarea{min-height:52px}#cpop.tight .cpre img{height:52px}
+#cpop.tight{padding:6px}#cpop.tight #cfrom{display:none}#cpop.tight .cbx{gap:6px;padding:8px}#cpop.tight textarea{min-height:52px}#cpop.tight .cpre img{height:52px}
 .toast{width:max-content;border-radius:18px;padding:14px 20px;box-shadow:0 8px 28px rgba(0,0,0,.28)}
 @media(prefers-reduced-motion:no-preference){html:not(.pane) .bar .ico,html:not(.pane) .opts button,.go,.cancel{transition:transform .12s}.opts button:active,.go:active,.cancel:active{transform:scale(.97)}
 html:not(.pane) dialog.full[open]{animation:up .26s cubic-bezier(.2,.8,.2,1)}@keyframes up{from{transform:translateY(40px);opacity:0}}}
@@ -301,6 +301,7 @@ html:not(.pane) .full>.row:not(.prev,.keep,.going){max-height:60px}
 <p class="toast" id="toast" role="status" hidden></p>
 <script>document.write('<script src="data.js?v=' + Date.now() + '"><\/script><script src="fabi.js?v=' + Date.now() + '"><\/script>');</script>
 <script src="emoji.js"></script>
+<script src="names.js"></script>
 <script src="comments.js"></script>
 <script>
 "use strict";
@@ -373,31 +374,40 @@ let tab = PANE ? "comments" : ["am", "pm", "journal", "comments"].includes(ls.ge
 const toast = t => { const n = $("toast"); n.textContent = t; n.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { n.hidden = true; }, 3500); };
 const post = async body => { const r = await fetch(ADD_URL, {method: "POST", headers: {"Content-Type": "text/plain;charset=UTF-8"}, body: JSON.stringify(body)}); const j = await r.json().catch(() => ({})); return {r, j}; };
 const signedInAs = (user, showOwn) => { me = user; ls.set("foodAddUser", me); cTo = ""; if (showOwn) { view = me; ls.set("foodAppView", me); } draw(); };
-const signOut = () => { ["foodAddPass", "foodAddUser", "foodGuestPass", "foodGuest", "foodGuestName"].forEach(ls.del); me = ""; cTo = ""; };
+const signOut = () => { ["foodAddPass", "foodAddUser", "foodGuestPass", "foodGuest", "foodGuestName", "foodName"].forEach(ls.del); me = ""; cTo = ""; };
 const isGuest = j => j.user === "guest" && (!!NAMES[j.guest] || j.guest === "both");
 // Tim has a password of his own that sees both diaries; his messages say Tim, the other guests' say Guest (Wade, Dec 26).
 const guestName = j => j.name === "Tim" ? "Tim" : "Guest";
 // A guest password is checked again each time the app opens, so changing it in the saver turns the old one off.
 async function guestCheck() { const pass = ls.get("foodGuestPass");
   try { const {r, j} = await post({passcode: pass, kind: "whoami"}); if (!guest() || ls.get("foodGuestPass") !== pass) return;
-    if (r.ok && j.ok && isGuest(j)) { if (j.guest !== guest() || guestName(j) !== sender()) { ls.set("foodGuest", j.guest); ls.set("foodGuestName", guestName(j)); cTo = ""; draw(); } }
+    if (r.ok && j.ok && isGuest(j)) { if (j.guest !== guest() || guestName(j) !== (ls.get("foodGuestName") || "Guest")) { ls.set("foodGuest", j.guest); ls.set("foodGuestName", guestName(j)); cTo = ""; draw(); } }
     else if (r.status === 401) { signOut(); closeSheet(); draw(); } } catch (e) {} }
 async function whoAmI() { if (guest()) return guestCheck(); const pass = ls.get("foodAddPass"); if (!pass || me) return;
   try { const {r, j} = await post({passcode: pass, kind: "whoami"});
     if (r.ok && j.ok && NAMES[j.user]) signedInAs(j.user, !NAMES[q0.get("who")]);
     else if (r.status === 401) { signOut(); draw(); toast("That password is not right."); } } catch (e) {} }
+// The name typed with the password is who is writing in the chat (Wade, Dec 27). Phones signed in before that stay signed in: Wade, Fabi and Tim keep
+// their names, and a guest is asked for a name once, before writing.
+const nameField = () => field("Name", {type: "text", autocomplete: "nickname", autocapitalize: "words", spellcheck: "false", maxlength: foodName.max});
+const needName = () => !!guest() && sender() === "Guest";
+function askName(then) { openSheet("Your name", s => { const f = el("form"), [l, i] = nameField(), err = el("p", "err"), go = el("button", "go", "Save"); go.type = "submit"; err.setAttribute("role", "alert"); if (!needName()) i.value = sender();
+  f.onsubmit = e => { e.preventDefault(); const n = foodName.clean(i.value), bad = foodName.wrong(n, !!guest()); if (bad) { err.textContent = bad; i.focus(); return; }
+    ls.set("foodName", n); closeSheet(); showFrom(); paintComments(); if (then) then(); };
+  f.append(el("p", "muted", "Everyone sees it on your messages."), l, err, go); s.append(f); setTimeout(() => i.focus(), 50); }, true); }
 // Sign in once with your own password (Wade, Dec 26): the saver says whose it is, and this phone remembers it.
-function signIn() { openSheet("Sign in", s => { const f = el("form"), [l, i] = field("Password", {type: "password", autocomplete: "current-password", autocapitalize: "none"});
+function signIn() { openSheet("Sign in", s => { const f = el("form"), [nl, ni] = nameField(), [l, i] = field("Password", {type: "password", autocomplete: "current-password", autocapitalize: "none"});
   const err = el("p", "err"), go = el("button", "go", "Sign in"); go.type = "submit"; err.setAttribute("role", "alert");
-  f.onsubmit = async e => { e.preventDefault(); const pass = i.value.trim(); if (!pass) { err.textContent = "Type your password."; return; }
+  f.onsubmit = async e => { e.preventDefault(); const pass = i.value.trim(), name = foodName.clean(ni.value), bad = foodName.wrong(name); if (bad) { err.textContent = bad; ni.focus(); return; } if (!pass) { err.textContent = "Type your password."; i.focus(); return; }
     go.disabled = true; err.textContent = "Checking…";
     try { const {r, j} = await post({passcode: pass, kind: "whoami"});
-      if (r.ok && j.ok && NAMES[j.user]) { signOut(); ls.set("foodAddPass", pass); closeSheet(); signedInAs(j.user, true); toast("Signed in as " + NAMES[me] + "."); return; }
-      if (r.ok && j.ok && isGuest(j)) { signOut(); ls.set("foodGuestPass", pass); ls.set("foodGuest", j.guest); ls.set("foodGuestName", guestName(j)); closeSheet(); draw(); toast(sender() === "Tim" ? "Signed in as Tim." : "Signed in as a guest."); return; }
+      if (r.ok && j.ok && NAMES[j.user]) { signOut(); ls.set("foodAddPass", pass); ls.set("foodName", name); closeSheet(); signedInAs(j.user, true); toast("Signed in as " + sender() + "."); return; }
+      if (r.ok && j.ok && isGuest(j) && foodName.wrong(name, true)) { err.textContent = foodName.wrong(name, true); go.disabled = false; ni.focus(); return; }
+      if (r.ok && j.ok && isGuest(j)) { signOut(); ls.set("foodGuestPass", pass); ls.set("foodGuest", j.guest); ls.set("foodGuestName", guestName(j)); ls.set("foodName", name); closeSheet(); draw(); toast("Signed in as " + sender() + "."); return; }
       err.textContent = r.status === 401 ? "That password is not right." : "⚠️ Can't sign in yet (" + r.status + ")."; }
     catch (e2) { err.textContent = "⚠️ Can't reach the saver. Check your connection."; }
     go.disabled = false; };
-  f.append(el("p", "muted", "Just once on this phone."), l, err, go); s.append(f); setTimeout(() => i.focus(), 50); }, true);
+  f.append(el("p", "muted", "Just once on this phone. Your name shows on your messages."), nl, l, err, go); s.append(f); setTimeout(() => ni.focus(), 50); }, true);
   // No password yet: nothing to go back to, so no Cancel.
   if (gated()) sheet.querySelector(".cancel").remove(); }
 
@@ -524,7 +534,9 @@ const dayUrl = (who, date) => "https://wade-helquist.app/food/" + (who === "fabi
 const hcbSrc = (who, date, n) => "https://www.htmlcommentbox.com/jread?page=" + encodeURIComponent(dayUrl(who, date)).replace("+", "%2B") + "&mod=" + (FC.hcbMod || "") + "&opts=" + (FC.hcbOpts || 16670) + "&num=" + n + "&ts=" + Date.now();
 // Older messages were signed by hand, so names are made the same here: "Timothy ..." is Tim, "wade alex ..." is Wade. One was sent by Wade without a name (Wade, Dec 26).
 const SIGNED = {"17362598": "Wade"};
-const whoWrote = x => { const a = SIGNED[x.key] || String(x.author || "").trim(); return /^(Wade|Fabi|Tim|Guest) to (Tim|Everyone)$/i.test(a) ? a : /^wade\b/i.test(a) ? "Wade" : /^tim(othy)?\b/i.test(a) ? "Tim" : /^fabi/i.test(a) ? "Fabi" : a; };
+// A signature is a name, or "Ann to Tim" when the message is not for the thread's owner. Typed names never hold the word "to".
+const SENT = /^(.+?) to (.+)$/;
+const whoWrote = x => { const a = SIGNED[x.key] || plain(x.author || ""); const n = foodName.clean(a); return !SENT.test(a) && /^(Wade|Tim|Fabi)$/.test(n) ? n : a; };
 function loadThread(who, date) { return new Promise(res => { const f = document.createElement("iframe"); f.style.cssText = "display:none;width:0;height:0;border:0"; f.setAttribute("aria-hidden", "true"); f.tabIndex = -1;
   let done = false; const fin = () => { if (done) return; done = true; let c = []; try { const v = f.contentWindow.comments; if (Array.isArray(v)) c = v.map(x => ({author: whoWrote(x), comment: String(x.comment || ""), date: Number(x.date) || 0, key: x.key, img: /^\/storage\/[\w\/.%-]+$/.test(x.image_path || "") ? "https://www.htmlcommentbox.com" + x.image_path.replace("/storage/", "/storage/lg_") : ""})); } catch (e) {} f.remove(); res(c); };
   f.onload = fin; setTimeout(fin, 15000); f.srcdoc = '<div id="HCB_comment_box"></div><script src="' + hcbSrc(who, date, 200) + '"><\/script>'; document.body.append(f); }); }
@@ -537,15 +549,30 @@ async function fetchComments(from, to) { const run = ++cRun, todo = [];
   let at = 0; const worker = async () => { while (at < todo.length && run === cRun) { const [w, d] = todo[at++]; HCB[w + d] = await loadThread(w, d); if (run === cRun && tab === "comments") paintComments(); } };
   await Promise.all([worker(), worker(), worker(), worker()]); }
 // Who is writing (Wade, Dec 26): the signed-in person; a guest password writes as Guest, or as Tim with his own.
-const sender = () => me ? NAMES[me] : ls.get("foodAddPass") ? "Wade" : guest() && ls.get("foodGuestName") !== "Tim" ? "Guest" : "Tim";
+// The name typed with the password comes first (Wade, Dec 27); without one, the name that goes with the password.
+const sender = () => ls.get("foodName") || (me ? NAMES[me] : ls.get("foodAddPass") ? "Wade" : guest() && ls.get("foodGuestName") !== "Tim" ? "Guest" : "Tim");
 const TO = {wade: "Wade", fabi: "Fabi", tim: "Tim", all: "Everyone"};
-const toList = () => Object.keys(TO).filter(k => TO[k] !== sender() && (!only() || threadOf(k) === only()));
+// Everyone else who wrote lately is in "To" as well (Wade, Dec 27), as "n:wade:Ann": the thread Ann last wrote in, so Ann can see the answer, then the name.
+const same = (a, b) => a.toLowerCase() === b.toLowerCase(), nameTo = k => TO[k] || k.slice(7);
+const WROTE = {};
+function newNames() { Object.keys(HCB).forEach(id => HCB[id].forEach(c => { const n = (SENT.exec(c.author) || [0, c.author])[1], k = n.toLowerCase(), w = id.slice(0, 4);
+  if (foodName.wrong(n) || foodName.clean(n) !== n || Object.values(TO).some(t => same(t, n)) ) return; if (!WROTE[w + k] || c.date > WROTE[w + k].date) WROTE[w + k] = {date: c.date, key: "n:" + w + ":" + n}; }));
+  const by = {}; Object.keys(WROTE).filter(i => shown().includes(i.slice(0, 4))).forEach(i => { const k = i.slice(4); if (!by[k] || WROTE[i].date > by[k].date) by[k] = WROTE[i]; });
+  return Object.values(by).sort((a, b) => nameTo(a.key).localeCompare(nameTo(b.key))).map(x => x.key); }
+const toList = () => ["wade", "fabi", "tim", ...newNames(), "all"].filter(k => !same(nameTo(k), sender()) && (!only() || threadOf(k) === only()));
+// Fills "To" again when a new name turns up or your own changes. The person picked stays picked; not while a message is on its way.
+function showTo() { const s = document.querySelector(".tosel select"); if (!s || cBusy) return; const ks = toList(), was = cTo;
+  if (!ks.includes(cTo)) cTo = ks.find(k => same(nameTo(k), nameTo(was))) || ks[0];
+  if ([...s.options].map(o => o.value).join("\n") !== ks.join("\n")) s.replaceChildren(...ks.map(k => { const o = el("option", null, nameTo(k)); o.value = k; return o; }));
+  s.value = cTo; if (threadOf(cTo) !== threadOf(was)) composeFrame(document.querySelector(".compose")); }
+// "From Ann, Change" in the message popup, and on the original page for guests only.
+function showFrom() { const p = $("cfrom"); if (!p) return; p.hidden = needName() || (PANE && (!guest() || ls.get("foodGuestName") === "Tim")); const b = el("button", null, "Change"); b.type = "button"; b.setAttribute("aria-label", "Change your name"); b.onclick = () => { if (!cBusy) askName(); }; p.replaceChildren("From " + sender(), b); }
 // A message to Fabi goes in Fabi's thread; to Wade, Tim or everyone in Wade's, the one the original page shows. For Tim and everyone the name
 // says so ("Wade to Tim"); a plain name means the thread's owner, so the saver's alert (which skips names with Wade in them) still works.
-const threadOf = to => to === "fabi" ? "fabi" : "wade", signedName = to => sender() + (to === "tim" || to === "all" ? " to " + TO[to] : "");
-// Several people can share a guest password, so a guest's messages show as "Guest", never as "You".
+const threadOf = to => to.startsWith("n:") ? to.slice(2, 6) : to === "fabi" ? "fabi" : "wade", signedName = to => sender() + (to === "wade" || to === "fabi" ? "" : " to " + nameTo(to));
+// Several people can share a guest password, so old messages signed "Guest" never show as "You".
 // One chat for everyone (Wade, Dec 26): Tim to Wade, Tim to Fabi, Fabi to Wade and so on, in date order, newest at the bottom.
-function paintComments() { const box = $("cbox"); if (!box) return; const all = []; let loading = false;
+function paintComments() { const box = $("cbox"); if (!box) return; showTo(); const all = []; let loading = false;
   for (let i = 0; i < cDays; i++) shown().forEach(w => { const d = isoAdd(todayIso(), -i), c = HCB[w + d]; if (!c) { loading = true; return; } c.forEach(x => all.push({...x, to: w, day: d})); });
   all.sort((a, b) => (a.date - b.date) || a.day.localeCompare(b.day));
   const nearEnd = cStick || window.innerHeight + window.scrollY >= document.body.scrollHeight - 80, h0 = document.body.scrollHeight;
@@ -556,10 +583,10 @@ function paintComments() { const box = $("cbox"); if (!box) return; const all = 
   let last = "", prev = null, col = null; const group = [];
   all.forEach(c => { const day = c.date ? new Date(c.date * 1000).toLocaleDateString("en-CA", {timeZone: "America/Denver"}) : c.day, gap = !prev || day !== last || c.date - prev.date > 3600;
     if (gap) { box.append(el("div", "cday", dayName(day) + (c.date ? ", " + new Date(c.date * 1000).toLocaleTimeString("en-US", {hour: "numeric", minute: "2-digit", timeZone: "America/Denver"}) : ""))); last = day; }
-    const from = (c.author || "Visitor").trim(), mine = sender() !== "Guest" && new RegExp("^" + sender() + "\\b", "i").test(from), own = new RegExp("^" + NAMES[c.to] + "\\b", "i").test(from), tag = /^(Wade|Fabi|Tim|Guest) to (Tim|Everyone)\b/i.exec(from);
+    const from = (c.author || "Visitor").trim(), tag = SENT.exec(from), mine = sender() !== "Guest" && same(tag ? tag[1] : from, sender()), own = same(from, NAMES[c.to]);
     if (gap || prev.author !== c.author || prev.to !== c.to || prev.day !== c.day) { const to = tag ? tag[2] : own ? "" : NAMES[c.to], name = tag ? tag[1] : from, row = el("div", "mrow" + (mine ? " me" : "")); col = el("div", "mcol");
       const wh = el("div", "who" + (mine ? " me" : ""), (mine ? (to ? "To " + to : "You") : name + (to ? " → " + to : "")) + (c.date && c.day < day ? " · about " + dayName(c.day).replace(/^(Today|Yesterday)$/, t => t.toLowerCase()) : "")); wh.dataset.day = c.to + c.day; box.append(wh);
-      if (!mine) { const k = (/^(wade|fabi)\b/i.exec(name) || [""])[0].toLowerCase(); let a; if (k) { a = el("img", "ava"); a.src = FACE[k]; a.alt = ""; } else { a = el("span", "ava", name.charAt(0).toUpperCase()); a.setAttribute("aria-hidden", "true"); } row.append(a); }
+      if (!mine) { const k = (/^(wade|fabi)$/i.exec(name) || [""])[0].toLowerCase(); let a; if (k) { a = el("img", "ava"); a.src = FACE[k]; a.alt = ""; } else { a = el("span", "ava", name.charAt(0).toUpperCase()); a.setAttribute("aria-hidden", "true"); } row.append(a); }
       row.append(col); box.append(row); }
     prev = c; const t = plain(c.comment), g = GIF.exec(t), pics = [g && gifUrl(g[1]), c.img].filter(Boolean), text = (g ? t.replace(g[0], "") : t).trim();
     if (text && !(pics.length && text === "📷")) col.append(el("div", "msg", text));
@@ -588,7 +615,7 @@ function composeFrame(wrap) { const who = threadOf(cTo), f = document.createElem
 // A picked photo or GIF waits above the box until Send, with ✕ to drop it.
 function setPic(p) { if (cPhoto) URL.revokeObjectURL(cPhoto.url); cPhoto = p && p.file ? p : null; cGif = p && p.gif || ""; const b = $("cpre"); if (!b) return; b.replaceChildren(); b.hidden = !p;
   if (p) { const im = el("img"), x = el("button", "cbtn", "✕ Remove"); im.src = p.url; im.alt = p.gif ? "GIF to send" : "Photo to send"; x.type = "button"; x.onclick = () => setPic(); b.append(im, x); say(""); } $("ctext").oninput(); }
-async function sendMsg() { if (cBusy) return; const text = $("ctext").value.trim(); if (!text && !cPhoto && !cGif) return;
+async function sendMsg() { if (cBusy) return; if (needName()) { askName(sendMsg); return; } const text = $("ctext").value.trim(); if (!text && !cPhoto && !cGif) return;
   const f = document.querySelector(".compose iframe"), d = f && f.contentDocument, go = d && d.getElementById("hcb_submit"), body = d && d.getElementById("hcb_form_content"), name = d && d.getElementById("hcb_form_name"), file = d && d.getElementById("hcb_file");
   if (!go || !body || !name) { say("Still getting ready. Try again in a moment.", true); return; }
   if (cPhoto && !file) { say("Photos can't be sent right now.", true); return; }
@@ -630,26 +657,26 @@ let freeH = 0; const fitTyping = () => { fitPop(); fitSheet(); const h = Math.ro
 if (window.visualViewport) ["resize", "scroll"].forEach(n => window.visualViewport.addEventListener(n, fitTyping)); window.addEventListener("resize", fitTyping);
 // Again while the keyboard slides up: not every phone reports its last step.
 document.addEventListener("focusin", e => { if (!PANE && e.target.matches("input,textarea")) [0, 350, 800].forEach(t => setTimeout(() => { if (document.activeElement === e.target) { fitTyping(); showTyping(); } }, t)); });
-const popChat = on => { const n = $("cpop"); if (!n || n.hidden === !on) return; n.hidden = !on; document.documentElement.classList.toggle("popopen", on); if (on) { fitPop(); $("ctext").oninput(); $("ctext").focus(); } else $("copen").focus(); };
+const popChat = on => { if (on && needName()) { askName(() => popChat(true)); return; } const n = $("cpop"); if (!n || n.hidden === !on) return; n.hidden = !on; document.documentElement.classList.toggle("popopen", on); if (on) { fitPop(); $("ctext").oninput(); $("ctext").focus(); } else $("copen").focus(); };
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !sheet.open && !pic.open) popChat(false); });
 // The original page calls this when the other diary is picked beside the messages pane.
 window.foodChatTo = k => { if (!toList().includes(k)) return; if (cDay && !cBusy) setDay(""); const s = document.querySelector(".tosel select"); if (s) { s.value = k; s.onchange(); } else cTo = k; };
 function drawComments(main) { if (!toList().includes(cTo)) cTo = PANE && toList().includes(q0.get("to")) ? q0.get("to") : toList()[0]; cStick = true; main.append(Object.assign(el("div"), {id: "cbox"})); paintComments(); fetchComments(0, cDays);
   const wrap = el("div", "compose"), tools = el("div", "ctools"), lab = el("label", "tosel", "To"), sel = el("select"), btn = (cls, t, name, fn) => { const b = el("button", cls, t); b.type = "button"; b.setAttribute("aria-label", name); b.onclick = fn; return b; };
-  toList().forEach(k => { const o = el("option", null, TO[k]); o.value = k; sel.append(o); }); sel.value = cTo;
+  toList().forEach(k => { const o = el("option", null, nameTo(k)); o.value = k; sel.append(o); }); sel.value = cTo;
   sel.onchange = () => { const was = threadOf(cTo); cTo = sel.value; if (threadOf(cTo) !== was) composeFrame(wrap); }; lab.append(sel);
   const icon = (cls, d, name, fn) => { const b = btn(cls, null, name, fn); b.title = name; b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="' + d + '"/></svg>'; return b; };
   const gif = icon("cico", "M6 4h12a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4ZM10.6 11.3H7.9v1.4h1.1v.9c-.3.2-.6.2-.9.2-1 0-1.6-.7-1.6-1.8s.6-1.8 1.6-1.8c.6 0 1 .2 1.4.6l1-1.1C9.900 9 9.100 8.700 8.100 8.700 6.100 8.700 4.800 10 4.800 12s1.300 3.300 3.300 3.300c1 0 1.900-.3 2.500-.9ZM12 8.900h1.700v6.200H12ZM15.200 8.900h4.200v1.500h-2.500v1h2.200v1.400h-2.200v2.300h-1.700Z", "Add a GIF", pickGif); gif.hidden = true; tools.append(lab); gifReady(gif);
   const photo = icon("cico", "M6 3h12a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4ZM8 6.500a2 2 0 1 0 0 4 2 2 0 0 0 0-4ZM4.500 17.200c.2.800.8 1.300 1.700 1.300h11.600c.9 0 1.600-.6 1.700-1.500v-1.600l-3.700-3.700a1.200 1.200 0 0 0-1.700 0l-3.600 3.600-1.300-1.300a1.200 1.200 0 0 0-1.700 0Z", "Add a photo", () => $("chatpic").click());
-  const pre = el("div", "cpre"), abt = el("p", "from"), msg = el("p", "cmsg"), row = el("div", "cwrite"), ta = el("textarea"), send = icon("csend", "M3.400 20.400 21.300 12.800a.9.9 0 0 0 0-1.600L3.400 3.600a.9.9 0 0 0-1.250 1.050L4.200 10.700 14 12 4.200 13.300 2.150 19.350a.9.9 0 0 0 1.250 1.050Z", "Send", sendMsg); abt.id = "cabout"; abt.hidden = true; cDay = ""; pre.id = "cpre"; pre.hidden = true; msg.id = "cmsg"; msg.setAttribute("role", "status"); send.id = "csend"; ta.id = "ctext"; ta.rows = 1; ta.maxLength = 3000; ta.placeholder = "Aa"; ta.setAttribute("aria-label", "Your message");
+  const pre = el("div", "cpre"), abt = el("p", "from"), frm = el("p", "from"), msg = el("p", "cmsg"), row = el("div", "cwrite"), ta = el("textarea"), send = icon("csend", "M3.400 20.400 21.300 12.800a.9.9 0 0 0 0-1.600L3.400 3.600a.9.9 0 0 0-1.250 1.050L4.200 10.700 14 12 4.200 13.300 2.150 19.350a.9.9 0 0 0 1.250 1.050Z", "Send", sendMsg); frm.id = "cfrom"; abt.id = "cabout"; abt.hidden = true; cDay = ""; pre.id = "cpre"; pre.hidden = true; msg.id = "cmsg"; msg.setAttribute("role", "status"); send.id = "csend"; ta.id = "ctext"; ta.rows = 1; ta.maxLength = 3000; ta.placeholder = "Aa"; ta.setAttribute("aria-label", "Your message");
   ta.oninput = () => { ta.style.height = "auto"; ta.style.height = ta.scrollHeight + "px"; send.disabled = !!cBusy || !(ta.value.trim() || cPhoto || cGif); const o = $("copen"); if (o) { const t = ta.value.trim() || (cPhoto ? "Photo ready to send" : cGif ? "GIF ready to send" : ""); o.textContent = t || "Aa"; o.classList.toggle("has", !!t); } fitChat(); };
   ta.onfocus = () => setTimeout(fitChat, 60); ta.onblur = () => setTimeout(fitChat, 60); ta.onkeydown = e => { if (PANE && e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); sendMsg(); } };
   row.append(photo, gif, ta, send);
-  if (PANE) wrap.append(abt, pre, msg, tools, row);
+  if (PANE) wrap.append(abt, pre, msg, frm, tools, row);
   else { const pop = el("div"), box = el("div", "cbx"), foot = el("div", "cfoot"), x = btn("cx", null, "Close", () => popChat(false)), open = btn("copen", "Aa", "Write a message", () => popChat(true)); pop.id = "cpop"; pop.hidden = true; open.id = "copen"; x.append(ic("x"));
     box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-label", "Write a message"); pop.onclick = e => { if (e.target === pop) popChat(false); };
-    tools.append(x); foot.append(photo, gif, send); box.append(tools, abt, pre, ta, msg, foot); pop.append(box); wrap.append(open, pop); }
-  document.documentElement.classList.remove("popopen"); main.append(wrap); clearInterval(cBusy); cBusy = 0; setPic(); composeFrame(wrap); }
+    tools.append(x); foot.append(photo, gif, send); box.append(frm, tools, abt, pre, ta, msg, foot); pop.append(box); wrap.append(open, pop); }
+  document.documentElement.classList.remove("popopen"); main.append(wrap); showFrom(); clearInterval(cBusy); cBusy = 0; setPic(); composeFrame(wrap); }
 $("chatpic").onchange = () => { const f = $("chatpic").files && $("chatpic").files[0]; $("chatpic").value = ""; if (f) setPic({file: f, url: URL.createObjectURL(f)}); };
 
 // ---------- record: ⚖️ weight (lbs), 🥤 drink (name + oz), 🥗 food (📸 🖼️ 📂, then item + quantity) ----------
@@ -758,7 +785,7 @@ function recordMenu() {
   if (!canSave()) { openSheet("Add", s => s.append(el("p", null, NAMES[view] + "'s diary can't be saved to yet. The saver needs its update first."))); return; }
   at = newAt(); openSheet("Add for " + NAMES[view], s => { const o = el("div", "opts");
     [["scale", "Weight", () => recWeight()], ["cup", "Drink", recDrink], ["food", "Food", recFood]].forEach(([e, t, fn]) => { const b = el("button"), tile = el("i", "tile t-" + e); b.type = "button"; tile.append(ic(e)); b.append(tile, el("span", null, t)); b.onclick = fn; o.append(b); }); s.append(o);
-    if (me) { const out = el("button", "out", NAMES[me] + " signed in. Sign out"); out.type = "button"; out.onclick = () => { signOut(); closeSheet(); draw(); toast("Signed out."); }; s.append(out); } }, true); }
+    if (me) { const out = el("button", "out", sender() + " signed in. Sign out"); out.type = "button"; out.onclick = () => { signOut(); closeSheet(); draw(); toast("Signed out."); }; s.append(out); } }, true); }
 function recWeight(ed) { ed = ed && ed.date ? ed : null; openSheet(ed ? shortDate(ed.date) : "Weight", s => { const [l, i] = field("Weight", {type: "number", inputmode: "decimal", step: "0.1", min: "80", max: "600", placeholder: "0.0"}, "lb");
   const h = Number(new Intl.DateTimeFormat("en-US", {timeZone: "America/Denver", hour: "numeric", hour12: false}).format(new Date())); let which = ed ? ed.which : h < 14 ? "morning" : "night"; if (ed) i.value = ed.value; else { at.which = which; showWhen(); }
   const seg = el("div", "seg row"); [["morning", "Morning", "sun"], ["night", "Night", "moon"]].forEach(([v, t, e]) => { const b = withIc("button", "", e, t, e); b.type = "button"; b.setAttribute("aria-pressed", String(v === which));
