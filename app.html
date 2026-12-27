@@ -345,6 +345,10 @@ const dayName = iso => iso === todayIso() ? "Today" : iso === isoAdd(todayIso(),
 const shortDate = iso => new Date(iso + "T12:00:00Z").toLocaleDateString("en-US", {month: "short", day: "numeric", timeZone: "UTC"});
 const num = v => typeof v === "number" && isFinite(v) ? v : (typeof v === "string" && isFinite(parseFloat(v)) ? parseFloat(v) : null);
 const LOCAL_PICS = {};
+// A new photo also stays on this phone for 30 minutes, so it shows right away even if the app is closed and opened again before the site has it (Wade, Dec 26: "They should be really quick").
+const PIC_KEEP = "food-new-pics", picKeep = async (id, b64) => { try { const c = await caches.open(PIC_KEEP), raw = atob(b64); await c.put("photos/" + id + ".jpg", new Response(Uint8Array.from(raw, x => x.charCodeAt(0)), {headers: {"Content-Type": "image/jpeg", "X-Saved": String(Date.now())}})); } catch (e) {} };
+const picsKept = async () => { let found = false; try { const c = await caches.open(PIC_KEEP); for (const q of await c.keys()) { const res = await c.match(q), id = (/([0-9a-f]{32})\.jpg$/.exec(q.url) || [])[1];
+    if (!id || Date.now() - Number(res.headers.get("X-Saved")) > 30 * 60000) await c.delete(q); else if (!LOCAL_PICS[id]) { LOCAL_PICS[id] = URL.createObjectURL(await res.blob()); found = true; } } } catch (e) {} return found; };
 const srcOf = p => { const v = typeof p === "string" ? p : (p && p.id); if (typeof v !== "string") return null; if (LOCAL_PICS[v]) return LOCAL_PICS[v];
   return /^[A-Za-z0-9_-]{8,}$/.test(v) ? "photos/" + v + ".jpg" + (v === "ff5b8445e18d8c6847c8894ff467540f" || v === "7cc390f0700f4ebeecf1776d059c6408" ? "?v=2" : "") : null; };
 
@@ -740,7 +744,7 @@ const shrink = async f => { const bmp = await createImageBitmap(f, {imageOrienta
 async function save(body, btn, err, pics) { const pass = ls.get("foodAddPass"); btn.disabled = true; err.textContent = "Saving…";
   try { const {r, j} = await post({passcode: pass, who: view, date: todayIso(), ...body});
     if (r.ok && j.ok) { const who = NAMES[j.who] ? j.who : view; if (NAMES[j.user]) { me = j.user; ls.set("foodAddUser", me); }
-      if (Array.isArray(j.ids)) (pics || []).forEach((u, k) => { if (u && /^[0-9a-f]{32}$/.test(j.ids[k] || "")) LOCAL_PICS[j.ids[k]] = u; });
+      if (Array.isArray(j.ids)) (pics || []).forEach((u, k) => { if (u && /^[0-9a-f]{32}$/.test(j.ids[k] || "")) { LOCAL_PICS[j.ids[k]] = u; const p = body.pic || (body.rows && body.rows[k] || {}).pic; if (p && p.new) picKeep(j.ids[k], p.new); } });
       pendSave(who, j.day && j.day.date ? j.day : {date: body.date || todayIso(), entries: [], weight: {}, photos: []}); if (j.moved && j.moved.date) pendSave(who, j.moved);
       closeSheet(); toast(body.kind === "delete" ? "Deleted." : body.newDate ? "Moved to " + bigDay(body.newDate) + "." : "Saved to " + NAMES[who] + "'s diary" + (j.time && body.kind === "food" ? " at " + j.time : "") + (body.date && body.date !== todayIso() && (body.kind === "food" || body.kind === "weight") ? ", " + bigDay(body.date) : "") + "."); draw(body.kind === "edit" || body.kind === "delete"); }
     else { err.textContent = "⚠️ " + (j.error || "Not saved (" + r.status + ")."); btn.disabled = false; }
@@ -842,7 +846,7 @@ document.querySelectorAll(".bar [data-tab]").forEach(b => { b.onclick = () => { 
 $("view").onchange = () => { if (only()) return; view = $("view").value; ls.set("foodAppView", view); jShown = 7; draw(); if (tab !== "comments") window.scrollTo(0, 0); };
 $("rec").onclick = recordMenu;
 sheet.addEventListener("click", e => { if (e.target === sheet) closeSheet(); });
-draw(); if (!PANE) whoAmI();
+draw(); if (!PANE) { whoAmI(); picsKept().then(found => { if (found && tab === "journal" && !gated()) draw(true); }); }
 // The app asks for a password the first time it opens (Wade, Dec 26). The phone's back button can close the screen, so it comes back until there is one.
 sheet.addEventListener("close", () => { if (gated() && !sheet.open) signIn(); });
 </script>
