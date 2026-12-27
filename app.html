@@ -593,9 +593,9 @@ async function dmSend(text) { const to = [cTo], about = threadOf() + sendDay(), 
   try { const {r, j} = await post(dmBody("dm-send", {to, text: words, photo: pic64 || undefined, about, nonce: dmNonce}));
     if (r.ok && j.ok) { cBusy = 0; dmWas = ""; if (sender() !== who) return; cStick = true; sentNow(); dmLoad(); return; }
     stop("⚠️ Not sent: " + (j.error || r.status)); } catch (e) { stop("⚠️ Not sent. Check your connection and try again."); } }
-// "To" (Wade, Dec 27): Wade, Fabi and Everyone, "that's it", minus yourself and a diary you can't see. The names are in names.js (list); the saver holds to it too.
+// "To" (Wade, Dec 27): Wade, Fabi and Everyone, "that's it", minus yourself and a diary you can't see; Wade and Fabi also get Tim. The rule is in names.js (list, to); the saver holds to it too.
 const same = (a, b) => a.toLowerCase() === b.toLowerCase(), both = names => names.join(" & "), nameTo = k => k === "all" ? "Everyone" : k;
-const toList = () => [...(DM.people || (only() ? [NAMES[only()]] : foodName.list)).filter(n => !same(n, sender())), "all"];
+const toList = () => [...foodName.to(sender(), only()), "all"];
 // Fills "To" again when a new name turns up or your own changes. The person picked stays picked; not while a message is on its way.
 function showTo() { const s = document.querySelector(".tosel select"); if (!s || cBusy) return; const ks = toList();
   if (!ks.includes(cTo)) cTo = ks[0];

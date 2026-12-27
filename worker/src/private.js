@@ -29,8 +29,8 @@ export class Mail extends DurableObject {
       CREATE TABLE IF NOT EXISTS box (k TEXT NOT NULL, id INTEGER NOT NULL, PRIMARY KEY (k, id)) WITHOUT ROWID;`); }
   one(q, ...a) { return this.sql.exec(q, ...a).toArray()[0] || null; }
   person(k) { return this.one("SELECT * FROM people WHERE k = ?", k); }
-  // Who this person can write to: the names in names.js (list), or only the one whose diary they see. Guests are never added on their own (Wade, Dec 27).
-  people(k, scope) { return (scope === "wade" ? ["Wade"] : scope === "fabi" ? ["Fabi"] : globalThis.foodName.list).filter(n => key(n) !== k); }
+  // Who this person can write to: the rule is in names.js, shared with the pages. Guests are never added on their own (Wade, Dec 27).
+  people(k, scope) { return globalThis.foodName.to(k, scope); }
   nameOf(k) { return KNOWN.find(n => key(n) === k) || (this.person(k) || {}).name || k; }
   async call(b, name, scope) {
     const k = key(name), p = this.person(k), since = p ? p.since : 0, known = KNOWN.includes(name);
