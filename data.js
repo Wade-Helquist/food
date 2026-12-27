@@ -3124,6 +3124,12 @@ window.FOOD_LOG = [
     "items": [
      "Apple  nut Mexican dessert, 0.25"
     ]
+   },
+   {
+    "t": "10:00 PM",
+    "items": [
+     "Hawaiian slice with ranch, 2"
+    ]
    }
   ],
   "photos": [
@@ -3168,6 +3174,12 @@ window.FOOD_LOG = [
     "t": "8:16 PM",
     "i": 0,
     "name": "Apple  nut Mexican dessert"
+   },
+   {
+    "id": "f06a81205456b13d03c355ccbc6ebb69",
+    "t": "10:00 PM",
+    "i": 0,
+    "name": "Hawaiian slice with ranch"
    }
   ],
   "source": "Chat",
