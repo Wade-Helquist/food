@@ -312,10 +312,8 @@ html.locked .signin{display:grid;place-items:center;min-height:100vh;min-height:
   <div class="stage"><img id="vimg" alt=""></div>
 </div>
 
-<script src="emoji.js"></script>
-<script src="names.js"></script>
+<script>/* Fresh on every visit, like the log: the site's files are kept for 10 minutes, and a new page with an old names.js left Chat blank (Dec 26). */ ["emoji.js", "names.js", "comments.js"].forEach(f => document.write('<script src="' + f + '?v=' + Date.now() + '"><\/script>'));</script>
 <script>/* Fresh copy of the log on every visit (GitHub Pages caches files for 10 minutes). */ document.write('<script src="data.js?v=' + Date.now() + '"><\/script><script src="fabi.js?v=' + Date.now() + '"><\/script><script src="meals.js?v=' + Date.now() + '"><\/script>');</script>
-<script src="comments.js"></script>
 <script>
 {
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
