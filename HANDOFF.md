@@ -51,6 +51,8 @@ Private messages (Dec 27): "To" offers Wade, Fabi and Everyone, nothing else, mi
 - Undo and Edit (Dec 27): Undo is under each direct message you sent, tap twice (`dm-undo`). Edit is only on your last one (`dm-edit`): it then says "Edited" to both, and saving it blank deletes it. Deleting is for good, with the photo, for everyone it went to. Only the writer's name can do either; open pages catch up within 30 seconds. Messages to Everyone have neither: HTML Comment Box has no editing, and only its owner, signed in there, can delete.
 - The email alert for a private message to Wade says who wrote, never the words.
 
+Files shared by both pages (`names.js`, `emoji.js`, `comments.js`) are asked for fresh on every visit, like `data.js`. GitHub Pages lets phones keep a file for 10 minutes; on Dec 26 a new `app.html` with an old `names.js` left Chat blank. Load any new shared file the same way, and keep changes to it working with the page before, which can still be up to 10 minutes old.
+
 ## The original page: `index.html` (computers and tablets, what Tim uses)
 
 - Sign-in (Dec 26): asks for the same passwords as the phone app and shows nothing until it gets one. Same saver check (`whoami`) and same storage names, so signing in on either page signs in both on that device. A one-diary guest sees only that picture; Wade and Fabi start on their own diary. Sign out is under the pictures. Still read-only for everyone.

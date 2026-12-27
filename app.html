@@ -305,9 +305,7 @@ html:not(.pane) .full>.row:not(.prev,.keep,.going){max-height:60px}
 <input id="chatpic" type="file" accept="image/*" hidden>
 <p class="toast" id="toast" role="status" hidden></p>
 <script>document.write('<script src="data.js?v=' + Date.now() + '"><\/script><script src="fabi.js?v=' + Date.now() + '"><\/script>');</script>
-<script src="emoji.js"></script>
-<script src="names.js"></script>
-<script src="comments.js"></script>
+<script>/* Fresh on every visit, like the log: the site's files are kept for 10 minutes, and a new page with an old names.js left Chat blank (Dec 26). */ ["emoji.js", "names.js", "comments.js"].forEach(f => document.write('<script src="' + f + '?v=' + Date.now() + '"><\/script>'));</script>
 <script>
 "use strict";
 const ADD_URL = "https://food.wadeut.workers.dev/";
