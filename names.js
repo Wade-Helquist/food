@@ -1,0 +1,10 @@
+// Names people type with their password (Wade, Dec 27): the name signs their chat messages and shows in "To" for everyone. Shared by app.html and index.html.
+// Tidied so it is safe to send and to read back out of a signature like "Ann to Tim"; the three known people always get their usual name.
+window.foodName = {
+  max: 24,
+  clean: v => { const n = String(v || "").replace(/[^\p{L}\p{M}\p{N} .'’-]/gu, " ").replace(/\bto\b/gi, " ").replace(/\s+/g, " ").trim().slice(0, 24).trim();
+    const k = /^(wade|tim|timothy|fabi|fabiana|fabiola)(?![\p{L}\p{N}'’])/iu.exec(n); return k ? {w: "Wade", t: "Tim", f: "Fabi"}[k[1][0].toLowerCase()] : n; },
+  // What is wrong with a name, or "". look: signed in with a look-only password, so not Wade or Fabi, who have their own.
+  // A name with Wade in it would also be skipped by the saver's comment alert.
+  wrong: (n, look) => (n.match(/\p{L}/gu) || []).length < 2 || /^(guest|visitor|everyone|you)$/i.test(n) ? "Type your name." : look && (/wade/i.test(n) || n === "Fabi") ? "Wade and Fabi have their own passwords. Type your own name." : ""
+};
