@@ -3112,6 +3112,12 @@ window.FOOD_LOG = [
     "items": [
      "Pizole/w Avacado"
     ]
+   },
+   {
+    "t": "7:54 PM",
+    "items": [
+     "Cacao 100% Drink, 17 oz"
+    ]
    }
   ],
   "photos": [
@@ -3144,6 +3150,12 @@ window.FOOD_LOG = [
     "t": "12:58 PM",
     "i": 0,
     "name": "Rotisserie on Wheat"
+   },
+   {
+    "id": "429ce11914322b45a42fb8c71a4ef893",
+    "t": "7:54 PM",
+    "i": 0,
+    "name": "Cacao 100% Drink, 17 oz"
    }
   ],
   "source": "Chat",
