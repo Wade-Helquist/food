@@ -3096,15 +3096,15 @@ window.FOOD_LOG = [
     ]
    },
    {
-    "t": "3:52 PM",
+    "t": "2:15 PM",
     "items": [
-     "Pizole/w Avacado"
+     "Propel Water, 32 oz"
     ]
    },
    {
-    "t": "6:09 PM",
+    "t": "3:52 PM",
     "items": [
-     "Propel Water, 32 oz"
+     "Pizole/w Avacado"
     ]
    }
   ],
@@ -3129,7 +3129,7 @@ window.FOOD_LOG = [
    },
    {
     "id": "79cbd26059b9a7283347b32fe1207f44",
-    "t": "6:09 PM",
+    "t": "2:15 PM",
     "i": 0,
     "name": "Propel Water, 32 oz"
    }
