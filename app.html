@@ -263,6 +263,8 @@ html.popopen .compose{z-index:30}html.popopen body{overflow:hidden}
 html:not(.pane) dialog.full[open]{animation:up .26s cubic-bezier(.2,.8,.2,1)}@keyframes up{from{transform:translateY(40px);opacity:0}}}
 /* empty boxes waiting for the first day (Wade, Dec 26) */
 .wbox.hold,.hold .fbox{border:3px dashed var(--line);box-shadow:none}.hold .ww,.hold .dwt,.hold .ft,.hold .itx,.hold .jpic{color:var(--soft)}.hold .jpic .ic{opacity:.45}
+.wsrc{font-size:calc(1.25rem*var(--z));font-weight:600;color:var(--soft);white-space:normal}.wsrc:empty,.full.tight .wsrc{display:none}
+.ptime{border:0;border-radius:18px;min-height:var(--btn);background:var(--chip);color:var(--accent);font-weight:700}
 /* buttons to match the smaller text */
 html:not(.pane){--btn:54px;--ava:min(13vw,52px)}
 html:not(.pane) .edit{min-width:46px;min-height:46px;padding:4px 13px}html:not(.pane) .top .whose select{min-height:46px;padding:0 36px 0 48px}html:not(.pane) .whose img{left:5px;width:36px;height:36px}
@@ -644,35 +646,48 @@ $("chatpic").onchange = () => { const f = $("chatpic").files && $("chatpic").fil
 
 // ---------- record: ⚖️ weight (lbs), 🥤 drink (name + oz), 🥗 food (📸 🖼️ 📂, then item + quantity) ----------
 const sheet = $("sheet"), closeSheet = () => { if (sheet.open) sheet.close(); };
-// The date, time and sun or moon on top of the Add and Edit screens. at: null = not one of those screens; {} = now; {date, t} = the entry being edited, see editWhen;
+// The date, time and sun or moon on top of the Add and Edit screens. at: null = not one of those screens; {date, t} = the entry being edited, see editWhen; with add: a new one, where t is the clock until a time is picked;
 // which = "morning" or "night" when a weight says so. Without it, a time from 4 AM to 6 PM gets the sun.
 let at = null;
 const isDay = t => { const m = /(\d+):\d+\s*([AP])M/i.exec(t || ""); if (!m) return null; const h = Number(m[1]) % 12 + (/p/i.test(m[2]) ? 12 : 0); return h >= 4 && h < 18; };
-// On Edit the date and time can be tapped and changed: toDate and toTime ("18:05") hold what was picked until Save. A weight has no clock time, only Morning or Night.
+// On Add and Edit the date and time can be tapped and changed: toDate and toTime ("18:05") hold what was picked until Save. A weight has no clock time, only Morning or Night.
 const clock = t => { const m = /(\d{1,2}):(\d{2})\s*([AP])M/i.exec(t || ""); return m ? String(Number(m[1]) % 12 + (/p/i.test(m[3]) ? 12 : 0)).padStart(2, "0") + ":" + m[2] : ""; };
 const unclock = v => { const [h, m] = v.split(":"); return (h % 12 || 12) + ":" + m + (h < 12 ? " AM" : " PM"); };
-const movedTo = () => { const o = {}; if (at && at.date) { if (at.toDate && at.toDate !== at.date) o.newDate = at.toDate; if (at.toTime && at.toTime !== clock(at.t)) o.time = at.toTime; } return o; };
+const movedTo = () => { const o = {}; if (at && at.date) { if (at.toDate && at.toDate !== at.date) o.newDate = at.toDate; if (at.toTime && (at.add || at.toTime !== clock(at.t))) o.time = at.toTime; } return o; };
+// Add (Wade, Dec 26): a new entry starts at now, takes the time its photo was taken, and can be changed by hand like on Edit. A time picked by hand always wins over the photo's.
+const nowT = () => new Date().toLocaleTimeString("en-US", {hour: "numeric", minute: "2-digit", timeZone: "America/Denver"});
+const newAt = () => ({add: true, date: todayIso(), t: nowT()});
+const addWhen = () => { const m = movedTo(); return m.newDate || m.time ? {date: at.toDate || at.date, time: m.time || clock(at.t)} : {}; };
+// The time a photo was taken is inside the file (EXIF: a small TIFF block after the word Exif, in JPEG and HEIC alike). Null when it isn't there, is still to come, or is before the diary.
+async function takenAt(f) { try { let b = new Uint8Array(await f.slice(0, 1 << 20).arrayBuffer()), at0 = -1;
+    const find = () => { for (let i = 0; i + 14 < b.length; i++) if (b[i] === 69 && b[i + 1] === 120 && b[i + 2] === 105 && b[i + 3] === 102 && !b[i + 4] && !b[i + 5] && ((b[i + 6] === 73 && b[i + 7] === 73) || (b[i + 6] === 77 && b[i + 7] === 77))) return i + 6; return -1; };
+    at0 = find(); if (at0 < 0 && f.size > b.length && b[0] !== 255) { b = new Uint8Array(await f.arrayBuffer()); at0 = find(); } if (at0 < 0) return null;
+    const v = new DataView(b.buffer, at0), le = b[at0] === 73, u2 = o => v.getUint16(o, le), u4 = o => v.getUint32(o, le);
+    const tag = (dir, id) => { const n = u2(dir); for (let i = 0; i < n; i++) if (u2(dir + 2 + i * 12) === id) return u4(dir + 10 + i * 12); return 0; };
+    const text = o => { let t = ""; for (let i = 0; i < 19; i++) t += String.fromCharCode(v.getUint8(o + i)); return t; }, main = u4(4), sub = tag(main, 0x8769), o = (sub && (tag(sub, 0x9003) || tag(sub, 0x9004))) || 0; if (!o) return null;
+    const m = /^(\d{4}):(\d\d):(\d\d) (\d\d):(\d\d)/.exec(text(o)); if (!m) return null; const date = m[1] + "-" + m[2] + "-" + m[3], time = m[4] + ":" + m[5];
+    return ISO.test(date) && date >= "2026-10-01" && (date < todayIso() || (date === todayIso() && time <= clock(nowT()))) ? {date, time} : null; } catch (e) { return null; } }
+async function fromPhoto(p) { if (!p.taken) return; const mine = at, w = await p.taken; if (!mine || mine !== at || !at.add || at.hand) return; if (w) { at.toDate = w.date; at.toTime = w.time; at.src = "Time from the photo"; } else at.src = "No time from this photo, so it says now"; }
 const bigDay = iso => new Date(iso + "T12:00:00Z").toLocaleDateString("en-US", {weekday: "short", month: "short", day: "numeric", timeZone: "UTC"});
 function editWhen(box) { const txt = el("div", "wtxt"), icon = el("div", "wico");
   // Only the words change while a picker is open. Replacing the picker's own box would close it on iPhone.
   const pick = (cls, type, name, get, put, max) => { const l = el("label", "pick " + cls), s = el("span"), i = el("input"); i.type = type; i.value = get(); if (max) { i.min = "2026-10-01"; i.max = max; } i.setAttribute("aria-label", name);
-    i.onclick = () => { try { i.showPicker(); } catch (e) {} }; i.oninput = i.onchange = () => { if (i.value) put(i.value); paint(); }; i.onblur = () => { i.value = get(); }; l.append(s, ic("pencil"), i); return [l, s]; };
+    i.onclick = () => { try { i.showPicker(); } catch (e) {} }; i.oninput = i.onchange = () => { if (i.value) { put(i.value); at.hand = true; at.src = ""; } paint(); }; i.onblur = () => { i.value = get(); }; l.append(s, ic("pencil"), i); return [l, s]; };
   const [dl, ds] = pick("wday", "date", "Date", () => at ? at.toDate || at.date : "", v => { at.toDate = v; }, todayIso());
   const [tl, ts] = at.which ? [el("div", "wtime wname")] : pick("wtime", "time", "Time", () => at ? at.toTime || clock(at.t) : "", v => { at.toTime = v; });
-  const paint = () => { const m = movedTo(), t = m.time ? unclock(m.time) : at.t, day = at.which ? at.which === "morning" : isDay(t); ds.textContent = bigDay(at.toDate || at.date); dl.classList.toggle("new", !!m.newDate);
+  const src = el("div", "wsrc"), paint = () => { const m = movedTo(), t = m.time ? unclock(m.time) : at.t, day = at.which ? at.which === "morning" : isDay(t); ds.textContent = bigDay(at.toDate || at.date); dl.classList.toggle("new", !!m.newDate);
     if (at.which) tl.textContent = day ? "Morning" : "Night"; else { ts.textContent = t || "Time"; tl.classList.toggle("new", !!m.time); }
-    icon.replaceChildren(...(day == null ? [] : [ic(day ? "sun" : "moon", day ? "sun" : "moon")])); icon.hidden = day == null; if (at.onmove) at.onmove(); };
-  at.paint = paint; txt.append(dl, tl); box.replaceChildren(icon, txt); paint(); }
-function showWhen() { const box = sheet.querySelector(".when"); if (!box || !at) return; if (at.date) { editWhen(box); return; } const t = new Date().toLocaleTimeString("en-US", {hour: "numeric", minute: "2-digit", timeZone: "America/Denver"}), day = at.which ? at.which === "morning" : isDay(t);
-  const txt = el("div", "wtxt"); txt.append(el("div", "wday", bigDay(todayIso())), el("div", "wtime", t)); box.replaceChildren(...(day == null ? [] : [withIc("div", "wico", day ? "sun" : "moon", "", day ? "sun" : "moon")]), txt); }
-sheet.addEventListener("close", () => { if (!sheet.open) at = null; }); setInterval(() => { if (sheet.open && at && !at.date) showWhen(); }, 5000);
+    icon.replaceChildren(...(day == null ? [] : [ic(day ? "sun" : "moon", day ? "sun" : "moon")])); icon.hidden = day == null; src.textContent = at.src || ""; if (at.onmove) at.onmove(); };
+  at.paint = paint; txt.append(dl, tl, src); box.replaceChildren(icon, txt); paint(); }
+function showWhen() { const box = sheet.querySelector(".when"); if (box && at) editWhen(box); }
+sheet.addEventListener("close", () => { if (!sheet.open) at = null; }); setInterval(() => { if (sheet.open && at && at.add && at.paint) { at.date = todayIso(); at.t = nowT(); at.paint(); } }, 5000);
 // The visible part of the screen, without the keyboard. Phones report it on visualViewport as the keyboard opens and closes.
 const fitSheet = () => { const f = seen(); sheet.style.setProperty("--vt", f.top + "px"); sheet.style.setProperty("--vh", f.height + "px");
   sheet.classList.toggle("kb", kbUp()); sheet.classList.toggle("tight", f.height < 400); };
 kbUp();
 const openSheet = (title, build, full) => { if (at) at.onmove = null; sheet.classList.toggle("full", !!full); fitSheet(); 
   // The date and time are in the big line, so an edit title made of them just says Edit.
-  sheet.replaceChildren(el("h2", null, at && at.date && title.includes(shortDate(at.date)) ? "Edit" : title)); if (at) { sheet.prepend(el("div", "when")); showWhen(); }
+  sheet.replaceChildren(el("h2", null, at && !at.add && title.includes(shortDate(at.date)) ? "Edit" : title)); if (at) { sheet.prepend(el("div", "when")); showWhen(); }
   // The heading takes the first focus on Edit, so the date picker doesn't open by itself.
   if (at && at.date) { const h = sheet.querySelector("h2"); h.tabIndex = -1; h.autofocus = true; h.style.outline = "0"; }
   build(sheet); const c = el("button", "cancel", "Cancel"); c.type = "button"; c.onclick = closeSheet;
@@ -687,7 +702,7 @@ async function save(body, btn, err, pics) { const pass = ls.get("foodAddPass"); 
     if (r.ok && j.ok) { const who = NAMES[j.who] ? j.who : view; if (NAMES[j.user]) { me = j.user; ls.set("foodAddUser", me); }
       if (Array.isArray(j.ids)) (pics || []).forEach((u, k) => { if (u && /^[0-9a-f]{32}$/.test(j.ids[k] || "")) LOCAL_PICS[j.ids[k]] = u; });
       pendSave(who, j.day && j.day.date ? j.day : {date: body.date || todayIso(), entries: [], weight: {}, photos: []}); if (j.moved && j.moved.date) pendSave(who, j.moved);
-      closeSheet(); toast(body.kind === "delete" ? "Deleted." : body.newDate ? "Moved to " + bigDay(body.newDate) + "." : "Saved to " + NAMES[who] + "'s diary" + (j.time && body.kind === "food" ? " at " + j.time : "") + "."); draw(body.kind === "edit" || body.kind === "delete"); }
+      closeSheet(); toast(body.kind === "delete" ? "Deleted." : body.newDate ? "Moved to " + bigDay(body.newDate) + "." : "Saved to " + NAMES[who] + "'s diary" + (j.time && body.kind === "food" ? " at " + j.time : "") + (body.date && body.date !== todayIso() && (body.kind === "food" || body.kind === "weight") ? ", " + bigDay(body.date) : "") + "."); draw(body.kind === "edit" || body.kind === "delete"); }
     else { err.textContent = "⚠️ " + (j.error || "Not saved (" + r.status + ")."); btn.disabled = false; }
   } catch (e) { err.textContent = "⚠️ Not saved: can't reach the saver. Check your connection."; btn.disabled = false; } }
 // Edit and delete: only in your own diary. (Before the saver knows the name, a key means Wade.)
@@ -712,7 +727,10 @@ function picSpots(date, idx, e, its) { const d = logOf(view).find(x => x.date ==
 function pickSpot(title, spots, then) { openSheet(title, s => { const box = el("div", "spots"); spots.forEach(x => { const b = el("button", "spot"); b.type = "button";
   if (x.old) { const im = el("img"); im.src = srcOf(x.old); im.alt = "Has a picture"; b.append(im); } b.append(el("span", null, x.name)); b.onclick = () => then(x); box.append(b); }); s.append(box); }, true); }
 function editWords(date, idx, e, its, title, pic, spot) { openSheet(title, s => { if (pic && pic.off) { const g = el("div", "going row"), im = el("img"); im.src = srcOf(spot.old); im.alt = ""; g.append(im, el("span", null, "Save takes this photo off")); s.append(g); }
-  else if (pic) { const im = el("img", "prev row"); im.src = pic.url; im.alt = "New picture"; s.append(im); }
+  else if (pic) { const im = el("img", "prev row"); im.src = pic.url; im.alt = "New picture"; s.append(im);
+    // On Edit the entry keeps its time; one tap gives it the new photo's.
+    if (pic.taken) pic.taken.then(w => { if (!w || !at || !im.isConnected || (w.date === (at.toDate || at.date) && w.time === (at.toTime || clock(at.t)))) return; const b = el("button", "ptime row", "Use photo time: " + (w.date !== at.date ? bigDay(w.date) + ", " : "") + unclock(w.time)); b.type = "button";
+      b.onclick = () => { at.toDate = w.date; at.toTime = w.time; at.paint(); b.remove(); }; im.after(b); }); }
   const ins = its.map((t, i) => { const [l, inp] = field("Item " + (i + 1), {type: "text", maxlength: "300", placeholder: "Will be removed", "aria-label": "Item " + (i + 1)}); l.firstChild.remove(); inp.className = "long"; inp.value = t; s.append(l); return inp; });
   const err = el("p", "err"), go = el("button", "go", "Save"), del = el("button", "del row", "Delete this entry"); go.type = del.type = "button";
   const base = {date, idx, t: e.t, first: its[0]};
@@ -730,32 +748,35 @@ function recordMenu() {
   if (guest()) { openSheet("Add", s => { const b = el("button", "go", "Sign in"); b.type = "button"; b.onclick = signIn; s.append(el("p", null, "This password is for looking only. To add food, sign in with a password that can add."), b); }); return; }
   if (!ls.get("foodAddPass")) { signIn(); return; }
   if (!canSave()) { openSheet("Add", s => s.append(el("p", null, NAMES[view] + "'s diary can't be saved to yet. The saver needs its update first."))); return; }
-  at = {}; openSheet("Add for " + NAMES[view], s => { const o = el("div", "opts");
+  at = newAt(); openSheet("Add for " + NAMES[view], s => { const o = el("div", "opts");
     [["scale", "Weight", () => recWeight()], ["cup", "Drink", recDrink], ["food", "Food", recFood]].forEach(([e, t, fn]) => { const b = el("button"), tile = el("i", "tile t-" + e); b.type = "button"; tile.append(ic(e)); b.append(tile, el("span", null, t)); b.onclick = fn; o.append(b); }); s.append(o);
     if (me) { const out = el("button", "out", NAMES[me] + " signed in. Sign out"); out.type = "button"; out.onclick = () => { signOut(); closeSheet(); draw(); toast("Signed out."); }; s.append(out); } }, true); }
 function recWeight(ed) { ed = ed && ed.date ? ed : null; openSheet(ed ? shortDate(ed.date) : "Weight", s => { const [l, i] = field("Weight", {type: "number", inputmode: "decimal", step: "0.1", min: "80", max: "600", placeholder: "0.0"}, "lb");
-  const h = Number(new Intl.DateTimeFormat("en-US", {timeZone: "America/Denver", hour: "numeric", hour12: false}).format(new Date())); let which = ed ? ed.which : h < 14 ? "morning" : "night"; if (ed) i.value = ed.value; else { at = {which}; showWhen(); }
+  const h = Number(new Intl.DateTimeFormat("en-US", {timeZone: "America/Denver", hour: "numeric", hour12: false}).format(new Date())); let which = ed ? ed.which : h < 14 ? "morning" : "night"; if (ed) i.value = ed.value; else { at.which = which; showWhen(); }
   const seg = el("div", "seg row"); [["morning", "Morning", "sun"], ["night", "Night", "moon"]].forEach(([v, t, e]) => { const b = withIc("button", "", e, t, e); b.type = "button"; b.setAttribute("aria-pressed", String(v === which));
-    b.onclick = () => { which = v; if (ed) { at.which = v; at.paint(); } else { at = {which}; showWhen(); } [...seg.children].forEach(c => c.setAttribute("aria-pressed", String(c === b))); }; seg.append(b); });
+    b.onclick = () => { which = v; at.which = v; at.paint(); [...seg.children].forEach(c => c.setAttribute("aria-pressed", String(c === b))); }; seg.append(b); });
   const err = el("p", "err"), go = el("button", "go", "Save"); go.type = "button";
-  go.onclick = () => { if (!i.value) { err.textContent = "Type the weight."; return; } save(ed ? {kind: "edit", target: "weight", date: ed.date, weight: i.value, which, oldWhich: ed.which, ...movedTo()} : {kind: "weight", weight: i.value, which}, go, err); };
+  go.onclick = () => { if (!i.value) { err.textContent = "Type the weight."; return; }
+    // An earlier day that already has this weight is not replaced by mistake; its own Edit changes it.
+    if (!ed && movedTo().newDate) { const d = logOf(view).find(x => x.date === at.toDate), was = d && d.weight ? num(d.weight[which]) : null; if (was != null) { err.textContent = bigDay(at.toDate) + " already has " + was.toFixed(1) + " lb. Use Edit in the Journal to change it."; return; } }
+    save(ed ? {kind: "edit", target: "weight", date: ed.date, weight: i.value, which, oldWhich: ed.which, ...movedTo()} : {kind: "weight", weight: i.value, which, ...(movedTo().newDate ? {date: at.toDate} : {})}, go, err); };
   s.append(l, seg, err, go);
   if (ed) { const del = el("button", "del row", "Delete this weight"); del.type = "button"; let sure = false;
     del.onclick = () => { if (!sure) { sure = true; del.textContent = "Tap again to delete"; return; } save({kind: "delete", target: "weight", date: ed.date, which: ed.which}, del, err); }; s.append(del); } else setTimeout(() => i.focus(), 50); }, true); }
 function recDrink() { openSheet("Drink", s => { const [l1, name] = field("Drink", {type: "text", maxlength: "120", placeholder: "Water"}), [l2, oz] = field("Amount", {type: "number", inputmode: "decimal", step: "0.5", min: "0.5", max: "200", placeholder: "0"}, "oz");
   const err = el("p", "err"), go = el("button", "go", "Save"); go.type = "button";
-  go.onclick = () => { const n = name.value.trim() || "Water"; if (!(Number(oz.value) > 0)) { err.textContent = "Type the ounces."; return; } save({kind: "food", rows: [{text: n, qty: oz.value, unit: "oz", note: "", pic: null}]}, go, err); };
+  go.onclick = () => { const n = name.value.trim() || "Water"; if (!(Number(oz.value) > 0)) { err.textContent = "Type the ounces."; return; } save({kind: "food", rows: [{text: n, qty: oz.value, unit: "oz", note: "", pic: null}], ...addWhen()}, go, err); };
   s.append(l1, l2, err, go); setTimeout(() => name.focus(), 50); }, true); }
-function recFood() { openSheet("Food picture", s => s.append(picChoices(p => foodDetails(p, p.name || ""), () => foodDetails(null, ""))), true); }
+function recFood() { openSheet("Food picture", s => s.append(picChoices(async p => { await fromPhoto(p); foodDetails(p, p.name || ""); }, () => foodDetails(null, ""))), true); }
 // Four equal squares: Camera, Phone picture, Reuse, No photo. Add and Edit share them; then gets the picture, none runs for No photo.
 let onPic = null;
 function picChoices(then, none) { const o = el("div", "opts four"); onPic = then;
   [["camera", "Camera", () => $("cam").click()], ["image", "Phone picture", () => $("gal").click()], ["reuse", "Reuse", () => pickSite(then)], ["none", "No photo", none]].forEach(([e, t, fn]) => { const b = el("button"), tile = el("i", "tile t-" + e); b.type = "button"; tile.append(ic(e)); b.append(tile, el("span", null, t)); b.onclick = fn; o.append(b); }); return o; }
-["cam", "gal"].forEach(id => { $(id).onchange = () => { const f = $(id).files && $(id).files[0]; $(id).value = ""; if (f && onPic) onPic({file: f, url: URL.createObjectURL(f)}); }; });
+["cam", "gal"].forEach(id => { $(id).onchange = () => { const f = $(id).files && $(id).files[0]; $(id).value = ""; if (f && onPic) onPic({file: f, url: URL.createObjectURL(f), taken: takenAt(f)}); }; });
 // Reuse: pictures already in this person's diary (and Wade's picture library), newest first, with the food's name.
 function sitePics() { const who = view, out = [], seen = new Set(), add = (id, name) => { if (!/^[0-9a-f]{32}$/.test(id || "") || seen.has(id)) return; seen.add(id); out.push({id, name: name || ""}); };
-  logOf(who).slice().reverse().forEach(d => (Array.isArray(d.photos) ? d.photos : []).forEach(p => { if (!p || typeof p !== "object") return; const e = (d.entries || []).find(x => !x.note && String(x.t) === String(p.t)), its = e && e.items || [];
-    add(p.id, p.name || splitItem(Number.isInteger(p.i) && its[p.i] != null ? its[p.i] : its.length === 1 ? its[0] : "").name); }));
+  logOf(who).slice().reverse().forEach(d => { (d.entries || []).forEach(e => (Array.isArray(e.photos) ? e.photos : []).forEach(p => p && add(p.id, p.name || splitItem((e.items || [])[p.i] || "").name))); (Array.isArray(d.photos) ? d.photos : []).forEach(p => { if (!p || typeof p !== "object") return; const e = (d.entries || []).find(x => !x.note && String(x.t) === String(p.t)), its = e && e.items || [];
+    add(p.id, p.name || splitItem(Number.isInteger(p.i) && its[p.i] != null ? its[p.i] : its.length === 1 ? its[0] : "").name); }); });
   if (who === "wade" && Array.isArray(window.PHOTO_LIBRARY)) window.PHOTO_LIBRARY.forEach(x => x && add(x.id, x.name)); return out; }
 function pickSite(then) { const pics = sitePics(); openSheet("Reuse a picture", s => { if (!pics.length) { s.append(el("p", "muted", "No pictures to reuse yet.")); return; }
   const g = el("div", "grid"); pics.forEach(p => { const b = el("button"), im = el("img"); b.type = "button"; im.src = srcOf(p.id); im.loading = "lazy"; im.alt = p.name || "Picture"; b.append(im, el("span", null, p.name));
@@ -764,10 +785,10 @@ function foodDetails(pic, name0) { openSheet("Food", s => { const im = pic && el
   const [l1, name] = field("Item", {type: "text", maxlength: "200", placeholder: "What is it?"}), [l2, qty] = field("Quantity", {type: "number", inputmode: "decimal", step: "0.5", min: "0", max: "999", placeholder: "1"}); name.value = name0 || "";
   const err = el("p", "err"), go = el("button", "go", "Save"); go.type = "button";
   go.onclick = async () => { if (!pic) { if (!name.value.trim()) { err.textContent = "Type what it is."; name.focus(); name.oninput = () => { err.textContent = ""; }; return; }
-      save({kind: "food", rows: [{text: name.value.trim(), qty: qty.value, unit: "", note: "", pic: null}]}, go, err); return; }
+      save({kind: "food", rows: [{text: name.value.trim(), qty: qty.value, unit: "", note: "", pic: null}], ...addWhen()}, go, err); return; }
     go.disabled = true; err.textContent = "Getting the picture ready…"; let p;
     try { p = pic.site ? {site: pic.site} : {new: await shrink(pic.file)}; } catch (e) { err.textContent = "Could not read that picture."; go.disabled = false; return; }
-    save({kind: "food", rows: [{text: name.value.trim(), qty: qty.value, unit: "", note: "", pic: p}]}, go, err, [pic.file ? pic.url : null]); };
+    save({kind: "food", rows: [{text: name.value.trim(), qty: qty.value, unit: "", note: "", pic: p}], ...addWhen()}, go, err, [pic.file ? pic.url : null]); };
   if (im) s.append(im); s.append(l1, l2, err, go); setTimeout(() => (name.value ? qty : name).focus(), 50); }, true); }
 
 // ---------- shell ----------
