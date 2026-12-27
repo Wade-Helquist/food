@@ -26,7 +26,11 @@ export class Mail extends DurableObject {
   constructor(ctx, env) { super(ctx, env); this.sql = ctx.storage.sql;
     this.sql.exec(`CREATE TABLE IF NOT EXISTS people (k TEXT PRIMARY KEY, name TEXT NOT NULL, scope TEXT NOT NULL, salt TEXT, pin TEXT, since INTEGER NOT NULL DEFAULT 0, fails INTEGER NOT NULL DEFAULT 0, locked INTEGER NOT NULL DEFAULT 0);
       CREATE TABLE IF NOT EXISTS mail (id INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER NOT NULL, sender TEXT NOT NULL, rcpts TEXT NOT NULL, about TEXT NOT NULL, text TEXT NOT NULL, photo BLOB, nonce TEXT UNIQUE);
-      CREATE TABLE IF NOT EXISTS box (k TEXT NOT NULL, id INTEGER NOT NULL, PRIMARY KEY (k, id)) WITHOUT ROWID;`); }
+      CREATE TABLE IF NOT EXISTS box (k TEXT NOT NULL, id INTEGER NOT NULL, PRIMARY KEY (k, id)) WITHOUT ROWID;`);
+    // edited: when its writer last changed it (Dec 27, added after the first messages were saved).
+    if (!this.one("SELECT 1 AS x FROM pragma_table_info('mail') WHERE name = 'edited'")) this.sql.exec("ALTER TABLE mail ADD COLUMN edited INTEGER"); }
+  // Takes a message away for good, with its photo, for everyone it was sent to.
+  drop(id) { this.ctx.storage.transactionSync(() => { this.sql.exec("DELETE FROM box WHERE id = ?", id); this.sql.exec("DELETE FROM mail WHERE id = ?", id); }); }
   one(q, ...a) { return this.sql.exec(q, ...a).toArray()[0] || null; }
   person(k) { return this.one("SELECT * FROM people WHERE k = ?", k); }
   // Who this person can write to: the rule is in names.js, shared with the pages. Guests are never added on their own (Wade, Dec 27).
@@ -39,8 +43,23 @@ export class Mail extends DurableObject {
     if (b.kind === "dm-hello") return yes({ me: name, pin: "set", open: true, waiting: false, people: this.people(k, scope) });
     if (b.kind === "dm-pin") return yes({ me: name, token: "none", people: this.people(k, scope) });
     if (b.kind === "dm-list") { const after = Number.isSafeInteger(b.after) ? b.after : 0;
-      const list = this.sql.exec("SELECT id, at, sender, rcpts, about, text, photo IS NOT NULL AS pic FROM box JOIN mail USING (id) WHERE k = ? AND id > ? AND at >= ? ORDER BY id DESC LIMIT 1000", k, after, since).toArray().reverse();
-      return yes({ me: name, list: list.map(m => ({ id: m.id, at: m.at, from: this.nameOf(m.sender), to: JSON.parse(m.rcpts).map(x => this.nameOf(x)), about: m.about, text: m.text, pic: !!m.pic })), people: this.people(k, scope) }); }
+      const list = this.sql.exec("SELECT id, at, sender, rcpts, about, text, edited, photo IS NOT NULL AS pic FROM box JOIN mail USING (id) WHERE k = ? AND id > ? AND at >= ? ORDER BY id DESC LIMIT 1000", k, after, since).toArray().reverse();
+      return yes({ me: name, list: list.map(m => ({ id: m.id, at: m.at, from: this.nameOf(m.sender), to: JSON.parse(m.rcpts).map(x => this.nameOf(x)), about: m.about, text: m.text, pic: !!m.pic, edited: m.edited || 0 })), people: this.people(k, scope),
+        // For a page already open: which older messages are still here, so it drops one that was undone, and the ones changed since it last asked (rev).
+        ...(after ? { kept: this.sql.exec("SELECT id FROM box WHERE k = ? AND id <= ?", k, after).toArray().map(r => r.id), edits: this.sql.exec("SELECT id, text, edited FROM box JOIN mail USING (id) WHERE k = ? AND id <= ? AND edited > ?", k, after, Number.isSafeInteger(b.rev) ? b.rev : 0).toArray() } : {}) }); }
+    // Undo (Wade, Dec 27): the writer takes a message back. Undoing one already gone is fine.
+    if (b.kind === "dm-undo") { if (!Number.isSafeInteger(b.id)) return no("Bad request."); const m = this.one("SELECT sender FROM mail WHERE id = ?", b.id);
+      if (m && m.sender !== k) return no("You can only undo your own messages.", 403);
+      if (m) this.drop(b.id);
+      return yes({ id: b.id }); }
+    // Edit (Wade, Dec 27): only your last message, and saving it blank deletes it.
+    if (b.kind === "dm-edit") { if (!Number.isSafeInteger(b.id) || typeof b.text !== "string") return no("Bad request."); const text = b.text.trim(), m = this.one("SELECT sender FROM mail WHERE id = ?", b.id);
+      if (!m) return no("That message isn't here any more.", 404);
+      if (m.sender !== k) return no("You can only edit your own messages.", 403);
+      if (this.one("SELECT MAX(id) AS id FROM mail WHERE sender = ?", k).id !== b.id) return no("You can only edit your last message.");
+      if (!text) { this.drop(b.id); return yes({ id: b.id, gone: true }); }
+      if (text.length > 3200) return no("That message is too long.");
+      const edited = Date.now(); this.sql.exec("UPDATE mail SET text = ?, edited = ? WHERE id = ?", text, edited, b.id); return yes({ id: b.id, text, edited }); }
     if (b.kind === "dm-photo") { const m = this.one("SELECT photo FROM box JOIN mail USING (id) WHERE k = ? AND id = ? AND at >= ? AND photo IS NOT NULL", k, Number(b.id) || 0, since);
       return m ? { status: 200, photo: m.photo } : no("That photo isn't here.", 404); }
     if (b.kind === "dm-send") {
