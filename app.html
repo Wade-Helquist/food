@@ -564,7 +564,7 @@ async function fetchComments(from, to) { const run = ++cRun, todo = [];
 // Who is writing (Wade, Dec 26): the signed-in person; a guest password writes as Guest, or as Tim with his own.
 // The name typed with the password comes first (Wade, Dec 27); without one, the name that goes with the password.
 const sender = () => ls.get("foodName") || (me ? NAMES[me] : ls.get("foodAddPass") ? "Wade" : guest() && ls.get("foodGuestName") !== "Tim" ? "Guest" : "Tim");
-// ---------- messages (Wade, Dec 27): to Wade & Fabi, only Wade or only Fabi are private: seen only by the writer and whoever was picked ----------
+// ---------- direct messages (Wade, Dec 27): seen only by the writer and the person picked in "To" ----------
 // They are kept in the saver (worker/src/private.js), never in the public threads, which hold what is sent to Everyone. The password and the name say whose
 // they are, with nothing more to type (Wade, Dec 27: "no extra password"). If the saver can't be reached a private message is not sent: it never goes out in public instead.
 let DM = {state: "", list: [], people: null}, dmRun = 0; const dmPics = {};
@@ -593,7 +593,7 @@ async function dmUndo(id) { if (undoBusy) return; if (undoing !== id) { undoing 
   undoBusy = false; undoing = 0; dmPaint(); dmLoad(); if (PANE) say(bad || "Message removed", !!bad); else toast(bad || "Message removed."); }
 function undoBtn(id) { const b = el("button", "undo" + (undoing === id ? " sure" : ""), undoing !== id ? "Undo" : undoBusy ? "Removing…" : "Tap again to remove it"); b.type = "button"; b.disabled = undoBusy; b.onclick = () => dmUndo(id); return b; }
 let dmNonce = "", dmWas = "";
-async function dmSend(text) { const to = cTo.split(","), about = threadOf() + sendDay(), who = sender(), words = [text, cGif ? gifUrl(cGif) : ""].filter(Boolean).join("\n"), photo = cPhoto;
+async function dmSend(text) { const to = [cTo], about = threadOf() + sendDay(), who = sender(), words = [text, cGif ? gifUrl(cGif) : ""].filter(Boolean).join("\n"), photo = cPhoto;
   // A second try at the same message carries the same mark, so it is kept only once.
   const sig = JSON.stringify([who, to, about, words, photo && photo.url]); if (sig !== dmWas) { dmWas = sig; dmNonce = [...crypto.getRandomValues(new Uint8Array(12))].map(x => x.toString(16).padStart(2, "0")).join(""); }
   const stop = m => { cBusy = 0; if (!$("ctext")) return; if (!PANE) popChat(true); say(m, true); $("ctext").oninput(); };
@@ -602,27 +602,27 @@ async function dmSend(text) { const to = cTo.split(","), about = threadOf() + se
   try { const {r, j} = await post(dmBody("dm-send", {to, text: words, photo: pic64 || undefined, about, nonce: dmNonce}));
     if (r.ok && j.ok) { cBusy = 0; dmWas = ""; if (sender() !== who) return; cStick = true; sentNow(); dmLoad(); return; }
     stop("⚠️ Not sent: " + (j.error || r.status)); } catch (e) { stop("⚠️ Not sent. Check your connection and try again."); } }
-// "To" (Wade, Dec 27): Wade & Fabi, Only Wade, Only Fabi, whichever fit the person writing, then Everyone, the group chat. Guests can't pick Tim. Wade and Fabi also get Tim, and anyone who wrote to them, so
-// they can answer: alone, or with the other of the two. The value is the names with a comma between.
-const same = (a, b) => a.toLowerCase() === b.toLowerCase(), both = names => names.join(" & "), nameTo = k => k === "all" ? "Everyone" : k.includes(",") ? both(k.split(",")) : "Only " + k;
-const toList = () => { const ps = (DM.people || (only() ? [NAMES[only()]] : ["Wade", "Fabi", ...(ls.get("foodAddPass") ? ["Tim"] : [])])).filter(n => !same(n, sender())), team = ps.filter(n => n === "Wade" || n === "Fabi"), rest = ps.filter(n => !team.includes(n));
-  return [...(team.length > 1 ? [team.join(",")] : []), ...team, ...rest.flatMap(n => [n, ...team.map(t => t + "," + n)]), "all"]; };
+// "To" (Wade, Dec 27): Wade, Fabi and Everyone, "that's it", minus yourself and a diary you can't see; Wade and Fabi also get Tim. The rule is in names.js (list, to); the saver holds to it too.
+const same = (a, b) => a.toLowerCase() === b.toLowerCase(), both = names => names.join(" & "), nameTo = k => k === "all" ? "Everyone" : k;
+const toList = () => [...foodName.to(sender(), only()), "all"];
 // Fills "To" again when a new name turns up or your own changes. The person picked stays picked; not while a message is on its way.
 function showTo() { const s = document.querySelector(".tosel select"); if (!s || cBusy) return; const ks = toList();
   if (!ks.includes(cTo)) cTo = ks[0];
   if ([...s.options].map(o => o.value).join("\n") !== ks.join("\n")) s.replaceChildren(...ks.map(k => { const o = el("option", null, nameTo(k)); o.value = k; return o; }));
   s.value = cTo; showWho(); }
 // Says who will see the message, under "To".
-function showWho() { const p = $("cwho"); if (p) p.textContent = cTo === "all" ? "Everyone can see this." : "🔒 Only you" + (cTo.includes(",") ? ", " : " and ") + cTo.replace(",", " and ") + " can see this."; }
+function showWho() { const p = $("cwho"); if (p) p.textContent = cTo === "all" ? "Everyone can see this." : "🔒 Only you and " + cTo + " can see this."; }
 // "From Ann, Change" in the message popup, and on the original page for guests only.
 function showFrom() { const p = $("cfrom"); if (!p) return; p.hidden = needName() || (PANE && (!guest() || ls.get("foodGuestName") === "Tim")); const b = el("button", null, "Change"); b.type = "button"; b.setAttribute("aria-label", "Change your name"); b.onclick = () => { if (!cBusy) askName(); }; p.replaceChildren("From " + sender(), b); }
 // Whose diary the message is about: the one the day was picked from, else the only one this person sees, else Wade's. A message to Everyone goes in that
 // diary's public thread for the day, signed "Tim to Everyone".
 let cWhose = ""; const threadOf = () => only() || cWhose || "wade", signedName = () => sender() + " to Everyone";
 // Several people can share a guest password, so old messages signed "Guest" never show as "You".
+// Tim's old messages to Wade show like direct ones, only to the two of them. That is this page only: they are still in the public thread.
+const timOrWade = () => ls.get("foodAddPass") ? me === "wade" && sender() === "Wade" : !!guest() && ls.get("foodGuestName") === "Tim" && sender() === "Tim";
 // One chat for everyone (Wade, Dec 26): Tim to Wade, Tim to Fabi, Fabi to Wade and so on, in date order, newest at the bottom.
 function paintComments() { const box = $("cbox"); if (!box) return; showTo(); const all = []; let loading = false;
-  for (let i = 0; i < cDays; i++) shown().forEach(w => { const d = isoAdd(todayIso(), -i), c = HCB[w + d]; if (!c) { loading = true; return; } c.forEach(x => all.push({...x, to: w, day: d})); });
+  for (let i = 0; i < cDays; i++) shown().forEach(w => { const d = isoAdd(todayIso(), -i), c = HCB[w + d]; if (!c) { loading = true; return; } c.forEach(x => { const direct = foodName.timToWade(w, x.author); if (!direct || timOrWade()) all.push({...x, to: w, day: d, direct}); }); });
   const from0 = isoAdd(todayIso(), 1 - cDays); DM.list.forEach(m => { const d = new Date(m.at).toLocaleDateString("en-CA", {timeZone: "America/Denver"}); if (d >= from0) all.push({dm: m, author: m.from, comment: m.text, date: m.at / 1000, day: m.about.slice(4) || d, to: m.about.slice(0, 4), key: m.to.join(), img: ""}); });
   all.sort((a, b) => (a.date - b.date) || a.day.localeCompare(b.day));
   const nearEnd = cStick || window.innerHeight + window.scrollY >= document.body.scrollHeight - 80, h0 = document.body.scrollHeight;
@@ -633,9 +633,9 @@ function paintComments() { const box = $("cbox"); if (!box) return; showTo(); co
   let last = "", prev = null, col = null; const group = [];
   all.forEach(c => { const day = c.date ? new Date(c.date * 1000).toLocaleDateString("en-CA", {timeZone: "America/Denver"}) : c.day, gap = !prev || day !== last || c.date - prev.date > 3600;
     if (gap) { box.append(el("div", "cday", dayName(day) + (c.date ? ", " + new Date(c.date * 1000).toLocaleTimeString("en-US", {hour: "numeric", minute: "2-digit", timeZone: "America/Denver"}) : ""))); last = day; }
-    const from = (c.author || "Visitor").trim(), tag = c.dm ? [0, from, both(c.dm.to.map(n => same(n, sender()) ? "you" : n).sort((a, b) => (b === "you") - (a === "you")))] : SENT.exec(from), mine = sender() !== "Guest" && same(tag ? tag[1] : from, sender()), own = !c.dm && same(from, NAMES[c.to]);
-    if (gap || prev.author !== c.author || prev.to !== c.to || !prev.dm !== !c.dm || (c.dm && prev.key !== c.key) || prev.day !== c.day) { const to = tag ? tag[2] : own ? "" : NAMES[c.to], name = tag ? tag[1] : from, row = el("div", "mrow" + (mine ? " me" : "") + (c.dm ? " dm" : "")); col = el("div", "mcol");
-      const wh = el("div", "who" + (mine ? " me" : "") + (c.dm ? " dm" : ""), (c.dm ? "🔒 " : "") + (mine ? (to ? "To " + to : "You") : name + (to ? " → " + to : "")) + (c.date && c.day < day ? " · about " + dayName(c.day).replace(/^(Today|Yesterday)$/, t => t.toLowerCase()) : "")); wh.dataset.day = c.to + c.day; box.append(wh);
+    const from = (c.author || "Visitor").trim(), tag = c.dm ? [0, from, both(c.dm.to.map(n => same(n, sender()) ? "you" : n).sort((a, b) => (b === "you") - (a === "you")))] : c.direct ? [0, "Tim", sender() === "Wade" ? "you" : "Wade"] : SENT.exec(from), mine = sender() !== "Guest" && same(tag ? tag[1] : from, sender()), own = !c.dm && same(from, NAMES[c.to]);
+    if (gap || prev.author !== c.author || prev.to !== c.to || !prev.dm !== !c.dm || (c.dm && prev.key !== c.key) || prev.day !== c.day) { const to = tag ? tag[2] : own ? "" : NAMES[c.to], name = tag ? tag[1] : from, row = el("div", "mrow" + (mine ? " me" : "") + (c.dm || c.direct ? " dm" : "")); col = el("div", "mcol");
+      const wh = el("div", "who" + (mine ? " me" : "") + (c.dm || c.direct ? " dm" : ""), (c.dm ? "🔒 " : "") + (mine ? (to ? "To " + to : "You") : name + (to ? " → " + to : "")) + (c.date && c.day < day ? " · about " + dayName(c.day).replace(/^(Today|Yesterday)$/, t => t.toLowerCase()) : "")); wh.dataset.day = c.to + c.day; box.append(wh);
       if (!mine) { const k = (/^(wade|fabi)$/i.exec(name) || [""])[0].toLowerCase(); let a; if (k) { a = el("img", "ava"); a.src = FACE[k]; a.alt = ""; } else { a = el("span", "ava", name.charAt(0).toUpperCase()); a.setAttribute("aria-hidden", "true"); } row.append(a); }
       row.append(col); box.append(row); }
     prev = c; const t = c.dm ? c.comment : plain(c.comment), g = GIF.exec(t), pics = [g && gifUrl(g[1]), c.img, c.dm && c.dm.pic && {id: c.dm.id}].filter(Boolean), text = (g ? t.replace(g[0], "") : t).trim();
