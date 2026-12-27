@@ -528,8 +528,8 @@ function drawJournal(main) { const days = logOf(view).filter(d => (Array.isArray
 const FC = window.FOOD_COMMENTS || {}, HCB = {}; let cDays = 30, cRun = 0;
 const dayUrl = (who, date) => "https://wade-helquist.app/food/" + (who === "fabi" ? "fabi/" : "") + "day/" + date;
 const hcbSrc = (who, date, n) => "https://www.htmlcommentbox.com/jread?page=" + encodeURIComponent(dayUrl(who, date)).replace("+", "%2B") + "&mod=" + (FC.hcbMod || "") + "&opts=" + (FC.hcbOpts || 16670) + "&num=" + n + "&ts=" + Date.now();
-// One old message was sent by Wade without a name (Wade, Dec 26). How a signature is read is in names.js (parts).
-const SIGNED = {"17362598": "Wade"}, whoWrote = x => SIGNED[x.key] || plain(x.author || "");
+// How a signature is read is in names.js (signed, parts).
+const whoWrote = x => foodName.signed[x.key] || plain(x.author || "");
 function loadThread(who, date) { return new Promise(res => { const f = document.createElement("iframe"); f.style.cssText = "display:none;width:0;height:0;border:0"; f.setAttribute("aria-hidden", "true"); f.tabIndex = -1;
   let done = false; const fin = () => { if (done) return; done = true; let c = []; try { const v = f.contentWindow.comments; if (Array.isArray(v)) c = v.map(x => ({author: whoWrote(x), comment: String(x.comment || ""), date: Number(x.date) || 0, key: x.key, img: /^\/storage\/[\w\/.%-]+$/.test(x.image_path || "") ? "https://www.htmlcommentbox.com" + x.image_path.replace("/storage/", "/storage/lg_") : ""})); } catch (e) {} f.remove(); res(c); };
   f.onload = fin; setTimeout(fin, 15000); f.srcdoc = '<div id="HCB_comment_box"></div><script src="' + hcbSrc(who, date, 200) + '"><\/script>'; document.body.append(f); }); }
