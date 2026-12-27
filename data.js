@@ -3192,7 +3192,10 @@ window.FOOD_LOG = [
   "date": "2026-12-27",
   "entries": [],
   "photos": [],
-  "source": "Chat"
+  "source": "Chat",
+  "weight": {
+   "morning": 235.2
+  }
  },
  {
   "date": "undated",
