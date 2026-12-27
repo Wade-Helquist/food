@@ -3122,7 +3122,7 @@ window.FOOD_LOG = [
    {
     "t": "8:16 PM",
     "items": [
-     "Apple  nut Mexican dessert, 0.25"
+     "Apple nut Mexican dessert, 0.25"
     ]
    },
    {
