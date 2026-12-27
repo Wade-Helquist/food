@@ -1202,7 +1202,7 @@ function enter() { const one = DIARIES[guestSees()] ? guestSees() : "", linked =
   const first = one || (!linked && got("foodAddPass") ? got("foodAddUser") : "");
   if (first === "fabi") pickDiary("fabi"); else startPage();
   startChat(); }
-document.getElementById("signout").onclick = () => { forget(); delete mem.foodDm; try { localStorage.removeItem("foodDm"); } catch (e) {} location.reload(); };
+document.getElementById("signout").onclick = () => { forget(); location.reload(); };
 document.getElementById("signform").onsubmit = async e => { e.preventDefault(); const i = document.getElementById("signpass"), err = document.getElementById("signerr"), go = document.getElementById("signgo"), pass = i.value.trim(), who = document.getElementById("signname"), name = foodName.clean(who.value), bad = foodName.wrong(name);
   if (bad) { err.textContent = bad; who.focus(); return; }
   if (!pass) { err.textContent = "Type your password."; i.focus(); return; }

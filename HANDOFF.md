@@ -42,11 +42,11 @@ Guest passwords (Dec 26), look and message but no add, edit or delete: one shows
 Names (Dec 27): both sign-ins ask for a name with the password, and that name (`foodName` on the device) signs the person's messages. Anyone signed in before stays signed in: Wade, Fabi and Tim keep their names, and a guest is asked for a name once, before writing. "From ... Change" in the message popup changes it. `names.js`, shared by both pages, tidies names; a look-only password can't use Wade's or Fabi's name.
 
 Private messages (Dec 27): "To" offers Wade & Fabi, Only Wade, Only Fabi, whichever fit the person writing, then Everyone. Guests can't write to Tim. Wade and Fabi also get Tim, and anyone who shares a private message with them, so they can answer.
+- One chat for all (Wade, Dec 27): a direct message shows in it only for its writer and whoever was picked, in purple; messages to Everyone stay blue and gray.
 - All but Everyone are private: only the writer and whoever was picked can read them. They are in the saver's own storage (`worker/src/private.js`, a Durable Object named `Mail`, set up by `wrangler.toml` on deploy), not in the repo or the comment threads. Never rename or delete that class: the messages are in it. There is no backup.
 - Everyone is the group chat, still in HTML Comment Box, which anyone on the internet can read. So are the direct messages sent before this, which were only labelled.
-- A name is held by a 4-digit PIN its owner picks the first time (Wade, Dec 27: guests are "told apart by their name"). The device keeps a token (`foodDm`), so the PIN is asked once per device. Five wrong tries lock the name for 15 minutes, then longer. Wade's, Fabi's and Tim's names also need their own password; Fabi's works with Wade's too.
-- Forgotten PIN: Wade opens the message popup and taps "Clear a PIN". The person picks a new one and starts empty; their older private messages stay closed to everyone using that name.
-- Limits: the first person to pick a PIN for a guest name holds it, and in Everyone somebody can still sign with another guest's name. Whoever runs the Cloudflare account could read the storage.
+- The password and name say who somebody is, with nothing more to type (Wade, Dec 27: "no extra password"; a PIN was live for a few minutes and removed, don't bring it back). Wade's, Fabi's and Tim's names need their own password; Fabi's works with Wade's too. A guest's name goes with the guest password it first wrote with.
+- Limits: guests who share a password are told apart only by the name they type, so one who types another's name can read that person's private messages and write as them. A phone signed in with Wade's password and no name counts as Wade. Whoever runs the Cloudflare account could read the storage.
 - The email alert for a private message to Wade says who wrote, never the words.
 
 ## The original page: `index.html` (computers and tablets, what Tim uses)
@@ -60,7 +60,7 @@ Private messages (Dec 27): "To" offers Wade & Fabi, Only Wade, Only Fabi, whiche
 - Every day shows its Round and Day, 90 days to a round. Wade's Round 1 Day 1 is Dec 7, 2026; Fabi's is Dec 28, 2026, and Fabi has no Round 0 (anything earlier shows as "Before Day 1" and its weights don't count). Until something is logged, Fabi's charts, weight boxes and Day 1 show empty with "--"; these are display only.
 - Sizes on this page: body text 18 px (about 25% over normal print), headings 19 to 28 px, nothing under 15 px, the messages pane the same size as the page.
 
-Everything described here is on `main`. Saver version `2026-12-27a`: `who` picks the diary, either password edits either diary. The saver's comment alert skips any sender with "Wade" in the name.
+Everything described here is on `main`. Saver version `2026-12-27b`: `who` picks the diary, either password edits either diary. The saver's comment alert skips any sender with "Wade" in the name.
 
 ## Open decisions (Wade's to make)
 

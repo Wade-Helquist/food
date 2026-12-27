@@ -111,6 +111,8 @@ button.jw{border:2px solid var(--line);cursor:pointer;min-height:40px}
 .mcol{display:flex;flex-direction:column;align-items:flex-start;gap:4px}.me .mcol{align-items:flex-end;max-width:86%}
 .msg{font-size:var(--t-body);line-height:1.28;padding:9px 16px;border-radius:24px;background:light-dark(#e4e6eb,#303236);white-space:pre-wrap;overflow-wrap:anywhere}
 .me .msg{background:#0a6cf0;color:#fff}
+/* a direct message sits in the same chat in its own color, purple (Wade, Dec 27) */
+.dm .msg{background:light-dark(#e6d6ff,#4b3478)}.me.dm .msg{background:#7638e0}.who.dm{color:light-dark(#6a2bd0,#c4a5ff)}
 .mpic{display:block;max-width:100%;width:min(70vw,320px);min-height:90px;border-radius:22px;background:var(--chip);object-fit:cover}
 button.mshow{padding:0;border:0;background:none;cursor:pointer}
 /* the bar itself: white, one row of blue picture buttons, a round grey box and a blue paper plane, with a thin To line over it (Wade, Dec 26: "doesn't look like Messenger") */
@@ -126,8 +128,7 @@ button.mshow{padding:0;border:0;background:none;cursor:pointer}
 .cpre{display:flex;align-items:center;gap:12px}.cpre img{height:96px;max-width:60%;border-radius:16px;object-fit:cover}.cpre[hidden]{display:none}
 .cmsg{margin:0;font-size:var(--t-sub);font-weight:700;color:var(--soft)}.cmsg.bad{color:var(--red)}.cmsg:empty{display:none}
 .cwho{margin:0;padding-left:8px;font-size:var(--t-cap);font-weight:600;color:var(--soft)}
-.dmcard{margin:18px 0 6px;padding:14px;border-radius:18px;background:var(--chip);text-align:center;font-size:var(--t-sub)}.dmcard p{margin:0}.dmcard button{min-height:48px;margin-top:10px;padding:0 22px;border:0;border-radius:24px;background:#0a6cf0;color:#fff;font:inherit;font-weight:700;cursor:pointer}
-label.row select{flex:1;outline:0;min-width:0;min-height:44px;border:0;background:none;color:var(--ink);font:inherit;font-weight:700}
+.dmcard{margin:18px 0 6px;padding:14px;border-radius:18px;background:var(--chip);text-align:center;font-size:var(--t-sub)}
 .from{margin:0;font-size:var(--t-sub);font-weight:700;color:var(--soft)}.from button{min-height:44px;padding:0 6px;border:0;background:none;color:light-dark(#0a6cf0,#5aa9ff);font-weight:700;text-decoration:underline}
 html.kbopen .bar{display:none}html.kbopen body{padding-bottom:0}
 @media(max-width:350px){.cico,.csend{width:44px}.cico svg,.csend svg{width:30px;height:30px}}
@@ -382,7 +383,7 @@ let tab = PANE ? "comments" : ["am", "pm", "journal", "comments"].includes(ls.ge
 const toast = t => { const n = $("toast"); n.textContent = t; n.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { n.hidden = true; }, 3500); };
 const post = async body => { const r = await fetch(ADD_URL, {method: "POST", headers: {"Content-Type": "text/plain;charset=UTF-8"}, body: JSON.stringify(body)}); const j = await r.json().catch(() => ({})); return {r, j}; };
 const signedInAs = (user, showOwn) => { me = user; ls.set("foodAddUser", me); cTo = ""; if (showOwn) { view = me; ls.set("foodAppView", me); } draw(); };
-const signOut = () => { ["foodAddPass", "foodAddUser", "foodGuestPass", "foodGuest", "foodGuestName", "foodName", "foodDm"].forEach(ls.del); me = ""; cTo = ""; dmForget(); };
+const signOut = () => { ["foodAddPass", "foodAddUser", "foodGuestPass", "foodGuest", "foodGuestName", "foodName"].forEach(ls.del); me = ""; cTo = ""; dmForget(); };
 const isGuest = j => j.user === "guest" && (!!NAMES[j.guest] || j.guest === "both");
 // Tim has a password of his own that sees both diaries; his messages say Tim, the other guests' say Guest (Wade, Dec 26).
 const guestName = j => j.name === "Tim" ? "Tim" : "Guest";
@@ -564,51 +565,23 @@ async function fetchComments(from, to) { const run = ++cRun, todo = [];
 // The name typed with the password comes first (Wade, Dec 27); without one, the name that goes with the password.
 const sender = () => ls.get("foodName") || (me ? NAMES[me] : ls.get("foodAddPass") ? "Wade" : guest() && ls.get("foodGuestName") !== "Tim" ? "Guest" : "Tim");
 // ---------- messages (Wade, Dec 27): to Wade & Fabi, only Wade or only Fabi are private: seen only by the writer and whoever was picked ----------
-// They are kept in the saver (worker/src/private.js), never in the public threads, which hold what is sent to Everyone. A name is held by a 4-digit PIN its owner picks once; the right PIN
-// gives this device a token, kept under the name in foodDm. If the saver can't be reached a private message is not sent: it never goes out in public instead.
-let DM = {state: "", list: [], people: null, waiting: false}, dmRun = 0; const dmPics = {};
-const dmKeys = () => { try { return JSON.parse(ls.get("foodDm")) || {}; } catch (e) { return {}; } }, dmKey = () => dmKeys()[sender().toLowerCase()] || "";
-const dmKeep = (name, token) => { const k = dmKeys(); if (token) k[name.toLowerCase()] = token; else delete k[name.toLowerCase()]; ls.set("foodDm", JSON.stringify(k)); };
-function dmForget() { dmRun++; DM = {state: "", list: [], people: null, waiting: false}; Object.keys(dmPics).forEach(i => { URL.revokeObjectURL(dmPics[i]); delete dmPics[i]; }); }
-const dmBody = (kind, more) => ({passcode: ls.get("foodAddPass") || ls.get("foodGuestPass"), name: sender(), token: dmKey(), kind, ...more});
-const dmShut = pin => { dmKeep(sender(), ""); dmForget(); DM.state = pin === "new" ? "new" : "set"; };
-// state: "" not known yet, "new" no PIN picked yet, "set" this device needs the PIN, "open" ready, "no" this name can't (why says it).
+// They are kept in the saver (worker/src/private.js), never in the public threads, which hold what is sent to Everyone. The password and the name say whose
+// they are, with nothing more to type (Wade, Dec 27: "no extra password"). If the saver can't be reached a private message is not sent: it never goes out in public instead.
+let DM = {state: "", list: [], people: null}, dmRun = 0; const dmPics = {};
+function dmForget() { dmRun++; DM = {state: "", list: [], people: null}; Object.keys(dmPics).forEach(i => { URL.revokeObjectURL(dmPics[i]); delete dmPics[i]; }); }
+const dmBody = (kind, more) => ({passcode: ls.get("foodAddPass") || ls.get("foodGuestPass"), name: sender(), kind, ...more});
+// state: "" not known yet, "open" ready, "no" this name can't (why says it).
 async function dmLoad() { if (gated() || needName()) return; const run = ++dmRun, had = DM.list.length;
-  try { let a = null;
-    if (dmKey()) { a = await post(dmBody("dm-list", {after: had ? DM.list[had - 1].id : 0})); if (run !== dmRun) return;
-      if (a.r.ok && a.j.ok) { const news = a.j.list.length, same0 = DM.state === "open" && String(DM.people) === String(a.j.people); DM.state = "open"; DM.people = a.j.people; DM.pins = a.j.pins || []; DM.list.push(...a.j.list); if (news || !same0) dmPaint(); if (news) dmTell(); return; }
-      if (a.r.status !== 403 || !a.j.pin) return; dmShut(a.j.pin); }
-    a = await post(dmBody("dm-hello")); if (run !== dmRun) return; const was = DM.state + DM.waiting + DM.people;
-    if (a.r.ok && a.j.ok) { DM.state = a.j.pin === "new" ? "new" : "set"; DM.waiting = a.j.waiting; DM.people = a.j.people; } else if (a.j.name) { DM.state = "no"; DM.why = a.j.error; }
-    if (was !== DM.state + DM.waiting + DM.people) dmPaint(); } catch (e) {} }
+  try { const {r, j} = await post(dmBody("dm-list", {after: had ? DM.list[had - 1].id : 0})); if (run !== dmRun) return;
+    if (r.ok && j.ok) { const news = j.list.length, same0 = DM.state === "open" && String(DM.people) === String(j.people); DM.state = "open"; DM.people = j.people; DM.list.push(...j.list); if (news || !same0) dmPaint(); if (news) dmTell(); }
+    else if (j.name && (DM.state !== "no" || DM.why !== j.error)) { dmForget(); DM.state = "no"; DM.why = j.error; dmPaint(); } } catch (e) {} }
 // The original page adds these to the number on each day's Messages button.
 function dmTell() { if (!PANE) return; const n = {}; DM.list.forEach(m => { if (m.about) n[m.about] = (n[m.about] || 0) + 1; }); try { parent.foodPrivate(n); } catch (e) {} }
 const dmPaint = () => { if (tab === "comments") { paintComments(); showFrom(); } };
 setInterval(() => { if (tab === "comments" && !document.hidden && !cBusy) dmLoad(); }, 30000);
 document.addEventListener("visibilitychange", () => { if (tab === "comments" && !document.hidden && !cBusy) dmLoad(); });
-// The PIN: picked once for a new name, typed once on each other phone or computer.
-function askPin(then) { if (needName()) { askName(() => askPin(then)); return; } if (DM.state === "no") { say(DM.why, true); return; }
-  const first = DM.state !== "set", who = sender(); openSheet(first ? "Pick your PIN" : "Your PIN", s => { const f = el("form"), at = {type: "password", inputmode: "numeric", pattern: "[0-9]*", maxlength: "4", autocomplete: "off"};
-    const [l, i] = field("PIN", at), [l2, i2] = field("Again", at), err = el("p", "err"), go = el("button", "go", first ? "Save" : "Open"); go.type = "submit"; err.setAttribute("role", "alert");
-    f.onsubmit = async e => { e.preventDefault(); if (!/^\d{4}$/.test(i.value)) { err.textContent = "Type 4 numbers."; i.focus(); return; } if (first && i.value !== i2.value) { err.textContent = "The two PINs are not the same."; i2.value = ""; i2.focus(); return; }
-      go.disabled = true; err.textContent = "Checking…";
-      try { const {r, j} = await post(dmBody("dm-pin", {pin: i.value, first})); if (sender() !== who) return;
-        if (r.ok && j.ok) { dmKeep(who, j.token); dmForget(); DM.state = "open"; DM.people = j.people; closeSheet(); cStick = true; dmPaint(); dmLoad(); if (then) then(); return; }
-        if (j.pin && j.pin !== (first ? "new" : "set")) { DM.state = j.pin; askPin(then); return; }
-        err.textContent = j.error || "Not saved (" + r.status + ")."; if (!first) i.value = ""; }
-      catch (e2) { err.textContent = "Can't reach the saver. Check your connection."; } go.disabled = false; };
-    f.append(el("p", "muted", first ? "4 numbers, for " + who + ". It keeps other people from using your name to read your private messages. Remember it: you need it on a new phone or computer." : "Type the PIN for " + who + ". You only do this once on this " + (PANE ? "computer" : "phone") + "."), l);
-    if (first) f.append(l2); else f.append(el("p", "muted", "Forgot it? Ask Wade to clear it."));
-    f.append(err, go); s.append(f); setTimeout(() => i.focus(), 50); }, true); }
-// The box at the end of the chat, until this device can show private messages.
-function dmCard() { const st = DM.state; if (st !== "new" && st !== "set" && st !== "no") return null; const c = el("div", "dmcard");
-  c.append(el("p", null, st === "no" ? DM.why : st === "set" ? "🔒 To see your private messages, type the PIN for " + sender() + "." : DM.waiting ? "🔒 You have a private message. Pick a 4-digit PIN to read it." : "🔒 Pick a 4-digit PIN to send and get private messages."));
-  if (st !== "no") { const b = el("button", null, st === "set" ? "Type my PIN" : "Pick my PIN"); b.type = "button"; b.onclick = () => askPin(); c.append(b); } return c; }
-// Wade can clear a forgotten PIN. The person picks a new one; their older private messages stay closed to that name, for Wade too.
-function clearPin() { openSheet("Clear a PIN", s => { const f = el("form"), l = el("label", "row"), q = el("select"), err = el("p", "err"), go = el("button", "go", "Clear it"); go.type = "submit"; err.setAttribute("role", "alert"); l.append(el("span", "cap", "Whose"), q);
-  (DM.pins || []).forEach(n => { const o = el("option", null, n); o.value = n; q.append(o); });
-  f.onsubmit = async e => { e.preventDefault(); go.disabled = true; err.textContent = "Clearing…"; try { const {r, j} = await post(dmBody("dm-reset", {who: q.value})); if (r.ok && j.ok) { DM.pins = j.pins; closeSheet(); toast(q.value + " can pick a new PIN."); dmPaint(); return; } err.textContent = j.error || "Not cleared."; } catch (e2) { err.textContent = "Can't reach the saver."; } go.disabled = false; };
-  f.append(el("p", "muted", "For someone who forgot their PIN. They pick a new one. They won't see their private messages from before."), l, err, go); s.append(f); }, true); }
+// The box at the end of the chat when this name can't have private messages: it says why.
+function dmCard() { return DM.state === "no" ? el("p", "dmcard", DM.why) : null; }
 async function dmPhoto(id) { if (!dmPics[id]) { const run = DM, r = await fetch(ADD_URL, {method: "POST", headers: {"Content-Type": "text/plain;charset=UTF-8"}, body: JSON.stringify(dmBody("dm-photo", {id}))}); if (!r.ok) throw 0; const u = URL.createObjectURL(await r.blob()); if (run !== DM) { URL.revokeObjectURL(u); throw 0; } dmPics[id] = u; } return dmPics[id]; }
 let dmNonce = "", dmWas = "";
 async function dmSend(text) { const to = cTo.split(","), about = threadOf() + sendDay(), who = sender(), words = [text, cGif ? gifUrl(cGif) : ""].filter(Boolean).join("\n"), photo = cPhoto;
@@ -619,7 +592,6 @@ async function dmSend(text) { const to = cTo.split(","), about = threadOf() + se
   if (photo) try { pic64 = await shrink(photo.file); } catch (e) { stop("Could not read that photo."); return; }
   try { const {r, j} = await post(dmBody("dm-send", {to, text: words, photo: pic64 || undefined, about, nonce: dmNonce}));
     if (r.ok && j.ok) { cBusy = 0; dmWas = ""; if (sender() !== who) return; cStick = true; sentNow(); dmLoad(); return; }
-    if (r.status === 403 && j.pin) { dmShut(j.pin); stop(""); dmPaint(); askPin(sendMsg); return; }
     stop("⚠️ Not sent: " + (j.error || r.status)); } catch (e) { stop("⚠️ Not sent. Check your connection and try again."); } }
 // "To" (Wade, Dec 27): Wade & Fabi, Only Wade, Only Fabi, whichever fit the person writing, then Everyone, the group chat. Guests can't pick Tim. Wade and Fabi also get Tim, and anyone who wrote to them, so
 // they can answer: alone, or with the other of the two. The value is the names with a comma between.
@@ -634,8 +606,7 @@ function showTo() { const s = document.querySelector(".tosel select"); if (!s ||
 // Says who will see the message, under "To".
 function showWho() { const p = $("cwho"); if (p) p.textContent = cTo === "all" ? "Everyone can see this." : "🔒 Only you" + (cTo.includes(",") ? ", " : " and ") + cTo.replace(",", " and ") + " can see this."; }
 // "From Ann, Change" in the message popup, and on the original page for guests only.
-function showFrom() { const p = $("cfrom"); if (!p) return; p.hidden = needName() || (PANE && (!guest() || ls.get("foodGuestName") === "Tim")); const b = el("button", null, "Change"); b.type = "button"; b.setAttribute("aria-label", "Change your name"); b.onclick = () => { if (!cBusy) askName(); }; p.replaceChildren("From " + sender(), b);
-  if (!PANE && me === "wade" && sender() === "Wade" && DM.state === "open" && DM.pins && DM.pins.length) { const c = el("button", null, "Clear a PIN"); c.type = "button"; c.onclick = () => { if (!cBusy) clearPin(); }; p.append(c); } }
+function showFrom() { const p = $("cfrom"); if (!p) return; p.hidden = needName() || (PANE && (!guest() || ls.get("foodGuestName") === "Tim")); const b = el("button", null, "Change"); b.type = "button"; b.setAttribute("aria-label", "Change your name"); b.onclick = () => { if (!cBusy) askName(); }; p.replaceChildren("From " + sender(), b); }
 // Whose diary the message is about: the one the day was picked from, else the only one this person sees, else Wade's. A message to Everyone goes in that
 // diary's public thread for the day, signed "Tim to Everyone".
 let cWhose = ""; const threadOf = () => only() || cWhose || "wade", signedName = () => sender() + " to Everyone";
@@ -654,8 +625,8 @@ function paintComments() { const box = $("cbox"); if (!box) return; showTo(); co
   all.forEach(c => { const day = c.date ? new Date(c.date * 1000).toLocaleDateString("en-CA", {timeZone: "America/Denver"}) : c.day, gap = !prev || day !== last || c.date - prev.date > 3600;
     if (gap) { box.append(el("div", "cday", dayName(day) + (c.date ? ", " + new Date(c.date * 1000).toLocaleTimeString("en-US", {hour: "numeric", minute: "2-digit", timeZone: "America/Denver"}) : ""))); last = day; }
     const from = (c.author || "Visitor").trim(), tag = c.dm ? [0, from, both(c.dm.to.map(n => same(n, sender()) ? "you" : n).sort((a, b) => (b === "you") - (a === "you")))] : SENT.exec(from), mine = sender() !== "Guest" && same(tag ? tag[1] : from, sender()), own = !c.dm && same(from, NAMES[c.to]);
-    if (gap || prev.author !== c.author || prev.to !== c.to || !prev.dm !== !c.dm || (c.dm && prev.key !== c.key) || prev.day !== c.day) { const to = tag ? tag[2] : own ? "" : NAMES[c.to], name = tag ? tag[1] : from, row = el("div", "mrow" + (mine ? " me" : "")); col = el("div", "mcol");
-      const wh = el("div", "who" + (mine ? " me" : ""), (c.dm ? "🔒 " : "") + (mine ? (to ? "To " + to : "You") : name + (to ? " → " + to : "")) + (c.date && c.day < day ? " · about " + dayName(c.day).replace(/^(Today|Yesterday)$/, t => t.toLowerCase()) : "")); wh.dataset.day = c.to + c.day; box.append(wh);
+    if (gap || prev.author !== c.author || prev.to !== c.to || !prev.dm !== !c.dm || (c.dm && prev.key !== c.key) || prev.day !== c.day) { const to = tag ? tag[2] : own ? "" : NAMES[c.to], name = tag ? tag[1] : from, row = el("div", "mrow" + (mine ? " me" : "") + (c.dm ? " dm" : "")); col = el("div", "mcol");
+      const wh = el("div", "who" + (mine ? " me" : "") + (c.dm ? " dm" : ""), (c.dm ? "🔒 " : "") + (mine ? (to ? "To " + to : "You") : name + (to ? " → " + to : "")) + (c.date && c.day < day ? " · about " + dayName(c.day).replace(/^(Today|Yesterday)$/, t => t.toLowerCase()) : "")); wh.dataset.day = c.to + c.day; box.append(wh);
       if (!mine) { const k = (/^(wade|fabi)$/i.exec(name) || [""])[0].toLowerCase(); let a; if (k) { a = el("img", "ava"); a.src = FACE[k]; a.alt = ""; } else { a = el("span", "ava", name.charAt(0).toUpperCase()); a.setAttribute("aria-hidden", "true"); } row.append(a); }
       row.append(col); box.append(row); }
     prev = c; const t = c.dm ? c.comment : plain(c.comment), g = GIF.exec(t), pics = [g && gifUrl(g[1]), c.img, c.dm && c.dm.pic && {id: c.dm.id}].filter(Boolean), text = (g ? t.replace(g[0], "") : t).trim();
@@ -690,7 +661,7 @@ function composeFrame(wrap) { const who = threadOf(), f = document.createElement
 function setPic(p) { if (cPhoto) URL.revokeObjectURL(cPhoto.url); cPhoto = p && p.file ? p : null; cGif = p && p.gif || ""; const b = $("cpre"); if (!b) return; b.replaceChildren(); b.hidden = !p;
   if (p) { const im = el("img"), x = el("button", "cbtn", "✕ Remove"); im.src = p.url; im.alt = p.gif ? "GIF to send" : "Photo to send"; x.type = "button"; x.onclick = () => setPic(); b.append(im, x); say(""); } $("ctext").oninput(); }
 async function sendMsg() { if (cBusy) return; if (needName()) { askName(sendMsg); return; } const text = $("ctext").value.trim(); if (!text && !cPhoto && !cGif) return;
-  if (cTo !== "all") { if (DM.state === "open") dmSend(text); else if (DM.state) askPin(sendMsg); else { say("Still getting ready. Try again in a moment.", true); dmLoad(); } return; }
+  if (cTo !== "all") { if (DM.state === "open") dmSend(text); else if (DM.state === "no") say(DM.why, true); else { say("Still getting ready. Try again in a moment.", true); dmLoad(); } return; }
   const f = document.querySelector(".compose iframe"), d = f && f.contentDocument, go = d && d.getElementById("hcb_submit"), body = d && d.getElementById("hcb_form_content"), name = d && d.getElementById("hcb_form_name"), file = d && d.getElementById("hcb_file");
   if (!go || !body || !name) { say("Still getting ready. Try again in a moment.", true); return; }
   if (cPhoto && !file) { say("Photos can't be sent right now.", true); return; }
