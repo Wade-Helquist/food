@@ -28,8 +28,9 @@ The phone page: phones that open the home page are sent here. Computers and tabl
 - Exercise (Wade, Dec 28): the Exercise button has Record and History on top. Three ways to record: Type the time (minutes; the start is worked out from now until a time is picked), Start timer, and Pictures (one at the start, one at the end, an optional one in the middle; times come from the pictures, `takenAt`). Each then asks for a title: Wade's own (`EX_TITLES`), the last 5 used, or a new one. Each shows as a box, in History and in the Journal in time order with the food.
   - Unfinished ones wait on the phone per diary until saved or thrown away: the timer is only its start time (`foodTimer-wade`), pictures are in `foodExPics-wade` and the cache `food-ex-pics`.
   - Saved as `day.exercise` (`t`, `name`, `sec`, and maybe `steps` and `pics`), apart from `entries`. The original page shows it too, in time order with the food, look only (Wade: "for Tim as well").
-  - Steps (`steps`) are for each session, optional, typed for now. Steps, not miles, everywhere (Wade, Dec 28). Wade wants them filled in from Google Health by the start and end time (Dec 28), not from where the pictures were taken, and no street addresses.
+  - Steps (`steps`) are for each session, optional. Steps, not miles, everywhere (Wade, Dec 28). Typed ones win; without any, they come from Google Health by the start and end time (next point), not from where the pictures were taken, and no street addresses.
   - Exercise pictures are not on the public site: the middle one can be Wade in the mirror, to see the progress. They are in the saver's private storage (`shot` in `private.js`), for Wade, Fabi and Tim, with no backup. One with pictures is a frame like a meal, "4:10 PM Exercise", with its start, middle and end as boxes; one without is a single box.
+- Steps (Wade, Dec 28: "Let's do steps everywhere", instead of miles), on both pages, only in Wade's diary: each day's total from Wade's Google Health, and the steps of each exercise, which are Google's count between its start and end times (no location used). Rules in `steps.js`, the saver's part in `worker/src/steps.js` (a Durable Object named `Steps`: Google's sign-in and the steps are only there, not in the repo). It needs `GOOGLE_HEALTH_ID` and `GOOGLE_HEALTH_SECRET` in Cloudflare; without them nothing shows. Then Wade sees a Connect Google Health button on today's box, once; it comes back if Google ends the sign-in. Google is asked at most every 10 minutes. The Google app must be "In production", or the sign-in ends after 7 days. Built from Google's published API description; the first real sign-in has not been tried.
 - Weight squares, here and on the original page, show just the day ("Day 19"), or "Round 0" before Round 1.
 
 One address for everyone: https://wade-helquist.app/food . Computers and tablets get the original page; phones get the app, and the address bar keeps showing `/food/` (`app.html` hides its own name; the manifest `id` keeps apps already installed on Android the same app).
@@ -55,7 +56,7 @@ Chats (Wade, Dec 27): each diary has its own chat, with that person's direct mes
 - Undo and Edit (Dec 27): Undo is under each direct message you sent, tap twice (`dm-undo`). Edit is only on your last one (`dm-edit`): it then says "Edited", and saving it blank deletes it. Deleting is for good, with the photo, for everyone. Only the writer can do either; open pages catch up within 30 seconds. Messages to Everyone have neither: HTML Comment Box has no editing, and only its owner, signed in there, can delete.
 - The email alert for a direct message to Wade says who wrote, never the words.
 
-Files shared by both pages (`names.js`, `emoji.js`, `sleep.js`, `comments.js`) are asked for fresh on every visit, like `data.js`. GitHub Pages lets phones keep a file for 10 minutes; on Dec 26 a new `app.html` with an old `names.js` left Chat blank. Load any new shared file the same way, and keep changes to it working with the page before, which can still be up to 10 minutes old.
+Files shared by both pages (`names.js`, `emoji.js`, `sleep.js`, `steps.js`, `comments.js`) are asked for fresh on every visit, like `data.js`. GitHub Pages lets phones keep a file for 10 minutes; on Dec 26 a new `app.html` with an old `names.js` left Chat blank. Load any new shared file the same way, and keep changes to it working with the page before, which can still be up to 10 minutes old.
 
 ## The original page: `index.html` (computers and tablets, what Tim uses)
 
@@ -68,7 +69,7 @@ Files shared by both pages (`names.js`, `emoji.js`, `sleep.js`, `comments.js`) a
 - Every day shows its Round and Day, 90 days to a round. Wade's Round 1 Day 1 is Dec 7, 2026; Fabi's is Dec 28, 2026, and Fabi has no Round 0 (anything earlier shows as "Before Day 1" and its weights don't count). Until something is logged, Fabi's charts, weight boxes and Day 1 show empty with "--"; these are display only.
 - Sizes on this page: body text 18 px (about 25% over normal print), headings 19 to 28 px, nothing under 15 px, the messages pane the same size as the page.
 
-Everything described here is on `main`. Saver version `2026-12-28c`: `who` picks the diary, either password edits either diary. The saver's comment alert skips any sender with "Wade" in the name.
+Everything described here is on `main`. Saver version `2026-12-28d`: `who` picks the diary, either password edits either diary. The saver's comment alert skips any sender with "Wade" in the name.
 
 ## Open decisions (Wade's to make)
 

@@ -10,6 +10,7 @@
 import { parseDataJs, buildDataJs, denverNow, denverStamp, addDays, addFood, addWeight, removeEntry, removeWeight, pickedTime, timeMinutes, addFoodRows, editEntry, editEntryRows, addNote, setNotes, setPicture, moveEntry, moveWeight, addExercise, editExercise, removeExercise } from "./log.js";
 import { nameFor } from "./private.js";
 export { Mail } from "./private.js"; // Private messages (Wade, Dec 27) live in this class's own storage.
+export { Steps } from "./steps.js"; // Wade's Google Health sign-in and steps (Dec 28), in its own storage.
 
 // Tim's password, scrambled (SHA-256) so it can't be read here (Wade, Dec 26). Capitals don't matter. It looks at both diaries and writes messages as Tim.
 // The other guest passwords are gone: only Wade, Fabi and Tim sign in (Wade, Dec 27). To change it: printf %s 'new one in small letters' | sha256sum
@@ -42,13 +43,19 @@ function setting(env, name) {
 }
 async function handle(req, env0) {
   const env = { ...env0, GITHUB_TOKEN: setting(env0, "GITHUB_TOKEN"), PASSCODE: setting(env0, "WADE_PASS") || setting(env0, "PASSCODE"), PASSCODE_FABI: setting(env0, "FABI_PASS") || setting(env0, "PASSCODE_FABI") }; // WADE_PASS and FABI_PASS are the names in Cloudflare since Dec 26; the old PASSCODE names still work.
+  // Steps from Google Health (steps.js). Google only sends people back to this exact address.
+  const health = { id: setting(env0, "GOOGLE_HEALTH_ID"), secret: setting(env0, "GOOGLE_HEALTH_SECRET"), back: "https://food.wadeut.workers.dev/google" };
+  const steps = health.id && health.secret && env0.STEPS ? env0.STEPS.get(env0.STEPS.idFromName("wade")) : null;
   // Opening the address in a browser shows which settings the saver can see: names and yes/no only, never values.
   if (req.method === "GET") {
+    // Back from Google's sign-in: finish it and go to the app, which says how it went.
+    { const u = new URL(req.url), q = u.searchParams; if (u.pathname === "/google") { const how = steps ? await steps.finish(health.id, health.secret, health.back, q.get("code") || "", q.get("state") || "").catch(() => "no") : "no";
+      return new Response(null, { status: 302, headers: { "Location": "https://wade-helquist.app/food/?health=" + how, "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" } }); } }
     // GIF search in Chat: the page gets the Giphy key from here, so it is never in the repo. Giphy wants the browser, not a server, to ask it.
     if (new URL(req.url).searchParams.has("giphy")) { const key = setting(env0, "GIPHY_KEY"), origin = req.headers.get("Origin") || "", list = String(env.ALLOW_ORIGIN || "https://wade-helquist.app").split(",").map(x => x.trim());
       return json(key ? { ok: true, key } : { ok: false, error: "GIPHY_KEY is not set." }, 200, { "Access-Control-Allow-Origin": list.includes(origin) ? origin : list[0], "Vary": "Origin", "Cache-Control": "no-store" }); }
     const names = Object.keys(env0 || {}).sort().join(", ") || "none";
-    const body = `Food saver is running (version 2026-12-28c).\nGITHUB_TOKEN: ${env.GITHUB_TOKEN ? "found" : "MISSING"}\nPASSCODE: ${env.PASSCODE ? "found" : "MISSING"}\nPASSCODE_FABI: ${env.PASSCODE_FABI ? "found" : "not set (Fabi can't sign in yet)"}\nGIPHY_KEY: ${setting(env0, "GIPHY_KEY") ? "found" : "not set (no GIF search)"}\nSettings it can see: ${names}\nUse the Add button on the site to post.`;
+    const body = `Food saver is running (version 2026-12-28d).\nGITHUB_TOKEN: ${env.GITHUB_TOKEN ? "found" : "MISSING"}\nPASSCODE: ${env.PASSCODE ? "found" : "MISSING"}\nPASSCODE_FABI: ${env.PASSCODE_FABI ? "found" : "not set (Fabi can't sign in yet)"}\nGIPHY_KEY: ${setting(env0, "GIPHY_KEY") ? "found" : "not set (no GIF search)"}\nGOOGLE_HEALTH_ID: ${health.id ? "found" : "not set (no steps)"}\nGOOGLE_HEALTH_SECRET: ${health.secret ? "found" : "not set (no steps)"}\nSettings it can see: ${names}\nUse the Add button on the site to post.`;
     return new Response(body, { status: 200, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
   }
   {
@@ -105,6 +112,9 @@ async function handle(req, env0) {
       } catch {}
       return json(a.body, a.status, cors);
     }
+    // The steps, for all three. Only Wade can connect Google Health: it is his.
+    if ((isTim || isWade || isFabi) && b.kind === "steps") return json({ ok: true, ...(steps ? await steps.list(health.id, health.secret, b.walks) : { state: "off", days: {}, walks: {} }) }, 200, cors);
+    if (isWade && b.kind === "steps-connect") return steps ? json({ ok: true, url: await steps.start(health.id, health.back) }, 200, cors) : json({ ok: false, error: "Google Health isn't set up in Cloudflare yet." }, 503, cors);
     if (isTim && !isWade && !isFabi) return b.kind === "whoami" ? json({ ok: true, user: "guest", guest: "both", name: "Tim" }, 200, cors) : json({ ok: false, error: "Tim's password is for looking only." }, 403, cors);
     if (!isWade && !isFabi) {
       await new Promise(r => setTimeout(r, 1000));

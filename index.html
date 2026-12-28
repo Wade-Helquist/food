@@ -62,6 +62,7 @@ h1{font-size:28px;line-height:1.15;margin:0 0 8px}
 .cnote{margin:8px 0 4px;padding:10px 14px;border-left:4px solid var(--accent);background:var(--chip);font-size:18px;font-weight:400;white-space:pre-wrap}
 .meta{margin:4px 0 0;color:var(--soft);font-size:17px}
 .cal{display:inline-block;margin-top:8px;font-weight:700;font-size:18px;color:var(--accent)}
+.items .steps{display:block}.items .steps[hidden]{display:none}
 .weight{margin:10px 0 0;font-weight:700;font-size:19px;line-height:1.3}
 ol{list-style:none;margin:0;padding:0}
 .meal{font-weight:700;font-size:18px;color:var(--accent)}
@@ -311,7 +312,7 @@ html.locked .signin{display:grid;place-items:center;min-height:100vh;min-height:
   <div class="stage"><img id="vimg" alt=""></div>
 </div>
 
-<script>/* Fresh on every visit, like the log: the site's files are kept for 10 minutes, and a new page with an old names.js left Chat blank (Dec 26). */ ["emoji.js", "names.js", "sleep.js", "comments.js"].forEach(f => document.write('<script src="' + f + '?v=' + Date.now() + '"><\/script>'));</script>
+<script>/* Fresh on every visit, like the log: the site's files are kept for 10 minutes, and a new page with an old names.js left Chat blank (Dec 26). */ ["emoji.js", "names.js", "sleep.js", "steps.js", "comments.js"].forEach(f => document.write('<script src="' + f + '?v=' + Date.now() + '"><\/script>'));</script>
 <script>/* Fresh copy of the log on every visit (GitHub Pages caches files for 10 minutes). */ document.write('<script src="data.js?v=' + Date.now() + '"><\/script><script src="fabi.js?v=' + Date.now() + '"><\/script><script src="meals.js?v=' + Date.now() + '"><\/script>');</script>
 <script>
 {
@@ -705,10 +706,10 @@ function milestones(docs) {
 // The pictures are private: the saver gives them only with a password (Wade's, Fabi's or Tim's).
 const exMins = t => { const m = /(\d{1,2}):(\d\d)\s*([AP])M/i.exec(String(t || "")); if (!m) return null; const v = (m[1] % 12 + (/p/i.test(m[3]) ? 12 : 0)) * 60 + +m[2]; return v < 240 ? v + 1440 : v; };
 const exImgs = {}, exImg = id => exImgs[id] = exImgs[id] || (async () => { const r = await fetch(SAVER, {method: "POST", headers: {"Content-Type": "text/plain;charset=UTF-8"}, body: JSON.stringify({kind: "dm-ex-get", id, passcode: got("foodAddPass") || got("foodGuestPass")})}); if (!r.ok) throw 0; return URL.createObjectURL(await r.blob()); })().catch(e => { delete exImgs[id]; throw e; });
-function exerciseBox(x, dayName, group) { const ps = (Array.isArray(x.pics) ? x.pics : []).filter(p => p && p.id), min = Math.floor(x.sec / 60), long = x.sec < 60 ? x.sec + " sec" : min < 60 ? min + " min" : foodSleep.text(min), steps = x.steps > 0 ? x.steps.toLocaleString("en-US") + (x.steps === 1 ? " step" : " steps") : "";
+function exerciseBox(x, dayName, group, iso) { const st = el("span", "steps"); Object.assign(st.dataset, {day: iso, t: x.t, sec: x.sec, typed: x.steps || ""}); stepsFill(st); const ps = (Array.isArray(x.pics) ? x.pics : []).filter(p => p && p.id), min = Math.floor(x.sec / 60), long = x.sec < 60 ? x.sec + " sec" : min < 60 ? min + " min" : foodSleep.text(min);
   const box = (t, pic, ...words) => { const b = el(ps.length ? "div" : "li", "entry"), it = el("div", "items"), p = el("p"); p.append(...words); it.append(p); b.append(el("div", "time", t), pic, it); return b; };
-  if (!ps.length) { const f = el("div", "fpic", "💪"); f.setAttribute("aria-hidden", "true"); return box(x.t, f, el("span", "qty", long), x.name + (steps ? ", " + steps : "")); }
-  const li = el("li", "wide exgroup"), h = el("h3", null, "💪 " + x.t + " Exercise"), row = el("div", "exrow"); h.append(el("span", null, [x.name, long, steps].filter(Boolean).join(", ")));
+  if (!ps.length) { const f = el("div", "fpic", "💪"); f.setAttribute("aria-hidden", "true"); return box(x.t, f, el("span", "qty", long), x.name, st); }
+  const li = el("li", "wide exgroup"), h = el("h3", null, "💪 " + x.t + " Exercise"), row = el("div", "exrow"); h.append(el("span", null, [x.name, long].join(", ")), st);
   ps.forEach(p => { const name = {start: "Start", mid: "Middle", end: "End"}[p.k] || "Photo", f = el("div", "fpic exwait", "Loading photo…"); row.append(box(p.t, f, name));
     exImg(p.id).then(src => f.replaceWith(foodPic([{src, cap: dayName + ", " + p.t + ": " + x.name + ", " + name.toLowerCase()}], group)), () => { f.textContent = "Photo didn't load"; }); });
   li.append(h, row); return li; }
@@ -1065,6 +1066,8 @@ const totalEl = t => el("p","wchg " + (t < 0 ? "loss" : t > 0 ? "gain" : "even")
   (t < 0 ? "⬇️ Total weight loss: −" : t > 0 ? "⬆️ Total weight gain: +" : "Total weight change: ") + Math.abs(t).toFixed(2) + " lb");
 const changeEl = change => el("p","wchg " + (change < 0 ? "loss" : change > 0 ? "gain" : "even"),
   (change < 0 ? "⬇️ Weight change: " : change > 0 ? "⬆️ Weight change: " : "Weight change: ") + (change > 0 ? "+" : change < 0 ? "−" : "") + Math.abs(change).toFixed(2) + " lb");
+// The line is there from the start, empty, and filled when the saver answers.
+const stepsFill = p => { const {day, t, sec, typed} = p.dataset, n = t ? foodSteps.walk(diary, day, {t, sec, steps: Number(typed)}) : foodSteps.text(diary, day); p.hidden = !n; p.textContent = !n ? "" : t ? "🚶 " + n + " steps" : "🚶 Steps: " + n; };
 function renderDays(docs) {
   const main = document.getElementById("days"); main.replaceChildren();
   const dated = docs.filter(d => ISO.test(d.date || "")).sort((a,b) => b.date.localeCompare(a.date));
@@ -1105,6 +1108,8 @@ function renderDays(docs) {
         } }
     // Hours slept, from last night's weight to this morning's (Wade, Dec 28).
     { const min = foodSleep.slept(allDocs, d); if (min != null) head.append(el("p","weight","😴 Sleep: " + foodSleep.text(min))); }
+    // Total steps from Wade's Google Health (Wade, Dec 28).
+    { const p = el("p","weight steps"); p.dataset.day = d.date; stepsFill(p); head.append(p); }
     if (roundOf(d.date) >= 1) { let oz = 0, any = false;
       (Array.isArray(d.entries) ? d.entries : []).forEach(e => { if (e.feel || e.note) return; (Array.isArray(e.items) ? e.items : []).forEach((it, i) => { const t = String(it);
         // An item saved as a drink (oz) always counts (Wade, Dec 25: added items didn't count); older items count by their drink name.
@@ -1118,7 +1123,7 @@ function renderDays(docs) {
     const dayPhotos = (Array.isArray(d.photos) ? d.photos : []).map(p => ({p, src: srcOf(p), used:false})).filter(x => x.src);
     const ol = el("ol","foods"); let lastMeal = null;
     // Exercise from the phone app, in between by the time it started (Wade, Dec 28).
-    const exs = (Array.isArray(d.exercise) ? d.exercise : []).filter(x => x && x.name && x.sec > 0).map(x => ({x, at: exMins(x.t)})).sort((a, b) => a.at - b.at), exUpTo = m => { while (exs.length && exs[0].at < m) ol.append(exerciseBox(exs.shift().x, dayName, group)); };
+    const exs = (Array.isArray(d.exercise) ? d.exercise : []).filter(x => x && x.name && x.sec > 0).map(x => ({x, at: exMins(x.t)})).sort((a, b) => a.at - b.at), exUpTo = m => { while (exs.length && exs[0].at < m) ol.append(exerciseBox(exs.shift().x, dayName, group, d.date)); };
     entries.forEach((e, k) => {
       { const m = exMins(e.t); if (m != null) exUpTo(m); }
       if (!e.note) count++;
@@ -1213,8 +1218,11 @@ const signedIn = () => !!(got("foodAddPass") || (got("foodGuestPass") && got("fo
 // Opens the page: Wade and Fabi start on their own diary, unless the link points at a day.
 function enter() { document.documentElement.classList.remove("locked");
   if (location.hash.length < 2 && got("foodAddPass") && got("foodAddUser") === "fabi") pickDiary("fabi"); else startPage();
-  startChat(); }
-document.getElementById("signout").onclick = () => { forget(); location.reload(); };
+  startChat(); stepsLoad(); }
+// The steps come after the page is up. Added to the days already shown, so nothing moves back or closes.
+const stepsLoad = async () => { if (await foodSteps.load(SAVER, got("foodAddPass") || got("foodGuestPass"), (window.FOOD_LOG || []).flatMap(d => (d && Array.isArray(d.exercise) ? d.exercise : []).filter(x => x && x.sec > 0).map(x => ({date: d.date, t: x.t, sec: x.sec}))).slice(-60).reverse())) document.querySelectorAll(".steps").forEach(stepsFill); };
+document.addEventListener("visibilitychange", () => { if (!document.hidden && signedIn()) stepsLoad(); });
+document.getElementById("signout").onclick = () => { forget(); foodSteps.forget(); location.reload(); };
 document.getElementById("signform").onsubmit = async e => { e.preventDefault(); const i = document.getElementById("signpass"), err = document.getElementById("signerr"), go = document.getElementById("signgo"), pass = i.value.trim();
   if (!pass) { err.textContent = "Type your password."; i.focus(); return; }
   go.disabled = true; err.textContent = "Checking…";
