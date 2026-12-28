@@ -3214,6 +3214,12 @@ window.FOOD_LOG = [
     "items": [
      "Slice wheat bread/w Queso fresco"
     ]
+   },
+   {
+    "t": "11:12 PM",
+    "items": [
+     "Propel Water, 48 oz"
+    ]
    }
   ],
   "photos": [
@@ -3234,6 +3240,12 @@ window.FOOD_LOG = [
     "t": "9:50 PM",
     "i": 0,
     "name": "Banana"
+   },
+   {
+    "id": "79cbd26059b9a7283347b32fe1207f44",
+    "t": "11:12 PM",
+    "i": 0,
+    "name": "Propel Water, 48 oz"
    }
   ],
   "source": "Chat",
