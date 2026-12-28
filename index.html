@@ -705,10 +705,10 @@ function milestones(docs) {
 // The pictures are private: the saver gives them only with a password (Wade's, Fabi's or Tim's).
 const exMins = t => { const m = /(\d{1,2}):(\d\d)\s*([AP])M/i.exec(String(t || "")); if (!m) return null; const v = (m[1] % 12 + (/p/i.test(m[3]) ? 12 : 0)) * 60 + +m[2]; return v < 240 ? v + 1440 : v; };
 const exImgs = {}, exImg = id => exImgs[id] = exImgs[id] || (async () => { const r = await fetch(SAVER, {method: "POST", headers: {"Content-Type": "text/plain;charset=UTF-8"}, body: JSON.stringify({kind: "dm-ex-get", id, passcode: got("foodAddPass") || got("foodGuestPass")})}); if (!r.ok) throw 0; return URL.createObjectURL(await r.blob()); })().catch(e => { delete exImgs[id]; throw e; });
-function exerciseBox(x, dayName, group) { const ps = (Array.isArray(x.pics) ? x.pics : []).filter(p => p && p.id), min = Math.floor(x.sec / 60), long = x.sec < 60 ? x.sec + " sec" : min < 60 ? min + " min" : foodSleep.text(min), miles = x.mi > 0 ? x.mi + (x.mi === 1 ? " mile" : " miles") : "";
+function exerciseBox(x, dayName, group) { const ps = (Array.isArray(x.pics) ? x.pics : []).filter(p => p && p.id), min = Math.floor(x.sec / 60), long = x.sec < 60 ? x.sec + " sec" : min < 60 ? min + " min" : foodSleep.text(min), steps = x.steps > 0 ? x.steps.toLocaleString("en-US") + (x.steps === 1 ? " step" : " steps") : "";
   const box = (t, pic, ...words) => { const b = el(ps.length ? "div" : "li", "entry"), it = el("div", "items"), p = el("p"); p.append(...words); it.append(p); b.append(el("div", "time", t), pic, it); return b; };
-  if (!ps.length) { const f = el("div", "fpic", "💪"); f.setAttribute("aria-hidden", "true"); return box(x.t, f, el("span", "qty", long), x.name + (miles ? ", " + miles : "")); }
-  const li = el("li", "wide exgroup"), h = el("h3", null, "💪 " + x.t + " Exercise"), row = el("div", "exrow"); h.append(el("span", null, [x.name, long, miles].filter(Boolean).join(", ")));
+  if (!ps.length) { const f = el("div", "fpic", "💪"); f.setAttribute("aria-hidden", "true"); return box(x.t, f, el("span", "qty", long), x.name + (steps ? ", " + steps : "")); }
+  const li = el("li", "wide exgroup"), h = el("h3", null, "💪 " + x.t + " Exercise"), row = el("div", "exrow"); h.append(el("span", null, [x.name, long, steps].filter(Boolean).join(", ")));
   ps.forEach(p => { const name = {start: "Start", mid: "Middle", end: "End"}[p.k] || "Photo", f = el("div", "fpic exwait", "Loading photo…"); row.append(box(p.t, f, name));
     exImg(p.id).then(src => f.replaceWith(foodPic([{src, cap: dayName + ", " + p.t + ": " + x.name + ", " + name.toLowerCase()}], group)), () => { f.textContent = "Photo didn't load"; }); });
   li.append(h, row); return li; }

@@ -1,5 +1,5 @@
 // Add endpoint for Wade's food log. Also kind:"delete" with date and target:"entry" (idx, t, first item), "weight" (which) or "exercise" (idx, t, first = its name).
-// kind:"exercise" is one from the app's Exercise tab: date, time it started, name, sec, and maybe mi (miles) and pics ({id, k, t}), whose pictures are in private.js.
+// kind:"exercise" is one from the app's Exercise tab: date, time it started, name, sec, and maybe steps and pics ({id, k, t}), whose pictures are in private.js.
 // POST JSON {passcode, kind:"food"|"weight", day:"today"|"yesterday",
 // text, photo (base64 JPEG, already shrunk by the page), weight, which:"morning"|"night"}.
 // It commits the change to the repo with one commit; GitHub Pages then rebuilds the site.
@@ -176,7 +176,7 @@ async function handle(req, env0) {
         else if (b.kind === "exercise") { const t = pickedTime(b.time); if (!okDate || !t) throw new Error("Pick the day and time.");
           if (iso === now.date && timeMinutes(t) % 1440 > timeMinutes(now.time) % 1440 + 5) throw new Error(`${t} hasn't happened yet today. Check AM or PM.`);
           const shots = (Array.isArray(b.pics) ? b.pics : []).filter(p => p && /^[0-9a-f]{32}$/.test(p.id || "") && ["start", "mid", "end"].includes(p.k)).slice(0, 3).map(p => ({ id: p.id, k: p.k, t: pickedTime(p.t) || t }));
-          addExercise(parts.log, iso, t, b.name, b.sec, b.mi, shots); what = `exercise at ${t}`; }
+          addExercise(parts.log, iso, t, b.name, b.sec, b.steps, shots); what = `exercise at ${t}`; }
         else if (b.kind === "notes") { if (!okDate) throw new Error("Pick a day.");
           setNotes(parts.log, iso, Number(b.idx), b.t, b.first, b.notes); what = `notes at ${b.t}`; }
         else if (b.kind === "note") { const pt = pickedTime(b.time), t = pt || now.time;
@@ -191,7 +191,7 @@ async function handle(req, env0) {
             // Moved to today at a time still to come: the same slip as on Add.
             if ((nt || moved) && toIso === now.date) { const at = timeMinutes(nt || b.t), mins = timeMinutes(now.time);
               if (at != null && at % 1440 > mins % 1440 + 5) throw new Error(`${nt || b.t} hasn't happened yet today. Check the day and AM or PM.`); }
-            if (b.target === "exercise") editExercise(parts.log, iso, Number(b.idx), b.t, b.first, b.name, b.sec, b.mi, toIso, nt);
+            if (b.target === "exercise") editExercise(parts.log, iso, Number(b.idx), b.t, b.first, b.name, b.sec, b.steps, toIso, nt);
             else if (b.target === "note") { const d0 = parts.log.find(x => x.date === iso), e0 = d0 && Array.isArray(d0.entries) ? d0.entries[Number(b.idx)] : null;
               if (!e0 || !e0.note) throw new Error("That entry changed. Refresh the page and try again.");
               editEntry(parts.log, iso, Number(b.idx), b.t, b.first, [String(b.text == null ? "" : b.text).slice(0, 300)], nt); }
