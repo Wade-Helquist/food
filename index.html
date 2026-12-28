@@ -713,6 +713,10 @@ function exerciseBox(x, dayName, group, iso) { const st = el("span", "steps"); O
   ps.forEach(p => { const name = {start: "Start", mid: "Middle", end: "End"}[p.k] || "Photo", f = el("div", "fpic exwait", "Loading photo…"); row.append(box(p.t, f, name));
     exImg(p.id).then(src => f.replaceWith(foodPic([{src, cap: dayName + ", " + p.t + ": " + x.name + ", " + name.toLowerCase()}], group)), () => { f.textContent = "Photo didn't load"; }); });
   li.append(h, row); return li; }
+// The day's weigh-ins as its first and last box, like in the phone app (Wade, Dec 28). None until it is logged; one typed in later says Morning or Night instead of a time.
+function weighBox(d, k) { const v = num((d.weight || {})[k]); if (v == null) return null;
+  const am = k === "morning", name = am ? "Morning" : "Night", logged = foodSleep.at(d, k), li = el("li", "entry"), f = el("div", "fpic", am ? "☀️" : "🌙"), it = el("div", "items"), p = el("p");
+  f.setAttribute("aria-hidden", "true"); p.append(el("span", "qty", v.toFixed(1) + " lb"), name + " weight"); it.append(p); li.append(el("div", "time", logged != null ? foodSleep.clock(logged) : name), f, it); return li; }
 function render(docs) {
   MILESTONES = milestones(docs);
   allDocs = docs;
@@ -792,7 +796,7 @@ function render(docs) {
 const day1Text = () => new Date(R1).toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric",timeZone:"UTC"});
 function emptyDay1() { const sec = el("section","day hold"), head = el("div","dayhead"), ol = el("ol","foods"); sec.id = "d-" + day1();
   head.append(el("h2", null, "📅 " + fmtDay(day1())), el("p","rday", roundDay(day1())), el("p","weight","⚖️ Weight: -- lb morning, -- lb night"), el("p","weight","💧 Total liquid: -- oz"));
-  [["🍽️","Food"],["🍽️","Food"],["🍽️","Food"],["🥤","Drink"]].forEach(([i, t]) => { const li = el("li","entry"), f = el("div","fpic", i), b = el("div","items"); f.setAttribute("aria-hidden","true"); b.append(el("p", null, t)); li.append(el("div","time","--"), f, b); ol.append(li); });
+  [["☀️","Morning weight"],["🍽️","Food"],["🥤","Drink"],["🌙","Night weight"]].forEach(([i, t]) => { const li = el("li","entry"), f = el("div","fpic", i), b = el("div","items"); f.setAttribute("aria-hidden","true"); b.append(el("p", null, t)); li.append(el("div","time","--"), f, b); ol.append(li); });
   sec.append(head, ol); if (COMMENTS) sec.append(commentsRow(day1())); return sec; }
 // The newest day shown for round r: today in this round, otherwise the last day logged in it.
 const lastDay = (docs, r) => r === roundOf(todayIso()) ? todayIso() : docs.filter(d => ISO.test(d.date || "") && roundOf(d.date) === r).map(d => d.date).sort().pop();
@@ -1121,7 +1125,7 @@ function renderDays(docs) {
     sec.append(head);
     const entries = Array.isArray(d.entries) ? d.entries : [];
     const dayPhotos = (Array.isArray(d.photos) ? d.photos : []).map(p => ({p, src: srcOf(p), used:false})).filter(x => x.src);
-    const ol = el("ol","foods"); let lastMeal = null;
+    const ol = el("ol","foods"), sun = weighBox(d, "morning"), moon = weighBox(d, "night"); let lastMeal = null; if (sun) ol.append(sun);
     // Exercise from the phone app, in between by the time it started (Wade, Dec 28).
     const exs = (Array.isArray(d.exercise) ? d.exercise : []).filter(x => x && x.name && x.sec > 0).map(x => ({x, at: exMins(x.t)})).sort((a, b) => a.at - b.at), exUpTo = m => { while (exs.length && exs[0].at < m) ol.append(exerciseBox(exs.shift().x, dayName, group, d.date)); };
     entries.forEach((e, k) => {
@@ -1159,7 +1163,7 @@ function renderDays(docs) {
       else { if (whole.length || !its.length) boxOf(shared, whole, true);
         all.filter(i => !shared.includes(i)).forEach((i, n) => boxOf([i], byItem[i], !n && !whole.length)); }
     });
-    exUpTo(Infinity);
+    exUpTo(Infinity); if (moon) ol.append(moon);
     if (ol.childNodes.length) sec.append(ol);
     const left = dayPhotos.filter(x => !x.used).map(x => ({src:x.src, cap: dayName + ", photo"}));
     if (left.length) { photoCount += left.length; const ex = el("div","extra"); ex.append(el("h3",null,"📸 More photos from this day"), picRow(left, group)); sec.append(ex); }
