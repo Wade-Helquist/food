@@ -55,11 +55,16 @@ export class Steps extends DurableObject {
       this.ctx.storage.sql.exec("INSERT INTO walks (k, n, asked) VALUES (?, ?, ?) ON CONFLICT (k) DO UPDATE SET n = excluded.n, asked = excluded.asked", s.key, n, now); }
     return out; }
   async ask(token, how, body) { const r = await fetch("https://health.googleapis.com/v4/users/me/dataTypes/steps/dataPoints:" + how, { method: "POST", headers: { "Authorization": "Bearer " + token, "Content-Type": "application/json" }, body: JSON.stringify(body) });
-    if (!r.ok) { if (r.status === 401) this.access = null; console.log("Google Health answered " + r.status); } return r; }
+    if (!r.ok) { if (r.status === 401) this.access = null; await this.note(how, r.status, await r.clone().json().catch(() => null)); } return r; }
+  // What Google last answered, for the saver's own page: the kind of question, the code and Google's one-word reasons. Never a step count, a name or a key.
+  async note(how, code, data) { const e = data && data.error, words = e && typeof e === "object" ? [e.status, ...(Array.isArray(e.details) ? e.details : []).map(d => d && d.reason)] : [e];
+    await this.kv.put("said", { at: denverStamp(), how, code, why: [...new Set(words.filter(w => typeof w === "string" && /^[A-Za-z_]{1,60}$/.test(w)))].join(" ") }); }
+  async health() { const s = await this.kv.get("said"); return (await this.kv.get("refresh") ? "connected" : "not connected") + (s ? `, last answer ${s.at}: ${s.how} ${s.code}${s.why ? " " + s.why : ""}` : ", not asked yet"); }
   // A key for reading, good for an hour, or null.
   async token(id, secret) { const refresh = await this.kv.get("refresh"); if (!refresh) return null;
     if (!this.access || this.access.until < Date.now()) { const r = await fetch("https://oauth2.googleapis.com/token", form({ client_id: id, client_secret: secret, refresh_token: refresh, grant_type: "refresh_token" })), j = await r.json().catch(() => ({}));
       // The sign-in ended (taken back, or run out): the app shows the Connect button again. Steps already here stay.
+      if (!r.ok) await this.note("sign-in", r.status, j);
       if (j.error === "invalid_grant") { if (await this.kv.get("refresh") === refresh) await this.kv.delete("refresh"); return null; }
       if (!r.ok || !j.access_token) return null;
       this.access = { token: j.access_token, until: Date.now() + (Number(j.expires_in) || 0) * 1000 - 60000 }; }
@@ -68,6 +73,8 @@ export class Steps extends DurableObject {
     // The first time the last 90 days; after that the last 7, since a watch or phone can send a day late.
     const today = denverNow().date, end = addDays(today, 1), all = await this.kv.get("full"), from = addDays(end, all ? -7 : -90);
     const r = await this.ask(token, "dailyRollUp", rollupBody(from, end)); await this.kv.put("asked", Date.now()); if (!r.ok) return;
-    for (const [day, n] of Object.entries(readRollup(await r.json()))) this.ctx.storage.sql.exec("INSERT INTO steps (day, n) VALUES (?, ?) ON CONFLICT (day) DO UPDATE SET n = excluded.n", day, Math.round(n));
+    const got = readRollup(await r.json()), some = Object.values(got).filter(n => n > 0).length;
+    await this.note("steps", r.status, { error: some ? "some_days_have_steps" : Object.keys(got).length ? "only_zeros" : "no_days_at_all" });
+    for (const [day, n] of Object.entries(got)) this.ctx.storage.sql.exec("INSERT INTO steps (day, n) VALUES (?, ?) ON CONFLICT (day) DO UPDATE SET n = excluded.n", day, Math.round(n));
     await this.kv.put("full", true); }
 }
