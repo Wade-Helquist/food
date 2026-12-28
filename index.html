@@ -70,7 +70,7 @@ ol{list-style:none;margin:0;padding:0}
 .foods{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:16px}
 @container(max-width:470px){.foods{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:10px}}
 @container(max-width:330px){.foods{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.foods .wide{grid-column:1/-1}.foods .newrow{grid-column-start:1}
+.foods .wide{grid-column:1/-1}.exgroup{padding:12px;border:2px solid var(--accent);border-radius:14px}.exgroup h3{margin:0 2px 10px;font-size:19px;color:var(--accent)}.exgroup h3 span{display:block;color:var(--ink);font-size:18px}.exrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}@container(max-width:470px){.exrow{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}}.foods .exwait{font-size:15px;line-height:1.3;text-align:center}.foods .newrow{grid-column-start:1}
 .meal{padding:4px 2px 0}
 .entry{border:3px solid var(--accent);border-radius:14px;padding:8px;text-align:center;scroll-margin-top:12px}
 .entry.wide{border-width:2px;border-color:var(--line);padding:10px 14px;text-align:left}
@@ -701,9 +701,18 @@ function milestones(docs) {
       if (reached > best) { best = reached; (out[d.date] = out[d.date] || {})[key] = reached; } }); });
   return out;
 }
+// Exercise: a box like a food's, or, with pictures, its start, middle and end in one frame under one line (Wade, Dec 28: "grouped together as exercise").
+// The pictures are private: the saver gives them only with a password (Wade's, Fabi's or Tim's).
+const exMins = t => { const m = /(\d{1,2}):(\d\d)\s*([AP])M/i.exec(String(t || "")); if (!m) return null; const v = (m[1] % 12 + (/p/i.test(m[3]) ? 12 : 0)) * 60 + +m[2]; return v < 240 ? v + 1440 : v; };
+const exImgs = {}, exImg = id => exImgs[id] = exImgs[id] || (async () => { const r = await fetch(SAVER, {method: "POST", headers: {"Content-Type": "text/plain;charset=UTF-8"}, body: JSON.stringify({kind: "dm-ex-get", id, passcode: got("foodAddPass") || got("foodGuestPass")})}); if (!r.ok) throw 0; return URL.createObjectURL(await r.blob()); })().catch(e => { delete exImgs[id]; throw e; });
+function exerciseBox(x, dayName, group) { const ps = (Array.isArray(x.pics) ? x.pics : []).filter(p => p && p.id), min = Math.floor(x.sec / 60), long = x.sec < 60 ? x.sec + " sec" : min < 60 ? min + " min" : foodSleep.text(min), steps = x.steps > 0 ? x.steps.toLocaleString("en-US") + (x.steps === 1 ? " step" : " steps") : "";
+  const box = (t, pic, ...words) => { const b = el(ps.length ? "div" : "li", "entry"), it = el("div", "items"), p = el("p"); p.append(...words); it.append(p); b.append(el("div", "time", t), pic, it); return b; };
+  if (!ps.length) { const f = el("div", "fpic", "💪"); f.setAttribute("aria-hidden", "true"); return box(x.t, f, el("span", "qty", long), x.name + (steps ? ", " + steps : "")); }
+  const li = el("li", "wide exgroup"), h = el("h3", null, "💪 " + x.t + " Exercise"), row = el("div", "exrow"); h.append(el("span", null, [x.name, long, steps].filter(Boolean).join(", ")));
+  ps.forEach(p => { const name = {start: "Start", mid: "Middle", end: "End"}[p.k] || "Photo", f = el("div", "fpic exwait", "Loading photo…"); row.append(box(p.t, f, name));
+    exImg(p.id).then(src => f.replaceWith(foodPic([{src, cap: dayName + ", " + p.t + ": " + x.name + ", " + name.toLowerCase()}], group)), () => { f.textContent = "Photo didn't load"; }); });
+  li.append(h, row); return li; }
 function render(docs) {
-  // A day with nothing but exercise, which only the phone app shows (Wade, Dec 28), would be an empty box here.
-  docs = docs.filter(d => !(d && Array.isArray(d.exercise) && !(d.entries || []).length && !(d.photos || []).length && !d.weight));
   MILESTONES = milestones(docs);
   allDocs = docs;
   const nowR = diary === "fabi" ? Math.max(1, roundOf(todayIso())) : roundOf(todayIso()); // Fabi's opens on Round 1, even before it starts
@@ -1108,7 +1117,10 @@ function renderDays(docs) {
     const entries = Array.isArray(d.entries) ? d.entries : [];
     const dayPhotos = (Array.isArray(d.photos) ? d.photos : []).map(p => ({p, src: srcOf(p), used:false})).filter(x => x.src);
     const ol = el("ol","foods"); let lastMeal = null;
+    // Exercise from the phone app, in between by the time it started (Wade, Dec 28).
+    const exs = (Array.isArray(d.exercise) ? d.exercise : []).filter(x => x && x.name && x.sec > 0).map(x => ({x, at: exMins(x.t)})).sort((a, b) => a.at - b.at), exUpTo = m => { while (exs.length && exs[0].at < m) ol.append(exerciseBox(exs.shift().x, dayName, group)); };
     entries.forEach((e, k) => {
+      { const m = exMins(e.t); if (m != null) exUpTo(m); }
       if (!e.note) count++;
       if (e.meal && e.meal !== lastMeal) ol.append(el("li","meal wide", "🍽️ " + String(e.meal)));
       const after = !e.meal && lastMeal; lastMeal = e.meal || null; // food after a named meal starts on its own line
@@ -1142,6 +1154,7 @@ function renderDays(docs) {
       else { if (whole.length || !its.length) boxOf(shared, whole, true);
         all.filter(i => !shared.includes(i)).forEach((i, n) => boxOf([i], byItem[i], !n && !whole.length)); }
     });
+    exUpTo(Infinity);
     if (ol.childNodes.length) sec.append(ol);
     const left = dayPhotos.filter(x => !x.used).map(x => ({src:x.src, cap: dayName + ", photo"}));
     if (left.length) { photoCount += left.length; const ex = el("div","extra"); ex.append(el("h3",null,"📸 More photos from this day"), picRow(left, group)); sec.append(ex); }
