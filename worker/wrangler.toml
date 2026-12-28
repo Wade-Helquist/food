@@ -26,3 +26,12 @@ class_name = "Mail"
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Mail"]
+
+# Wade's Google Health sign-in and daily steps, the same kind of storage, apart from the messages.
+[[durable_objects.bindings]]
+name = "STEPS"
+class_name = "Steps"
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["Steps"]

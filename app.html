@@ -78,7 +78,7 @@ main{padding:10px 8px}
 .ms{padding:3px min(3vw,12px);border-radius:999px;border:3px solid currentColor;font-size:min(5.6vw,var(--t-body));font-weight:800;white-space:nowrap}
 .ms.am{color:light-dark(#7a5b00,#ffd60a);background:light-dark(#fff4cc,#2e2600)}.ms.pm{color:light-dark(#00646f,#00e5ff);background:light-dark(#d8f6fa,#002a30)}
 .dwt{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:min(6.2vw,var(--t-hl));font-weight:800}.dwt .lab{flex:1;white-space:nowrap}
-.dwt .edit{padding:4px}.dwt.carried{color:var(--red);font-size:var(--t-body)}
+.dwt .edit{padding:4px}.gfit{align-self:flex-start;margin:4px 0}.dwt.carried{color:var(--red);font-size:var(--t-body)}
 /* food: boxes like the weight boxes, 3 across (Wade, Dec 26); a tap on a picture opens the full-screen viewer */
 .foods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:10px 8px;border-top:2px solid var(--line)}
 .fbox{display:flex;flex-direction:column;gap:6px;padding:6px;border:1px solid var(--line);border-radius:16px;background:var(--chip);text-align:center}
@@ -311,7 +311,7 @@ html:not(.pane) .full>.row:not(.prev,.keep,.going){max-height:60px}
 <input id="chatpic" type="file" accept="image/*" hidden>
 <p class="toast" id="toast" role="status" hidden></p>
 <script>document.write('<script src="data.js?v=' + Date.now() + '"><\/script><script src="fabi.js?v=' + Date.now() + '"><\/script>');</script>
-<script>/* Fresh on every visit, like the log: the site's files are kept for 10 minutes, and a new page with an old names.js left Chat blank (Dec 26). */ ["emoji.js", "names.js", "sleep.js", "comments.js"].forEach(f => document.write('<script src="' + f + '?v=' + Date.now() + '"><\/script>'));</script>
+<script>/* Fresh on every visit, like the log: the site's files are kept for 10 minutes, and a new page with an old names.js left Chat blank (Dec 26). */ ["emoji.js", "names.js", "sleep.js", "steps.js", "comments.js"].forEach(f => document.write('<script src="' + f + '?v=' + Date.now() + '"><\/script>'));</script>
 <script>
 "use strict";
 const ADD_URL = "https://food.wadeut.workers.dev/";
@@ -387,7 +387,7 @@ let tab = PANE ? "comments" : ["am", "pm", "exercise", "journal", "comments"].in
 const toast = t => { const n = $("toast"); n.textContent = t; n.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { n.hidden = true; }, 3500); };
 const post = async body => { const r = await fetch(ADD_URL, {method: "POST", headers: {"Content-Type": "text/plain;charset=UTF-8"}, body: JSON.stringify(body)}); const j = await r.json().catch(() => ({})); return {r, j}; };
 const signedInAs = (user, showOwn) => { me = user; ls.set("foodAddUser", me); cTo = ""; if (showOwn) { view = me; ls.set("foodAppView", me); } draw(); };
-const signOut = () => { ["foodAddPass", "foodAddUser", "foodGuestPass", "foodGuest", "foodGuestName", "foodName"].forEach(ls.del); me = ""; cTo = ""; dmForget(); };
+const signOut = () => { ["foodAddPass", "foodAddUser", "foodGuestPass", "foodGuest", "foodGuestName", "foodName"].forEach(ls.del); me = ""; cTo = ""; dmForget(); foodSteps.forget(); };
 const isTim = j => j.user === "guest" && j.name === "Tim";
 const keepTim = pass => { ls.set("foodGuestPass", pass); ls.set("foodGuest", "both"); ls.set("foodGuestName", "Tim"); };
 // Tim's password is checked again each time the app opens, so changing it in the saver turns the old one off.
@@ -403,8 +403,8 @@ function signIn() { openSheet("Sign in", s => { const f = el("form"), [l, i] = f
   f.onsubmit = async e => { e.preventDefault(); const pass = i.value.trim(); if (!pass) { err.textContent = "Type your password."; i.focus(); return; }
     go.disabled = true; err.textContent = "Checking…";
     try { const {r, j} = await post({passcode: pass, kind: "whoami"});
-      if (r.ok && j.ok && NAMES[j.user]) { signOut(); ls.set("foodAddPass", pass); closeSheet(); signedInAs(j.user, true); toast("Signed in as " + sender() + "."); return; }
-      if (r.ok && j.ok && isTim(j)) { signOut(); keepTim(pass); closeSheet(); draw(); toast("Signed in as Tim."); return; }
+      if (r.ok && j.ok && NAMES[j.user]) { signOut(); ls.set("foodAddPass", pass); closeSheet(); signedInAs(j.user, true); toast("Signed in as " + sender() + "."); stepsLoad(); return; }
+      if (r.ok && j.ok && isTim(j)) { signOut(); keepTim(pass); closeSheet(); draw(); toast("Signed in as Tim."); stepsLoad(); return; }
       err.textContent = r.status === 401 ? "That password is not right." : "⚠️ Can't sign in yet (" + r.status + ")."; }
     catch (e2) { err.textContent = "⚠️ Can't reach the saver. Check your connection."; }
     go.disabled = false; };
@@ -454,6 +454,12 @@ function drawWeight(main, which) { const label = which === "morning" ? "Morning"
   const cc = el("div", "card chart"); cc.append(svg); main.append(cc);
   // lows, newest at the top
   const g = el("div", "wgrid"); lows.slice().reverse().forEach(p => g.append(box("", "", p))); main.append(withIc("h2", "wh", "trophy", "Lowest points", "gold"), g); }
+
+// ---------- steps (Wade, Dec 28), see steps.js ----------
+const stepsLoad = async () => { if (PANE || gated()) return; if (await foodSteps.load(ADD_URL, ls.get("foodAddPass") || ls.get("foodGuestPass"), logOf("wade").flatMap(d => exOf(d).map(o => ({date: d.date, t: o.ex.t, sec: o.ex.sec}))).slice(-60).reverse()) && ["journal", "exercise"].includes(tab) && !gated()) draw(true); };
+// Opens Google's own sign-in; Google comes back to the app with ?health=ok.
+async function stepsConnect(b) { b.disabled = true; try { const {r, j} = await post({passcode: ls.get("foodAddPass"), kind: "steps-connect"}); if (r.ok && j.ok && /^https:\/\/accounts\.google\.com\//.test(j.url)) { location.href = j.url; return; } toast("⚠️ " + (j.error || "Can't connect right now.")); } catch (e) { toast("⚠️ Can't reach the saver. Check your connection."); } b.disabled = false; }
+document.addEventListener("visibilitychange", () => { if (!document.hidden) stepsLoad(); });
 
 // ---------- journal: days newest first, big pictures, item and quantity only; 7 days at a time ----------
 let jShown = 7, jWatch = null;
@@ -512,6 +518,9 @@ function drawJournal(main) { const days = logOf(view).filter(d => (Array.isArray
       if (logged != null) row.append(el("span", "wat", "🕐 " + foodSleep.clock(logged))); h.append(row);
       // Hours slept, from last night's weight to this morning's, on the morning of the next day (Wade, Dec 28).
       if (k === "morning") { const min = foodSleep.slept(logOf(view), d); if (min != null) h.append(el("div", "dwt", "😴 " + foodSleep.text(min) + " sleep")); } });
+    // Total steps from Wade's Google Health, and today the button to connect it, on Wade's own phone (Wade, Dec 28).
+    { const n = foodSteps.text(view, d.date); if (n) h.append(el("div", "dwt", "🚶 " + n + " steps"));
+      if (d.date === todayIso() && view === "wade" && sender() === "Wade" && foodSteps.state === "connect") { const b = el("button", "edit gfit", "🚶 Connect Google Health"); b.type = "button"; b.onclick = () => stepsConnect(b); h.append(b); } }
     { const oz = liquidOz(d); if (oz != null) h.append(withIc("div", "dwt", "drop", oz + " oz total liquid", "drop")); }
     card.append(h); main.append(card);
     const es = (Array.isArray(d.entries) ? d.entries : []), ph = (Array.isArray(d.photos) ? d.photos : []), used = new Set(), group = [];
@@ -549,6 +558,7 @@ const exOf = d => (Array.isArray(d.exercise) ? d.exercise : []).map((ex, i) => (
 // The last 5 different labels in this diary, newest first.
 function lastLabels() { const out = []; logOf(view).slice().reverse().forEach(d => exOf(d).reverse().forEach(o => { if (out.length < 5 && !out.some(n => n.toLowerCase() === o.ex.name.toLowerCase())) out.push(o.ex.name); })); return out; }
 function exBox(d, {ex, i}) { const b = el("div", "fbox"), p = el("div", "jpic ex"), tx = el("div", "itx"); p.append(ic("arm")); tx.append(el("span", "qty", lasted(ex.sec)), el("span", null, ex.name)); b.append(el("div", "ft", ex.t), p, tx);
+  { const n = foodSteps.walk(view, d.date, ex); if (n) b.append(el("div", "exat", "🚶 " + n)); }
   if (canEdit()) { const e = el("button", "edit", "Edit"); e.type = "button"; e.setAttribute("aria-label", "Edit " + ex.name); e.onclick = () => { at = {date: d.date, t: ex.t}; exSheet({date: d.date, idx: i, ex}); }; b.append(e); } return b; }
 // The screen after Stop, and the one for Edit. Minutes can be corrected, for a timer that was left on.
 function exSheet(ed, sec0) { const sec = ed ? ed.ex.sec : sec0, who = view; openSheet(ed ? shortDate(ed.date) : "What did you do?", s => {
@@ -834,7 +844,7 @@ async function save(body, btn, err, pics, done) { const pass = ls.get("foodAddPa
     if (r.ok && j.ok) { const who = NAMES[j.who] ? j.who : view; if (NAMES[j.user]) { me = j.user; ls.set("foodAddUser", me); }
       if (Array.isArray(j.ids)) (pics || []).forEach((u, k) => { if (u && /^[0-9a-f]{32}$/.test(j.ids[k] || "")) { LOCAL_PICS[j.ids[k]] = u; const p = body.pic || (body.rows && body.rows[k] || {}).pic; if (p && p.new) picKeep(j.ids[k], p.new); } });
       pendSave(who, j.day && j.day.date ? j.day : {date: body.date || todayIso(), entries: [], weight: {}, photos: []}); if (j.moved && j.moved.date) pendSave(who, j.moved);
-      if (done) done(); closeSheet(); toast(body.kind === "delete" ? "Deleted." : body.newDate ? "Moved to " + bigDay(body.newDate) + "." : "Saved to " + NAMES[who] + "'s diary" + (j.time && body.kind === "food" ? " at " + j.time : "") + (body.date && body.date !== todayIso() && (body.kind === "food" || body.kind === "weight" || body.kind === "exercise") ? ", " + bigDay(body.date) : "") + "."); draw(body.kind === "edit" || body.kind === "delete"); }
+      if (done) done(); closeSheet(); toast(body.kind === "delete" ? "Deleted." : body.newDate ? "Moved to " + bigDay(body.newDate) + "." : "Saved to " + NAMES[who] + "'s diary" + (j.time && body.kind === "food" ? " at " + j.time : "") + (body.date && body.date !== todayIso() && (body.kind === "food" || body.kind === "weight" || body.kind === "exercise") ? ", " + bigDay(body.date) : "") + "."); draw(body.kind === "edit" || body.kind === "delete"); if (body.kind === "exercise" || body.target === "exercise") stepsLoad(); }
     else { err.textContent = "⚠️ " + (j.error || "Not saved (" + r.status + ")."); btn.disabled = false; }
   } catch (e) { err.textContent = "⚠️ Not saved: can't reach the saver. Check your connection."; btn.disabled = false; } }
 // Edit and delete: only in your own diary. (Before the saver knows the name, a key means Wade.)
@@ -935,7 +945,10 @@ document.querySelectorAll(".bar [data-tab]").forEach(b => { b.onclick = () => { 
 $("view").onchange = () => { view = $("view").value; ls.set("foodAppView", view); jShown = 7; if (tab === "comments" && !gated()) { head(); window.foodChatTo(view); return; } draw(); window.scrollTo(0, 0); };
 $("rec").onclick = recordMenu;
 sheet.addEventListener("click", e => { if (e.target === sheet) closeSheet(); });
-draw(); if (!PANE) { whoAmI(); picsKept().then(found => { if (found && tab === "journal" && !gated()) draw(true); }); }
+// Back from connecting Google Health.
+{ const how = q0.get("health"); if (how && !PANE) { const u = new URL(location.href); u.searchParams.delete("health"); history.replaceState(null, "", u.pathname + u.search + u.hash); if (!gated()) { tab = "journal"; view = me || view; }
+  toast(how === "ok" ? "Google Health is connected." : how === "late" ? "That took too long. Tap Connect again." : "Not connected. Tap Connect again and tick the activity box."); } }
+draw(); if (!PANE) { stepsLoad(); whoAmI(); picsKept().then(found => { if (found && tab === "journal" && !gated()) draw(true); }); }
 // The app asks for a password the first time it opens (Wade, Dec 26). The phone's back button can close the screen, so it comes back until there is one.
 sheet.addEventListener("close", () => { if (gated() && !sheet.open) signIn(); });
 </script>

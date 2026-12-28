@@ -311,7 +311,7 @@ html.locked .signin{display:grid;place-items:center;min-height:100vh;min-height:
   <div class="stage"><img id="vimg" alt=""></div>
 </div>
 
-<script>/* Fresh on every visit, like the log: the site's files are kept for 10 minutes, and a new page with an old names.js left Chat blank (Dec 26). */ ["emoji.js", "names.js", "sleep.js", "comments.js"].forEach(f => document.write('<script src="' + f + '?v=' + Date.now() + '"><\/script>'));</script>
+<script>/* Fresh on every visit, like the log: the site's files are kept for 10 minutes, and a new page with an old names.js left Chat blank (Dec 26). */ ["emoji.js", "names.js", "sleep.js", "steps.js", "comments.js"].forEach(f => document.write('<script src="' + f + '?v=' + Date.now() + '"><\/script>'));</script>
 <script>/* Fresh copy of the log on every visit (GitHub Pages caches files for 10 minutes). */ document.write('<script src="data.js?v=' + Date.now() + '"><\/script><script src="fabi.js?v=' + Date.now() + '"><\/script><script src="meals.js?v=' + Date.now() + '"><\/script>');</script>
 <script>
 {
@@ -1056,6 +1056,8 @@ const totalEl = t => el("p","wchg " + (t < 0 ? "loss" : t > 0 ? "gain" : "even")
   (t < 0 ? "⬇️ Total weight loss: −" : t > 0 ? "⬆️ Total weight gain: +" : "Total weight change: ") + Math.abs(t).toFixed(2) + " lb");
 const changeEl = change => el("p","wchg " + (change < 0 ? "loss" : change > 0 ? "gain" : "even"),
   (change < 0 ? "⬇️ Weight change: " : change > 0 ? "⬆️ Weight change: " : "Weight change: ") + (change > 0 ? "+" : change < 0 ? "−" : "") + Math.abs(change).toFixed(2) + " lb");
+// The line is there from the start, empty, and filled when the saver answers.
+const stepsFill = p => { const n = foodSteps.text(diary, p.dataset.day); p.hidden = !n; p.textContent = n ? "🚶 Steps: " + n : ""; };
 function renderDays(docs) {
   const main = document.getElementById("days"); main.replaceChildren();
   const dated = docs.filter(d => ISO.test(d.date || "")).sort((a,b) => b.date.localeCompare(a.date));
@@ -1096,6 +1098,8 @@ function renderDays(docs) {
         } }
     // Hours slept, from last night's weight to this morning's (Wade, Dec 28).
     { const min = foodSleep.slept(allDocs, d); if (min != null) head.append(el("p","weight","😴 Sleep: " + foodSleep.text(min))); }
+    // Total steps from Wade's Google Health (Wade, Dec 28).
+    { const p = el("p","weight steps"); p.dataset.day = d.date; stepsFill(p); head.append(p); }
     if (roundOf(d.date) >= 1) { let oz = 0, any = false;
       (Array.isArray(d.entries) ? d.entries : []).forEach(e => { if (e.feel || e.note) return; (Array.isArray(e.items) ? e.items : []).forEach((it, i) => { const t = String(it);
         // An item saved as a drink (oz) always counts (Wade, Dec 25: added items didn't count); older items count by their drink name.
@@ -1200,8 +1204,11 @@ const signedIn = () => !!(got("foodAddPass") || (got("foodGuestPass") && got("fo
 // Opens the page: Wade and Fabi start on their own diary, unless the link points at a day.
 function enter() { document.documentElement.classList.remove("locked");
   if (location.hash.length < 2 && got("foodAddPass") && got("foodAddUser") === "fabi") pickDiary("fabi"); else startPage();
-  startChat(); }
-document.getElementById("signout").onclick = () => { forget(); location.reload(); };
+  startChat(); stepsLoad(); }
+// The steps come after the page is up. Added to the days already shown, so nothing moves back or closes.
+const stepsLoad = async () => { if (await foodSteps.load(SAVER, got("foodAddPass") || got("foodGuestPass"))) document.querySelectorAll(".steps").forEach(stepsFill); };
+document.addEventListener("visibilitychange", () => { if (!document.hidden && signedIn()) stepsLoad(); });
+document.getElementById("signout").onclick = () => { forget(); foodSteps.forget(); location.reload(); };
 document.getElementById("signform").onsubmit = async e => { e.preventDefault(); const i = document.getElementById("signpass"), err = document.getElementById("signerr"), go = document.getElementById("signgo"), pass = i.value.trim();
   if (!pass) { err.textContent = "Type your password."; i.focus(); return; }
   go.disabled = true; err.textContent = "Checking…";
