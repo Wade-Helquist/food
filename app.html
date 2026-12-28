@@ -279,7 +279,7 @@ html:not(.pane) dialog.full[open]{animation:up .26s cubic-bezier(.2,.8,.2,1)}@ke
 .t-clock{background:linear-gradient(160deg,#a07bff,#6a3de8)}.t-arm{background:linear-gradient(160deg,#ff7d92,#d81b52)}
 .exshots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.exshots .fbox{cursor:pointer}.exshots .jpic{color:var(--soft)}.exsum{font-size:var(--t-lg);font-weight:700}
 .full :is(.row,.wsrc)[hidden]{display:none}.full>.wsrc{text-align:center}
-.ic.arm{color:light-dark(#d81b52,#ff8fa3)}.mhead h3 small{display:block;margin-top:2px;color:var(--ink);font-size:var(--t-sub);font-weight:600}.exat{font-size:var(--t-sub);font-weight:600;line-height:1.2;color:var(--accent)}.jpic.ex{background:linear-gradient(160deg,#ff7d92,#d81b52);color:#fff}.bar .run{font-variant-numeric:tabular-nums;color:light-dark(#c5123f,#ff8fa3)}
+.ic.arm{color:light-dark(#d81b52,#ff8fa3)}.mhead h3 small{display:block;margin-top:2px;color:var(--ink);font-size:var(--t-sub);font-weight:600}.exat{font-size:var(--t-sub);font-weight:600;line-height:1.2;color:var(--accent)}.jpic.wam{background:linear-gradient(160deg,#fff27a,#ffc400);color:#e07a00}.jpic.wpm{background:linear-gradient(160deg,#5b6be0,#1f2560);color:#ffe9a0}.jpic.ex{background:linear-gradient(160deg,#ff7d92,#d81b52);color:#fff}.bar .run{font-variant-numeric:tabular-nums;color:light-dark(#c5123f,#ff8fa3)}
 .labs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.labs button{min-height:46px;padding:4px 10px;border:3px solid transparent;border-radius:14px;background:var(--card);box-shadow:var(--shadow);font-size:var(--t-body);font-weight:600;line-height:1.2;overflow-wrap:anywhere;cursor:pointer}
 .labs button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}.full.tight .labs{display:none}
 /* buttons to match the smaller text */
@@ -506,11 +506,18 @@ function byTime(es, exs) { let last = -1; const sets = [];
   es.filter(e => e && !e.note).forEach(e => { const c = minsOf(e.t), same = c != null && sets.find(x => x.c === c); if (same) { same.set.push(e); return; } if (c != null && c >= 240) last = c; sets.push({c, k: last, set: [e]}); });
   (exs || []).forEach(o => { const c = minsOf(o.ex.t); sets.push({k: c == null ? last : c < 240 ? c + 1440 : c, set: [o]}); });
   return sets.sort((a, b) => a.k - b.k).map(x => x.set); }
+// The day's weigh-ins as its first and last box: the sun with the morning one, the moon with the night one (Wade, Dec 28). None until it is logged; one typed in later says Morning or Night instead of a time.
+function weighBox(d, k) { const v = num((d.weight || {})[k]); if (v == null) return null;
+  const am = k === "morning", name = am ? "Morning" : "Night", logged = foodSleep.at(d, k), b = el("div", "fbox"), p = el("div", "jpic " + (am ? "wam" : "wpm")), tx = el("div", "itx");
+  p.append(ic(am ? "sun" : "moon")); tx.append(el("span", "qty", v.toFixed(1) + " lb"), el("span", null, name + " weight")); b.append(el("div", "ft", logged != null ? foodSleep.clock(logged) : name), p, tx);
+  if (canEdit()) { const e = el("button", "edit", "Edit"); e.type = "button"; e.setAttribute("aria-label", "Edit " + k + " weigh-in"); e.onclick = () => editWeight(d, k, v); b.append(e); }
+  return b; }
+const editWeight = (d, k, v) => { at = {date: d.date, which: k, t: k === "morning" ? "Morning" : "Night"}; recWeight({date: d.date, which: k, value: v}); };
 function drawJournal(main) { const days = logOf(view).filter(d => (Array.isArray(d.entries) && d.entries.some(e => !e.note)) || (Array.isArray(d.photos) && d.photos.length) || exOf(d).length || (d.weight && (num(d.weight.morning) != null || num(d.weight.night) != null))).reverse(), won = achievements(view), r1 = roundStart(view);
   // Nothing since Day 1 yet: an empty Day 1 on top, gone with the first thing logged (Wade, Dec 26).
   if (!days.some(d => d.date >= r1)) { const card = el("section", "dayc hold"), h = el("div", "dayh"), foods = el("div", "foods");
     h.append(el("h2", null, dayName(r1)), el("div", "rday", roundDay(r1, r1)), withIc("div", "dwt", "sun", NOLB, "sun"), withIc("div", "dwt", "moon", NOLB, "moon"), withIc("div", "dwt", "drop", "-- oz total liquid", "drop"));
-    [["food", "Food"], ["food", "Food"], ["cup", "Drink"]].forEach(([i, t]) => { const b = el("div", "fbox"), p = el("div", "jpic"); p.append(ic(i)); b.append(el("div", "ft", "--"), p, el("div", "itx", t)); foods.append(b); });
+    [["sun", "Morning weight"], ["food", "Food"], ["cup", "Drink"], ["moon", "Night weight"]].forEach(([i, t]) => { const b = el("div", "fbox"), p = el("div", "jpic"); p.append(ic(i)); b.append(el("div", "ft", "--"), p, el("div", "itx", t)); foods.append(b); });
     card.append(h, foods); main.append(card); }
   days.slice(0, jShown).forEach(d => { const card = el("section", "dayc"), h = el("div", "dayh"), w = d.weight && typeof d.weight === "object" ? d.weight : {}, can = canEdit();
     h.append(el("h2", null, dayName(d.date)), el("div", "rday", roundDay(d.date, r1)));
@@ -519,7 +526,7 @@ function drawJournal(main) { const days = logOf(view).filter(d => (Array.isArray
       const row = el("div", "dwt"); const lab = withIc("span", "lab", e, v.toFixed(1) + " lb", e); lab.setAttribute("aria-label", v.toFixed(1) + " lb " + k); row.append(lab);
       const logged = foodSleep.at(d, k);
       const n = (won[d.date] || {})[k === "morning" ? "am" : "pm"]; if (n) row.append(withIc("span", "ms " + (k === "morning" ? "am" : "pm"), n % 25 === 0 ? "trophy" : n % 5 === 0 ? "medal" : "down", n.toFixed(1) + " lb"));
-      if (can) { const c = withIc("button", "edit", "pencil", ""); c.type = "button"; c.setAttribute("aria-label", "Edit " + k + " weight"); c.onclick = () => { at = {date: d.date, which: k, t: k === "morning" ? "Morning" : "Night"}; recWeight({date: d.date, which: k, value: v}); }; row.append(c); }
+      if (can) { const c = withIc("button", "edit", "pencil", ""); c.type = "button"; c.setAttribute("aria-label", "Edit " + k + " weight"); c.onclick = () => editWeight(d, k, v); row.append(c); }
       if (logged != null) row.append(el("span", "wat", "🕐 " + foodSleep.clock(logged))); h.append(row);
       // Hours slept, from last night's weight to this morning's, on the morning of the next day (Wade, Dec 28).
       if (k === "morning") { const min = foodSleep.slept(logOf(view), d); if (min != null) h.append(el("div", "dwt", "😴 " + foodSleep.text(min) + " sleep")); } });
@@ -530,7 +537,7 @@ function drawJournal(main) { const days = logOf(view).filter(d => (Array.isArray
     if (exOf(d).length) h.append(exSum(d));
     card.append(h); main.append(card);
     const es = (Array.isArray(d.entries) ? d.entries : []), ph = (Array.isArray(d.photos) ? d.photos : []), used = new Set(), group = [];
-    const foods = el("div", "foods");
+    const foods = el("div", "foods"), sun = weighBox(d, "morning"), moon = weighBox(d, "night"); if (sun) foods.append(sun);
     byTime(es, exOf(d)).forEach(set => { if (set[0].ex) { foods.append(exBox(d, set[0])); return; } const tm = String(set[0].t || ""), exact = minsOf(tm) != null, joined = set.length > 1, many = joined || (set[0].items || []).length > 1;
       let into = foods, head = null;
       if (many) { const m = el("div", "meal"), drinks = set.every(e => (e.items || []).every((t, i) => isDrink(e, t, i))); head = el("div", "mhead"); into = el("div", "mfoods"); head.append(el("h3", null, (tm + (!exact ? "" : drinks ? " Drinks" : " Meal")).trim())); m.append(head, into); foods.append(m); }
@@ -550,6 +557,7 @@ function drawJournal(main) { const days = logOf(view).filter(d => (Array.isArray
       if (whole.length || !its.length) boxOf(shared, whole);
       all.filter(i => !shared.includes(i)).forEach(i => boxOf([i], own[i])); }); });
     ph.filter(p => !used.has(p) && (typeof p === "string" || !es.some(e => !e.note && String(e.t) === String(p.t)))).forEach(p => { const b = picBtn([p], dayName(d.date), group); if (!b) return; const box = el("div", "fbox"); box.append(b); foods.append(box); });
+    if (moon) foods.append(moon);
     if (foods.children.length) card.append(foods); });
   if (days.length > jShown) { const b = el("button", "more", "Load 7 more days"); b.type = "button"; const more = () => { jShown += 7; draw(true); }; b.onclick = more; main.append(b);
     if ("IntersectionObserver" in window) { jWatch = new IntersectionObserver(en => { if (en.some(x => x.isIntersecting)) more(); }, {rootMargin: "300px"}); jWatch.observe(b); } } }
