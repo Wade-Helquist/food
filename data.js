@@ -3196,6 +3196,12 @@ window.FOOD_LOG = [
     "items": [
      "Soft boiled eggs, 2"
     ]
+   },
+   {
+    "t": "1:30 PM",
+    "items": [
+     "Coffee"
+    ]
    }
   ],
   "photos": [
@@ -3204,6 +3210,12 @@ window.FOOD_LOG = [
     "t": "9:24 AM",
     "i": 0,
     "name": "Soft boiled eggs"
+   },
+   {
+    "id": "498449ac9d01051b820bcaab9f38309d",
+    "t": "1:30 PM",
+    "i": 0,
+    "name": "Coffee"
    }
   ],
   "source": "Chat",
