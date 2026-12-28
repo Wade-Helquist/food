@@ -3310,6 +3310,12 @@ window.FOOD_LOG = [
       "name": "Soft boiled eggs"
      }
     ]
+   },
+   {
+    "t": "11:25 AM",
+    "items": [
+     "Apple juice, chips and cheese, 8 oz"
+    ]
    }
   ],
   "photos": [
@@ -3318,6 +3324,12 @@ window.FOOD_LOG = [
     "t": "8:38 AM",
     "i": 0,
     "name": "Propel Water, 22 oz"
+   },
+   {
+    "id": "c0a85c516cc1d5013b6b6d5a237fb229",
+    "t": "11:25 AM",
+    "i": 0,
+    "name": "Apple juice, chips and cheese, 8 oz"
    }
   ],
   "source": "Chat",
