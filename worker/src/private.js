@@ -17,6 +17,7 @@ export class Mail extends DurableObject {
   constructor(ctx, env) { super(ctx, env); this.sql = ctx.storage.sql;
     this.sql.exec(`CREATE TABLE IF NOT EXISTS people (k TEXT PRIMARY KEY, name TEXT NOT NULL, scope TEXT NOT NULL, salt TEXT, pin TEXT, since INTEGER NOT NULL DEFAULT 0, fails INTEGER NOT NULL DEFAULT 0, locked INTEGER NOT NULL DEFAULT 0);
       CREATE TABLE IF NOT EXISTS mail (id INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER NOT NULL, sender TEXT NOT NULL, rcpts TEXT NOT NULL, about TEXT NOT NULL, text TEXT NOT NULL, photo BLOB, nonce TEXT UNIQUE);
+      CREATE TABLE IF NOT EXISTS shot (id TEXT PRIMARY KEY, photo BLOB NOT NULL);
       CREATE TABLE IF NOT EXISTS box (k TEXT NOT NULL, id INTEGER NOT NULL, PRIMARY KEY (k, id)) WITHOUT ROWID;`);
     // edited: when its writer last changed it (Dec 27, added after the first messages were saved).
     if (!this.one("SELECT 1 AS x FROM pragma_table_info('mail') WHERE name = 'edited'")) this.sql.exec("ALTER TABLE mail ADD COLUMN edited INTEGER"); }
@@ -34,6 +35,14 @@ export class Mail extends DurableObject {
       return yes({ me: name, list: list.map(m => ({ id: m.id, at: m.at, from: this.nameOf(m.sender), to: JSON.parse(m.rcpts).map(x => this.nameOf(x)), about: m.about, text: m.text, pic: !!m.pic, edited: m.edited || 0 })), people,
         // For a page already open: which older messages are still here, so it drops one that was undone, and the ones changed since it last asked (rev).
         ...(after ? { kept: this.sql.exec("SELECT id FROM mail WHERE " + mine + " AND id <= ?", boxes, after).toArray().map(r => r.id), edits: this.sql.exec("SELECT id, text, edited FROM mail WHERE " + mine + " AND id <= ? AND edited > ?", boxes, after, Number.isSafeInteger(b.rev) ? b.rev : 0).toArray() } : {}) }); }
+    // Pictures of exercise (Wade, Dec 28), the middle one often of Wade in the mirror: kept here and not on the public site. Wade, Fabi and Tim may see them; Tim can't add or delete. The diary has just their numbers.
+    if (b.kind === "dm-ex-get") { const m = this.one("SELECT photo FROM shot WHERE id = ?", String(b.id || "")); return m ? { status: 200, photo: m.photo } : no("That photo isn't here.", 404); }
+    if (b.kind === "dm-ex-put" || b.kind === "dm-ex-drop") { if (name === "Tim") return no("Tim's password is for looking only.", 403);
+      if (b.kind === "dm-ex-drop") { for (const id of (Array.isArray(b.ids) ? b.ids : []).slice(0, 3)) this.sql.exec("DELETE FROM shot WHERE id = ?", String(id)); return yes({}); }
+      if (!/^[0-9a-f]{32}$/.test(b.id || "")) return no("Bad request.");
+      let s = ""; try { s = atob(String(b.photo)); } catch {} const photo = Uint8Array.from(s, c => c.charCodeAt(0));
+      if (!(photo[0] === 0xff && photo[1] === 0xd8)) return no("Photo must be a JPEG."); if (photo.length > 1_800_000) return no("Photo is too big.", 413);
+      this.sql.exec("INSERT INTO shot (id, photo) VALUES (?, ?) ON CONFLICT (id) DO NOTHING", b.id, photo); return yes({ id: b.id }); }
     // Undo (Wade, Dec 27): the writer takes a message back. Undoing one already gone is fine.
     if (b.kind === "dm-undo") { if (!Number.isSafeInteger(b.id)) return no("Bad request."); const m = this.one("SELECT sender FROM mail WHERE id = ?", b.id);
       if (m && m.sender !== k) return no("You can only undo your own messages.", 403);
