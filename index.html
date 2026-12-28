@@ -702,6 +702,8 @@ function milestones(docs) {
   return out;
 }
 function render(docs) {
+  // A day with nothing but exercise, which only the phone app shows (Wade, Dec 28), would be an empty box here.
+  docs = docs.filter(d => !(d && Array.isArray(d.exercise) && !(d.entries || []).length && !(d.photos || []).length && !d.weight));
   MILESTONES = milestones(docs);
   allDocs = docs;
   const nowR = diary === "fabi" ? Math.max(1, roundOf(todayIso())) : roundOf(todayIso()); // Fabi's opens on Round 1, even before it starts

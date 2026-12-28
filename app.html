@@ -57,6 +57,7 @@ main{padding:10px 8px}
 .bar .rec .ico{background:linear-gradient(160deg,#4cd964,#0a9d3c);color:#fff;font-weight:800;filter:none;opacity:1}
 .bar [data-tab=journal] .ico{background:linear-gradient(160deg,#ffb36b,#e2571e)}
 .bar [data-tab=comments] .ico{background:linear-gradient(160deg,#6fd3ff,#1479e6)}
+.bar [data-tab=exercise] .ico{background:linear-gradient(160deg,#ff7d92,#d81b52)}
 .bar button:active .ico{transform:scale(.94)}
 .bar button[aria-current=page] .ico{filter:none;opacity:1;outline:4px solid var(--accent);outline-offset:2px}
 .bar button[aria-current=page],.bar .rec{color:var(--ink)}
@@ -270,6 +271,12 @@ html:not(.pane) dialog.full[open]{animation:up .26s cubic-bezier(.2,.8,.2,1)}@ke
 .wbox.hold,.hold .fbox{border:3px dashed var(--line);box-shadow:none}.hold .ww,.hold .dwt,.hold .ft,.hold .itx,.hold .jpic{color:var(--soft)}.hold .jpic .ic{opacity:.45}
 .wsrc{font-size:var(--t-sub);font-weight:600;color:var(--soft);white-space:normal}.wsrc:empty,.full.tight .wsrc{display:none}
 .ptime{border:0;border-radius:18px;min-height:var(--btn);background:var(--chip);color:var(--accent);font-weight:700}
+/* exercise: the timer, and its boxes here and in the journal (Wade, Dec 28) */
+.exc{display:flex;flex-direction:column;gap:10px;text-align:center}.exc .go{min-height:var(--btn)}.exc .go.stop{background:light-dark(#c5221f,#d93a36);color:#fff}
+.extime{font-size:min(17vw,4rem);font-weight:700;line-height:1.1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.exnote{color:var(--soft);font-size:var(--t-body);font-weight:500}
+.jpic.ex{background:linear-gradient(160deg,#ff7d92,#d81b52);color:#fff}.bar .run{font-variant-numeric:tabular-nums;color:light-dark(#c5123f,#ff8fa3)}
+.labs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.labs button{min-height:46px;padding:4px 10px;border:3px solid transparent;border-radius:14px;background:var(--card);box-shadow:var(--shadow);font-size:var(--t-body);font-weight:600;line-height:1.2;overflow-wrap:anywhere;cursor:pointer}
+.labs button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}.full.tight .labs{display:none}
 /* buttons to match the smaller text */
 html:not(.pane){--btn:54px;--ava:min(11vw,42px)}
 html:not(.pane) .edit{min-width:46px;min-height:46px;padding:4px 13px}html:not(.pane) .top .whose select{min-height:46px;padding:0 36px 0 48px}html:not(.pane) .whose img{left:5px;width:36px;height:36px}
@@ -291,6 +298,7 @@ html:not(.pane) .full>.row:not(.prev,.keep,.going){max-height:60px}
 <nav class="bar" aria-label="Sections">
   <button type="button" data-tab="am" aria-label="Morning weight"><span class="ico" data-ic="sun" aria-hidden="true"></span><span>Morning</span></button>
   <button type="button" data-tab="pm" aria-label="Night weight"><span class="ico" data-ic="moon" aria-hidden="true"></span><span>Night</span></button>
+  <button type="button" data-tab="exercise" aria-label="Exercise"><span class="ico" data-ic="arm" aria-hidden="true"></span><span id="exlab">Exercise</span></button>
   <button type="button" class="rec" id="rec" aria-label="Record"><span class="ico" data-ic="plus" aria-hidden="true"></span><span>Add</span></button>
   <button type="button" data-tab="journal" aria-label="Journal"><span class="ico" data-ic="book" aria-hidden="true"></span><span>Journal</span></button>
   <button type="button" data-tab="comments" aria-label="Comments"><span class="ico" data-ic="chat" aria-hidden="true"></span><span>Chat</span></button>
@@ -330,6 +338,7 @@ const ICONS = {
   medal: '<circle cx="12" cy="15" r="6"/><path d="M8.500 10 5 2.500M15.500 10 19 2.500M12 13v4"/>',
   trash: '<path d="M4 6.500h16M9 6.500V3.500h6v3M6 6.500l1 14.500h10l1-14.500M10 11v6M14 11v6"/>',
   clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5.300l3.500 2"/>',
+  arm: '<path d="M12.409 13.017A5 5 0 0 1 22 15c0 3.866-4 7-9 7-4.077 0-8.153-.82-10.371-2.462-.426-.316-.631-.832-.62-1.362C2.118 12.723 2.627 2 10 2a3 3 0 0 1 3 3 2 2 0 0 1-2 2c-1.105 0-1.640-.444-2-1M15 14a5 5 0 0 0-7.584 2M9.964 6.825C8.019 7.977 9.500 13 8 15"/>', // Lucide, ISC license
   x: '<path d="M6 6l12 12M18 6 6 18"/>',
   chev: '<path d="m6 9.500 6 6 6-6"/>' };
 const ic = (name, cls) => { const n = document.createElementNS("http://www.w3.org/2000/svg", "svg"); n.setAttribute("viewBox", "0 0 24 24"); n.setAttribute("class", "ic" + (cls ? " " + cls : "")); n.setAttribute("aria-hidden", "true"); n.innerHTML = ICONS[name]; return n; };
@@ -354,7 +363,7 @@ const srcOf = p => { const v = typeof p === "string" ? p : (p && p.id); if (type
 
 // Each person's days. A fresh save stays on screen for up to 20 minutes while the site's copy catches up (same store as the website).
 const PEND = {wade: "foodPending", fabi: "foodFabiPending"};
-const dayKey = d => d ? JSON.stringify({e: d.entries || [], w: d.weight || {}, p: (d.photos || []).map(x => x && x.id || x)}) : "";
+const dayKey = d => d ? JSON.stringify({e: d.entries || [], w: d.weight || {}, p: (d.photos || []).map(x => x && x.id || x), x: d.exercise || []}) : "";
 const pendLoad = who => { try { return JSON.parse(localStorage.getItem(PEND[who]) || "{}") || {}; } catch (e) { return {}; } };
 const logOf = who => { const src = who === "fabi" ? window.FOOD_LOG_FABI : window.FOOD_LOG, base = Array.isArray(src) ? src.slice() : [], p = pendLoad(who), now = Date.now();
   Object.keys(p).forEach(date => { if (!p[date] || !p[date].day || now - p[date].at >= 20 * 60000) return; const at = base.findIndex(d => d && d.date === date);
@@ -374,7 +383,7 @@ const tim = () => !ls.get("foodAddPass") && !!ls.get("foodGuestPass") && ls.get(
 const gated = () => !ls.get("foodAddPass") && !tim();
 // Signed in: the app always opens on your own diary (Wade, Dec 26). Not signed in: the diary looked at last.
 let view = PANE && NAMES[q0.get("to")] ? q0.get("to") : NAMES[q0.get("who")] ? q0.get("who") : me ? me : NAMES[ls.get("foodAppView")] ? ls.get("foodAppView") : "wade";
-let tab = PANE ? "comments" : ["am", "pm", "journal", "comments"].includes(ls.get("foodAppTab")) ? ls.get("foodAppTab") : "journal";
+let tab = PANE ? "comments" : ["am", "pm", "exercise", "journal", "comments"].includes(ls.get("foodAppTab")) ? ls.get("foodAppTab") : "journal";
 const toast = t => { const n = $("toast"); n.textContent = t; n.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { n.hidden = true; }, 3500); };
 const post = async body => { const r = await fetch(ADD_URL, {method: "POST", headers: {"Content-Type": "text/plain;charset=UTF-8"}, body: JSON.stringify(body)}); const j = await r.json().catch(() => ({})); return {r, j}; };
 const signedInAs = (user, showOwn) => { me = user; ls.set("foodAddUser", me); cTo = ""; if (showOwn) { view = me; ls.set("foodAppView", me); } draw(); };
@@ -481,10 +490,12 @@ const liquidOz = d => { let oz = 0, any = false; (d.entries || []).forEach(e => 
 // written before them, and so does anything before 4 AM, which may be the end of a late night.
 const minsOf = t => { const m = /^(\d{1,2}):(\d\d) ([AP])M$/.exec(String(t || "")); return m ? (m[1] % 12 + (m[3] === "P" ? 12 : 0)) * 60 + +m[2] : null; };
 const isDrink = (e, t, i) => (Array.isArray(e.liq) && e.liq.includes(i)) || DRINK.test(t) || /\bpropel\b/i.test(t);
-function byTime(es) { let last = -1; const sets = [];
+// Exercise goes in between by the time it started, each on its own: {ex, i} is number i of that day.
+function byTime(es, exs) { let last = -1; const sets = [];
   es.filter(e => e && !e.note).forEach(e => { const c = minsOf(e.t), same = c != null && sets.find(x => x.c === c); if (same) { same.set.push(e); return; } if (c != null && c >= 240) last = c; sets.push({c, k: last, set: [e]}); });
+  (exs || []).forEach(o => { const c = minsOf(o.ex.t); sets.push({k: c == null ? last : c < 240 ? c + 1440 : c, set: [o]}); });
   return sets.sort((a, b) => a.k - b.k).map(x => x.set); }
-function drawJournal(main) { const days = logOf(view).filter(d => (Array.isArray(d.entries) && d.entries.some(e => !e.note)) || (Array.isArray(d.photos) && d.photos.length) || (d.weight && (num(d.weight.morning) != null || num(d.weight.night) != null))).reverse(), won = achievements(view), r1 = roundStart(view);
+function drawJournal(main) { const days = logOf(view).filter(d => (Array.isArray(d.entries) && d.entries.some(e => !e.note)) || (Array.isArray(d.photos) && d.photos.length) || exOf(d).length || (d.weight && (num(d.weight.morning) != null || num(d.weight.night) != null))).reverse(), won = achievements(view), r1 = roundStart(view);
   // Nothing since Day 1 yet: an empty Day 1 on top, gone with the first thing logged (Wade, Dec 26).
   if (!days.some(d => d.date >= r1)) { const card = el("section", "dayc hold"), h = el("div", "dayh"), foods = el("div", "foods");
     h.append(el("h2", null, dayName(r1)), el("div", "rday", roundDay(r1, r1)), withIc("div", "dwt", "sun", NOLB, "sun"), withIc("div", "dwt", "moon", NOLB, "moon"), withIc("div", "dwt", "drop", "-- oz total liquid", "drop"));
@@ -505,7 +516,7 @@ function drawJournal(main) { const days = logOf(view).filter(d => (Array.isArray
     card.append(h); main.append(card);
     const es = (Array.isArray(d.entries) ? d.entries : []), ph = (Array.isArray(d.photos) ? d.photos : []), used = new Set(), group = [];
     const foods = el("div", "foods");
-    byTime(es).forEach(set => { const tm = String(set[0].t || ""), exact = minsOf(tm) != null, joined = set.length > 1, many = joined || (set[0].items || []).length > 1;
+    byTime(es, exOf(d)).forEach(set => { if (set[0].ex) { foods.append(exBox(d, set[0])); return; } const tm = String(set[0].t || ""), exact = minsOf(tm) != null, joined = set.length > 1, many = joined || (set[0].items || []).length > 1;
       let into = foods, head = null;
       if (many) { const m = el("div", "meal"), drinks = set.every(e => (e.items || []).every((t, i) => isDrink(e, t, i))); head = el("div", "mhead"); into = el("div", "mfoods"); head.append(el("h3", null, (tm + (!exact ? "" : drinks ? " Drinks" : " Meal")).trim())); m.append(head, into); foods.append(m); }
       set.forEach(e => { const its = Array.isArray(e.items) ? e.items : [], first = es.find(z => !z.note && String(z.t) === String(e.t)) === e;
@@ -527,6 +538,48 @@ function drawJournal(main) { const days = logOf(view).filter(d => (Array.isArray
     if (foods.children.length) card.append(foods); });
   if (days.length > jShown) { const b = el("button", "more", "Load 7 more days"); b.type = "button"; const more = () => { jShown += 7; draw(true); }; b.onclick = more; main.append(b);
     if ("IntersectionObserver" in window) { jWatch = new IntersectionObserver(en => { if (en.some(x => x.isIntersecting)) more(); }, {rootMargin: "300px"}); jWatch.observe(b); } } }
+
+// ---------- exercise (Wade, Dec 28): a start and stop timer; each one is saved with when it started, how long it took and a label, new or one of the last 5 ----------
+// The timer is only the moment it started, kept on the phone, so it goes on with the app closed or the phone locked. Each diary has its own.
+const TIMER = "foodTimer-", timerOf = who => { try { const t = JSON.parse(ls.get(TIMER + who)); return t && t.start > 0 ? t : null; } catch (e) { return null; } }, timerSet = (who, t) => t ? ls.set(TIMER + who, JSON.stringify(t)) : ls.del(TIMER + who);
+const secsOf = t => Math.max(1, Math.round(((t.end || Date.now()) - t.start) / 1000));
+const ticks = s => { const p = n => String(n).padStart(2, "0"), h = Math.floor(s / 3600); return (h ? h + ":" + p(Math.floor(s / 60) % 60) : Math.floor(s / 60)) + ":" + p(s % 60); };
+const lasted = s => s < 60 ? s + " sec" : s < 3600 ? Math.floor(s / 60) + " min" : foodSleep.text(Math.floor(s / 60));
+const exOf = d => (Array.isArray(d.exercise) ? d.exercise : []).map((ex, i) => ({ex, i})).filter(o => o.ex && o.ex.name && o.ex.sec > 0);
+// The last 5 different labels in this diary, newest first.
+function lastLabels() { const out = []; logOf(view).slice().reverse().forEach(d => exOf(d).reverse().forEach(o => { if (out.length < 5 && !out.some(n => n.toLowerCase() === o.ex.name.toLowerCase())) out.push(o.ex.name); })); return out; }
+function exBox(d, {ex, i}) { const b = el("div", "fbox"), p = el("div", "jpic ex"), tx = el("div", "itx"); p.append(ic("arm")); tx.append(el("span", "qty", lasted(ex.sec)), el("span", null, ex.name)); b.append(el("div", "ft", ex.t), p, tx);
+  if (canEdit()) { const e = el("button", "edit", "Edit"); e.type = "button"; e.setAttribute("aria-label", "Edit " + ex.name); e.onclick = () => { at = {date: d.date, t: ex.t}; exSheet({date: d.date, idx: i, ex}); }; b.append(e); } return b; }
+// The screen after Stop, and the one for Edit. Minutes can be corrected, for a timer that was left on.
+function exSheet(ed, sec0) { const sec = ed ? ed.ex.sec : sec0, who = view; openSheet(ed ? shortDate(ed.date) : "What did you do?", s => {
+  const [l, name] = field("Label", {type: "text", maxlength: "60", placeholder: "New label"}), [l2, min] = field("Time", {type: "number", inputmode: "decimal", step: "any", min: "0", max: "1440"}, "min"), was = String(Math.round(sec / 6) / 10), labs = lastLabels(), box = el("div", "labs");
+  name.className = "long"; min.value = was; if (ed) name.value = ed.ex.name;
+  const mark = () => [...box.children].forEach(b => b.setAttribute("aria-pressed", String(b.textContent.toLowerCase() === name.value.trim().toLowerCase())));
+  labs.forEach(t => { const b = el("button", null, t); b.type = "button"; b.onclick = () => { name.value = t; err.textContent = ""; mark(); }; box.append(b); }); name.oninput = () => { err.textContent = ""; mark(); };
+  const err = el("p", "err"), go = el("button", "go", "Save"); go.type = "button"; mark();
+  go.onclick = () => { const n = name.value.trim(), secs = min.value === was ? sec : Math.round(Number(min.value) * 60); if (!n) { err.textContent = labs.length ? "Pick a label or type a new one." : "Type what it was, like Walk."; return; }
+    if (!(secs >= 1 && secs <= 86400)) { err.textContent = "Type the minutes, up to 1440 (24 hours)."; return; }
+    if (ed) save({kind: "edit", target: "exercise", date: ed.date, idx: ed.idx, t: ed.ex.t, first: ed.ex.name, name: n, sec: secs, ...movedTo()}, go, err);
+    else save({kind: "exercise", name: n, sec: secs, date: at.toDate || at.date, time: at.toTime || clock(at.t)}, go, err, null, () => timerSet(who, null)); };
+  if (labs.length) s.append(box); s.append(l, l2, err, go);
+  if (ed) { const del = el("button", "del row", "Delete this exercise"); del.type = "button"; let sure = false;
+    del.onclick = () => { if (!sure) { sure = true; del.textContent = "Tap again to delete"; return; } save({kind: "delete", target: "exercise", date: ed.date, idx: ed.idx, t: ed.ex.t, first: ed.ex.name}, del, err); }; s.append(del); } }, true); }
+const startedAt = t => { const d = new Date(t.start), o = {timeZone: "America/Denver"}; return {date: d.toLocaleDateString("en-CA", o), t: d.toLocaleTimeString("en-US", {hour: "numeric", minute: "2-digit", ...o})}; };
+function drawExercise(main) { const t = timerOf(view), who = view;
+  if (canSave()) { const c = el("section", "card exc"), btn = (cls, text, fn) => { const b = el("button", cls, text); b.type = "button"; b.onclick = fn; c.append(b); return b; }, set = v => { timerSet(who, v); draw(true); tick(); }, ask = v => { at = startedAt(v); exSheet(null, secsOf(v)); };
+    const big = el("div", "extime", t ? ticks(secsOf(t)) : "0:00"), from = t && startedAt(t); big.id = "extime"; big.setAttribute("role", "timer");
+    c.append(big, el("div", "exnote", !t ? "Tap Start when you begin" : (t.end ? "Not saved yet. Started " : "Started ") + (from.date === todayIso() ? "at " : bigDay(from.date) + ", ") + from.t));
+    if (!t) btn("go", "Start", () => set({start: Date.now()}));
+    else if (!t.end) btn("go stop", "Stop", () => { const v = {start: t.start, end: Date.now()}; set(v); ask(v); });
+    else { btn("go", "Save", () => ask(t)); btn("cancel", "Keep going", () => set({start: t.start})); let sure = false; const x = btn("del", "Throw away", () => { if (!sure) { sure = true; x.textContent = "Tap again to throw away"; return; } set(null); }); }
+    main.append(c); }
+  const days = logOf(view).filter(d => exOf(d).length).reverse(); if (!days.length) { main.append(el("p", "empty", "No exercise yet.")); return; }
+  days.slice(0, jShown).forEach(d => { const list = exOf(d), card = el("section", "dayc"), h = el("div", "dayh"), g = el("div", "foods");
+    h.append(el("h2", null, dayName(d.date)), withIc("div", "dwt", "clock", list.length + (list.length === 1 ? " time, " : " times, ") + lasted(list.reduce((n, o) => n + o.ex.sec, 0)))); byTime([], list).forEach(([o]) => g.append(exBox(d, o))); card.append(h, g); main.append(card); });
+  if (days.length > jShown) { const b = el("button", "more", "Load 7 more days"); b.type = "button"; b.onclick = () => { jShown += 7; draw(true); }; main.append(b); } }
+// Every second: the big clock, and the time under the Exercise button on every tab, so a running timer isn't forgotten.
+function tick() { const t = gated() || !canSave() ? null : timerOf(view), n = $("exlab"), run = !!t && !t.end, big = $("extime"); n.textContent = run ? ticks(secsOf(t)) : "Exercise"; n.classList.toggle("run", run); if (big && t) big.textContent = ticks(secsOf(t)); }
+if (!PANE) setInterval(tick, 1000);
 
 // ---------- comments: every day's HTML Comment Box thread in one scroll, like a messenger ----------
 const FC = window.FOOD_COMMENTS || {}, HCB = {}; let cDays = 30, cRun = 0;
@@ -776,12 +829,12 @@ const shrink = async f => { const bmp = await createImageBitmap(f, {imageOrienta
   const c = document.createElement("canvas"); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k); c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
   const blob = await new Promise(r => c.toBlob(r, "image/jpeg", 0.82)); const buf = new Uint8Array(await blob.arrayBuffer()); let s = "";
   for (let i = 0; i < buf.length; i += 0x8000) s += String.fromCharCode(...buf.subarray(i, i + 0x8000)); return btoa(s); };
-async function save(body, btn, err, pics) { const pass = ls.get("foodAddPass"); btn.disabled = true; err.textContent = "Saving…";
+async function save(body, btn, err, pics, done) { const pass = ls.get("foodAddPass"); btn.disabled = true; err.textContent = "Saving…";
   try { const {r, j} = await post({passcode: pass, who: view, date: todayIso(), ...body});
     if (r.ok && j.ok) { const who = NAMES[j.who] ? j.who : view; if (NAMES[j.user]) { me = j.user; ls.set("foodAddUser", me); }
       if (Array.isArray(j.ids)) (pics || []).forEach((u, k) => { if (u && /^[0-9a-f]{32}$/.test(j.ids[k] || "")) { LOCAL_PICS[j.ids[k]] = u; const p = body.pic || (body.rows && body.rows[k] || {}).pic; if (p && p.new) picKeep(j.ids[k], p.new); } });
       pendSave(who, j.day && j.day.date ? j.day : {date: body.date || todayIso(), entries: [], weight: {}, photos: []}); if (j.moved && j.moved.date) pendSave(who, j.moved);
-      closeSheet(); toast(body.kind === "delete" ? "Deleted." : body.newDate ? "Moved to " + bigDay(body.newDate) + "." : "Saved to " + NAMES[who] + "'s diary" + (j.time && body.kind === "food" ? " at " + j.time : "") + (body.date && body.date !== todayIso() && (body.kind === "food" || body.kind === "weight") ? ", " + bigDay(body.date) : "") + "."); draw(body.kind === "edit" || body.kind === "delete"); }
+      if (done) done(); closeSheet(); toast(body.kind === "delete" ? "Deleted." : body.newDate ? "Moved to " + bigDay(body.newDate) + "." : "Saved to " + NAMES[who] + "'s diary" + (j.time && body.kind === "food" ? " at " + j.time : "") + (body.date && body.date !== todayIso() && (body.kind === "food" || body.kind === "weight" || body.kind === "exercise") ? ", " + bigDay(body.date) : "") + "."); draw(body.kind === "edit" || body.kind === "delete"); }
     else { err.textContent = "⚠️ " + (j.error || "Not saved (" + r.status + ")."); btn.disabled = false; }
   } catch (e) { err.textContent = "⚠️ Not saved: can't reach the saver. Check your connection."; btn.disabled = false; } }
 // Edit and delete: only in your own diary. (Before the saver knows the name, a key means Wade.)
@@ -871,12 +924,12 @@ function foodDetails(pic, name0) { openSheet("Food", s => { const im = pic && el
   if (im) s.append(im); s.append(l1, l2, err, go); setTimeout(() => (name.value ? qty : name).focus(), 50); }, true); }
 
 // ---------- shell ----------
-const head = () => { $("view").value = view; $("face").src = FACE[view]; $("title").textContent = {am: "Morning", pm: "Night", journal: "Journal", comments: foodName.title(sender(), view) || "Chat"}[tab]; };
+const head = () => { $("view").value = view; $("face").src = FACE[view]; $("title").textContent = {am: "Morning", pm: "Night", exercise: "Exercise", journal: "Journal", comments: foodName.title(sender(), view) || "Chat"}[tab]; };
 function draw(keepScroll) { document.documentElement.classList.remove("popopen"); setTimeout(fitChat); if (jWatch) { jWatch.disconnect(); jWatch = null; } const main = $("main"), y = window.scrollY; main.replaceChildren();
   if (gated()) { if (!PANE && !sheet.open) signIn(); return; }
-  head();
+  head(); tick();
   document.querySelectorAll(".bar [data-tab]").forEach(b => { if (b.dataset.tab === tab) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
-  if (tab === "am") drawWeight(main, "morning"); else if (tab === "pm") drawWeight(main, "night"); else if (tab === "comments") drawComments(main); else drawJournal(main);
+  if (tab === "am") drawWeight(main, "morning"); else if (tab === "pm") drawWeight(main, "night"); else if (tab === "exercise") drawExercise(main); else if (tab === "comments") drawComments(main); else drawJournal(main);
   if (keepScroll) window.scrollTo(0, y); }
 document.querySelectorAll(".bar [data-tab]").forEach(b => { b.onclick = () => { tab = b.dataset.tab; ls.set("foodAppTab", tab); jShown = 7; draw(); if (tab !== "comments") window.scrollTo(0, 0); }; });
 $("view").onchange = () => { view = $("view").value; ls.set("foodAppView", view); jShown = 7; if (tab === "comments" && !gated()) { head(); window.foodChatTo(view); return; } draw(); window.scrollTo(0, 0); };
