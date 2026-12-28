@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <!-- Phone app (Wade, Dec 26): its own page. Top: Wade / Fabi drop-down; opens on the signed-in person's diary.
-     Bottom: ☀️ morning, 🌙 night, ● record (⚖️ 🥤 🥗), 📓 journal, 💬 one chat for everyone.
+     Bottom: ⚖ weight (Morning and Night on top), 💪 exercise, ● record (⚖️ 🥤 🥗), 📓 journal, 💬 one chat for everyone.
      Sign in once with your own password, or a personal link (app.html?k=KEY). Add saves to the diary showing in the drop-down. -->
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
@@ -52,8 +52,7 @@ main{padding:10px 8px}
 .bar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;align-items:flex-start;gap:2.4vw;background:var(--bg);border-top:1px solid var(--line);padding:10px 2.4vw calc(6px + env(safe-area-inset-bottom))}
 .bar button{flex:1;padding:0;border:0;background:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:min(4.4vw,var(--t-cap));font-weight:800;color:var(--soft)}
 .bar .ico{width:100%;aspect-ratio:1/1;border-radius:24%;font-size:min(11.5vw,70px);line-height:1;display:grid;place-items:center;box-shadow:0 4px 9px rgba(0,0,0,.3),inset 0 2px 0 rgba(255,255,255,.35),inset 0 -3px 0 rgba(0,0,0,.14);filter:saturate(.45) brightness(.97);opacity:.8}
-.bar [data-tab=am] .ico{background:linear-gradient(160deg,#fff27a,#ffc800);filter:none;opacity:1}
-.bar [data-tab=pm] .ico{background:linear-gradient(160deg,#5b6ee1,#1d2466)}
+.bar [data-tab=weight] .ico{background:linear-gradient(160deg,#a07bff,#6a3de8)}
 .bar .rec .ico{background:linear-gradient(160deg,#4cd964,#0a9d3c);color:#fff;font-weight:800;filter:none;opacity:1}
 .bar [data-tab=journal] .ico{background:linear-gradient(160deg,#ffb36b,#e2571e)}
 .bar [data-tab=comments] .ico{background:linear-gradient(160deg,#6fd3ff,#1479e6)}
@@ -224,7 +223,6 @@ main{padding:14px 12px}html.pane main{padding:10px 8px}
 .bar{gap:0;padding:8px 6px calc(6px + env(safe-area-inset-bottom));background:var(--glass);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
 .bar button{gap:5px;padding:7px 0 5px;border-radius:18px;font-weight:700;font-size:min(4.1vw,var(--t-cap));letter-spacing:-.01em}
 .bar .ico{width:min(14.5vw,68px);border-radius:28%;font-size:min(8.6vw,40px);color:#fff;box-shadow:none;filter:none;opacity:1}
-.bar [data-tab=am] .ico{color:#e07800}.bar [data-tab=pm] .ico{color:#ffe9a3}
 .bar .rec .ico{font-weight:400}.bar .rec .ic{stroke-width:3}
 .bar button[aria-current=page]{background:light-dark(#dcebff,#16355c);color:light-dark(#0058c4,#8ec5ff)}.bar button[aria-current=page] .ico{outline:0}
 html.android .bar button[aria-current=page]{background:light-dark(#d5efe5,#123d31);color:var(--accent)}
@@ -286,6 +284,8 @@ html:not(.pane) :is(.top h1,.wd,.ww,.wh,h2,h3,.when,.ava,.ft,.wnum){font-weight:
 @media(max-width:350px){html:not(.pane) .itx{font-size:var(--t-cap);letter-spacing:-.02em}}
 html:not(.pane) :is(.rday,.dwt,.ms,.itx,.qty,.bar button,.edit,.more,.who,.cday,.tosel select,.whose select,.seg button,.go,.del,.cancel,.opts button span,.keep,.spot,.ptime,.toast,label.row input){font-weight:600}
 html:not(.pane) :is(.wdate:not(.wnum),.wl,.wsrc,label.row,.out,.cmsg,.from){font-weight:500}
+/* Morning and Night on top of the Weight tab (Wade, Dec 28) */
+.wtabs{margin-bottom:14px}.wtabs button{min-height:var(--btn);background:var(--card);box-shadow:var(--shadow)}
 html:not(.pane) .full>.row:not(.prev,.keep,.going){max-height:60px}
 </style>
 </head>
@@ -296,8 +296,7 @@ html:not(.pane) .full>.row:not(.prev,.keep,.going){max-height:60px}
 </header>
 <main id="main"></main>
 <nav class="bar" aria-label="Sections">
-  <button type="button" data-tab="am" aria-label="Morning weight"><span class="ico" data-ic="sun" aria-hidden="true"></span><span>Morning</span></button>
-  <button type="button" data-tab="pm" aria-label="Night weight"><span class="ico" data-ic="moon" aria-hidden="true"></span><span>Night</span></button>
+  <button type="button" data-tab="weight" aria-label="Weight"><span class="ico" data-ic="balance" aria-hidden="true"></span><span>Weight</span></button>
   <button type="button" data-tab="exercise" aria-label="Exercise"><span class="ico" data-ic="arm" aria-hidden="true"></span><span id="exlab">Exercise</span></button>
   <button type="button" class="rec" id="rec" aria-label="Record"><span class="ico" data-ic="plus" aria-hidden="true"></span><span>Add</span></button>
   <button type="button" data-tab="journal" aria-label="Journal"><span class="ico" data-ic="book" aria-hidden="true"></span><span>Journal</span></button>
@@ -325,6 +324,7 @@ const ICONS = {
   book: '<path d="M5 19.500v-15A2.500 2.500 0 0 1 7.500 2H19v20H7.500a2.500 2.500 0 0 1 0-5H19M9 7h6M9 11h4"/>',
   chat: '<path fill="currentColor" d="M12 3.500c-5.300 0-9.500 3.500-9.500 8 0 2.500 1.300 4.700 3.400 6.100v3.400l3.500-1.800c.8.200 1.700.3 2.600.3 5.300 0 9.500-3.500 9.500-8s-4.200-8-9.500-8Z"/>',
   scale: '<rect x="3" y="3" width="18" height="18" rx="4.500"/><circle cx="12" cy="10" r="3.800"/><path d="m12 10 1.300-1.500M8.500 17.500h7"/>',
+  balance: '<path d="M12 3v18M7.500 21h9M4 6.500h16M5.500 6.500 2.500 14M5.500 6.500 8.500 14M18.500 6.500 15.500 14M18.500 6.500l3 7.500"/><path fill="currentColor" d="M2 14h7a3.500 3.500 0 0 1-7 0ZM15 14h7a3.500 3.500 0 0 1-7 0Z"/>',
   cup: '<path d="M5 8h14M6.200 8l1.200 12.200A2 2 0 0 0 9.400 22h5.200a2 2 0 0 0 2-1.800L17.800 8M12 8l1.300-6H17"/>',
   food: '<path d="M7 2v20M4 2v5.500a3 3 0 0 0 6 0V2M17.500 22V2c-2.600 1-4 4.200-4 8.500V14h4"/>',
   camera: '<path d="M3 8.500A2.500 2.500 0 0 1 5.500 6h2L9 3.500h6L16.500 6h2A2.500 2.500 0 0 1 21 8.500v9a2.500 2.500 0 0 1-2.500 2.500h-13A2.500 2.500 0 0 1 3 17.500Z"/><circle cx="12" cy="13" r="3.800"/>',
@@ -383,7 +383,10 @@ const tim = () => !ls.get("foodAddPass") && !!ls.get("foodGuestPass") && ls.get(
 const gated = () => !ls.get("foodAddPass") && !tim();
 // Signed in: the app always opens on your own diary (Wade, Dec 26). Not signed in: the diary looked at last.
 let view = PANE && NAMES[q0.get("to")] ? q0.get("to") : NAMES[q0.get("who")] ? q0.get("who") : me ? me : NAMES[ls.get("foodAppView")] ? ls.get("foodAppView") : "wade";
-let tab = PANE ? "comments" : ["am", "pm", "exercise", "journal", "comments"].includes(ls.get("foodAppTab")) ? ls.get("foodAppTab") : "journal";
+// Morning and Night are one Weight tab with the two on top (Wade, Dec 28); wt is the one showing, remembered too. Phones from before that still have "am" or "pm" saved as the tab.
+const tab0 = ls.get("foodAppTab"), oldWt = {am: "morning", pm: "night"}[tab0];
+let wt = oldWt || (ls.get("foodAppWeight") === "night" ? "night" : "morning");
+let tab = PANE ? "comments" : oldWt ? "weight" : ["weight", "exercise", "journal", "comments"].includes(tab0) ? tab0 : "journal";
 const toast = t => { const n = $("toast"); n.textContent = t; n.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { n.hidden = true; }, 3500); };
 const post = async body => { const r = await fetch(ADD_URL, {method: "POST", headers: {"Content-Type": "text/plain;charset=UTF-8"}, body: JSON.stringify(body)}); const j = await r.json().catch(() => ({})); return {r, j}; };
 const signedInAs = (user, showOwn) => { me = user; ls.set("foodAddUser", me); cTo = ""; if (showOwn) { view = me; ls.set("foodAppView", me); } draw(); };
@@ -419,6 +422,11 @@ function weightPoints(who, which) { const pre = who === "wade" ? (window.FOOD_BA
   const pts = logOf(who).filter(d => d.weight && typeof d.weight === "object" && num(d.weight[which]) != null && (!pre.date || d.date >= pre.date)).map(d => ({date: d.date, v: num(d.weight[which])}));
   if (num(pre[which]) != null && pre.date && !pts.some(p => p.date === pre.date)) pts.push({date: pre.date, v: num(pre[which])});
   pts.sort((a, b) => a.date.localeCompare(b.date)); let min = Infinity; pts.forEach(p => { p.low = p.v < min; if (p.low) min = p.v; }); return pts; }
+// The Weight tab: Morning and Night on top, then the boxes and chart of the one picked.
+function drawWeights(main) { const seg = el("div", "seg wtabs"), body = el("div");
+  const show = v => { wt = v; [...seg.children].forEach(b => b.setAttribute("aria-pressed", String(b.dataset.wt === v))); body.replaceChildren(); drawWeight(body, v); };
+  [["morning", "Morning", "sun"], ["night", "Night", "moon"]].forEach(([v, t, e]) => { const b = withIc("button", "", e, t, e); b.type = "button"; b.dataset.wt = v; b.onclick = () => { ls.set("foodAppTab", "weight"); ls.set("foodAppWeight", v); show(v); }; seg.append(b); });
+  main.append(seg, body); show(wt); }
 // Before the first weight: the same boxes and chart, empty, waiting for Day 1 (Wade, Dec 26). Display only, nothing is saved.
 const NOLB = "-- lb", day1Text = who => new Date(roundStart(who) + "T00:00:00Z").toLocaleDateString("en-US", {weekday: "short", month: "short", day: "numeric", timeZone: "UTC"});
 function emptyWeight(main, label, sky) { const start = roundStart(view);
@@ -924,12 +932,12 @@ function foodDetails(pic, name0) { openSheet("Food", s => { const im = pic && el
   if (im) s.append(im); s.append(l1, l2, err, go); setTimeout(() => (name.value ? qty : name).focus(), 50); }, true); }
 
 // ---------- shell ----------
-const head = () => { $("view").value = view; $("face").src = FACE[view]; $("title").textContent = {am: "Morning", pm: "Night", exercise: "Exercise", journal: "Journal", comments: foodName.title(sender(), view) || "Chat"}[tab]; };
+const head = () => { $("view").value = view; $("face").src = FACE[view]; $("title").textContent = {weight: "Weight", exercise: "Exercise", journal: "Journal", comments: foodName.title(sender(), view) || "Chat"}[tab]; };
 function draw(keepScroll) { document.documentElement.classList.remove("popopen"); setTimeout(fitChat); if (jWatch) { jWatch.disconnect(); jWatch = null; } const main = $("main"), y = window.scrollY; main.replaceChildren();
   if (gated()) { if (!PANE && !sheet.open) signIn(); return; }
   head(); tick();
   document.querySelectorAll(".bar [data-tab]").forEach(b => { if (b.dataset.tab === tab) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
-  if (tab === "am") drawWeight(main, "morning"); else if (tab === "pm") drawWeight(main, "night"); else if (tab === "exercise") drawExercise(main); else if (tab === "comments") drawComments(main); else drawJournal(main);
+  if (tab === "weight") drawWeights(main); else if (tab === "exercise") drawExercise(main); else if (tab === "comments") drawComments(main); else drawJournal(main);
   if (keepScroll) window.scrollTo(0, y); }
 document.querySelectorAll(".bar [data-tab]").forEach(b => { b.onclick = () => { tab = b.dataset.tab; ls.set("foodAppTab", tab); jShown = 7; draw(); if (tab !== "comments") window.scrollTo(0, 0); }; });
 $("view").onchange = () => { view = $("view").value; ls.set("foodAppView", view); jShown = 7; if (tab === "comments" && !gated()) { head(); window.foodChatTo(view); return; } draw(); window.scrollTo(0, 0); };
