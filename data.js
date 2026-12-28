@@ -3202,6 +3202,12 @@ window.FOOD_LOG = [
     "items": [
      "Coffee"
     ]
+   },
+   {
+    "t": "9:50 PM",
+    "items": [
+     "Banana, 0.5"
+    ]
    }
   ],
   "photos": [
@@ -3216,6 +3222,12 @@ window.FOOD_LOG = [
     "t": "1:30 PM",
     "i": 0,
     "name": "Coffee"
+   },
+   {
+    "id": "e2ad544cf62474cfdf87066b86b3b00a",
+    "t": "9:50 PM",
+    "i": 0,
+    "name": "Banana"
    }
   ],
   "source": "Chat",
