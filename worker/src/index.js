@@ -6,7 +6,7 @@
 // (default: the person whose passcode it is). Wade's food is in data.js, Fabi's in fabi.js, same shape.
 // Tim's password (TIM below) only looks; every save with it is refused.
 // kind:"whoami" only checks the passcode and answers with the user, for the app's sign-in.
-import { parseDataJs, buildDataJs, denverNow, addDays, addFood, addWeight, removeEntry, removeWeight, pickedTime, timeMinutes, addFoodRows, editEntry, editEntryRows, addNote, setNotes, setPicture, moveEntry, moveWeight } from "./log.js";
+import { parseDataJs, buildDataJs, denverNow, denverStamp, addDays, addFood, addWeight, removeEntry, removeWeight, pickedTime, timeMinutes, addFoodRows, editEntry, editEntryRows, addNote, setNotes, setPicture, moveEntry, moveWeight } from "./log.js";
 import { nameFor } from "./private.js";
 export { Mail } from "./private.js"; // Private messages (Wade, Dec 27) live in this class's own storage.
 
@@ -47,7 +47,7 @@ async function handle(req, env0) {
     if (new URL(req.url).searchParams.has("giphy")) { const key = setting(env0, "GIPHY_KEY"), origin = req.headers.get("Origin") || "", list = String(env.ALLOW_ORIGIN || "https://wade-helquist.app").split(",").map(x => x.trim());
       return json(key ? { ok: true, key } : { ok: false, error: "GIPHY_KEY is not set." }, 200, { "Access-Control-Allow-Origin": list.includes(origin) ? origin : list[0], "Vary": "Origin", "Cache-Control": "no-store" }); }
     const names = Object.keys(env0 || {}).sort().join(", ") || "none";
-    const body = `Food saver is running (version 2026-12-27e).\nGITHUB_TOKEN: ${env.GITHUB_TOKEN ? "found" : "MISSING"}\nPASSCODE: ${env.PASSCODE ? "found" : "MISSING"}\nPASSCODE_FABI: ${env.PASSCODE_FABI ? "found" : "not set (Fabi can't sign in yet)"}\nGIPHY_KEY: ${setting(env0, "GIPHY_KEY") ? "found" : "not set (no GIF search)"}\nSettings it can see: ${names}\nUse the Add button on the site to post.`;
+    const body = `Food saver is running (version 2026-12-28a).\nGITHUB_TOKEN: ${env.GITHUB_TOKEN ? "found" : "MISSING"}\nPASSCODE: ${env.PASSCODE ? "found" : "MISSING"}\nPASSCODE_FABI: ${env.PASSCODE_FABI ? "found" : "not set (Fabi can't sign in yet)"}\nGIPHY_KEY: ${setting(env0, "GIPHY_KEY") ? "found" : "not set (no GIF search)"}\nSettings it can see: ${names}\nUse the Add button on the site to post.`;
     return new Response(body, { status: 200, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
   }
   {
@@ -163,7 +163,7 @@ async function handle(req, env0) {
         if (o.ok) otherIds = [...b64ToUtf8(o.data.content).matchAll(/"id":\s*"([0-9a-f]{32})"/g)].map(m => m[1]); }
       let what;
       try {
-        if (b.kind === "weight") { addWeight(parts.log, iso, b.which, b.weight); what = `${b.which} weight ${b.weight}`; }
+        if (b.kind === "weight") { addWeight(parts.log, iso, b.which, b.weight, denverStamp()); what = `${b.which} weight ${b.weight}`; }
         else if (b.kind === "food") { const pt = pickedTime(b.time), t = pt || now.time;
           // A picked time later than now on today is a slip (Wade's first post: 9:45 PM picked at noon), so ask again.
           if (pt && iso === now.date) { const mins = x => { const m = /(\d{1,2}):(\d{2})\s*([AP]M)/.exec(x); return (Number(m[1]) % 12 + (m[3] === "PM" ? 12 : 0)) * 60 + Number(m[2]); };

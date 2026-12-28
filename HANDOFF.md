@@ -24,6 +24,7 @@ The phone page: phones that open the home page are sent here. Computers and tabl
 - Changing them: on Add and Edit, tap the date or the time in that big line for the phone's own picker (`editWhen`). Changed ones turn green, and Save shows on the picture screen too. A weight has the date plus Morning and Night buttons. The saver moves the entry with its pictures (`moveEntry`), refuses a time still to come, and never replaces a weight already there (`moveWeight`).
 - Look (Dec 26): one drawn icon set (`ICONS`, `ic("name")`) instead of emoji, white cards with a soft shadow, app-icon style buttons with labels, the diary's photo on the name button, text that follows the phone's text size on iPhone. Text sizes: seven only, `--t-xl` to `--t-cap` (34, 28, 22, 20, 17, 15, 13 px at the normal setting); use one of them for anything new. Wade found bigger text too large twice, so don't make it bigger without asking. These styles sit together at the end of the style block and must not change `html.pane`, the messages on Tim's page.
 - A meal is only the foods with the exact same time (Wade, Dec 26). They show in one frame, "7:54 PM Meal" (or "Drinks" when all are drinks): one Edit when saved together, an Edit on each box when saved apart. Everything else is a box of its own, and the day is in time order (`byTime`). Tim's page still repeats the time on each box.
+- Weight times and sleep (Wade, Dec 28), on both pages, rules in `sleep.js` (shared with the saver): each weight shows when it was logged (`weight.morningAt`, `nightAt`, Denver time, set by the saver). Sleep is an estimate, from the night weight to the next morning's weight, shown on the next day's log; food logged after the night weight, or before the morning one, counts as awake. A weight typed in later (a night weight the next morning) shows no time and gives no sleep. Past times came from when each weight was first saved in git; Dec 7's are unknown.
 - Weight squares, here and on the original page, show just the day ("Day 19"), or "Round 0" before Round 1.
 
 One address for everyone: https://wade-helquist.app/food . Computers and tablets get the original page; phones get the app, and the address bar keeps showing `/food/` (`app.html` hides its own name; the manifest `id` keeps apps already installed on Android the same app).
@@ -49,7 +50,7 @@ Chats (Wade, Dec 27): each diary has its own chat, with that person's direct mes
 - Undo and Edit (Dec 27): Undo is under each direct message you sent, tap twice (`dm-undo`). Edit is only on your last one (`dm-edit`): it then says "Edited", and saving it blank deletes it. Deleting is for good, with the photo, for everyone. Only the writer can do either; open pages catch up within 30 seconds. Messages to Everyone have neither: HTML Comment Box has no editing, and only its owner, signed in there, can delete.
 - The email alert for a direct message to Wade says who wrote, never the words.
 
-Files shared by both pages (`names.js`, `emoji.js`, `comments.js`) are asked for fresh on every visit, like `data.js`. GitHub Pages lets phones keep a file for 10 minutes; on Dec 26 a new `app.html` with an old `names.js` left Chat blank. Load any new shared file the same way, and keep changes to it working with the page before, which can still be up to 10 minutes old.
+Files shared by both pages (`names.js`, `emoji.js`, `sleep.js`, `comments.js`) are asked for fresh on every visit, like `data.js`. GitHub Pages lets phones keep a file for 10 minutes; on Dec 26 a new `app.html` with an old `names.js` left Chat blank. Load any new shared file the same way, and keep changes to it working with the page before, which can still be up to 10 minutes old.
 
 ## The original page: `index.html` (computers and tablets, what Tim uses)
 
@@ -62,7 +63,7 @@ Files shared by both pages (`names.js`, `emoji.js`, `comments.js`) are asked for
 - Every day shows its Round and Day, 90 days to a round. Wade's Round 1 Day 1 is Dec 7, 2026; Fabi's is Dec 28, 2026, and Fabi has no Round 0 (anything earlier shows as "Before Day 1" and its weights don't count). Until something is logged, Fabi's charts, weight boxes and Day 1 show empty with "--"; these are display only.
 - Sizes on this page: body text 18 px (about 25% over normal print), headings 19 to 28 px, nothing under 15 px, the messages pane the same size as the page.
 
-Everything described here is on `main`. Saver version `2026-12-27e`: `who` picks the diary, either password edits either diary. The saver's comment alert skips any sender with "Wade" in the name.
+Everything described here is on `main`. Saver version `2026-12-28a`: `who` picks the diary, either password edits either diary. The saver's comment alert skips any sender with "Wade" in the name.
 
 ## Open decisions (Wade's to make)
 

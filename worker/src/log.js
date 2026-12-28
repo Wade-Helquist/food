@@ -1,4 +1,5 @@
 // Pure helpers that change the food log (data.js) for one Add post. No network here.
+import "../../sleep.js";
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 
 // Split data.js into the text before the array, the array, and the text after it.
@@ -20,6 +21,11 @@ export function denverNow(date = new Date()) {
   const f = new Intl.DateTimeFormat("en-US", { timeZone: "America/Denver", year: "numeric", month: "2-digit", day: "2-digit", hour: "numeric", minute: "2-digit", hour12: true });
   const p = Object.fromEntries(f.formatToParts(date).map(x => [x.type, x.value]));
   return { date: `${p.year}-${p.month}-${p.day}`, time: `${p.hour}:${p.minute} ${p.dayPeriod.toUpperCase()}` };
+}
+// "2026-12-28 08:31" in Denver, kept with a weight.
+export function denverStamp(date = new Date()) {
+  const { date: d, time } = denverNow(date), m = /^(\d+):(\d+) ([AP])M$/.exec(time);
+  return `${d} ${String(Number(m[1]) % 12 + (m[3] === "P" ? 12 : 0)).padStart(2, "0")}:${m[2]}`;
 }
 export function addDays(iso, n) {
   const [y, m, d] = iso.split("-").map(Number);
@@ -65,14 +71,17 @@ export function addFood(log, iso, time, text, photoIds, ordered = false) {
   return d;
 }
 
-// Weight: morning or night, in lb, at the top of that day.
-export function addWeight(log, iso, which, lb) {
+// Weight: morning or night, in lb, at the top of that day. stamp is when it was logged (Wade, Dec 28), see sleep.js.
+// A weight typed again later, to correct it, keeps the time it was first logged at when the new time can't be the weigh-in's.
+export function addWeight(log, iso, which, lb, stamp) {
   const v = Math.round(Number(lb) * 10) / 10;
   if (!(v >= 80 && v <= 600)) throw new Error("Weight looks wrong");
   if (which !== "morning" && which !== "night") throw new Error("Pick morning or night");
   const d = dayDoc(log, iso);
   if (!d.weight || typeof d.weight !== "object") d.weight = {};
+  const key = which + "At", had = globalThis.foodSleep.at(d, which) != null, old = d.weight[key];
   d.weight[which] = v;
+  if (stamp) { d.weight[key] = stamp; if (had && globalThis.foodSleep.at(d, which) == null) d.weight[key] = old; }
   return d;
 }
 
@@ -94,7 +103,7 @@ export function removeWeight(log, iso, which) {
   if (which !== "morning" && which !== "night") throw new Error("Pick morning or night.");
   const d = log.find(x => x.date === iso);
   if (!d || !d.weight || d.weight[which] == null) throw new Error("No " + which + " weight that day.");
-  delete d.weight[which];
+  delete d.weight[which]; delete d.weight[which + "At"];
   if (!Object.keys(d.weight).some(k => k === "morning" || k === "night")) delete d.weight;
   return d;
 }
@@ -260,6 +269,7 @@ export function moveWeight(log, iso, which, toIso, toWhich, lb) {
   const there = log.find(x => x.date === toIso), v = there && there.weight && there.weight[toWhich];
   if (v != null) { const day = new Date(toIso + "T12:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
     throw new Error(`${day} already has a ${toWhich} weight, ${v} lb. Change or delete that one first.`); }
+  const stamp = log.find(x => x.date === iso)?.weight?.[which + "At"];
   removeWeight(log, iso, which);
-  return addWeight(log, toIso, toWhich, lb);
+  return addWeight(log, toIso, toWhich, lb, stamp);
 }
