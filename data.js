@@ -3255,6 +3255,15 @@ window.FOOD_LOG = [
   }
  },
  {
+  "date": "2026-12-28",
+  "entries": [],
+  "photos": [],
+  "source": "Chat",
+  "weight": {
+   "morning": 235.2
+  }
+ },
+ {
   "date": "undated",
   "entries": [
    {
