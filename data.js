@@ -3204,6 +3204,12 @@ window.FOOD_LOG = [
     ]
    },
    {
+    "t": "7:45 PM",
+    "items": [
+     "Propel Water, 48 oz"
+    ]
+   },
+   {
     "t": "9:50 PM",
     "items": [
      "Banana, 0.5"
@@ -3213,12 +3219,6 @@ window.FOOD_LOG = [
     "t": "11:11 PM",
     "items": [
      "Slice wheat bread/w Queso fresco"
-    ]
-   },
-   {
-    "t": "11:12 PM",
-    "items": [
-     "Propel Water, 48 oz"
     ]
    }
   ],
@@ -3243,7 +3243,7 @@ window.FOOD_LOG = [
    },
    {
     "id": "79cbd26059b9a7283347b32fe1207f44",
-    "t": "11:12 PM",
+    "t": "7:45 PM",
     "i": 0,
     "name": "Propel Water, 48 oz"
    }
