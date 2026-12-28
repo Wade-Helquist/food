@@ -3262,6 +3262,19 @@ window.FOOD_LOG = [
     "items": [
      "Propel Water, 22 oz"
     ]
+   },
+   {
+    "t": "8:38 AM",
+    "items": [
+     "Soft boiled eggs, 2"
+    ],
+    "photos": [
+     {
+      "id": "e1021a644b4e1a88e64eb1e6c5f5fe8b",
+      "i": 0,
+      "name": "Soft boiled eggs"
+     }
+    ]
    }
   ],
   "photos": [
