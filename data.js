@@ -1427,7 +1427,9 @@ window.FOOD_LOG = [
   "source": "Chat",
   "weight": {
    "morning": 242.4,
-   "night": 243.6
+   "night": 243.6,
+   "morningAt": "2026-12-08 07:26",
+   "nightAt": "2026-12-08 22:27"
   },
   "mood": "losing"
  },
@@ -1516,7 +1518,8 @@ window.FOOD_LOG = [
   "source": "Chat",
   "weight": {
    "morning": 242.2,
-   "night": 244
+   "night": 244,
+   "morningAt": "2026-12-09 07:52"
   },
   "mood": "losing"
  },
@@ -1598,7 +1601,9 @@ window.FOOD_LOG = [
   "source": "Chat",
   "weight": {
    "morning": 241.4,
-   "night": 243.6
+   "night": 243.6,
+   "morningAt": "2026-12-10 08:07",
+   "nightAt": "2026-12-10 23:10"
   },
   "mood": "losing"
  },
@@ -1716,7 +1721,9 @@ window.FOOD_LOG = [
   "mood": "slip",
   "weight": {
    "morning": 241.8,
-   "night": 243.6
+   "night": 243.6,
+   "morningAt": "2026-12-11 07:43",
+   "nightAt": "2026-12-11 22:12"
   }
  },
  {
@@ -1793,7 +1800,9 @@ window.FOOD_LOG = [
   "source": "Chat",
   "weight": {
    "morning": 241.6,
-   "night": 242.6
+   "night": 242.6,
+   "morningAt": "2026-12-12 08:31",
+   "nightAt": "2026-12-12 23:47"
   }
  },
  {
@@ -1861,7 +1870,9 @@ window.FOOD_LOG = [
   "source": "Chat",
   "weight": {
    "morning": 241.6,
-   "night": 243
+   "night": 243,
+   "morningAt": "2026-12-13 07:20",
+   "nightAt": "2026-12-13 23:39"
   }
  },
  {
@@ -1960,7 +1971,9 @@ window.FOOD_LOG = [
   "source": "Chat",
   "weight": {
    "morning": 240.8,
-   "night": 243.2
+   "night": 243.2,
+   "morningAt": "2026-12-14 08:50",
+   "nightAt": "2026-12-14 23:10"
   }
  },
  {
@@ -2016,7 +2029,9 @@ window.FOOD_LOG = [
   "source": "Chat",
   "weight": {
    "morning": 240.6,
-   "night": 240.6
+   "night": 240.6,
+   "morningAt": "2026-12-15 09:07",
+   "nightAt": "2026-12-15 23:17"
   }
  },
  {
@@ -2092,7 +2107,9 @@ window.FOOD_LOG = [
   "source": "Chat",
   "weight": {
    "morning": 239.4,
-   "night": 239.8
+   "night": 239.8,
+   "morningAt": "2026-12-16 06:40",
+   "nightAt": "2026-12-16 23:17"
   }
  },
  {
@@ -2187,7 +2204,9 @@ window.FOOD_LOG = [
   "source": "Chat",
   "weight": {
    "morning": 240.8,
-   "night": 243.2
+   "night": 243.2,
+   "morningAt": "2026-12-17 07:21",
+   "nightAt": "2026-12-17 23:51"
   }
  },
  {
@@ -2295,7 +2314,8 @@ window.FOOD_LOG = [
     "lb": 240.8,
     "from": "2026-12-17"
    },
-   "night": 242
+   "night": 242,
+   "nightAt": "2026-12-18 23:06"
   }
  },
  {
@@ -2424,7 +2444,9 @@ window.FOOD_LOG = [
   "source": "Chat",
   "weight": {
    "morning": 240.4,
-   "night": 243.2
+   "night": 243.2,
+   "morningAt": "2026-12-19 09:44",
+   "nightAt": "2026-12-19 21:43"
   }
  },
  {
@@ -2517,7 +2539,9 @@ window.FOOD_LOG = [
   "source": "Chat",
   "weight": {
    "morning": 239.8,
-   "night": 241.2
+   "night": 241.2,
+   "morningAt": "2026-12-20 11:32",
+   "nightAt": "2026-12-20 23:37"
   }
  },
  {
@@ -2647,7 +2671,8 @@ window.FOOD_LOG = [
   "source": "Chat",
   "weight": {
    "morning": 238.4,
-   "night": 240.8
+   "night": 240.8,
+   "morningAt": "2026-12-21 07:43"
   }
  },
  {
@@ -2756,7 +2781,9 @@ window.FOOD_LOG = [
   "source": "Chat",
   "weight": {
    "morning": 239.2,
-   "night": 240.2
+   "night": 240.2,
+   "morningAt": "2026-12-22 07:56",
+   "nightAt": "2026-12-22 23:57"
   }
  },
  {
@@ -2880,7 +2907,9 @@ window.FOOD_LOG = [
   "source": "Chat",
   "weight": {
    "morning": 236.4,
-   "night": 238.4
+   "night": 238.4,
+   "morningAt": "2026-12-23 11:42",
+   "nightAt": "2026-12-23 23:04"
   }
  },
  {
@@ -2985,7 +3014,8 @@ window.FOOD_LOG = [
   "source": "Chat",
   "weight": {
    "morning": 236.8,
-   "night": 236.8
+   "night": 236.8,
+   "morningAt": "2026-12-24 08:11"
   }
  },
  {
@@ -3077,7 +3107,8 @@ window.FOOD_LOG = [
   "source": "Chat",
   "weight": {
    "morning": 235,
-   "night": 235.8
+   "night": 235.8,
+   "morningAt": "2026-12-25 09:02"
   }
  },
  {
@@ -3185,7 +3216,9 @@ window.FOOD_LOG = [
   "source": "Chat",
   "weight": {
    "morning": 235.4,
-   "night": 237.4
+   "night": 237.4,
+   "morningAt": "2026-12-26 07:35",
+   "nightAt": "2026-12-27 00:55"
   }
  },
  {
@@ -3251,7 +3284,9 @@ window.FOOD_LOG = [
   "source": "Chat",
   "weight": {
    "morning": 235.2,
-   "night": 235.4
+   "night": 235.4,
+   "morningAt": "2026-12-27 09:17",
+   "nightAt": "2026-12-28 01:29"
   }
  },
  {
@@ -3287,7 +3322,8 @@ window.FOOD_LOG = [
   ],
   "source": "Chat",
   "weight": {
-   "morning": 235.2
+   "morning": 235.2,
+   "morningAt": "2026-12-28 08:31"
   }
  },
  {

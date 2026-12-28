@@ -311,7 +311,7 @@ html.locked .signin{display:grid;place-items:center;min-height:100vh;min-height:
   <div class="stage"><img id="vimg" alt=""></div>
 </div>
 
-<script>/* Fresh on every visit, like the log: the site's files are kept for 10 minutes, and a new page with an old names.js left Chat blank (Dec 26). */ ["emoji.js", "names.js", "comments.js"].forEach(f => document.write('<script src="' + f + '?v=' + Date.now() + '"><\/script>'));</script>
+<script>/* Fresh on every visit, like the log: the site's files are kept for 10 minutes, and a new page with an old names.js left Chat blank (Dec 26). */ ["emoji.js", "names.js", "sleep.js", "comments.js"].forEach(f => document.write('<script src="' + f + '?v=' + Date.now() + '"><\/script>'));</script>
 <script>/* Fresh copy of the log on every visit (GitHub Pages caches files for 10 minutes). */ document.write('<script src="data.js?v=' + Date.now() + '"><\/script><script src="fabi.js?v=' + Date.now() + '"><\/script><script src="meals.js?v=' + Date.now() + '"><\/script>');</script>
 <script>
 {
@@ -1088,10 +1088,12 @@ function renderDays(docs) {
         if (!s) { if (cv && typeof cv === "object" && num(cv.lb) != null) { if (!first) p.append(document.createTextNode(", ")); first = false;
           p.append(el("span","wred", num(cv.lb).toFixed(1) + " lb " + k + (ISO.test(cv.from || "") ? " (from " + shortDay(cv.from) + ")" : ""))); } return; }
         if (!first) p.append(document.createTextNode(", ")); first = false;
-        p.append(document.createTextNode(s + " " + k));
+        const logged = foodSleep.at(d, k); p.append(document.createTextNode(s + " " + k + (logged != null ? " (🕐\u00a0" + foodSleep.clock(logged).replace(" ", "\u00a0") + ")" : "")));
         if (hasNote(c)) { const [b, n] = noteBtn(k + " weight", c); p.append(b); notes.push(n); } });
       if (!first) { head.append(p); notes.forEach(n => head.append(n));
         } }
+    // Hours slept, from last night's weight to this morning's (Wade, Dec 28).
+    { const min = foodSleep.slept(allDocs, d); if (min != null) head.append(el("p","weight","😴 Sleep: " + foodSleep.text(min))); }
     if (roundOf(d.date) >= 1) { let oz = 0, any = false;
       (Array.isArray(d.entries) ? d.entries : []).forEach(e => { if (e.feel || e.note) return; (Array.isArray(e.items) ? e.items : []).forEach((it, i) => { const t = String(it);
         // An item saved as a drink (oz) always counts (Wade, Dec 25: added items didn't count); older items count by their drink name.

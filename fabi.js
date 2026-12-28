@@ -20,7 +20,8 @@ window.FOOD_LOG_FABI = [
   ],
   "source": "Chat",
   "weight": {
-   "morning": 223.2
+   "morning": 223.2,
+   "morningAt": "2026-12-28 07:31"
   }
  }
 ];

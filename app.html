@@ -233,7 +233,7 @@ html.android .bar button[aria-current=page]{background:light-dark(#d5efe5,#123d3
 .wl,.wd,.wh,.dwt .lab{display:flex;align-items:center;gap:.35em}.wl{font-size:var(--t-body);font-weight:600}.wd{gap:.15em;letter-spacing:-.02em}.wd .ic{stroke-width:3}.ww{letter-spacing:-.02em}.wdate{color:var(--soft);font-weight:600}.wnum{color:var(--accent);font-weight:700}
 .wgrid .wbox{padding:14px 12px}.wgrid .wd,.wgrid .ww{font-size:min(7.6vw,var(--t-md))}.wgrid .ww{font-weight:700}.wh{font-weight:800;letter-spacing:-.02em}
 .dayh{padding:18px 16px 14px}.dayh h2{font-size:var(--t-md);font-weight:800;letter-spacing:-.025em}.rday{font-size:var(--t-body);font-weight:700}
-.dwt{gap:8px;font-weight:700}.dwt.carried,.ms{display:flex;align-items:center;gap:.25em}.dwt>.ic{margin-right:-2px}
+.dwt{gap:8px;font-weight:700}.wat{flex-basis:100%;margin-top:-6px;font-size:var(--t-sub);font-weight:500;color:var(--soft)}.dwt.carried,.ms{display:flex;align-items:center;gap:.25em}.dwt>.ic{margin-right:-2px}
 .ms{border:0;padding:5px min(3vw,12px);font-weight:700}.ms .ic{stroke-width:3}
 .edit{border:0;color:var(--accent)}.dwt .edit{display:grid;place-items:center}
 .foods{border-top:1px solid var(--line)}
@@ -303,7 +303,7 @@ html:not(.pane) .full>.row:not(.prev,.keep,.going){max-height:60px}
 <input id="chatpic" type="file" accept="image/*" hidden>
 <p class="toast" id="toast" role="status" hidden></p>
 <script>document.write('<script src="data.js?v=' + Date.now() + '"><\/script><script src="fabi.js?v=' + Date.now() + '"><\/script>');</script>
-<script>/* Fresh on every visit, like the log: the site's files are kept for 10 minutes, and a new page with an old names.js left Chat blank (Dec 26). */ ["emoji.js", "names.js", "comments.js"].forEach(f => document.write('<script src="' + f + '?v=' + Date.now() + '"><\/script>'));</script>
+<script>/* Fresh on every visit, like the log: the site's files are kept for 10 minutes, and a new page with an old names.js left Chat blank (Dec 26). */ ["emoji.js", "names.js", "sleep.js", "comments.js"].forEach(f => document.write('<script src="' + f + '?v=' + Date.now() + '"><\/script>'));</script>
 <script>
 "use strict";
 const ADD_URL = "https://food.wadeut.workers.dev/";
@@ -495,8 +495,12 @@ function drawJournal(main) { const days = logOf(view).filter(d => (Array.isArray
     [["morning", "sun"], ["night", "moon"]].forEach(([k, e]) => { const v = num(w[k]), cv = w[k + "Carried"];
       if (v == null) { if (cv && typeof cv === "object" && num(cv.lb) != null) h.append(withIc("div", "dwt carried", e, num(cv.lb).toFixed(1) + " lb" + (cv.from ? " (from " + shortDate(cv.from) + ")" : ""), e)); return; }
       const row = el("div", "dwt"); const lab = withIc("span", "lab", e, v.toFixed(1) + " lb", e); lab.setAttribute("aria-label", v.toFixed(1) + " lb " + k); row.append(lab);
+      const logged = foodSleep.at(d, k);
       const n = (won[d.date] || {})[k === "morning" ? "am" : "pm"]; if (n) row.append(withIc("span", "ms " + (k === "morning" ? "am" : "pm"), n % 25 === 0 ? "trophy" : n % 5 === 0 ? "medal" : "down", n.toFixed(1) + " lb"));
-      if (can) { const c = withIc("button", "edit", "pencil", ""); c.type = "button"; c.setAttribute("aria-label", "Edit " + k + " weight"); c.onclick = () => { at = {date: d.date, which: k, t: k === "morning" ? "Morning" : "Night"}; recWeight({date: d.date, which: k, value: v}); }; row.append(c); } h.append(row); });
+      if (can) { const c = withIc("button", "edit", "pencil", ""); c.type = "button"; c.setAttribute("aria-label", "Edit " + k + " weight"); c.onclick = () => { at = {date: d.date, which: k, t: k === "morning" ? "Morning" : "Night"}; recWeight({date: d.date, which: k, value: v}); }; row.append(c); }
+      if (logged != null) row.append(el("span", "wat", "🕐 " + foodSleep.clock(logged))); h.append(row);
+      // Hours slept, from last night's weight to this morning's, on the morning of the next day (Wade, Dec 28).
+      if (k === "morning") { const min = foodSleep.slept(logOf(view), d); if (min != null) h.append(el("div", "dwt", "😴 " + foodSleep.text(min) + " sleep")); } });
     { const oz = liquidOz(d); if (oz != null) h.append(withIc("div", "dwt", "drop", oz + " oz total liquid", "drop")); }
     card.append(h); main.append(card);
     const es = (Array.isArray(d.entries) ? d.entries : []), ph = (Array.isArray(d.photos) ? d.photos : []), used = new Set(), group = [];
