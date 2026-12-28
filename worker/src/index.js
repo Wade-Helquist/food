@@ -1,4 +1,5 @@
-// Add endpoint for Wade's food log. Also kind:"delete" with date and target:"entry" (idx, t, first item) or "weight" (which).
+// Add endpoint for Wade's food log. Also kind:"delete" with date and target:"entry" (idx, t, first item), "weight" (which) or "exercise" (idx, t, first = its name).
+// kind:"exercise" is one from the app's timer: date, time it started, name, sec.
 // POST JSON {passcode, kind:"food"|"weight", day:"today"|"yesterday",
 // text, photo (base64 JPEG, already shrunk by the page), weight, which:"morning"|"night"}.
 // It commits the change to the repo with one commit; GitHub Pages then rebuilds the site.
@@ -6,7 +7,7 @@
 // (default: the person whose passcode it is). Wade's food is in data.js, Fabi's in fabi.js, same shape.
 // Tim's password (TIM below) only looks; every save with it is refused.
 // kind:"whoami" only checks the passcode and answers with the user, for the app's sign-in.
-import { parseDataJs, buildDataJs, denverNow, denverStamp, addDays, addFood, addWeight, removeEntry, removeWeight, pickedTime, timeMinutes, addFoodRows, editEntry, editEntryRows, addNote, setNotes, setPicture, moveEntry, moveWeight } from "./log.js";
+import { parseDataJs, buildDataJs, denverNow, denverStamp, addDays, addFood, addWeight, removeEntry, removeWeight, pickedTime, timeMinutes, addFoodRows, editEntry, editEntryRows, addNote, setNotes, setPicture, moveEntry, moveWeight, addExercise, editExercise, removeExercise } from "./log.js";
 import { nameFor } from "./private.js";
 export { Mail } from "./private.js"; // Private messages (Wade, Dec 27) live in this class's own storage.
 
@@ -47,7 +48,7 @@ async function handle(req, env0) {
     if (new URL(req.url).searchParams.has("giphy")) { const key = setting(env0, "GIPHY_KEY"), origin = req.headers.get("Origin") || "", list = String(env.ALLOW_ORIGIN || "https://wade-helquist.app").split(",").map(x => x.trim());
       return json(key ? { ok: true, key } : { ok: false, error: "GIPHY_KEY is not set." }, 200, { "Access-Control-Allow-Origin": list.includes(origin) ? origin : list[0], "Vary": "Origin", "Cache-Control": "no-store" }); }
     const names = Object.keys(env0 || {}).sort().join(", ") || "none";
-    const body = `Food saver is running (version 2026-12-28a).\nGITHUB_TOKEN: ${env.GITHUB_TOKEN ? "found" : "MISSING"}\nPASSCODE: ${env.PASSCODE ? "found" : "MISSING"}\nPASSCODE_FABI: ${env.PASSCODE_FABI ? "found" : "not set (Fabi can't sign in yet)"}\nGIPHY_KEY: ${setting(env0, "GIPHY_KEY") ? "found" : "not set (no GIF search)"}\nSettings it can see: ${names}\nUse the Add button on the site to post.`;
+    const body = `Food saver is running (version 2026-12-28b).\nGITHUB_TOKEN: ${env.GITHUB_TOKEN ? "found" : "MISSING"}\nPASSCODE: ${env.PASSCODE ? "found" : "MISSING"}\nPASSCODE_FABI: ${env.PASSCODE_FABI ? "found" : "not set (Fabi can't sign in yet)"}\nGIPHY_KEY: ${setting(env0, "GIPHY_KEY") ? "found" : "not set (no GIF search)"}\nSettings it can see: ${names}\nUse the Add button on the site to post.`;
     return new Response(body, { status: 200, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
   }
   {
@@ -172,6 +173,9 @@ async function handle(req, env0) {
           if (rowsIn) addFoodRows(parts.log, iso, t, rowRecords(), !!pt);
           else addFood(parts.log, iso, t, b.text, [...new Set(pics.map(p => p.id).filter(Boolean))], !!pt);
           what = `food at ${t}`; }
+        else if (b.kind === "exercise") { const t = pickedTime(b.time); if (!okDate || !t) throw new Error("Pick the day and time.");
+          if (iso === now.date && timeMinutes(t) % 1440 > timeMinutes(now.time) % 1440 + 5) throw new Error(`${t} hasn't happened yet today. Check AM or PM.`);
+          addExercise(parts.log, iso, t, b.name, b.sec); what = `exercise at ${t}`; }
         else if (b.kind === "notes") { if (!okDate) throw new Error("Pick a day.");
           setNotes(parts.log, iso, Number(b.idx), b.t, b.first, b.notes); what = `notes at ${b.t}`; }
         else if (b.kind === "note") { const pt = pickedTime(b.time), t = pt || now.time;
@@ -186,7 +190,8 @@ async function handle(req, env0) {
             // Moved to today at a time still to come: the same slip as on Add.
             if ((nt || moved) && toIso === now.date) { const at = timeMinutes(nt || b.t), mins = timeMinutes(now.time);
               if (at != null && at % 1440 > mins % 1440 + 5) throw new Error(`${nt || b.t} hasn't happened yet today. Check the day and AM or PM.`); }
-            if (b.target === "note") { const d0 = parts.log.find(x => x.date === iso), e0 = d0 && Array.isArray(d0.entries) ? d0.entries[Number(b.idx)] : null;
+            if (b.target === "exercise") editExercise(parts.log, iso, Number(b.idx), b.t, b.first, b.name, b.sec, toIso, nt);
+            else if (b.target === "note") { const d0 = parts.log.find(x => x.date === iso), e0 = d0 && Array.isArray(d0.entries) ? d0.entries[Number(b.idx)] : null;
               if (!e0 || !e0.note) throw new Error("That entry changed. Refresh the page and try again.");
               editEntry(parts.log, iso, Number(b.idx), b.t, b.first, [String(b.text == null ? "" : b.text).slice(0, 300)], nt); }
             else if (rowsIn) { checkSitePics(parts, otherIds); editEntryRows(parts.log, iso, Number(b.idx), b.t, b.first, rowRecords(), nt); }
@@ -194,11 +199,12 @@ async function handle(req, env0) {
               else if (b.picOff === true) setPicture(parts.log, iso, Number(b.idx), b.t, b.first, null, b.picItem, b.picOld);
               editEntry(parts.log, iso, Number(b.idx), b.t, b.first, b.items);
               const e0 = parts.log.find(x => x.date === iso).entries[Number(b.idx)]; moveEntry(parts.log, iso, Number(b.idx), e0.t, e0.items[0], toIso, nt); }
-            what = `edit entry at ${nt || b.t}${rowsIn || b.target === "note" ? "" : moved}`; }
+            what = `edit ${b.target === "exercise" ? "exercise" : "entry"} at ${nt || b.t}${rowsIn || b.target === "note" ? "" : moved}`; }
         }
         else if (b.kind === "delete") {
           if (!okDate) throw new Error("Pick a day.");
           if (b.target === "weight") { removeWeight(parts.log, iso, b.which); what = `delete ${b.which} weight`; }
+          else if (b.target === "exercise") { removeExercise(parts.log, iso, Number(b.idx), b.t, b.first); what = `delete exercise at ${b.t}`; }
           else { removeEntry(parts.log, iso, Number(b.idx), b.t, b.first); what = `delete entry at ${b.t}`; }
         }
         else return json({ ok: false, error: "Pick Food or Weight." }, 400, cors);
