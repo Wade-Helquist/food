@@ -262,6 +262,37 @@ export function moveEntry(log, iso, idx, t, first, toIso, newTime) {
   }
   return to;
 }
+// Exercise (Wade, Dec 28): what the app's timer recorded, kept beside the food as day.exercise: [{ t: "6:05 PM", name: "Walk", sec: 1500 }], t is when it started.
+// It is not in entries, so the original page, which only knows food there, doesn't show it as food.
+function exerciseRow(time, name, sec) {
+  const n = String(name == null ? "" : name).replace(/\s+/g, " ").trim().slice(0, 60), s = Math.round(Number(sec));
+  if (!n) throw new Error("Type what exercise it was.");
+  if (!(s >= 1 && s <= 86400)) throw new Error("The time has to be more than 0 minutes and at most 24 hours.");
+  return { t: time, name: n, sec: s };
+}
+function putExercise(log, iso, row) {
+  const d = dayDoc(log, iso); if (!Array.isArray(d.exercise)) d.exercise = [];
+  const m = timeMinutes(row.t), at = d.exercise.findIndex(x => timeMinutes(x.t) > m);
+  if (at < 0) d.exercise.push(row); else d.exercise.splice(at, 0, row);
+  return d;
+}
+// The same one sent again, because the answer got lost on the way, is not added twice.
+export function addExercise(log, iso, time, name, sec) {
+  const row = exerciseRow(time, name, sec), d = log.find(x => x.date === iso);
+  if (d && (d.exercise || []).some(x => x.t === row.t && x.name === row.name && x.sec === row.sec)) return d;
+  return putExercise(log, iso, row);
+}
+export function removeExercise(log, iso, idx, t, first) {
+  const d = log.find(x => x.date === iso), x = d && Array.isArray(d.exercise) ? d.exercise[idx] : null;
+  if (!x || String(x.t) !== String(t) || String(x.name) !== String(first)) throw new Error("That entry changed. Refresh the page and try again.");
+  d.exercise.splice(idx, 1); if (!d.exercise.length) delete d.exercise;
+  return d;
+}
+export function editExercise(log, iso, idx, t, first, name, sec, toIso, newTime) {
+  const row = exerciseRow(newTime || t, name, sec);
+  removeExercise(log, iso, idx, t, first);
+  return putExercise(log, toIso, row);
+}
 // Move a weight to another day, or between morning and night, with the pounds on the screen. A weight already there is never replaced.
 export function moveWeight(log, iso, which, toIso, toWhich, lb) {
   if (toIso === iso && toWhich === which) return addWeight(log, iso, which, lb);
