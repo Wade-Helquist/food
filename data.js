@@ -3200,7 +3200,7 @@ window.FOOD_LOG = [
    {
     "t": "1:30 PM",
     "items": [
-     "Coffee"
+     "Coffee, 17 oz"
     ]
    },
    {
