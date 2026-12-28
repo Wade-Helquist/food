@@ -572,7 +572,6 @@ const jpg = b64 => "data:image/jpeg;base64," + b64, whenMs = p => Date.parse(p.d
 const askSaver = async body => { const {r, j} = await post({passcode: ls.get("foodAddPass") || ls.get("foodGuestPass"), ...body}); if (!r.ok || !j.ok) throw new Error(j.error || "The saver didn't answer."); return j; };
 // Saved exercise pictures are only in the saver's private storage, not on the public site (the middle one is often Wade in the mirror). The diary has just their numbers. Wade, Fabi and Tim get them with their password.
 const exImgs = {}, exImg = id => exImgs[id] = exImgs[id] || (async () => { const r = await fetch(ADD_URL, {method: "POST", headers: {"Content-Type": "text/plain;charset=UTF-8"}, body: JSON.stringify({kind: "dm-ex-get", id, passcode: ls.get("foodAddPass") || ls.get("foodGuestPass")})}); if (!r.ok) throw 0; return URL.createObjectURL(await r.blob()); })().catch(e => { delete exImgs[id]; throw e; });
-const milesText = v => v + (Number(v) === 1 ? " mile" : " miles");
 // The titles to tap: Wade's own first, then the last ones used in this diary, up to 5 different ones besides.
 const EX_TITLES = ["Stretches", "Dog walk"];
 function lastLabels() { const out = []; logOf(view).slice().reverse().forEach(d => exOf(d).reverse().forEach(o => { if (out.length < 5 && !EX_TITLES.concat(out).some(n => n.toLowerCase() === o.ex.name.toLowerCase())) out.push(o.ex.name); })); return EX_TITLES.concat(out); }
@@ -580,8 +579,8 @@ const exSum = d => withIc("div", "dwt", "arm", lasted(exOf(d).reduce((n, o) => n
 // One without pictures is a box like a food's. With pictures, its start, middle and end are boxes in one frame, like a meal (Wade, Dec 28).
 function exBox(d, {ex, i}) { const sn = foodSteps.walk(view, d.date, ex), st = sn ? "🚶 " + sn + " steps" : "", ps = (Array.isArray(ex.pics) ? ex.pics : []).filter(x => x && x.id); let edit = null;
   if (canEdit()) { edit = el("button", "edit", "Edit"); edit.type = "button"; edit.setAttribute("aria-label", "Edit " + ex.name); edit.onclick = () => { at = {date: d.date, t: ex.t}; exSheet({date: d.date, idx: i, ex}); }; }
-  if (!ps.length) { const b = el("div", "fbox"), p = el("div", "jpic ex"), tx = el("div", "itx"); p.append(ic("arm")); tx.append(el("span", "qty", lasted(ex.sec)), el("span", null, ex.name)); b.append(el("div", "ft", ex.t), p, tx); if (ex.mi > 0) b.append(el("div", "exat", milesText(ex.mi))); if (st) b.append(el("div", "exat", st)); if (edit) b.append(edit); return b; }
-  const m = el("div", "meal"), head = el("div", "mhead"), row = el("div", "mfoods"), h = el("h3", null, ex.t + " Exercise"); h.append(el("small", null, [ex.name, lasted(ex.sec), ex.mi > 0 ? milesText(ex.mi) : "", st].filter(Boolean).join(", "))); head.append(h); if (edit) head.append(edit);
+  if (!ps.length) { const b = el("div", "fbox"), p = el("div", "jpic ex"), tx = el("div", "itx"); p.append(ic("arm")); tx.append(el("span", "qty", lasted(ex.sec)), el("span", null, ex.name)); b.append(el("div", "ft", ex.t), p, tx); if (st) b.append(el("div", "exat", st)); if (edit) b.append(edit); return b; }
+  const m = el("div", "meal"), head = el("div", "mhead"), row = el("div", "mfoods"), h = el("h3", null, ex.t + " Exercise"); h.append(el("small", null, [ex.name, lasted(ex.sec), st].filter(Boolean).join(", "))); head.append(h); if (edit) head.append(edit);
   ps.forEach((x, k) => { const b = el("div", "fbox"), p = el("button", "jpic"), im = el("img"), note = el("span", "wait", "Loading photo…"), name = EXK[x.k] || "Photo"; p.type = "button"; p.setAttribute("aria-label", "Open photo: " + ex.name + ", " + name.toLowerCase()); im.alt = ""; p.append(note);
     exImg(x.id).then(u => { im.src = u; note.replaceWith(im); }, () => { note.textContent = "Photo didn't load"; });
     p.onclick = async () => { try { const us = await Promise.all(ps.map(y => exImg(y.id))); vList = ps.map((y, n) => ({src: us[n], cap: ex.name + ", " + (EXK[y.k] || "").toLowerCase() + " " + y.t})); vAt = k; vShow(); if (!pic.open) pic.showModal(); } catch (e) { toast("The photos didn't load. Check your connection."); } };
@@ -589,8 +588,8 @@ function exBox(d, {ex, i}) { const sn = foodSteps.walk(view, d.date, ex), st = s
   m.append(head, row); return m; }
 // The last screen of every way to record, and the one for Edit: a title and the minutes, which can be corrected. src: {sec, pics, done}; no sec means the minutes are typed.
 function exSheet(ed, src) { const sec = ed ? ed.ex.sec : src.sec, typed = !sec; openSheet(ed ? shortDate(ed.date) : typed ? "What and how long?" : "What did you do?", s => {
-  const [l, name] = field("Title", {type: "text", maxlength: "60", placeholder: "New title"}), [l2, min] = field("Time", {type: "number", inputmode: "decimal", step: "any", min: "0", max: "1440", placeholder: "0"}, "min"), [l3, mi] = field("Distance", {type: "number", inputmode: "decimal", step: "any", min: "0", max: "200", placeholder: "optional"}, "miles"), was = typed ? "" : String(Math.round(sec / 6) / 10), box = el("div", "labs");
-  name.className = "long"; min.value = was; mi.value = ed ? ed.ex.mi || "" : ""; if (ed) name.value = ed.ex.name;
+  const [l, name] = field("Title", {type: "text", maxlength: "60", placeholder: "New title"}), [l2, min] = field("Time", {type: "number", inputmode: "decimal", step: "any", min: "0", max: "1440", placeholder: "0"}, "min"), [l3, steps] = field("Steps", {type: "number", inputmode: "numeric", step: "1", min: "0", max: "200000", placeholder: "optional"}), was = typed ? "" : String(Math.round(sec / 6) / 10), box = el("div", "labs");
+  name.className = "long"; min.value = was; steps.value = ed ? ed.ex.steps || "" : ""; if (ed) name.value = ed.ex.name;
   const mark = () => [...box.children].forEach(b => b.setAttribute("aria-pressed", String(b.textContent.toLowerCase() === name.value.trim().toLowerCase())));
   lastLabels().forEach(t => { const b = el("button", null, t); b.type = "button"; b.onclick = () => { name.value = t; err.textContent = ""; mark(); }; box.append(b); }); name.oninput = () => { err.textContent = ""; mark(); };
   // Typed: it ended just now, so the start moves back by the minutes, until a time is picked by hand.
@@ -598,9 +597,9 @@ function exSheet(ed, src) { const sec = ed ? ed.ex.sec : src.sec, typed = !sec; 
   const err = el("p", "err"), go = el("button", "go", "Save"); go.type = "button"; mark();
   go.onclick = async () => { const n = name.value.trim(), secs = min.value === was ? sec : Math.round(Number(min.value) * 60); if (!n) { err.textContent = "Pick a title or type a new one."; return; }
     if (!(secs >= 1 && secs <= 86400)) { err.textContent = "Type the minutes, up to 1440 (24 hours)."; return; }
-    if (mi.value && !(Number(mi.value) >= 0 && Number(mi.value) <= 200)) { err.textContent = "Type the miles, up to 200."; return; }
-    if (ed) { save({kind: "edit", target: "exercise", date: ed.date, idx: ed.idx, t: ed.ex.t, first: ed.ex.name, name: n, sec: secs, mi: mi.value, ...movedTo()}, go, err); return; }
-    const body = {kind: "exercise", name: n, sec: secs, mi: mi.value, date: at.toDate || at.date, time: at.toTime || clock(at.t)}, pics = src.pics || [];
+    if (steps.value && !(Number(steps.value) >= 0 && Number(steps.value) <= 200000)) { err.textContent = "Type the steps, up to 200,000."; return; }
+    if (ed) { save({kind: "edit", target: "exercise", date: ed.date, idx: ed.idx, t: ed.ex.t, first: ed.ex.name, name: n, sec: secs, steps: steps.value, ...movedTo()}, go, err); return; }
+    const body = {kind: "exercise", name: n, sec: secs, steps: steps.value, date: at.toDate || at.date, time: at.toTime || clock(at.t)}, pics = src.pics || [];
     if (pics.length) { go.disabled = true; err.textContent = "Saving the pictures…";
       // Each picture keeps its number when Save is tapped again, so it is never stored twice.
       try { for (const p of pics) if (!p.sent) { p.id = p.id || [...crypto.getRandomValues(new Uint8Array(16))].map(x => x.toString(16).padStart(2, "0")).join(""); await askSaver({kind: "dm-ex-put", id: p.id, photo: p.b64}); p.sent = true; exImgs[p.id] = Promise.resolve(jpg(p.b64)); } }

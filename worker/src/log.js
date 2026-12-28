@@ -263,14 +263,14 @@ export function moveEntry(log, iso, idx, t, first, toIso, newTime) {
   return to;
 }
 // Exercise (Wade, Dec 28): what the app's timer recorded, kept beside the food as day.exercise: [{ t: "6:05 PM", name: "Walk", sec: 1500 }], t is when it started.
-// It may also have mi (miles) and pics: [{ id, k: "start" | "mid" | "end", t }]. The pictures themselves are in private.js, not in the repo.
+// It may also have steps and pics: [{ id, k: "start" | "mid" | "end", t }]. The pictures themselves are in private.js, not in the repo.
 // It is not in entries, which are only food and notes.
-function exerciseRow(time, name, sec, mi) {
+function exerciseRow(time, name, sec, steps) {
   const n = String(name == null ? "" : name).replace(/\s+/g, " ").trim().slice(0, 60), s = Math.round(Number(sec));
   if (!n) throw new Error("Type what exercise it was.");
   if (!(s >= 1 && s <= 86400)) throw new Error("The time has to be more than 0 minutes and at most 24 hours.");
-  const m = Math.round(Number(mi || 0) * 10) / 10; if (!(m >= 0 && m <= 200)) throw new Error("The miles look wrong.");
-  return { t: time, name: n, sec: s, ...(m ? { mi: m } : {}) };
+  const st = Math.round(Number(steps || 0)); if (!(st >= 0 && st <= 200000)) throw new Error("The steps look wrong.");
+  return { t: time, name: n, sec: s, ...(st ? { steps: st } : {}) };
 }
 function putExercise(log, iso, row) {
   const d = dayDoc(log, iso); if (!Array.isArray(d.exercise)) d.exercise = [];
@@ -279,8 +279,8 @@ function putExercise(log, iso, row) {
   return d;
 }
 // The same one sent again, because the answer got lost on the way, is not added twice.
-export function addExercise(log, iso, time, name, sec, mi, pics = []) {
-  const row = { ...exerciseRow(time, name, sec, mi), ...(pics.length ? { pics } : {}) }, d = log.find(x => x.date === iso);
+export function addExercise(log, iso, time, name, sec, steps, pics = []) {
+  const row = { ...exerciseRow(time, name, sec, steps), ...(pics.length ? { pics } : {}) }, d = log.find(x => x.date === iso);
   if (d && (d.exercise || []).some(x => x.t === row.t && x.name === row.name && x.sec === row.sec)) return d;
   return putExercise(log, iso, row);
 }
@@ -290,8 +290,8 @@ export function removeExercise(log, iso, idx, t, first) {
   d.exercise.splice(idx, 1); if (!d.exercise.length) delete d.exercise;
   return d;
 }
-export function editExercise(log, iso, idx, t, first, name, sec, mi, toIso, newTime) {
-  const old = ((log.find(x => x.date === iso) || {}).exercise || [])[idx] || {}, row = { ...exerciseRow(newTime || t, name, sec, mi), ...(old.pics ? { pics: old.pics } : {}) };
+export function editExercise(log, iso, idx, t, first, name, sec, steps, toIso, newTime) {
+  const old = ((log.find(x => x.date === iso) || {}).exercise || [])[idx] || {}, row = { ...exerciseRow(newTime || t, name, sec, steps), ...(old.pics ? { pics: old.pics } : {}) };
   removeExercise(log, iso, idx, t, first);
   return putExercise(log, toIso, row);
 }
