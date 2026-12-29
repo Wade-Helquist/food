@@ -290,8 +290,9 @@ export function removeExercise(log, iso, idx, t, first) {
   d.exercise.splice(idx, 1); if (!d.exercise.length) delete d.exercise;
   return d;
 }
-export function editExercise(log, iso, idx, t, first, name, sec, steps, toIso, newTime) {
-  const old = ((log.find(x => x.date === iso) || {}).exercise || [])[idx] || {}, row = { ...exerciseRow(newTime || t, name, sec, steps), ...(old.pics ? { pics: old.pics } : {}) };
+// pics: a picture added after it was saved. One that is already there stays.
+export function editExercise(log, iso, idx, t, first, name, sec, steps, toIso, newTime, pics = []) {
+  const old = ((log.find(x => x.date === iso) || {}).exercise || [])[idx] || {}, row = { ...exerciseRow(newTime || t, name, sec, steps), ...(old.pics ? { pics: old.pics } : pics.length ? { pics } : {}) };
   removeExercise(log, iso, idx, t, first);
   return putExercise(log, toIso, row);
 }
