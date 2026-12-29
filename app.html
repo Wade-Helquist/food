@@ -275,6 +275,7 @@ html:not(.pane) dialog.full[open]{animation:up .26s cubic-bezier(.2,.8,.2,1)}@ke
 .exc{display:flex;flex-direction:column;gap:10px;text-align:center}.exc .go{min-height:var(--btn)}.exc .go.stop{background:light-dark(#c5221f,#d93a36);color:#fff}
 .exline{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:0 6px;text-align:left}.exline span{color:var(--soft);font-size:var(--t-body);font-weight:500}.exline b{font-size:var(--t-lg);font-weight:700}
 .extabs{margin-bottom:14px}.extabs button{background:var(--card);box-shadow:var(--shadow)}
+.osm{margin:-4px 0 0;color:var(--soft);font-size:var(--t-cap);text-align:right}.osm a{color:inherit}
 .expic{display:flex;align-items:center;gap:14px;width:100%;padding:10px;border:0;border-radius:18px;background:var(--chip);text-align:left;cursor:pointer}.expic .jpic{flex:none;width:84px;color:var(--soft)}.expic>span:last-child{min-width:0;overflow-wrap:anywhere}.expic b,.expic small{display:block}.expic b{font-size:var(--t-body);font-weight:700;color:var(--accent)}.expic small{color:var(--soft);font-size:var(--t-sub)}
 .full :is(.row,.wsrc)[hidden]{display:none}.full>.wsrc{text-align:center}
 .ic.arm{color:light-dark(#d81b52,#ff8fa3)}.mhead h3 small{display:block;margin-top:2px;color:var(--ink);font-size:var(--t-sub);font-weight:600}.exat{font-size:var(--t-sub);font-weight:600;line-height:1.2;color:var(--accent)}.jpic.wam{background:linear-gradient(160deg,#fff27a,#ffc400);color:#e07a00}.jpic.wpm{background:linear-gradient(160deg,#5b6be0,#1f2560);color:#ffe9a0}.jpic.ex{background:linear-gradient(160deg,#ff7d92,#d81b52);color:#fff}.bar .run{font-variant-numeric:tabular-nums;color:light-dark(#c5123f,#ff8fa3)}
@@ -615,16 +616,29 @@ function exSheet(ed, src) { const sec = ed ? ed.ex.sec : src.sec, from = ed ? 0 
     del.onclick = () => { if (!sure) { sure = true; del.textContent = "Tap again to delete"; return; } save({kind: "delete", target: "exercise", date: ed.date, idx: ed.idx, t: ed.ex.t, first: ed.ex.name}, del, err, null, () => { if (ed.ex.pics) askSaver({kind: "dm-ex-drop", ids: ed.ex.pics.map(p => p.id)}).catch(() => {}); }); }; s.append(del); } }, true); }
 const dayMs = (date, time) => Date.parse(date + "T" + time + ":00Z");
 const startedAt = t => { const d = new Date(t.start), o = {timeZone: "America/Denver"}; return {date: d.toLocaleDateString("en-CA", o), t: d.toLocaleTimeString("en-US", {hour: "numeric", minute: "2-digit", ...o})}; };
-// The one picture, with a time (filled in from the picture when it has one) and an address, both optional. With an address it also takes the steps (Wade, Dec 28).
+// The street address (Wade, Dec 28: "pulled from phone location converted to street address at time picture is taken"). From the camera: where the phone is now. A picture from the phone: only the place saved inside it, since the phone may be somewhere else by now.
+// OpenStreetMap's Nominatim turns the place into an address. It gets the place and nothing else, one question per picture; its rules ask for the credit line under the box.
+async function photoSpot(f) { try { const x = await exifOf(f), g = x && x.tag(x.main, 0x8825); if (!g) return null;
+    const deg = (id, ref) => { const o = x.tag(g, id); if (!o) return NaN; const q = i => x.u4(o + i * 8) / (x.u4(o + i * 8 + 4) || 1), d = q(0) + q(1) / 60 + q(2) / 3600; return /[SW]/.test(x.letter(g, ref)) ? -d : d; }, lat = deg(2, 1), lon = deg(4, 3);
+    return Math.abs(lat) <= 90 && Math.abs(lon) <= 180 && (lat || lon) ? {lat, lon} : null; } catch (e) { return null; } }
+const phoneSpot = () => new Promise((ok, no) => { if (!navigator.geolocation) { no(new Error("This phone doesn't share its location.")); return; }
+  navigator.geolocation.getCurrentPosition(g => ok({lat: g.coords.latitude, lon: g.coords.longitude}), e => no(new Error(e.code === 1 ? "Location is off for this app. Turn it on in the phone's settings to get the address." : "The phone couldn't find where it is.")), {enableHighAccuracy: true, timeout: 12000, maximumAge: 30000}); });
+async function streetOf(p) { const c = new AbortController(), stop = setTimeout(() => c.abort(), 9000);
+  try { const r = await fetch("https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&zoom=18&accept-language=en&lat=" + p.lat.toFixed(6) + "&lon=" + p.lon.toFixed(6), {signal: c.signal}), a = (await r.json()).address || {}, road = [a.house_number, a.road].filter(Boolean).join(" ") , out = [road, a.city || a.town || a.village || a.hamlet || a.county].filter(Boolean).join(", "); if (!r.ok || !out) throw 0; return out.slice(0, 120); }
+  catch (e) { throw new Error("The address didn't load."); } finally { clearTimeout(stop); } }
+// The one picture, with a time (filled in from the picture when it has one) and the address where it was taken, which can be corrected or cleared. With an address it also takes the steps (Wade, Dec 28).
 function shotSheet() { const who = view, k = "pic", had = exPics(who)[k]; at = null;
   const pick = () => { openSheet("Picture", s => { const o = el("div", "opts"); [["camera", "Camera", "cam"], ["image", "Phone picture", "gal"]].forEach(([e, t, id]) => { const b = el("button"), tile = el("i", "tile t-" + e); b.type = "button"; tile.append(ic(e)); b.append(tile, el("span", null, t)); b.onclick = () => $(id).click(); o.append(b); }); s.append(o); }, true);
-    onPic = async p => { const w = await p.taken; form(p.url, p, {...(exPics(who)[k] || {}), time: w ? w.time : p.cam ? clock(nowT()) : ""}); }; };
-  const form = (url, p, w) => openSheet("Picture", s => { const im = el("img", "prev row"), err = el("p", "err"), go = el("button", "go", p ? "Use picture" : "Done"), [l, time] = field("Time", {type: "time"}), [l2, place] = field("Address", {type: "text", maxlength: "120", placeholder: "optional"}), [l3, steps] = field("Steps", {type: "number", inputmode: "numeric", step: "1", min: "0", max: "200000", placeholder: "optional"}), more = () => { l3.hidden = !place.value.trim(); };
-    im.src = url; im.alt = ""; go.type = "button"; time.value = w.time || ""; place.value = w.place || ""; place.className = "long"; steps.value = w.steps || ""; place.oninput = more; more();
+    onPic = async p => { const spot = p.cam ? phoneSpot() : photoSpot(p.file).then(x => { if (!x) throw new Error("No location in this picture."); return x; }), street = spot.then(streetOf); street.catch(() => {}); const w = await p.taken; form(p.url, p, {time: w ? w.time : p.cam ? clock(nowT()) : ""}, street); }; };
+  const form = (url, p, w, street) => openSheet("Picture", s => { const im = el("img", "prev row"), err = el("p", "err"), go = el("button", "go", p ? "Use picture" : "Done"), [l, time] = field("Time", {type: "time"}), [l2, place] = field("Address", {type: "text", maxlength: "120", placeholder: "optional"}), [l3, steps] = field("Steps", {type: "number", inputmode: "numeric", step: "1", min: "0", max: "200000", placeholder: "optional"}), more = () => { l3.hidden = !place.value.trim(); };
+    im.src = url; im.alt = ""; go.type = "button"; time.value = w.time || ""; place.value = w.place || ""; place.className = "long"; steps.value = w.steps || ""; more(); let typed = false, wait = null; place.oninput = () => { typed = true; more(); };
+    const osm = el("p", "osm"), a = el("a", null, "OpenStreetMap"); a.href = "https://www.openstreetmap.org/copyright"; a.target = "_blank"; a.rel = "noopener"; osm.append("Address from ", a);
+    if (street) { place.placeholder = "Finding it…"; wait = street.then(t => { if (!typed) { place.value = t; more(); } }, e => { if (!typed) err.textContent = e.message; }).then(() => { place.placeholder = "optional"; wait = null; }); }
     go.onclick = async () => { if (!l3.hidden && steps.value && !(Number(steps.value) >= 0 && Number(steps.value) <= 200000)) { err.textContent = "Type the steps, up to 200,000."; return; } go.disabled = true;
+      if (wait && !typed) { err.textContent = "Finding the address…"; await wait; }
       if (p) { err.textContent = "Getting the picture ready…"; try { await shotPut(who, k, await shrink(p.file)); } catch (e) { err.textContent = "Could not read that picture."; go.disabled = false; return; } }
       exPicsSet(who, {[k]: {time: time.value, place: place.value.trim(), steps: l3.hidden ? "" : steps.value}}); closeSheet(); draw(true); };
-    s.append(im, l, l2, l3, err, go);
+    s.append(im, l, l2, osm, l3, err, go);
     if (!p) { const re = el("button", "ptime row", "Change picture"), del = el("button", "del row", "Remove"); re.type = del.type = "button"; re.onclick = pick; del.onclick = () => { exPicsDrop(who); closeSheet(); draw(true); }; s.append(re, del); } }, true);
   if (had) shotGet(who, k).then(b64 => form(b64 ? jpg(b64) : "", null, had)); else pick(); }
 let exTab = "record";
@@ -859,12 +873,14 @@ const nowT = () => new Date().toLocaleTimeString("en-US", {hour: "numeric", minu
 const newAt = () => ({add: true, date: todayIso(), t: nowT()});
 const addWhen = () => { const m = movedTo(); return m.newDate || m.time ? {date: at.toDate || at.date, time: m.time || clock(at.t)} : {}; };
 // The time a photo was taken is inside the file (EXIF: a small TIFF block after the word Exif, in JPEG and HEIC alike). Null when it isn't there, is still to come, or is before the diary.
-async function takenAt(f) { try { let b = new Uint8Array(await f.slice(0, 1 << 20).arrayBuffer()), at0 = -1;
+async function exifOf(f) { let b = new Uint8Array(await f.slice(0, 1 << 20).arrayBuffer()), at0 = -1;
     const find = () => { for (let i = 0; i + 14 < b.length; i++) if (b[i] === 69 && b[i + 1] === 120 && b[i + 2] === 105 && b[i + 3] === 102 && !b[i + 4] && !b[i + 5] && ((b[i + 6] === 73 && b[i + 7] === 73) || (b[i + 6] === 77 && b[i + 7] === 77))) return i + 6; return -1; };
     at0 = find(); if (at0 < 0 && f.size > b.length && b[0] !== 255) { b = new Uint8Array(await f.arrayBuffer()); at0 = find(); } if (at0 < 0) return null;
-    const v = new DataView(b.buffer, at0), le = b[at0] === 73, u2 = o => v.getUint16(o, le), u4 = o => v.getUint32(o, le);
-    const tag = (dir, id) => { const n = u2(dir); for (let i = 0; i < n; i++) if (u2(dir + 2 + i * 12) === id) return u4(dir + 10 + i * 12); return 0; };
-    const text = o => { let t = ""; for (let i = 0; i < 19; i++) t += String.fromCharCode(v.getUint8(o + i)); return t; }, main = u4(4), sub = tag(main, 0x8769), o = (sub && (tag(sub, 0x9003) || tag(sub, 0x9004))) || 0; if (!o) return null;
+  const v = new DataView(b.buffer, at0), le = b[at0] === 73, u2 = o => v.getUint16(o, le), u4 = o => v.getUint32(o, le);
+  const tag = (dir, id) => { const n = u2(dir); for (let i = 0; i < n; i++) if (u2(dir + 2 + i * 12) === id) return u4(dir + 10 + i * 12); return 0; };
+  return {v, u4, tag, main: u4(4), letter: (dir, id) => { const n = u2(dir); for (let i = 0; i < n; i++) if (u2(dir + 2 + i * 12) === id) return String.fromCharCode(v.getUint8(dir + 10 + i * 12)); return ""; }}; }
+async function takenAt(f) { try { const x = await exifOf(f); if (!x) return null; const {v, tag, main} = x;
+    const text = o => { let t = ""; for (let i = 0; i < 19; i++) t += String.fromCharCode(v.getUint8(o + i)); return t; }, sub = tag(main, 0x8769), o = (sub && (tag(sub, 0x9003) || tag(sub, 0x9004))) || 0; if (!o) return null;
     const m = /^(\d{4}):(\d\d):(\d\d) (\d\d):(\d\d)/.exec(text(o)); if (!m) return null; const date = m[1] + "-" + m[2] + "-" + m[3], time = m[4] + ":" + m[5];
     return ISO.test(date) && date >= "2026-10-01" && (date < todayIso() || (date === todayIso() && time <= clock(nowT()))) ? {date, time} : null; } catch (e) { return null; } }
 async function fromPhoto(p) { if (!p.taken) return; const mine = at, w = await p.taken; if (!mine || mine !== at || !at.add || at.hand) return; if (w) { at.toDate = w.date; at.toTime = w.time; at.src = "Time from the photo"; } else at.src = "No time from this photo, so it says now"; }
