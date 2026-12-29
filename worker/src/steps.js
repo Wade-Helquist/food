@@ -25,8 +25,22 @@ export function walkSpan(w) { const m = /^(\d{1,2}):(\d\d) ([AP])M$/.exec(String
   const start = [7, 6].map(h => utc + h * 3600000).find(x => denverStamp(new Date(x)) === want); if (start == null) return null;
   return { key: `${w.date} ${w.t} ${sec}`, start, end: start + (Math.ceil(sec / 60) + 1) * 60000 }; }
 
+// Google's daily and by-time totals can be far below what its own app shows (Wade, Dec 29: 788 instead of about 6,000), so the single records are read too.
+// They come as {src, kind, start, end, n}. src is one counter (a phone, a watch, an app); kind is only its sort, for the saver's page.
+export function readPoints(data) { const out = [];
+  for (const p of data && Array.isArray(data.dataPoints) ? data.dataPoints : []) { const s = p && p.steps, i = s && s.interval || {}, d = p && p.dataSource || {}, v = d.device || {}, a = d.application || {}, start = Date.parse(i.startTime), end = Date.parse(i.endTime), n = Number(s && s.count);
+    if (Number.isFinite(start) && end >= start && n > 0) out.push({ src: [d.platform, v.formFactor, v.displayName, a.packageName].join("|"), kind: [d.platform, v.formFactor].map(x => String(x || "").replace(/[^A-Z_]/g, "")).filter(Boolean).join("_") || "UNKNOWN", start, end, n }); }
+  return out; }
+// Steps between two moments for each counter by itself, since a phone and a watch both count the same walk and adding them would count it twice. A record partly inside counts for that part.
+export function perSource(points, from, to) { const out = {};
+  for (const p of points) { const len = p.end - p.start, part = len > 0 ? Math.max(0, Math.min(p.end, to) - Math.max(p.start, from)) / len : p.start >= from && p.start < to ? 1 : 0; if (part) { const o = out[p.src] = out[p.src] || { kind: p.kind, n: 0 }; o.n += p.n * part; } }
+  return Object.values(out).map(o => ({ kind: o.kind, n: Math.round(o.n) })); }
+const best = (n, list) => Math.max(n || 0, ...list.map(o => o.n));
+// Midnight in Denver at the start of a day. On the two days the clocks change this is still right, since they change at 2 AM.
+const midnight = iso => [7, 6].map(h => Date.parse(iso + "T00:00:00Z") + h * 3600000).find(x => denverStamp(new Date(x)) === iso + " 00:00");
+
 export class Steps extends DurableObject {
-  constructor(ctx, env) { super(ctx, env); this.kv = ctx.storage; this.busy = null; this.access = null;
+  constructor(ctx, env) { super(ctx, env); this.kv = ctx.storage; this.busy = null; this.access = null; this.raw = null;
     ctx.storage.sql.exec("CREATE TABLE IF NOT EXISTS steps (day TEXT PRIMARY KEY, n INTEGER NOT NULL)");
     ctx.storage.sql.exec("CREATE TABLE IF NOT EXISTS walks (k TEXT PRIMARY KEY, n INTEGER NOT NULL, asked INTEGER NOT NULL)"); }
   days() { return Object.fromEntries(this.ctx.storage.sql.exec("SELECT day, n FROM steps").toArray().map(r => [r.day, r.n])); }
@@ -51,15 +65,22 @@ export class Steps extends DurableObject {
       if ((had && (had.asked > s.end + 86400000 || now - had.asked < FRESH)) || asks >= 10) continue; asks++;
       token = token || await this.token(id, secret); if (!token) break;
       const r = await this.ask(token, "rollUp", { range: { startTime: new Date(s.start).toISOString(), endTime: new Date(s.end).toISOString() }, windowSize: (s.end - s.start) / 1000 + "s" }); if (!r.ok) break;
-      const n = Math.round(((await r.json()).rollupDataPoints || []).reduce((sum, p) => sum + (Number(p && p.steps && p.steps.countSum) || 0), 0)); out[s.key] = n;
+      const sum = Math.round(((await r.json()).rollupDataPoints || []).reduce((sum, p) => sum + (Number(p && p.steps && p.steps.countSum) || 0), 0)), raw = await this.points(token), n = raw && s.start >= raw.from ? best(sum, perSource(raw.list, s.start, s.end)) : sum; out[s.key] = n;
       this.ctx.storage.sql.exec("INSERT INTO walks (k, n, asked) VALUES (?, ?, ?) ON CONFLICT (k) DO UPDATE SET n = excluded.n, asked = excluded.asked", s.key, n, now); }
     return out; }
   async ask(token, how, body) { const r = await fetch("https://health.googleapis.com/v4/users/me/dataTypes/steps/dataPoints:" + how, { method: "POST", headers: { "Authorization": "Bearer " + token, "Content-Type": "application/json" }, body: JSON.stringify(body) });
     if (!r.ok) { if (r.status === 401) this.access = null; await this.note(how, r.status, await r.clone().json().catch(() => null)); } return r; }
+  // Every single record since yesterday's midnight, kept in memory for 10 minutes. null when Google doesn't give them; then its own totals are used.
+  async points(token) { if (this.raw && Date.now() - this.raw.at < FRESH) return this.raw.list ? this.raw : null;
+    const from = midnight(addDays(denverNow().date, -1)), list = []; let page = "", ok = false; this.raw = { at: Date.now(), from, list: null };
+    try { for (let i = 0; i < 6; i++) { const q = new URLSearchParams({ pageSize: "10000", filter: `steps.interval.start_time >= "${new Date(from).toISOString()}"`, fields: "nextPageToken,dataPoints(dataSource(platform,device(formFactor,displayName),application/packageName),steps(count,interval(startTime,endTime)))", ...(page ? { pageToken: page } : {}) });
+        const r = await fetch("https://health.googleapis.com/v4/users/me/dataTypes/steps/dataPoints?" + q, { headers: { "Authorization": "Bearer " + token } }), j = await r.json().catch(() => ({})); if (!r.ok) { this.rawSaid = "records " + r.status; break; }
+        list.push(...readPoints(j)); page = j.nextPageToken || ""; if (!page) { ok = true; break; } } if (page) this.rawSaid = "too many records"; } catch (e) { this.rawSaid = "records not reached"; }
+    if (ok) { this.raw.list = list; this.rawSaid = ""; } return ok ? this.raw : null; }
   // What Google last answered, for the saver's own page: the kind of question, the code and Google's one-word reasons. Never a step count, a name or a key.
   async note(how, code, data) { const e = data && data.error, words = e && typeof e === "object" ? [e.status, ...(Array.isArray(e.details) ? e.details : []).map(d => d && d.reason)] : [e];
     await this.kv.put("said", { at: denverStamp(), how, code, why: [...new Set(words.filter(w => typeof w === "string" && /^[A-Za-z_]{1,60}$/.test(w)))].join(" ") }); }
-  async health() { const s = await this.kv.get("said"); return (await this.kv.get("refresh") ? "connected" : "not connected") + (s ? `, last answer ${s.at}: ${s.how} ${s.code}${s.why ? " " + s.why : ""}` : ", not asked yet"); }
+  async health() { const s = await this.kv.get("said"); return (await this.kv.get("refresh") ? "connected" : "not connected") + (s ? `, last answer ${s.at}: ${s.how} ${s.code}${s.why ? " " + s.why : ""}${s.today ? "; today: " + s.today : ""}` : ", not asked yet"); }
   // A key for reading, good for an hour, or null.
   async token(id, secret) { const refresh = await this.kv.get("refresh"); if (!refresh) return null;
     if (!this.access || this.access.until < Date.now()) { const r = await fetch("https://oauth2.googleapis.com/token", form({ client_id: id, client_secret: secret, refresh_token: refresh, grant_type: "refresh_token" })), j = await r.json().catch(() => ({}));
@@ -73,8 +94,14 @@ export class Steps extends DurableObject {
     // The first time the last 90 days; after that the last 7, since a watch or phone can send a day late.
     const today = denverNow().date, end = addDays(today, 1), all = await this.kv.get("full"), from = addDays(end, all ? -7 : -90);
     const r = await this.ask(token, "dailyRollUp", rollupBody(from, end)); await this.kv.put("asked", Date.now()); if (!r.ok) return;
-    const got = readRollup(await r.json()), some = Object.values(got).filter(n => n > 0).length;
+    const got = readRollup(await r.json()), got0 = { ...got }, some = Object.values(got).filter(n => n > 0).length;
     await this.note("steps", r.status, { error: some ? "some_days_have_steps" : Object.keys(got).length ? "only_zeros" : "no_days_at_all" });
-    for (const [day, n] of Object.entries(got)) this.ctx.storage.sql.exec("INSERT INTO steps (day, n) VALUES (?, ?) ON CONFLICT (day) DO UPDATE SET n = excluded.n", day, Math.round(n));
+    // Today and yesterday also from the single records and from Google's own counters alone; the highest one is kept. Google's page note says only which of them had it all, never a number.
+    this.raw = null; const raw = await this.points(token), own = await this.ask(token, "dailyRollUp", { ...rollupBody(addDays(today, -1), end), dataSourceFamily: "users/me/dataSourceFamilies/google-sources" }).then(async x => x.ok ? readRollup(await x.json()) : null).catch(() => null);
+    for (const day of [addDays(today, -1), today]) { const list = raw ? perSource(raw.list, midnight(day), midnight(addDays(day, 1))) : [], n = best(Math.max(got[day] || 0, own && own[day] || 0), list), word = x => !x ? "none" : x < n ? "part" : "all"; if (n) got[day] = n;
+      if (day === today) { const last = raw && raw.list.length ? Date.now() - raw.list.reduce((m, p) => Math.max(m, p.end), 0) : null;
+        await this.kv.put("said", { at: denverStamp(), how: "steps", code: r.status, why: some ? "some_days_have_steps" : Object.keys(got).length ? "only_zeros" : "no_days_at_all",
+          today: [`daily total ${word(got0[day])}`, `google-sources ${own ? word(own[day]) : "refused"}`, ...(raw ? list.map(o => `${o.kind} ${word(o.n)}`) : [this.rawSaid]), ...(last == null ? [] : [`newest record ${last < 3600000 ? "under an hour" : last < 10800000 ? "1 to 3 hours" : "over 3 hours"} old`])].join(", ") }); } }
+    for (const [day, n] of Object.entries(got)) this.ctx.storage.sql.exec("INSERT INTO steps (day, n) VALUES (?, ?) ON CONFLICT (day) DO UPDATE SET n = " + (day < addDays(today, -1) ? "max(n, excluded.n)" : "excluded.n"), day, Math.round(n));
     await this.kv.put("full", true); }
 }
