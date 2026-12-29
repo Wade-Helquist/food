@@ -3316,6 +3316,12 @@ window.FOOD_LOG = [
     "items": [
      "Apple juice, chips and cheese, 8 oz"
     ]
+   },
+   {
+    "t": "3:40 PM",
+    "items": [
+     "Ham and cheese wheat sandwich"
+    ]
    }
   ],
   "photos": [
@@ -3330,6 +3336,12 @@ window.FOOD_LOG = [
     "t": "11:25 AM",
     "i": 0,
     "name": "Apple juice, chips and cheese, 8 oz"
+   },
+   {
+    "id": "4a4719bd1ae0cf5290b696203e614309",
+    "t": "3:40 PM",
+    "i": 0,
+    "name": "Ham and cheese wheat sandwich"
    }
   ],
   "source": "Chat",
