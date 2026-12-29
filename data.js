@@ -3396,7 +3396,7 @@ window.FOOD_LOG = [
     ]
    },
    {
-    "t": "10:51 AM",
+    "t": "9:45 AM",
     "items": [
      "Milk, 8 oz"
     ],
