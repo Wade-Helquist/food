@@ -3394,6 +3394,15 @@ window.FOOD_LOG = [
     "items": [
      "Soft boiled eggs, 2"
     ]
+   },
+   {
+    "t": "10:51 AM",
+    "items": [
+     "Milk, 8 oz"
+    ],
+    "liq": [
+     0
+    ]
    }
   ],
   "photos": [
