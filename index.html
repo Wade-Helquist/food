@@ -1109,8 +1109,6 @@ function renderDays(docs) {
         if (hasNote(c)) { const [b, n] = noteBtn(k + " weight", c); p.append(b); notes.push(n); } });
       if (!first) { head.append(p); notes.forEach(n => head.append(n));
         } }
-    // Hours slept, from last night's weight to this morning's (Wade, Dec 28).
-    { const min = foodSleep.slept(allDocs, d); if (min != null) head.append(el("p","weight","😴 Sleep: " + foodSleep.text(min))); }
     // Total steps from Wade's Google Health (Wade, Dec 28).
     { const p = el("p","weight steps"); p.dataset.day = d.date; stepsFill(p); head.append(p); }
     if (roundOf(d.date) >= 1) { let oz = 0, any = false;

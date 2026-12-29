@@ -526,9 +526,7 @@ function drawJournal(main) { const days = logOf(view).filter(d => (Array.isArray
       const logged = foodSleep.at(d, k);
       const n = (won[d.date] || {})[k === "morning" ? "am" : "pm"]; if (n) row.append(withIc("span", "ms " + (k === "morning" ? "am" : "pm"), n % 25 === 0 ? "trophy" : n % 5 === 0 ? "medal" : "down", n.toFixed(1) + " lb"));
       if (can) { const c = withIc("button", "edit", "pencil", ""); c.type = "button"; c.setAttribute("aria-label", "Edit " + k + " weight"); c.onclick = () => editWeight(d, k, v); row.append(c); }
-      if (logged != null) row.append(el("span", "wat", "🕐 " + foodSleep.clock(logged))); h.append(row);
-      // Hours slept, from last night's weight to this morning's, on the morning of the next day (Wade, Dec 28).
-      if (k === "morning") { const min = foodSleep.slept(logOf(view), d); if (min != null) h.append(el("div", "dwt", "😴 " + foodSleep.text(min) + " sleep")); } });
+      if (logged != null) row.append(el("span", "wat", "🕐 " + foodSleep.clock(logged))); h.append(row); });
     // Total steps from Wade's Google Health, and today the button to connect it, on Wade's own phone (Wade, Dec 28).
     { const n = foodSteps.text(view, d.date); if (n) h.append(el("div", "dwt", "🚶 " + n + " steps"));
       if (d.date === todayIso() && view === "wade" && sender() === "Wade" && foodSteps.state === "connect") { const b = el("button", "edit gfit", "🚶 Connect Google Health"); b.type = "button"; b.onclick = () => stepsConnect(b); h.append(b); } }
