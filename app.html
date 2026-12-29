@@ -112,22 +112,19 @@ button.jw{border:2px solid var(--line);cursor:pointer;min-height:40px}
 .msg{font-size:var(--t-body);line-height:1.28;padding:9px 16px;border-radius:24px;background:light-dark(#e4e6eb,#303236);white-space:pre-wrap;overflow-wrap:anywhere}
 .me .msg{background:#0a6cf0;color:#fff}
 /* a direct message sits in the same chat in its own color, purple (Wade, Dec 27) */
-.dm .msg{background:light-dark(#e6d6ff,#4b3478)}.me.dm .msg{background:#7638e0}.macts{display:flex;align-items:center;gap:4px;margin:-4px 0;color:var(--soft);font-size:var(--t-cap);font-weight:600}.macts span{padding:4px 10px}.medit{box-sizing:border-box;width:100%;min-height:112px;max-height:38vh;padding:12px 16px;border:0;border-radius:18px;background:light-dark(#f0f2f5,#3a3b3c);color:var(--ink);font:inherit;font-size:max(16px,var(--t-body));line-height:1.35;resize:none}.mhint{margin:0;color:var(--soft);font-size:var(--t-sub);text-align:center}.undo{min-height:44px;padding:0 10px;border:0;background:none;color:light-dark(#6a2bd0,#c4a5ff);font:inherit;font-size:var(--t-sub);font-weight:700;cursor:pointer}.undo.sure{color:var(--red)}.who.dm{color:light-dark(#6a2bd0,#c4a5ff)}
+.macts{display:flex;align-items:center;gap:4px;margin:-4px 0;color:var(--soft);font-size:var(--t-cap);font-weight:600}.macts span{padding:4px 10px}.medit{box-sizing:border-box;width:100%;min-height:112px;max-height:38vh;padding:12px 16px;border:0;border-radius:18px;background:light-dark(#f0f2f5,#3a3b3c);color:var(--ink);font:inherit;font-size:max(16px,var(--t-body));line-height:1.35;resize:none}.mhint{margin:0;color:var(--soft);font-size:var(--t-sub);text-align:center}.undo{min-height:44px;padding:0 10px;border:0;background:none;color:light-dark(#0a6cf0,#5aa9ff);font:inherit;font-size:var(--t-sub);font-weight:700;cursor:pointer}.undo.sure{color:var(--red)}
 .mpic{display:block;max-width:100%;width:min(70vw,320px);min-height:90px;border-radius:22px;background:var(--chip);object-fit:cover}
 button.mshow{padding:0;border:0;background:none;cursor:pointer}
 /* the bar itself: white, one row of blue picture buttons, a round grey box and a blue paper plane, with a thin To line over it (Wade, Dec 26: "doesn't look like Messenger") */
 .compose{--blue:light-dark(#0a6cf0,#5aa9ff);position:fixed;left:0;right:0;bottom:var(--barh,0px);z-index:19;padding:6px 8px 8px;background:light-dark(#ffffff,#1c211e);border-top:1px solid light-dark(#e4e6eb,#3a3b3c);display:flex;flex-direction:column;gap:4px}
-.compose iframe{position:absolute;left:-9999px;width:320px;height:200px;border:0;opacity:0;pointer-events:none}
-.ctools{display:flex}.cwrite{display:flex;align-items:flex-end;gap:2px}.tosel{display:flex;align-items:center;gap:2px;padding-left:8px;font-size:var(--t-body);font-weight:400;color:var(--soft)}
-.tosel select{min-height:44px;padding:0 4px;border:0;border-radius:12px;background:none;color:var(--ink);font-size:var(--t-body);font-weight:700}
+.ctools{display:flex}.cwrite{display:flex;align-items:flex-end;gap:2px}
 .cbtn{flex:none;min-width:64px;height:56px;padding:0 12px;border:0;border-radius:28px;background:var(--chip);color:var(--blue);font-size:var(--t-body);font-weight:800;cursor:pointer}
 .cico,.csend{flex:none;display:grid;place-items:center;width:52px;height:60px;padding:0;border:0;border-radius:50%;background:none;color:var(--blue);cursor:pointer}.cico[hidden]{display:none}.cico svg,.csend svg{display:block;width:34px;height:34px;fill:currentColor}
-.cico:focus-visible,.csend:focus-visible,.tosel select:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
+.cico:focus-visible,.csend:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
 .cwrite textarea{flex:1;min-height:60px;max-height:170px;margin:0 2px;padding:10px 18px;border:0;border-radius:28px;outline:0;background:light-dark(#f0f2f5,#3a3b3c);color:var(--ink);font:inherit;font-size:max(16px,var(--t-body));line-height:1.25;resize:none}.cwrite textarea::placeholder{color:light-dark(#65676b,#b0b3b8);opacity:1}
 .csend:disabled{color:light-dark(#bcc0c4,#65676b);cursor:default}
 .cpre{display:flex;align-items:center;gap:12px}.cpre img{height:96px;max-width:60%;border-radius:16px;object-fit:cover}.cpre[hidden]{display:none}
 .cmsg{margin:0;font-size:var(--t-sub);font-weight:700;color:var(--soft)}.cmsg.bad{color:var(--red)}.cmsg:empty{display:none}
-.cwho{margin:0;padding-left:8px;font-size:var(--t-cap);font-weight:600;color:var(--soft)}
 .from{margin:0;font-size:var(--t-sub);font-weight:700;color:var(--soft)}.from button{min-height:44px;padding:0 6px;border:0;background:none;color:light-dark(#0a6cf0,#5aa9ff);font-weight:700;text-decoration:underline}
 html.kbopen .bar{display:none}html.kbopen body{padding-bottom:0}
 @media(max-width:350px){.cico,.csend{width:44px}.cico svg,.csend svg{width:30px;height:30px}}
@@ -137,7 +134,7 @@ html.kbopen .bar{display:none}html.kbopen body{padding-bottom:0}
 html.pane{font-size:15px;--ava:38px}html.pane .top,html.pane .bar{display:none}html.pane body{padding-bottom:0}html.pane .mpic{width:min(70vw,220px)}
 /* sized to match the page beside it: about 25% over normal print, easy to read and click but not large (Wade, Dec 26) */
 html.pane .msg{font-size:18px;line-height:1.35;padding:7px 13px;border-radius:18px}html.pane .who,html.pane .cday,html.pane .cmsg,html.pane .from,html.pane .from button{font-size:16px}html.pane .cday{margin:16px 0 6px}html.pane .who{margin-top:8px}html.pane .ava{font-size:18px}html.pane .more{min-height:44px;font-size:17px}
-html.pane .cwho{font-size:16px}html.pane .undo{min-height:36px;font-size:16px}html.pane :is(.macts,.mhint){font-size:16px}html.pane .medit{font-size:18px}html.pane .tosel,html.pane .tosel select,html.pane .cbtn{font-size:17px}html.pane .tosel select{min-height:36px}html.pane .cbtn{min-height:44px;height:44px}
+html.pane .undo{min-height:36px;font-size:16px}html.pane :is(.macts,.mhint){font-size:16px}html.pane .medit{font-size:18px}html.pane .cbtn{font-size:17px}html.pane .cbtn{min-height:44px;height:44px}
 html.pane .cwrite textarea{min-height:44px;font-size:18px;line-height:24px;padding:10px 16px;border-radius:22px}html.pane .cico,html.pane .csend{width:44px;height:44px}html.pane .cico svg,html.pane .csend svg{width:28px;height:28px}
 /* sheets */
 dialog{width:100%;max-width:none;margin:auto auto 0;border:0;border-radius:22px 22px 0 0;background:var(--card);color:var(--ink);padding:18px 16px calc(20px + env(safe-area-inset-bottom));max-height:92vh;overflow-y:auto}
@@ -258,12 +255,12 @@ label.row{font-weight:600}label.row input{font-weight:700}
 html.popopen .compose{z-index:30}html.popopen body{overflow:hidden}
 #cpop{position:fixed;left:0;right:0;top:0;height:100dvh;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(0,0,0,.5)}#cpop[hidden]{display:none}
 .cbx{display:flex;flex-direction:column;gap:10px;width:100%;max-width:480px;max-height:100%;overflow-y:auto;padding:14px;border-radius:24px;background:light-dark(#ffffff,#1c1c1e);box-shadow:0 18px 50px rgba(0,0,0,.35)}
-.cbx>*{flex:none}.cbx .ctools{align-items:center;justify-content:space-between}.cbx .tosel,.cbx .tosel select{font-size:var(--t-body)}
+.cbx>*{flex:none}.cbx .ctools{align-items:center;justify-content:space-between}
 .cx{display:grid;place-items:center;width:48px;height:48px;padding:0;border:0;border-radius:50%;background:var(--chip);color:var(--soft);font-size:var(--t-hl);cursor:pointer}
 .cbx textarea{flex:0 1 auto;width:100%;min-height:112px;max-height:38vh;padding:12px 16px;border:0;border-radius:18px;outline:0;background:light-dark(#f0f2f5,#3a3b3c);color:var(--ink);font:inherit;font-size:max(16px,var(--t-body));line-height:1.35;resize:none}.cbx textarea::placeholder{color:light-dark(#65676b,#b0b3b8);opacity:1}
 .cfoot{display:flex;align-items:center;gap:6px}.cfoot .csend{margin-left:auto}.cfoot button{height:52px}.cbx .cmsg,.cbx .from{font-size:var(--t-sub)}
 /* little room over the keyboard: a small phone, or one on its side */
-#cpop.tight{padding:6px}#cpop.tight #cfrom{display:none}#cpop.tight .cbx{gap:6px;padding:8px}#cpop.tight textarea{min-height:52px}#cpop.tight .cpre img{height:52px}
+#cpop.tight{padding:6px}#cpop.tight .cbx{gap:6px;padding:8px}#cpop.tight textarea{min-height:52px}#cpop.tight .cpre img{height:52px}
 .toast{width:max-content;border-radius:18px;padding:14px 20px;box-shadow:0 8px 28px rgba(0,0,0,.28)}
 @media(prefers-reduced-motion:no-preference){html:not(.pane) .bar .ico,html:not(.pane) .opts button,.go,.cancel{transition:transform .12s}.opts button:active,.go:active,.cancel:active{transform:scale(.97)}
 html:not(.pane) dialog.full[open]{animation:up .26s cubic-bezier(.2,.8,.2,1)}@keyframes up{from{transform:translateY(40px);opacity:0}}}
@@ -288,7 +285,7 @@ html:not(.pane) .bar .ico{width:min(12.5vw,56px);font-size:min(7.4vw,33px)}
 /* text weights and boxes to match the sizes: bold for titles and numbers, lighter for the rest */
 html:not(.pane) :is(.top h1,.wd,.ww,.wh,h2,h3,.when,.ava,.ft,.wnum){font-weight:700}
 @media(max-width:350px){html:not(.pane) .itx{font-size:var(--t-cap);letter-spacing:-.02em}}
-html:not(.pane) :is(.rday,.dwt,.ms,.itx,.qty,.bar button,.edit,.more,.who,.cday,.tosel select,.whose select,.seg button,.go,.del,.cancel,.opts button span,.keep,.spot,.ptime,.toast,label.row input){font-weight:600}
+html:not(.pane) :is(.rday,.dwt,.ms,.itx,.qty,.bar button,.edit,.more,.who,.cday,.whose select,.seg button,.go,.del,.cancel,.opts button span,.keep,.spot,.ptime,.toast,label.row input){font-weight:600}
 html:not(.pane) :is(.wdate:not(.wnum),.wl,.wsrc,label.row,.out,.cmsg,.from){font-weight:500}
 html:not(.pane) .full>.row:not(.prev,.keep,.going){max-height:60px}
 </style>
@@ -390,8 +387,8 @@ let view = PANE && NAMES[q0.get("to")] ? q0.get("to") : NAMES[q0.get("who")] ? q
 let tab = PANE ? "comments" : ["am", "pm", "exercise", "journal", "comments"].includes(ls.get("foodAppTab")) ? ls.get("foodAppTab") : "journal";
 const toast = t => { const n = $("toast"); n.textContent = t; n.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { n.hidden = true; }, 3500); };
 const post = async body => { const r = await fetch(ADD_URL, {method: "POST", headers: {"Content-Type": "text/plain;charset=UTF-8"}, body: JSON.stringify(body)}); const j = await r.json().catch(() => ({})); return {r, j}; };
-const signedInAs = (user, showOwn) => { me = user; ls.set("foodAddUser", me); cTo = ""; if (showOwn) { view = me; ls.set("foodAppView", me); } draw(); };
-const signOut = () => { ["foodAddPass", "foodAddUser", "foodGuestPass", "foodGuest", "foodGuestName", "foodName"].forEach(ls.del); me = ""; cTo = ""; Object.keys(exImgs).forEach(k => delete exImgs[k]); dmForget(); foodSteps.forget(); };
+const signedInAs = (user, showOwn) => { me = user; ls.set("foodAddUser", me); if (showOwn) { view = me; ls.set("foodAppView", me); } draw(); };
+const signOut = () => { ["foodAddPass", "foodAddUser", "foodGuestPass", "foodGuest", "foodGuestName", "foodName"].forEach(ls.del); me = ""; Object.keys(exImgs).forEach(k => delete exImgs[k]); dmForget(); foodSteps.forget(); };
 const isTim = j => j.user === "guest" && j.name === "Tim";
 const keepTim = pass => { ls.set("foodGuestPass", pass); ls.set("foodGuest", "both"); ls.set("foodGuestName", "Tim"); };
 // Tim's password is checked again each time the app opens, so changing it in the saver turns the old one off.
@@ -680,16 +677,15 @@ function loadThread(who, date) { return new Promise(res => { const f = document.
 const plain = h => { const d = new DOMParser().parseFromString(String(h).replace(/<br\s*\/?>/gi, "\n"), "text/html"); return (d.body.textContent || "").trim(); };
 // A GIF is sent as its giphy.com address; a photo as HTML Comment Box's own picture. Both are drawn in the chat.
 const GIF = /https:\/\/media\d*\.giphy\.com\/media\/([A-Za-z0-9]{6,40})\/\S*/, gifUrl = id => "https://media.giphy.com/media/" + id + "/giphy.gif", FACE = {wade: "icons/wade.jpg", fabi: "icons/fabi.jpg"};
-const shown = () => ["wade", "fabi"]; let cTo = "", cDay = "", cStick = true;
+const shown = () => ["wade", "fabi"]; let cDay = "", cStick = true;
 async function fetchComments(from, to) { const run = ++cRun, todo = [];
   for (let i = from; i < to; i++) shown().forEach(w => { const d = isoAdd(todayIso(), -i); if (!((w + d) in HCB)) todo.push([w, d]); });
   let at = 0; const worker = async () => { while (at < todo.length && run === cRun) { const [w, d] = todo[at++]; HCB[w + d] = await loadThread(w, d); if (run === cRun && tab === "comments") paintComments(); } };
   await Promise.all([worker(), worker(), worker(), worker()]); }
 // Who is writing: whoever is signed in.
 const sender = () => foodName.me(ls.get);
-// ---------- direct messages (Wade, Dec 27): kept in the saver (worker/src/private.js), never in the public threads, which hold what is sent to Everyone ----------
-// Wade and Fabi can each open the other's chat, so both can read all of these; Tim reads only his own. The password says whose they are, with nothing more to type
-// (Wade, Dec 27: "no extra password"). If the saver can't be reached a direct message is not sent: it never goes out in public instead.
+// ---------- messages (Wade, Dec 28: "simple send to chat no dropdown"): one chat for Wade, Fabi and Tim. New ones are kept in the saver (worker/src/private.js);
+// those from before in the public threads (HTML Comment Box) are still shown, but nothing new is sent there. The password says who is writing.
 let DM = {state: "", list: [], people: null, rev: 0}, dmRun = 0; const dmPics = {};
 function dmForget() { dmRun++; DM = {state: "", list: [], people: null, rev: 0}; Object.keys(dmPics).forEach(i => { URL.revokeObjectURL(dmPics[i]); delete dmPics[i]; }); }
 const dmBody = (kind, more) => ({passcode: ls.get("foodAddPass") || ls.get("foodGuestPass"), name: sender(), kind, ...more});
@@ -706,7 +702,7 @@ const dmPaint = () => { if (tab === "comments") paintComments(); };
 setInterval(() => { if (tab === "comments" && !document.hidden && !cBusy) dmLoad(); }, 30000);
 document.addEventListener("visibilitychange", () => { if (tab === "comments" && !document.hidden && !cBusy) dmLoad(); });
 async function dmPhoto(id) { if (!dmPics[id]) { const run = DM, r = await fetch(ADD_URL, {method: "POST", headers: {"Content-Type": "text/plain;charset=UTF-8"}, body: JSON.stringify(dmBody("dm-photo", {id}))}); if (!r.ok) throw 0; const u = URL.createObjectURL(await r.blob()); if (run !== DM) { URL.revokeObjectURL(u); throw 0; } dmPics[id] = u; } return dmPics[id]; }
-// Undo (Wade, Dec 27): under each direct message you sent. The second tap takes it back for everyone it went to. undoing: the message asked about, undoBusy: it is on its way out.
+// Undo (Wade, Dec 27): under each message you sent since then. The second tap takes it back for everyone it went to. undoing: the message asked about, undoBusy: it is on its way out.
 let undoing = 0, undoBusy = false;
 function dmDrop(id) { DM.list = DM.list.filter(m => m.id !== id); if (undoing === id) undoing = 0; if (dmPics[id]) { URL.revokeObjectURL(dmPics[id]); delete dmPics[id]; } }
 async function dmUndo(id) { if (undoBusy) return; if (undoing !== id) { undoing = id; paintComments(); return; }
@@ -714,7 +710,7 @@ async function dmUndo(id) { if (undoBusy) return; if (undoing !== id) { undoing 
   try { const {r, j} = await post(dmBody("dm-undo", {id})); if (r.ok && j.ok) { dmRun++; dmDrop(id); dmTell(); } else bad = "Not undone: " + (j.error || r.status); } catch (e) { bad = "Not undone. Check your connection and try again."; }
   undoBusy = false; undoing = 0; dmPaint(); dmLoad(); if (PANE) say(bad || "Message removed", !!bad); else toast(bad || "Message removed."); }
 function undoBtn(id) { const b = el("button", "undo" + (undoing === id ? " sure" : ""), undoing !== id ? "Undo" : undoBusy ? "Removing…" : "Tap again to remove it"); b.type = "button"; b.disabled = undoBusy; b.onclick = () => dmUndo(id); return b; }
-// Edit (Wade, Dec 27): only on the last direct message you sent. Blank deletes it. A GIF is kept as it is; its address isn't shown.
+// Edit (Wade, Dec 27): only on the last message you sent. Blank deletes it. A GIF is kept as it is; its address isn't shown.
 const dmLast = () => { const l = DM.list.filter(m => same(m.from, sender())); return l.length ? l[l.length - 1].id : 0; };
 function dmEdit(id) { const m = DM.list.find(m => m.id === id); if (!m || undoBusy) return; undoing = 0; const g = GIF.exec(m.text), was = (g ? m.text.replace(g[0], "") : m.text).trim(), old = !g && was === "📷" ? "" : was;
   openSheet("Edit message", s => { const ta = el("textarea", "medit"), hint = el("p", "mhint", "Leave it blank to delete the message."), err = el("p", "err"), go = el("button", "go", "Save"); ta.value = old; ta.rows = 3; ta.maxLength = 3000; ta.setAttribute("aria-label", "Your message"); go.type = "button"; let busy = false;
@@ -725,45 +721,35 @@ function dmEdit(id) { const m = DM.list.find(m => m.id === id); if (!m || undoBu
         err.textContent = "Not saved: " + (j.error || r.status); } catch (e) { busy = false; err.textContent = "Not saved. Check your connection and try again."; } ta.disabled = false; show(); };
     s.append(ta, hint, err, go); setTimeout(() => ta.focus(), 50); }); }
 let dmNonce = "", dmWas = "";
-async function dmSend(text) { const to = [cTo], about = threadOf() + sendDay(), who = sender(), words = [text, cGif ? gifUrl(cGif) : ""].filter(Boolean).join("\n"), photo = cPhoto;
+async function dmSend(text) { const about = threadOf() + sendDay(), who = sender(), words = [text, cGif ? gifUrl(cGif) : ""].filter(Boolean).join("\n"), photo = cPhoto;
   // A second try at the same message carries the same mark, so it is kept only once.
-  const sig = JSON.stringify([who, to, about, words, photo && photo.url]); if (sig !== dmWas) { dmWas = sig; dmNonce = [...crypto.getRandomValues(new Uint8Array(12))].map(x => x.toString(16).padStart(2, "0")).join(""); }
+  const sig = JSON.stringify([who, about, words, photo && photo.url]); if (sig !== dmWas) { dmWas = sig; dmNonce = [...crypto.getRandomValues(new Uint8Array(12))].map(x => x.toString(16).padStart(2, "0")).join(""); }
   const stop = m => { cBusy = 0; if (!$("ctext")) return; if (!PANE) popChat(true); say(m, true); $("ctext").oninput(); };
   cBusy = -1; say("Sending…"); $("csend").disabled = true; let pic64 = "";
   if (photo) try { pic64 = await shrink(photo.file); } catch (e) { stop("Could not read that photo."); return; }
-  try { const {r, j} = await post(dmBody("dm-send", {to, text: words, photo: pic64 || undefined, about, nonce: dmNonce}));
-    if (r.ok && j.ok) { cBusy = 0; dmWas = ""; if (sender() !== who) return; cStick = true; sentNow(foodName.shows(who, view, who, to) ? "" : "Pick " + (who === "Tim" ? to[0] : who) + " to see it."); dmLoad(); return; }
+  try { const {r, j} = await post(dmBody("dm-send", {text: words, photo: pic64 || undefined, about, nonce: dmNonce}));
+    if (r.ok && j.ok) { cBusy = 0; dmWas = ""; if (sender() !== who) return; cStick = true; sentNow(); dmLoad(); return; }
     stop("⚠️ Not sent: " + (j.error || r.status)); } catch (e) { stop("⚠️ Not sent. Check your connection and try again."); } }
-// "To": the other two people and Everyone. The rule is in names.js (list, to); the saver holds to it too.
-const same = (a, b) => a.toLowerCase() === b.toLowerCase(), nameTo = k => k === "all" ? "Everyone" : k;
-const toList = () => [...foodName.to(sender()), "all"], firstTo = () => toList().includes(NAMES[view]) ? NAMES[view] : toList()[0];
-// Fills "To" again when who is signed in changes. The person picked stays picked; not while a message is on its way.
-function showTo() { const s = document.querySelector(".tosel select"); if (!s || cBusy) return; const ks = toList();
-  if (!ks.includes(cTo)) cTo = firstTo();
-  if ([...s.options].map(o => o.value).join("\n") !== ks.join("\n")) s.replaceChildren(...ks.map(k => { const o = el("option", null, nameTo(k)); o.value = k; return o; }));
-  s.value = cTo; showWho(); }
-// Says who will see the message, under "To". Wade and Fabi can open each other's chat, so both see anything sent to or by Tim.
-function showWho() { const p = $("cwho"), w = sender(); if (p) p.textContent = cTo === "all" ? "Everyone can see this." : w === "Tim" ? "You, Wade and Fabi can see this." : cTo === "Tim" ? "You, Tim and " + (w === "Wade" ? "Fabi" : "Wade") + " can see this." : "🔒 Only you and " + cTo + " can see this."; }
-// Whose diary the message is about: the one the day was picked from, else Wade's. A message to Everyone goes in that
-// diary's public thread for the day, signed "Tim to Everyone".
-let cWhose = ""; const threadOf = () => cWhose || "wade", signedName = () => sender() + " to Everyone";
-// One chat per diary (Wade, Dec 27): what that person sent and got, direct and to Everyone, in date order, newest at the bottom; the rule is in names.js (shows).
-// It is drawn as its owner sees it, the owner's messages on the right, whoever of Wade and Fabi opens it. Tim's are always drawn as Tim sees them.
-function paintComments() { const box = $("cbox"); if (!box) return; showTo(); const all = []; let loading = false;
-  for (let i = 0; i < cDays; i++) shown().forEach(w => { const d = isoAdd(todayIso(), -i), c = HCB[w + d]; if (!c) { loading = true; return; } c.forEach(x => { const p = foodName.parts(w, x.author); if (foodName.shows(sender(), view, p.from, p.to)) all.push({...x, ...p, about: w, day: d, direct: p.to.length > 0}); }); });
-  const from0 = isoAdd(todayIso(), 1 - cDays); DM.list.forEach(m => { const d = new Date(m.at).toLocaleDateString("en-CA", {timeZone: "America/Denver"}); if (d >= from0 && foodName.shows(sender(), view, m.from, m.to)) all.push({dm: m, from: m.from, to: m.to, comment: m.text, date: m.at / 1000, day: m.about.slice(4) || d, about: m.about.slice(0, 4), direct: true, img: ""}); });
+const same = (a, b) => a.toLowerCase() === b.toLowerCase();
+// Whose diary the message is about: the one the day was picked from, else Wade's.
+let cWhose = ""; const threadOf = () => cWhose || "wade";
+// One chat, the same whichever diary is open, in date order, newest at the bottom, your own messages on the right.
+// Direct messages from before Dec 28 are in it too, but Tim never sees those between Wade and Fabi (names.js, shows); they have a lock.
+function paintComments() { const box = $("cbox"); if (!box) return; const all = []; let loading = false;
+  for (let i = 0; i < cDays; i++) shown().forEach(w => { const d = isoAdd(todayIso(), -i), c = HCB[w + d]; if (!c) { loading = true; return; } c.forEach(x => { const p = foodName.parts(w, x.author); if (foodName.shows(sender(), view, p.from, p.to)) all.push({...x, ...p, about: w, day: d}); }); });
+  const from0 = isoAdd(todayIso(), 1 - cDays); DM.list.forEach(m => { const d = new Date(m.at).toLocaleDateString("en-CA", {timeZone: "America/Denver"}); if (d >= from0 && foodName.shows(sender(), view, m.from, m.to)) all.push({dm: m, from: m.from, to: m.to, comment: m.text, date: m.at / 1000, day: m.about.slice(4) || d, about: m.about.slice(0, 4), img: ""}); });
   all.sort((a, b) => (a.date - b.date) || a.day.localeCompare(b.day));
   const nearEnd = cStick || window.innerHeight + window.scrollY >= document.body.scrollHeight - 80, h0 = document.body.scrollHeight;
   box.replaceChildren();
   const older = el("button", "more", loading ? "Loading messages…" : "Load older messages"); older.type = "button"; older.disabled = loading;
   older.onclick = () => { const from = cDays; cDays += 30; cStick = false; paintComments(); fetchComments(from, cDays); }; box.append(older);
   if (!all.length && !loading) box.append(el("p", "empty", "No messages in the last " + cDays + " days."));
-  let last = "", prev = null, col = null; const group = [], last1 = dmLast(), owner = sender() === "Tim" ? "Tim" : NAMES[view], you = n => n === sender() && n === owner;
+  let last = "", prev = null, col = null; const group = [], last1 = dmLast(), self = sender();
   all.forEach(c => { const day = c.date ? new Date(c.date * 1000).toLocaleDateString("en-CA", {timeZone: "America/Denver"}) : c.day, gap = !prev || day !== last || c.date - prev.date > 3600;
     if (gap) { box.append(el("div", "cday", dayName(day) + (c.date ? ", " + new Date(c.date * 1000).toLocaleTimeString("en-US", {hour: "numeric", minute: "2-digit", timeZone: "America/Denver"}) : ""))); last = day; }
-    const from = c.from, mine = from === owner, sent = c.dm && from === sender(), line = [from, c.about, c.day, !!c.dm, ...c.to].join("\n");
-    if (gap || prev.line !== line) { const dm = c.direct ? " dm" : "", row = el("div", "mrow" + (mine ? " me" : "") + dm); col = el("div", "mcol");
-      const wh = el("div", "who" + (mine ? " me" : "") + dm, (c.dm ? "🔒 " : "") + (you(from) ? "You" : from) + " → " + (c.to.map(n => you(n) ? "you" : n).join(" & ") || "Everyone") + (c.date && c.day < day ? " · about " + dayName(c.day).replace(/^(Today|Yesterday)$/, t => t.toLowerCase()) : "")); wh.dataset.day = c.about + c.day; box.append(wh);
+    const from = c.from, mine = from === self, sent = c.dm && mine, lock = !foodName.shows("Tim", c.about, from, c.to), line = [from, c.about, c.day, lock].join("\n");
+    if (gap || prev.line !== line) { const row = el("div", "mrow" + (mine ? " me" : "")); col = el("div", "mcol");
+      const wh = el("div", "who" + (mine ? " me" : ""), (lock ? "🔒 " : "") + (mine ? "You" : from) + (c.date && c.day < day ? " · about " + dayName(c.day).replace(/^(Today|Yesterday)$/, t => t.toLowerCase()) : "")); wh.dataset.day = c.about + c.day; box.append(wh);
       if (!mine) { const k = (/^(wade|fabi)$/i.exec(from) || [""])[0].toLowerCase(); let a; if (k) { a = el("img", "ava"); a.src = FACE[k]; a.alt = ""; } else { a = el("span", "ava", from.charAt(0).toUpperCase()); a.setAttribute("aria-hidden", "true"); } row.append(a); }
       row.append(col); box.append(row); }
     prev = c; c.line = line; const t = c.dm ? c.comment : plain(c.comment), g = GIF.exec(t), pics = [g && gifUrl(g[1]), c.img, c.dm && c.dm.pic && {id: c.dm.id}].filter(Boolean), text = (g ? t.replace(g[0], "") : t).trim();
@@ -775,41 +761,21 @@ function paintComments() { const box = $("cbox"); if (!box) return; showTo(); co
   // Like a messenger: stay at the newest message; when older ones are added above, keep the place.
   if (nearEnd) window.scrollTo(0, document.body.scrollHeight); else window.scrollBy(0, document.body.scrollHeight - h0); }
 let cBusy = 0, cSent = 0, cPhoto = null, cGif = "", gifKey = null;
-// Sending to Everyone goes through HTML Comment Box's own form for that thread and day. The form is kept out of sight; the bar at the bottom fills it in and presses its Send.
 // A message can be about an earlier day (Tim's page opens the chat from a day): it is kept with that day, then the chat is back on today.
 const sendDay = () => cDay || todayIso();
-function setDay(d, whose) { cDay = d && d !== todayIso() ? d : ""; cWhose = whose || ""; const b = $("cabout"), wrap = document.querySelector(".compose"); if (wrap) composeFrame(wrap); if (!b) return; b.replaceChildren(); b.hidden = !cDay;
+function setDay(d, whose) { cDay = d && d !== todayIso() ? d : ""; cWhose = whose || ""; const b = $("cabout"); if (!b) return; b.replaceChildren(); b.hidden = !cDay;
   if (cDay) { const x = el("button", null, "✕ Today instead"); x.type = "button"; x.onclick = () => { if (!cBusy) setDay(""); }; b.append("About " + dayName(cDay).replace(/^(Today|Yesterday)$/, t => t.toLowerCase()), x); } fitChat(); }
-// On your own diary "To" stays as it is: there is no "to yourself".
 window.foodChatDay = (who, date) => { if (cBusy || gated() || tab !== "comments" || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !shown().includes(who)) return;
-  pickTo(who); setDay(date, who); $("ctext").focus();
+  setDay(date, who); $("ctext").focus();
   const m = [...document.querySelectorAll('.who[data-day="' + who + date + '"]')].pop(); if (m && cDay) { cStick = false; m.scrollIntoView({block: "center"}); } };
-const pickTo = who => { if (!toList().includes(NAMES[who])) return; cTo = NAMES[who]; const s = document.querySelector(".tosel select"); if (s) s.value = cTo; showWho(); };
 const say = (t, bad) => { const m = $("cmsg"); if (m) { m.textContent = t; m.className = "cmsg" + (bad ? " bad" : ""); } };
-window.foodCommentSent = () => { const w = threadOf(), d = sendDay(); clearInterval(cBusy); cBusy = 0; delete HCB[w + d]; cStick = true; setTimeout(() => fetchComments(0, cDays), 1500);
-  sentNow(); try { if (PANE) parent.foodSent(w, d); } catch (e) {}
-  try { fetch(ADD_URL, {method: "POST", headers: {"Content-Type": "text/plain;charset=UTF-8"}, body: JSON.stringify({kind: "comment-ping", date: d, who: w}), keepalive: true}).catch(() => {}); } catch (e) {} };
-// Sent, either way: the box is empty again and the chat back on today.
-const sentNow = (more = "") => { const ta = $("ctext"); if (ta) { ta.value = ""; ta.oninput(); } setPic(); const done = more ? "Sent. " + more : "Sent"; say(done); if (!PANE) { say(""); popChat(false); toast(more ? done : "Sent."); } clearTimeout(cSent); cSent = setTimeout(() => { if ($("cmsg") && $("cmsg").textContent === done) say(""); }, 4000); setDay(""); };
-function composeFrame(wrap) { const who = threadOf(), f = document.createElement("iframe"); f.title = "Message form"; f.tabIndex = -1; f.setAttribute("aria-hidden", "true");
-  const cfg = {PAGE: dayUrl(who, sendDay()), comments_header: "", name_label: "Your name", anonymous: "Visitor", content_label: "Your message", submit: "Send", no_comments_msg: "", msg_thankyou: "Sent.", RELATIVE_DATES: false, PAGE_SIZE: 1};
-  f.srcdoc = '<div id="HCB_comment_box">Loading…</div><script>window.hcb_user=' + JSON.stringify(cfg).replace(/</g, "\\u003c") + ';window.hcb_user.ON_COMMENT=function(){try{parent.foodCommentSent();}catch(e){}};<\/script><script src="' + hcbSrc(who, sendDay(), 1) + '"><\/script>';
-  wrap.querySelectorAll("iframe").forEach(x => x.remove()); wrap.append(f); }
+// Sent: the box is empty again and the chat back on today.
+const sentNow = () => { const ta = $("ctext"); if (ta) { ta.value = ""; ta.oninput(); } setPic(); say("Sent"); if (!PANE) { say(""); popChat(false); toast("Sent."); } clearTimeout(cSent); cSent = setTimeout(() => { if ($("cmsg") && $("cmsg").textContent === "Sent") say(""); }, 4000); setDay(""); };
 // A picked photo or GIF waits above the box until Send, with ✕ to drop it.
 function setPic(p) { if (cPhoto) URL.revokeObjectURL(cPhoto.url); cPhoto = p && p.file ? p : null; cGif = p && p.gif || ""; const b = $("cpre"); if (!b) return; b.replaceChildren(); b.hidden = !p;
   if (p) { const im = el("img"), x = el("button", "cbtn", "✕ Remove"); im.src = p.url; im.alt = p.gif ? "GIF to send" : "Photo to send"; x.type = "button"; x.onclick = () => setPic(); b.append(im, x); say(""); } $("ctext").oninput(); }
 async function sendMsg() { if (cBusy) return; const text = $("ctext").value.trim(); if (!text && !cPhoto && !cGif) return;
-  if (cTo !== "all") { if (DM.state === "open") dmSend(text); else { say("Still getting ready. Try again in a moment.", true); dmLoad(); } return; }
-  const f = document.querySelector(".compose iframe"), d = f && f.contentDocument, go = d && d.getElementById("hcb_submit"), body = d && d.getElementById("hcb_form_content"), name = d && d.getElementById("hcb_form_name"), file = d && d.getElementById("hcb_file");
-  if (!go || !body || !name) { say("Still getting ready. Try again in a moment.", true); return; }
-  if (cPhoto && !file) { say("Photos can't be sent right now.", true); return; }
-  say("Sending…"); $("csend").disabled = true; let tries = 0; const stop = m => { clearInterval(cBusy); cBusy = 0; if (!PANE) popChat(true); say(m, true); $("ctext").oninput(); }; cBusy = -1;
-  try { if (file) { const dt = new DataTransfer(); if (cPhoto) { const raw = atob(await shrink(cPhoto.file)); dt.items.add(new File([Uint8Array.from(raw, c => c.charCodeAt(0))], "photo.jpg", {type: "image/jpeg"})); } file.files = dt.files; } }
-  catch (e) { cBusy = 0; stop("Could not read that photo."); return; }
-  if (!f.isConnected) { cBusy = 0; return; }
-  body.value = [text, cGif ? gifUrl(cGif) : ""].filter(Boolean).join("\n") || "📷"; name.value = signedName(); const note = d.getElementById("hcb_msg"); if (note) note.textContent = "";
-  cBusy = setInterval(() => { const m = (d.getElementById("hcb_msg") || {}).textContent || ""; if (m.trim() && !go.disabled) stop("⚠️ Not sent: " + m.trim()); else if (++tries > 120) stop("⚠️ No answer yet. Check whether it shows above before sending again."); }, 250);
-  go.click(); }
+  if (DM.state === "open") dmSend(text); else { say("Still getting ready. Try again in a moment.", true); dmLoad(); } }
 // GIF search. Giphy wants the browser to ask it directly, so the saver hands the page the search key kept in Cloudflare (GIPHY_KEY). No key: no GIF button.
 async function gifReady(btn) { if (gifKey === null) try { const j = await (await fetch(ADD_URL + "?giphy=1")).json(); gifKey = j.ok && /^[A-Za-z0-9]{16,64}$/.test(j.key || "") ? j.key : ""; } catch (e) { gifKey = ""; } btn.hidden = !gifKey; }
 function pickGif() { openSheet("GIF", s => { const [l, q] = field("🔍", {type: "search", maxlength: "50", placeholder: "Search GIPHY", "aria-label": "Search GIPHY", enterkeyhint: "search"}), g = el("div", "gifs"), err = el("p", "err"); q.className = "long"; l.style.flex = "none"; let run = 0, t = 0, was = null;
@@ -843,24 +809,22 @@ if (window.visualViewport) ["resize", "scroll"].forEach(n => window.visualViewpo
 document.addEventListener("focusin", e => { if (!PANE && e.target.matches("input,textarea")) [0, 350, 800].forEach(t => setTimeout(() => { if (document.activeElement === e.target) { fitTyping(); showTyping(); } }, t)); });
 const popChat = on => { const n = $("cpop"); if (!n || n.hidden === !on) return; n.hidden = !on; document.documentElement.classList.toggle("popopen", on); if (on) { fitPop(); $("ctext").oninput(); $("ctext").focus(); } else $("copen").focus(); };
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !sheet.open && !pic.open) popChat(false); });
-// Shows the other chat and keeps what was typed. The original page calls it too, when the other diary is picked beside the messages pane.
-window.foodChatTo = k => { if (!NAMES[k]) return; view = k; if (gated() || !$("cbox")) return; cStick = true; undoing = 0; paintComments(); if (cBusy) return; if (cDay) setDay(""); pickTo(k); };
-function drawComments(main) { if (!toList().includes(cTo)) cTo = firstTo(); cStick = true; main.append(Object.assign(el("div"), {id: "cbox"})); paintComments(); fetchComments(0, cDays); dmLoad();
-  const wrap = el("div", "compose"), tools = el("div", "ctools"), lab = el("label", "tosel", "To"), sel = el("select"), btn = (cls, t, name, fn) => { const b = el("button", cls, t); b.type = "button"; b.setAttribute("aria-label", name); b.onclick = fn; return b; };
-  toList().forEach(k => { const o = el("option", null, nameTo(k)); o.value = k; sel.append(o); }); sel.value = cTo;
-  sel.onchange = () => { cTo = sel.value; showWho(); fitChat(); }; lab.append(sel);
+// The original page calls this when the other diary is picked. The chat stays the same; a day picked in the first diary is dropped.
+window.foodChatTo = k => { if (!NAMES[k]) return; view = k; if (!gated() && $("cbox") && !cBusy && cDay) setDay(""); };
+function drawComments(main) { cStick = true; main.append(Object.assign(el("div"), {id: "cbox"})); paintComments(); fetchComments(0, cDays); dmLoad();
+  const wrap = el("div", "compose"), tools = el("div", "ctools"), btn = (cls, t, name, fn) => { const b = el("button", cls, t); b.type = "button"; b.setAttribute("aria-label", name); b.onclick = fn; return b; };
   const icon = (cls, d, name, fn) => { const b = btn(cls, null, name, fn); b.title = name; b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="' + d + '"/></svg>'; return b; };
-  const gif = icon("cico", "M6 4h12a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4ZM10.6 11.3H7.9v1.4h1.1v.9c-.3.2-.6.2-.9.2-1 0-1.6-.7-1.6-1.8s.6-1.8 1.6-1.8c.6 0 1 .2 1.4.6l1-1.1C9.900 9 9.100 8.700 8.100 8.700 6.100 8.700 4.800 10 4.800 12s1.300 3.300 3.300 3.300c1 0 1.900-.3 2.500-.9ZM12 8.900h1.700v6.200H12ZM15.200 8.900h4.200v1.500h-2.500v1h2.200v1.400h-2.200v2.300h-1.700Z", "Add a GIF", pickGif); gif.hidden = true; tools.append(lab); gifReady(gif);
+  const gif = icon("cico", "M6 4h12a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4ZM10.6 11.3H7.9v1.4h1.1v.9c-.3.2-.6.2-.9.2-1 0-1.6-.7-1.6-1.8s.6-1.8 1.6-1.8c.6 0 1 .2 1.4.6l1-1.1C9.900 9 9.100 8.700 8.100 8.700 6.100 8.700 4.800 10 4.800 12s1.300 3.300 3.300 3.300c1 0 1.900-.3 2.500-.9ZM12 8.900h1.700v6.200H12ZM15.200 8.900h4.200v1.500h-2.500v1h2.200v1.400h-2.200v2.300h-1.700Z", "Add a GIF", pickGif); gif.hidden = true; gifReady(gif);
   const photo = icon("cico", "M6 3h12a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4ZM8 6.500a2 2 0 1 0 0 4 2 2 0 0 0 0-4ZM4.500 17.200c.2.800.8 1.300 1.700 1.300h11.600c.9 0 1.600-.6 1.700-1.500v-1.600l-3.700-3.700a1.200 1.200 0 0 0-1.700 0l-3.600 3.600-1.300-1.300a1.200 1.200 0 0 0-1.700 0Z", "Add a photo", () => $("chatpic").click());
-  const pre = el("div", "cpre"), abt = el("p", "from"), frm = el("p", "from", "From " + sender()), seenBy = el("p", "cwho"), msg = el("p", "cmsg"), row = el("div", "cwrite"), ta = el("textarea"), send = icon("csend", "M3.400 20.400 21.300 12.800a.9.9 0 0 0 0-1.600L3.400 3.600a.9.9 0 0 0-1.250 1.050L4.200 10.700 14 12 4.200 13.300 2.150 19.350a.9.9 0 0 0 1.250 1.050Z", "Send", sendMsg); frm.id = "cfrom"; seenBy.id = "cwho"; abt.id = "cabout"; abt.hidden = true; cDay = ""; pre.id = "cpre"; pre.hidden = true; msg.id = "cmsg"; msg.setAttribute("role", "status"); send.id = "csend"; ta.id = "ctext"; ta.rows = 1; ta.maxLength = 3000; ta.placeholder = "Aa"; ta.setAttribute("aria-label", "Your message");
+  const pre = el("div", "cpre"), abt = el("p", "from"), msg = el("p", "cmsg"), row = el("div", "cwrite"), ta = el("textarea"), send = icon("csend", "M3.400 20.400 21.300 12.800a.9.9 0 0 0 0-1.600L3.400 3.600a.9.9 0 0 0-1.250 1.050L4.200 10.700 14 12 4.200 13.300 2.150 19.350a.9.9 0 0 0 1.250 1.050Z", "Send", sendMsg); abt.id = "cabout"; abt.hidden = true; cDay = ""; pre.id = "cpre"; pre.hidden = true; msg.id = "cmsg"; msg.setAttribute("role", "status"); send.id = "csend"; ta.id = "ctext"; ta.rows = 1; ta.maxLength = 3000; ta.placeholder = "Aa"; ta.setAttribute("aria-label", "Your message");
   ta.oninput = () => { ta.style.height = "auto"; ta.style.height = ta.scrollHeight + "px"; send.disabled = !!cBusy || !(ta.value.trim() || cPhoto || cGif); const o = $("copen"); if (o) { const t = ta.value.trim() || (cPhoto ? "Photo ready to send" : cGif ? "GIF ready to send" : ""); o.textContent = t || "Aa"; o.classList.toggle("has", !!t); } fitChat(); };
   ta.onfocus = () => setTimeout(fitChat, 60); ta.onblur = () => setTimeout(fitChat, 60); ta.onkeydown = e => { if (PANE && e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); sendMsg(); } };
   row.append(photo, gif, ta, send);
-  if (PANE) wrap.append(abt, pre, msg, tools, seenBy, row);
+  if (PANE) wrap.append(abt, pre, msg, row);
   else { const pop = el("div"), box = el("div", "cbx"), foot = el("div", "cfoot"), x = btn("cx", null, "Close", () => popChat(false)), open = btn("copen", "Aa", "Write a message", () => popChat(true)); pop.id = "cpop"; pop.hidden = true; open.id = "copen"; x.append(ic("x"));
     box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-label", "Write a message"); pop.onclick = e => { if (e.target === pop) popChat(false); };
-    tools.append(x); foot.append(photo, gif, send); box.append(frm, tools, seenBy, abt, pre, ta, msg, foot); pop.append(box); wrap.append(open, pop); }
-  document.documentElement.classList.remove("popopen"); main.append(wrap); showWho(); clearInterval(cBusy); cBusy = 0; setPic(); composeFrame(wrap); }
+    tools.append(el("p", "from", "Message"), x); foot.append(photo, gif, send); box.append(tools, abt, pre, ta, msg, foot); pop.append(box); wrap.append(open, pop); }
+  document.documentElement.classList.remove("popopen"); main.append(wrap); cBusy = 0; setPic(); }
 $("chatpic").onchange = () => { const f = $("chatpic").files && $("chatpic").files[0]; $("chatpic").value = ""; if (f) setPic({file: f, url: URL.createObjectURL(f)}); };
 
 // ---------- record: ⚖️ weight (lbs), 🥤 drink (name + oz), 🥗 food (📸 🖼️ 📂, then item + quantity) ----------
@@ -1013,7 +977,7 @@ function foodDetails(pic, name0) { openSheet("Food", s => { const im = pic && el
   if (im) s.append(im); s.append(l1, l2, err, go); setTimeout(() => (name.value ? qty : name).focus(), 50); }, true); }
 
 // ---------- shell ----------
-const head = () => { $("view").value = view; $("face").src = FACE[view]; $("title").textContent = {am: "Morning", pm: "Night", exercise: "Exercise", journal: "Journal", comments: foodName.title(sender(), view) || "Chat"}[tab]; };
+const head = () => { $("view").value = view; $("face").src = FACE[view]; $("title").textContent = {am: "Morning", pm: "Night", exercise: "Exercise", journal: "Journal", comments: "Chat"}[tab]; };
 function draw(keepScroll) { document.documentElement.classList.remove("popopen"); setTimeout(fitChat); if (jWatch) { jWatch.disconnect(); jWatch = null; } const main = $("main"), y = window.scrollY; main.replaceChildren();
   if (gated()) { if (!PANE && !sheet.open) signIn(); return; }
   head(); exOn();
