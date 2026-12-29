@@ -3403,6 +3403,12 @@ window.FOOD_LOG = [
     "liq": [
      0
     ]
+   },
+   {
+    "t": "10:52 AM",
+    "items": [
+     "Red apple, 1"
+    ]
    }
   ],
   "photos": [
@@ -3411,6 +3417,12 @@ window.FOOD_LOG = [
     "t": "9:45 AM",
     "i": 0,
     "name": "Soft boiled eggs"
+   },
+   {
+    "id": "d13bee5feca02145eceda86200129d09",
+    "t": "10:52 AM",
+    "i": 0,
+    "name": "Red apple"
    }
   ],
   "source": "Chat",
