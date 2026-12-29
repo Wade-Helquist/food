@@ -273,11 +273,9 @@ html:not(.pane) dialog.full[open]{animation:up .26s cubic-bezier(.2,.8,.2,1)}@ke
 .ptime{border:0;border-radius:18px;min-height:var(--btn);background:var(--chip);color:var(--accent);font-weight:700}
 /* exercise: the timer, and its boxes here and in the journal (Wade, Dec 28) */
 .exc{display:flex;flex-direction:column;gap:10px;text-align:center}.exc .go{min-height:var(--btn)}.exc .go.stop{background:light-dark(#c5221f,#d93a36);color:#fff}
-.extime{font-size:min(17vw,4rem);font-weight:700;line-height:1.1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.exnote{color:var(--soft);font-size:var(--t-body);font-weight:500}
+.exline{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:0 6px;text-align:left}.exline span{color:var(--soft);font-size:var(--t-body);font-weight:500}.exline b{font-size:var(--t-lg);font-weight:700}
 .extabs{margin-bottom:14px}.extabs button{background:var(--card);box-shadow:var(--shadow)}
-.exway{display:flex;align-items:center;gap:16px;width:100%;min-height:92px;margin-bottom:12px;padding:12px 16px;border:0;border-radius:20px;background:var(--card);box-shadow:var(--shadow);text-align:left;cursor:pointer}.exway .tile{flex:none;font-size:2.6rem}.exway b,.exway small{display:block}.exway b{font-size:var(--t-hl);font-weight:700;line-height:1.25}.exway small{color:var(--soft);font-size:var(--t-sub)}
-.t-clock{background:linear-gradient(160deg,#a07bff,#6a3de8)}.t-arm{background:linear-gradient(160deg,#ff7d92,#d81b52)}
-.exshots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.exshots .fbox{cursor:pointer}.exshots .jpic{color:var(--soft)}.exsum{font-size:var(--t-lg);font-weight:700}
+.expic{display:flex;align-items:center;gap:14px;width:100%;padding:10px;border:0;border-radius:18px;background:var(--chip);text-align:left;cursor:pointer}.expic .jpic{flex:none;width:84px;color:var(--soft)}.expic>span:last-child{min-width:0;overflow-wrap:anywhere}.expic b,.expic small{display:block}.expic b{font-size:var(--t-body);font-weight:700;color:var(--accent)}.expic small{color:var(--soft);font-size:var(--t-sub)}
 .full :is(.row,.wsrc)[hidden]{display:none}.full>.wsrc{text-align:center}
 .ic.arm{color:light-dark(#d81b52,#ff8fa3)}.mhead h3 small{display:block;margin-top:2px;color:var(--ink);font-size:var(--t-sub);font-weight:600}.exat{font-size:var(--t-sub);font-weight:600;line-height:1.2;color:var(--accent)}.jpic.wam{background:linear-gradient(160deg,#fff27a,#ffc400);color:#e07a00}.jpic.wpm{background:linear-gradient(160deg,#5b6be0,#1f2560);color:#ffe9a0}.jpic.ex{background:linear-gradient(160deg,#ff7d92,#d81b52);color:#fff}.bar .run{font-variant-numeric:tabular-nums;color:light-dark(#c5123f,#ff8fa3)}
 .labs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.labs button{min-height:46px;padding:4px 10px;border:3px solid transparent;border-radius:14px;background:var(--card);box-shadow:var(--shadow);font-size:var(--t-body);font-weight:600;line-height:1.2;overflow-wrap:anywhere;cursor:pointer}
@@ -562,74 +560,74 @@ function drawJournal(main) { const days = logOf(view).filter(d => (Array.isArray
   if (days.length > jShown) { const b = el("button", "more", "Load 7 more days"); b.type = "button"; const more = () => { jShown += 7; draw(true); }; b.onclick = more; main.append(b);
     if ("IntersectionObserver" in window) { jWatch = new IntersectionObserver(en => { if (en.some(x => x.isIntersecting)) more(); }, {rootMargin: "300px"}); jWatch.observe(b); } } }
 
-// ---------- exercise (Wade, Dec 28): Record and History on top. Three ways to record: type the time, a start and stop timer, or a picture at the start and one at the end ----------
-// The timer is only the moment it started, kept on the phone, so it goes on with the app closed or the phone locked. Each diary has its own.
+// ---------- exercise (Wade, Dec 28): Record and History on top. Recording is one Start and one Stop, with one optional picture (Wade, later that day: "Not a timer") ----------
+// Start and Stop are only two times kept on the phone, so nothing has to stay open in between. Each diary has its own.
 const TIMER = "foodTimer-", timerOf = who => { try { const t = JSON.parse(ls.get(TIMER + who)); return t && t.start > 0 ? t : null; } catch (e) { return null; } }, timerSet = (who, t) => t ? ls.set(TIMER + who, JSON.stringify(t)) : ls.del(TIMER + who);
 const secsOf = t => Math.max(1, Math.round(((t.end || Date.now()) - t.start) / 1000));
-const ticks = s => { const p = n => String(n).padStart(2, "0"), h = Math.floor(s / 3600); return (h ? h + ":" + p(Math.floor(s / 60) % 60) : Math.floor(s / 60)) + ":" + p(s % 60); };
 const lasted = s => s < 60 ? s + " sec" : s < 3600 ? Math.floor(s / 60) + " min" : foodSleep.text(Math.floor(s / 60));
 const exOf = d => (Array.isArray(d.exercise) ? d.exercise : []).map((ex, i) => ({ex, i})).filter(o => o.ex && o.ex.name && o.ex.sec > 0);
-// Pictures that are started but not saved wait on the phone too, with their times, since the end can be hours after the start.
-const EXK = {start: "Start", mid: "Middle", end: "End"}, EXP = "foodExPics-", EX_KEEP = "food-ex-pics", exShots = {};
+// The picture waits on the phone too until it is saved, with its time, address and steps, all optional.
+const EXP = "foodExPics-", EX_KEEP = "food-ex-pics", exShots = {};
 const exPics = who => { try { return JSON.parse(ls.get(EXP + who)) || {}; } catch (e) { return {}; } }, exPicsSet = (who, p) => Object.keys(p).length ? ls.set(EXP + who, JSON.stringify(p)) : ls.del(EXP + who);
 const shotPut = async (who, k, b64) => { exShots[who + k] = b64; try { await (await caches.open(EX_KEEP)).put("ex/" + who + "-" + k, new Response(b64)); } catch (e) {} };
 const shotGet = async (who, k) => { if (!exShots[who + k]) try { const r = await (await caches.open(EX_KEEP)).match("ex/" + who + "-" + k); if (r) exShots[who + k] = await r.text(); } catch (e) {} return exShots[who + k] || ""; };
 const shotDrop = async (who, k) => { delete exShots[who + k]; try { await (await caches.open(EX_KEEP)).delete("ex/" + who + "-" + k); } catch (e) {} };
-const exPicsDrop = who => { Object.keys(EXK).forEach(k => shotDrop(who, k)); exPicsSet(who, {}); };
-const jpg = b64 => "data:image/jpeg;base64," + b64, whenMs = p => Date.parse(p.date + "T" + p.time + ":00Z");
+const exPicsDrop = who => { shotDrop(who, "pic"); exPicsSet(who, {}); };
+const jpg = b64 => "data:image/jpeg;base64," + b64;
 const askSaver = async body => { const {r, j} = await post({passcode: ls.get("foodAddPass") || ls.get("foodGuestPass"), ...body}); if (!r.ok || !j.ok) throw new Error(j.error || "The saver didn't answer."); return j; };
-// Saved exercise pictures are only in the saver's private storage, not on the public site (the middle one is often Wade in the mirror). The diary has just their numbers. Wade, Fabi and Tim get them with their password.
+// Saved exercise pictures are only in the saver's private storage, not on the public site (it can be Wade in the mirror). The diary has just their numbers. Wade, Fabi and Tim get them with their password.
 const exImgs = {}, exImg = id => exImgs[id] = exImgs[id] || (async () => { const r = await fetch(ADD_URL, {method: "POST", headers: {"Content-Type": "text/plain;charset=UTF-8"}, body: JSON.stringify({kind: "dm-ex-get", id, passcode: ls.get("foodAddPass") || ls.get("foodGuestPass")})}); if (!r.ok) throw 0; return URL.createObjectURL(await r.blob()); })().catch(e => { delete exImgs[id]; throw e; });
+// The address, as typed. Also private: the diary, which anyone can read, only has loc: true.
+const exPlaces = {}, exPlace = id => exPlaces[id] = exPlaces[id] || askSaver({kind: "dm-ex-place", id}).then(j => j.place).catch(e => { delete exPlaces[id]; throw e; });
 // The titles to tap: Wade's own first, then the last ones used in this diary, up to 5 different ones besides.
 const EX_TITLES = ["Stretches", "Dog walk"];
-function lastLabels() { const out = []; logOf(view).slice().reverse().forEach(d => exOf(d).reverse().forEach(o => { if (out.length < 5 && !EX_TITLES.concat(out).some(n => n.toLowerCase() === o.ex.name.toLowerCase())) out.push(o.ex.name); })); return EX_TITLES.concat(out); }
+function lastLabels() { const out = []; logOf(view).slice().reverse().forEach(d => exOf(d).reverse().forEach(o => { if (out.length < 5 && !EX_TITLES.concat("Exercise", out).some(n => n.toLowerCase() === o.ex.name.toLowerCase())) out.push(o.ex.name); })); return EX_TITLES.concat(out); }
 const exSum = d => withIc("div", "dwt", "arm", lasted(exOf(d).reduce((n, o) => n + o.ex.sec, 0)) + " exercise", "arm");
-// One without pictures is a box like a food's. With pictures, its start, middle and end are boxes in one frame, like a meal (Wade, Dec 28).
-function exBox(d, {ex, i}) { const sn = foodSteps.walk(view, d.date, ex), st = sn ? "🚶 " + sn + " steps" : "", ps = (Array.isArray(ex.pics) ? ex.pics : []).filter(x => x && x.id); let edit = null;
-  if (canEdit()) { edit = el("button", "edit", "Edit"); edit.type = "button"; edit.setAttribute("aria-label", "Edit " + ex.name); edit.onclick = () => { at = {date: d.date, t: ex.t}; exSheet({date: d.date, idx: i, ex}); }; }
-  if (!ps.length) { const b = el("div", "fbox"), p = el("div", "jpic ex"), tx = el("div", "itx"); p.append(ic("arm")); tx.append(el("span", "qty", lasted(ex.sec)), el("span", null, ex.name)); b.append(el("div", "ft", ex.t), p, tx); if (st) b.append(el("div", "exat", st)); if (edit) b.append(edit); return b; }
-  const m = el("div", "meal"), head = el("div", "mhead"), row = el("div", "mfoods"), h = el("h3", null, ex.t + " Exercise"); h.append(el("small", null, [ex.name, lasted(ex.sec), st].filter(Boolean).join(", "))); head.append(h); if (edit) head.append(edit);
-  ps.forEach((x, k) => { const b = el("div", "fbox"), p = el("button", "jpic"), im = el("img"), note = el("span", "wait", "Loading photo…"), name = EXK[x.k] || "Photo"; p.type = "button"; p.setAttribute("aria-label", "Open photo: " + ex.name + ", " + name.toLowerCase()); im.alt = ""; p.append(note);
-    exImg(x.id).then(u => { im.src = u; note.replaceWith(im); }, () => { note.textContent = "Photo didn't load"; });
-    p.onclick = async () => { try { const us = await Promise.all(ps.map(y => exImg(y.id))); vList = ps.map((y, n) => ({src: us[n], cap: ex.name + ", " + (EXK[y.k] || "").toLowerCase() + " " + y.t})); vAt = k; vShow(); if (!pic.open) pic.showModal(); } catch (e) { toast("The photos didn't load. Check your connection."); } };
-    b.append(el("div", "ft", x.t), p, el("div", "itx", name)); row.append(b); });
-  m.append(head, row); return m; }
-// The last screen of every way to record, and the one for Edit: a title and the minutes, which can be corrected. src: {sec, pics, done}; no sec means the minutes are typed.
-function exSheet(ed, src) { const sec = ed ? ed.ex.sec : src.sec, typed = !sec; openSheet(ed ? shortDate(ed.date) : typed ? "What and how long?" : "What did you do?", s => {
-  const [l, name] = field("Title", {type: "text", maxlength: "60", placeholder: "New title"}), [l2, min] = field("Time", {type: "number", inputmode: "decimal", step: "any", min: "0", max: "1440", placeholder: "0"}, "min"), [l3, steps] = field("Steps", {type: "number", inputmode: "numeric", step: "1", min: "0", max: "200000", placeholder: "optional"}), was = typed ? "" : String(Math.round(sec / 6) / 10), box = el("div", "labs");
-  name.className = "long"; min.value = was; steps.value = ed ? ed.ex.steps || "" : ""; if (ed) name.value = ed.ex.name;
+// One square for each (Wade, Dec 28): its time, the picture or the drawn arm, how long, the label, and when they are there the picture's time, its address and the steps.
+function exBox(d, {ex, i}) { const sn = foodSteps.walk(view, d.date, ex), pc = (Array.isArray(ex.pics) ? ex.pics : []).find(x => x && x.id), b = el("div", "fbox"), tx = el("div", "itx"), more = t => { const x = el("div", "exat", t); b.append(x); return x; };
+  let p = el("div", "jpic ex"); if (!pc) p.append(ic("arm"));
+  else { const im = el("img"), note = el("span", "wait", "Loading photo…"); p = el("button", "jpic"); p.type = "button"; p.setAttribute("aria-label", "Open photo: " + ex.name); im.alt = ""; p.append(note); exImg(pc.id).then(u => { im.src = u; note.replaceWith(im); }, () => { note.textContent = "Photo didn't load"; });
+    p.onclick = async () => { try { vList = [{src: await exImg(pc.id), cap: ex.name + ", " + (pc.t || ex.t)}]; vAt = 0; vShow(); if (!pic.open) pic.showModal(); } catch (e) { toast("The photo didn't load. Check your connection."); } }; }
+  tx.append(el("span", "qty", lasted(ex.sec)), el("span", null, ex.name)); b.append(el("div", "ft", ex.t), p, tx);
+  if (pc && pc.t && pc.t !== ex.t) more("📷 " + pc.t); if (pc && pc.loc) { const w = more("📍 …"); exPlace(pc.id).then(t => { w.textContent = "📍 " + t; }, () => { w.textContent = "📍 Didn't load"; }); } if (sn) more("🚶 " + sn + " steps");
+  if (canEdit()) { const edit = el("button", "edit", "Edit"); edit.type = "button"; edit.setAttribute("aria-label", "Edit " + ex.name); edit.onclick = () => { at = {date: d.date, t: ex.t}; exSheet({date: d.date, idx: i, ex}); }; b.append(edit); }
+  return b; }
+// After Stop: only a label, which can be left empty (then it says Exercise). Moving the start on top keeps the stop. Edit also has the minutes and the steps. src: {sec, pics, done}
+function exSheet(ed, src) { const sec = ed ? ed.ex.sec : src.sec, from = ed ? 0 : dayMs(at.date, clock(at.t)); openSheet(ed ? shortDate(ed.date) : "Add a label?", s => {
+  const [l, name] = field("Label", {type: "text", maxlength: "60", placeholder: "optional"}), [l2, min] = field("Time", {type: "number", inputmode: "decimal", step: "any", min: "0", max: "1440", placeholder: "0"}, "min"), [l3, steps] = field("Steps", {type: "number", inputmode: "numeric", step: "1", min: "0", max: "200000", placeholder: "optional"}), was = String(Math.round(sec / 6) / 10), box = el("div", "labs");
+  name.className = "long"; min.value = was; steps.value = ed ? ed.ex.steps || "" : ""; if (ed && ed.ex.name !== "Exercise") name.value = ed.ex.name;
   const mark = () => [...box.children].forEach(b => b.setAttribute("aria-pressed", String(b.textContent.toLowerCase() === name.value.trim().toLowerCase())));
   lastLabels().forEach(t => { const b = el("button", null, t); b.type = "button"; b.onclick = () => { name.value = t; err.textContent = ""; mark(); }; box.append(b); }); name.oninput = () => { err.textContent = ""; mark(); };
-  // Typed: it ended just now, so the start moves back by the minutes, until a time is picked by hand.
-  if (typed) min.oninput = () => { err.textContent = ""; const m = Number(min.value); if (!at.hand && m >= 0 && m <= 1440) { Object.assign(at, startedAt({start: Date.now() - m * 60000})); at.paint(); } };
   const err = el("p", "err"), go = el("button", "go", "Save"); go.type = "button"; mark();
-  go.onclick = async () => { const n = name.value.trim(), secs = min.value === was ? sec : Math.round(Number(min.value) * 60); if (!n) { err.textContent = "Pick a title or type a new one."; return; }
-    if (!(secs >= 1 && secs <= 86400)) { err.textContent = "Type the minutes, up to 1440 (24 hours)."; return; }
+  go.onclick = async () => { const n = name.value.trim() || "Exercise", secs = !ed ? sec + (from - dayMs(at.toDate || at.date, at.toTime || clock(at.t))) / 1000 : min.value === was ? sec : Math.round(Number(min.value) * 60);
+    if (!(secs >= 1 && secs <= 86400)) { err.textContent = ed ? "Type the minutes, up to 1440 (24 hours)." : secs < 1 ? "The start has to be before the stop." : "That is more than 24 hours. Tap the date or time on top to change the start."; return; }
     if (steps.value && !(Number(steps.value) >= 0 && Number(steps.value) <= 200000)) { err.textContent = "Type the steps, up to 200,000."; return; }
     if (ed) { save({kind: "edit", target: "exercise", date: ed.date, idx: ed.idx, t: ed.ex.t, first: ed.ex.name, name: n, sec: secs, steps: steps.value, ...movedTo()}, go, err); return; }
-    const body = {kind: "exercise", name: n, sec: secs, steps: steps.value, date: at.toDate || at.date, time: at.toTime || clock(at.t)}, pics = src.pics || [];
+    const pics0 = src.pics || [], body = {kind: "exercise", name: n, sec: secs, steps: (pics0[0] || {}).steps || "", date: at.toDate || at.date, time: at.toTime || clock(at.t)}, pics = pics0;
     if (pics.length) { go.disabled = true; err.textContent = "Saving the pictures…";
       // Each picture keeps its number when Save is tapped again, so it is never stored twice.
-      try { for (const p of pics) if (!p.sent) { p.id = p.id || [...crypto.getRandomValues(new Uint8Array(16))].map(x => x.toString(16).padStart(2, "0")).join(""); await askSaver({kind: "dm-ex-put", id: p.id, photo: p.b64}); p.sent = true; exImgs[p.id] = Promise.resolve(jpg(p.b64)); } }
+      try { for (const p of pics) if (!p.sent) { p.id = p.id || [...crypto.getRandomValues(new Uint8Array(16))].map(x => x.toString(16).padStart(2, "0")).join(""); await askSaver({kind: "dm-ex-put", id: p.id, photo: p.b64, place: p.place || ""}); p.sent = true; if (p.place) exPlaces[p.id] = Promise.resolve(p.place); exImgs[p.id] = Promise.resolve(jpg(p.b64)); } }
       catch (e) { err.textContent = "⚠️ Not saved: " + (e instanceof TypeError ? "can't reach the saver. Check your connection." : e.message); go.disabled = false; return; }
-      body.pics = pics.map(p => ({id: p.id, k: p.k, t: p.time})); }
+      body.pics = pics.map(p => ({id: p.id, ...(p.time ? {t: p.time} : {}), ...(p.place ? {loc: true} : {})})); }
     save(body, go, err, null, () => { if (src.done) src.done(); exTab = "history"; }); };
-  s.append(box, l, l2, l3, err, go);
+  if (ed) s.append(box, l, l2, l3, err, go); else s.append(box, l, err, go);
   if (ed) { const del = el("button", "del row", "Delete this exercise"); del.type = "button"; let sure = false;
     del.onclick = () => { if (!sure) { sure = true; del.textContent = "Tap again to delete"; return; } save({kind: "delete", target: "exercise", date: ed.date, idx: ed.idx, t: ed.ex.t, first: ed.ex.name}, del, err, null, () => { if (ed.ex.pics) askSaver({kind: "dm-ex-drop", ids: ed.ex.pics.map(p => p.id)}).catch(() => {}); }); }; s.append(del); } }, true); }
+const dayMs = (date, time) => Date.parse(date + "T" + time + ":00Z");
 const startedAt = t => { const d = new Date(t.start), o = {timeZone: "America/Denver"}; return {date: d.toLocaleDateString("en-CA", o), t: d.toLocaleTimeString("en-US", {hour: "numeric", minute: "2-digit", ...o})}; };
-// One picture and its time, which comes from the picture and can be changed.
-function shotSheet(k) { const who = view, had = exPics(who)[k]; if (!had) at = null;
-  const pick = () => { openSheet(EXK[k] + " picture", s => { const o = el("div", "opts"); [["camera", "Camera", "cam"], ["image", "Phone picture", "gal"]].forEach(([e, t, id]) => { const b = el("button"), tile = el("i", "tile t-" + e); b.type = "button"; tile.append(ic(e)); b.append(tile, el("span", null, t)); b.onclick = () => $(id).click(); o.append(b); }); s.append(o); }, true);
-    onPic = async p => { const w = await p.taken, now = {date: todayIso(), time: clock(nowT())}, sure = !!w || p.cam; at = {date: (w || now).date, t: unclock((w || now).time), src: w ? "Time from the picture" : p.cam ? "Taken just now" : "No time in this picture. Tap the time to set it"}; form(p.url, p, sure); }; };
-  const form = (url, p, sure, old) => openSheet(EXK[k] + " picture", s => { const im = el("img", "prev row"), err = el("p", "err"), go = el("button", "go", old ? "Done" : "Use picture"); im.src = url; im.alt = ""; go.type = "button";
-    go.onclick = async () => { if (!sure && !at.hand) { err.textContent = "Tap the time on top and set when it was taken."; return; } const w = {date: at.toDate || at.date, time: at.toTime || clock(at.t)}; go.disabled = true;
+// The one picture, with a time (filled in from the picture when it has one) and an address, both optional. With an address it also takes the steps (Wade, Dec 28).
+function shotSheet() { const who = view, k = "pic", had = exPics(who)[k]; at = null;
+  const pick = () => { openSheet("Picture", s => { const o = el("div", "opts"); [["camera", "Camera", "cam"], ["image", "Phone picture", "gal"]].forEach(([e, t, id]) => { const b = el("button"), tile = el("i", "tile t-" + e); b.type = "button"; tile.append(ic(e)); b.append(tile, el("span", null, t)); b.onclick = () => $(id).click(); o.append(b); }); s.append(o); }, true);
+    onPic = async p => { const w = await p.taken; form(p.url, p, {...(exPics(who)[k] || {}), time: w ? w.time : p.cam ? clock(nowT()) : ""}); }; };
+  const form = (url, p, w) => openSheet("Picture", s => { const im = el("img", "prev row"), err = el("p", "err"), go = el("button", "go", p ? "Use picture" : "Done"), [l, time] = field("Time", {type: "time"}), [l2, place] = field("Address", {type: "text", maxlength: "120", placeholder: "optional"}), [l3, steps] = field("Steps", {type: "number", inputmode: "numeric", step: "1", min: "0", max: "200000", placeholder: "optional"}), more = () => { l3.hidden = !place.value.trim(); };
+    im.src = url; im.alt = ""; go.type = "button"; time.value = w.time || ""; place.value = w.place || ""; place.className = "long"; steps.value = w.steps || ""; place.oninput = more; more();
+    go.onclick = async () => { if (!l3.hidden && steps.value && !(Number(steps.value) >= 0 && Number(steps.value) <= 200000)) { err.textContent = "Type the steps, up to 200,000."; return; } go.disabled = true;
       if (p) { err.textContent = "Getting the picture ready…"; try { await shotPut(who, k, await shrink(p.file)); } catch (e) { err.textContent = "Could not read that picture."; go.disabled = false; return; } }
-      exPicsSet(who, {...exPics(who), [k]: w}); closeSheet(); draw(true); };
-    s.append(im, err, go);
-    if (old) { const re = el("button", "ptime row", "Change picture"), del = el("button", "del row", "Remove"); re.type = del.type = "button"; re.onclick = () => { at = null; pick(); }; del.onclick = () => { shotDrop(who, k); const all = exPics(who); delete all[k]; exPicsSet(who, all); closeSheet(); draw(true); }; s.append(re, del); } }, true);
-  if (had) { at = {date: had.date, t: unclock(had.time)}; form(exShots[who + k] ? jpg(exShots[who + k]) : "", null, true, had); } else pick(); }
-let exTab = "record", exWay = "";
+      exPicsSet(who, {[k]: {time: time.value, place: place.value.trim(), steps: l3.hidden ? "" : steps.value}}); closeSheet(); draw(true); };
+    s.append(im, l, l2, l3, err, go);
+    if (!p) { const re = el("button", "ptime row", "Change picture"), del = el("button", "del row", "Remove"); re.type = del.type = "button"; re.onclick = pick; del.onclick = () => { exPicsDrop(who); closeSheet(); draw(true); }; s.append(re, del); } }, true);
+  if (had) shotGet(who, k).then(b64 => form(b64 ? jpg(b64) : "", null, had)); else pick(); }
+let exTab = "record";
 function drawExercise(main) { const who = view, rec = canSave();
   if (rec) { const seg = el("div", "seg extabs"); [["record", "Record"], ["history", "History"]].forEach(([v, t]) => { const b = el("button", null, t); b.type = "button"; b.setAttribute("aria-pressed", String(exTab === v)); b.onclick = () => { exTab = v; jShown = 7; draw(); }; seg.append(b); }); main.append(seg);
     if (exTab === "record") { drawRecord(main, who); return; } }
@@ -637,26 +635,19 @@ function drawExercise(main) { const who = view, rec = canSave();
   days.slice(0, jShown).forEach(d => { const list = exOf(d), card = el("section", "dayc"), h = el("div", "dayh"), g = el("div", "foods");
     h.append(el("h2", null, dayName(d.date)), exSum(d)); byTime([], list).forEach(([o]) => g.append(exBox(d, o))); card.append(h, g); main.append(card); });
   if (days.length > jShown) { const b = el("button", "more", "Load 7 more days"); b.type = "button"; b.onclick = () => { jShown += 7; draw(true); }; main.append(b); } }
-function drawRecord(main, who) { const t = timerOf(who), pics = exPics(who), c = el("section", "card exc"), btn = (cls, text, fn) => { const b = el("button", cls, text); b.type = "button"; b.onclick = fn; c.append(b); return b; }, set = v => { timerSet(who, v); draw(true); tick(); }, ask = v => { at = startedAt(v); exSheet(null, {sec: secsOf(v), done: () => timerSet(who, null)}); };
-  const away = fn => { let sure = false; const x = btn("del", "Throw away", () => { if (!sure) { sure = true; x.textContent = "Tap again to throw away"; return; } fn(); }); };
-  if (t) { const big = el("div", "extime", ticks(secsOf(t))), from = startedAt(t); big.id = "extime"; big.setAttribute("role", "timer");
-    c.append(big, el("div", "exnote", (t.end ? "Not saved yet. Started " : "Started ") + (from.date === todayIso() ? "at " : bigDay(from.date) + ", ") + from.t));
-    if (!t.end) btn("go stop", "Stop", () => { const v = {start: t.start, end: Date.now()}; set(v); ask(v); });
-    else { btn("go", "Save", () => ask(t)); btn("cancel", "Keep going", () => set({start: t.start})); away(() => set(null)); }
-    main.append(c); return; }
-  const any = Object.keys(pics).length > 0;
-  if (any || exWay === "pics") { const row = el("div", "exshots"), sec = pics.start && pics.end ? (whenMs(pics.end) - whenMs(pics.start)) / 1000 : 0;
-    Object.entries(EXK).forEach(([k, name]) => { const p = pics[k], b = el("button", "fbox"), im = el("div", "jpic"); b.type = "button"; b.setAttribute("aria-label", name + " picture" + (p ? ", " + unclock(p.time) : "")); b.append(el("div", "ft", name), im, el("div", "itx", p ? unclock(p.time) : k === "mid" ? "Optional" : "Add"));
-      if (p) shotGet(who, k).then(b64 => { if (b64) { const i = el("img"); i.src = jpg(b64); i.alt = ""; im.append(i); } else im.append(ic("image")); }); else im.append(ic("camera")); b.onclick = () => shotSheet(k); row.append(b); });
-    const mid = pics.mid && pics.start && pics.end && (whenMs(pics.mid) < whenMs(pics.start) || whenMs(pics.mid) > whenMs(pics.end)), note = !pics.start ? "Add a picture when you start" : !pics.end ? "Add a picture when you finish" : sec <= 0 ? "The end has to be after the start. Tap a picture to change its time." : sec > 86400 ? "That is more than 24 hours. Tap a picture to change its time." : mid ? "The middle picture isn't between the other two. Tap it to change its time." : lasted(sec);
-    const good = sec > 0 && sec <= 86400 && !mid; c.append(row, el("div", good ? "exsum" : "exnote", note));
-    if (good) btn("go", "Save", async () => { const list = []; for (const k of Object.keys(EXK)) if (pics[k]) { const b64 = await shotGet(who, k); if (!b64) { toast("The " + EXK[k].toLowerCase() + " picture is gone from this phone. Tap it to add it again."); return; } list.push({...pics[k], k, b64}); }
-      at = {date: pics.start.date, t: unclock(pics.start.time)}; exSheet(null, {sec, pics: list, done: () => { exWay = ""; exPicsDrop(who); }}); });
-    if (any) away(() => { exWay = ""; exPicsDrop(who); draw(true); }); else btn("cancel", "Back", () => { exWay = ""; draw(true); }); main.append(c); return; }
-  [["clock", "Type the time", "You know how long it took", () => { at = {date: todayIso(), t: nowT()}; exSheet(null, {}); }], ["arm", "Start timer", "Tap now, stop when you finish", () => set({start: Date.now()})], ["camera", "Pictures", "One at the start, one at the end", () => { exWay = "pics"; draw(true); }]].forEach(([e, title, sub, fn]) => { const b = el("button", "exway"), tile = el("i", "tile t-" + e), tx = el("span"); b.type = "button"; tile.append(ic(e)); tx.append(el("b", null, title), el("small", null, sub)); b.append(tile, tx); b.onclick = fn; main.append(b); }); }
-// Every second: the big clock, and the time under the Exercise button on every tab, so a running timer isn't forgotten.
-function tick() { const t = gated() || !canSave() ? null : timerOf(view), n = $("exlab"), run = !!t && !t.end, big = $("extime"); n.textContent = run ? ticks(secsOf(t)) : "Exercise"; n.classList.toggle("run", run); if (big && t) big.textContent = ticks(secsOf(t)); }
-if (!PANE) setInterval(tick, 1000);
+function drawRecord(main, who) { const t = timerOf(who), pic1 = exPics(who).pic, c = el("section", "card exc"), btn = (cls, text, fn) => { const b = el("button", cls, text); b.type = "button"; b.onclick = fn; return b; }, set = v => { timerSet(who, v); draw(true); };
+  const say = v => { const f = startedAt(v); return (f.date === todayIso() ? "" : bigDay(f.date) + ", ") + f.t; }, line = (name, v) => { const p = el("div", "exline"); p.append(el("span", null, name), el("b", null, v ? say({start: v}) : "–")); return p; };
+  if (t) c.append(line("Start", t.start), line("Stop", t.end));
+  if (!t) c.append(btn("go", "Start", () => set({start: Date.now()}))); else if (!t.end) c.append(btn("go stop", "Stop", () => set({start: t.start, end: Date.now()})));
+  // Optional, at any moment: before Start, in between or after Stop.
+  const b = btn("expic", "", shotSheet), im = el("span", "jpic"), tx = el("span"); tx.append(el("b", null, pic1 ? "Picture" : "Add a picture"), el("small", null, pic1 ? [pic1.time && unclock(pic1.time), pic1.place, pic1.steps && pic1.steps + " steps"].filter(Boolean).join(", ") || "Tap to add a time or address" : "Optional")); b.append(im, tx); c.append(b);
+  if (pic1) shotGet(who, "pic").then(b64 => { if (b64) { const i = el("img"); i.src = jpg(b64); i.alt = ""; im.append(i); } else im.append(ic("image")); }); else im.append(ic("camera"));
+  if (t && t.end) { c.append(btn("go", "Save", async () => { const list = []; if (pic1) { const b64 = await shotGet(who, "pic"); if (!b64) { toast("The picture is gone from this phone. Tap it to add it again."); return; } list.push({...pic1, b64}); }
+      at = startedAt(t); exSheet(null, {sec: secsOf(t), pics: list, done: () => { timerSet(who, null); exPicsDrop(who); }}); }), btn("cancel", "Not done yet", () => set({start: t.start}))); }
+  if (t) { let sure = false; const x = btn("del", "Throw away", () => { if (!sure) { sure = true; x.textContent = "Tap again to throw away"; return; } exPicsDrop(who); set(null); }); c.append(x); }
+  main.append(c); }
+// Under the Exercise button on every tab, so one that was started isn't forgotten.
+function exOn() { const t = gated() || !canSave() ? null : timerOf(view), n = $("exlab"), run = !!t && !t.end; n.textContent = run ? "Started" : "Exercise"; n.classList.toggle("run", run); }
 
 // ---------- comments: every day's HTML Comment Box thread in one scroll, like a messenger ----------
 const FC = window.FOOD_COMMENTS || {}, HCB = {}; let cDays = 30, cRun = 0;
@@ -1004,7 +995,7 @@ function foodDetails(pic, name0) { openSheet("Food", s => { const im = pic && el
 const head = () => { $("view").value = view; $("face").src = FACE[view]; $("title").textContent = {am: "Morning", pm: "Night", exercise: "Exercise", journal: "Journal", comments: foodName.title(sender(), view) || "Chat"}[tab]; };
 function draw(keepScroll) { document.documentElement.classList.remove("popopen"); setTimeout(fitChat); if (jWatch) { jWatch.disconnect(); jWatch = null; } const main = $("main"), y = window.scrollY; main.replaceChildren();
   if (gated()) { if (!PANE && !sheet.open) signIn(); return; }
-  head(); tick();
+  head(); exOn();
   document.querySelectorAll(".bar [data-tab]").forEach(b => { if (b.dataset.tab === tab) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
   if (tab === "am") drawWeight(main, "morning"); else if (tab === "pm") drawWeight(main, "night"); else if (tab === "exercise") drawExercise(main); else if (tab === "comments") drawComments(main); else drawJournal(main);
   if (keepScroll) window.scrollTo(0, y); }
