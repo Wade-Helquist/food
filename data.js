@@ -3341,6 +3341,15 @@ window.FOOD_LOG = [
       "name": "Packaged Salad"
      }
     ]
+   },
+   {
+    "t": "7:11 PM",
+    "items": [
+     "Propel Water, 16 oz"
+    ],
+    "liq": [
+     0
+    ]
    }
   ],
   "photos": [
