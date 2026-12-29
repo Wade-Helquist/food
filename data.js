@@ -3409,6 +3409,12 @@ window.FOOD_LOG = [
     "items": [
      "Red apple, 1"
     ]
+   },
+   {
+    "t": "12:05 PM",
+    "items": [
+     "Hash brown pattie, 2"
+    ]
    }
   ],
   "photos": [
@@ -3423,6 +3429,12 @@ window.FOOD_LOG = [
     "t": "10:30 AM",
     "i": 0,
     "name": "Red apple"
+   },
+   {
+    "id": "95402c9ec8284519b6f076fdfcc7035d",
+    "t": "12:05 PM",
+    "i": 0,
+    "name": "Hash brown pattie"
    }
   ],
   "source": "Chat",
