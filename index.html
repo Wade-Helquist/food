@@ -62,7 +62,7 @@ h1{font-size:28px;line-height:1.15;margin:0 0 8px}
 .cnote{margin:8px 0 4px;padding:10px 14px;border-left:4px solid var(--accent);background:var(--chip);font-size:18px;font-weight:400;white-space:pre-wrap}
 .meta{margin:4px 0 0;color:var(--soft);font-size:17px}
 .cal{display:inline-block;margin-top:8px;font-weight:700;font-size:18px;color:var(--accent)}
-.items .steps{display:block}.items .steps[hidden]{display:none}
+.items :is(.steps,.exat){display:block}.items .steps[hidden]{display:none}
 .weight{margin:10px 0 0;font-weight:700;font-size:19px;line-height:1.3}
 ol{list-style:none;margin:0;padding:0}
 .meal{font-weight:700;font-size:18px;color:var(--accent)}
@@ -71,7 +71,7 @@ ol{list-style:none;margin:0;padding:0}
 .foods{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:16px}
 @container(max-width:470px){.foods{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:10px}}
 @container(max-width:330px){.foods{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.foods .wide{grid-column:1/-1}.exgroup{padding:12px;border:2px solid var(--accent);border-radius:14px}.exgroup h3{margin:0 2px 10px;font-size:19px;color:var(--accent)}.exgroup h3 span{display:block;color:var(--ink);font-size:18px}.exrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}@container(max-width:470px){.exrow{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}}.foods .exwait{font-size:15px;line-height:1.3;text-align:center}.foods .newrow{grid-column-start:1}
+.foods .wide{grid-column:1/-1}.foods .exwait{font-size:15px;line-height:1.3;text-align:center}.foods .newrow{grid-column-start:1}
 .meal{padding:4px 2px 0}
 .entry{border:3px solid var(--accent);border-radius:14px;padding:8px;text-align:center;scroll-margin-top:12px}
 .entry.wide{border-width:2px;border-color:var(--line);padding:10px 14px;text-align:left}
@@ -702,17 +702,16 @@ function milestones(docs) {
       if (reached > best) { best = reached; (out[d.date] = out[d.date] || {})[key] = reached; } }); });
   return out;
 }
-// Exercise: a box like a food's, or, with pictures, its start, middle and end in one frame under one line (Wade, Dec 28: "grouped together as exercise").
-// The pictures are private: the saver gives them only with a password (Wade's, Fabi's or Tim's).
+// Exercise: one box each, like a food's (Wade, Dec 28: "only one exercise square for each one"), with its picture, address and steps when it has them.
+// Pictures and addresses are private: the saver gives them only with a password (Wade's, Fabi's or Tim's).
 const exMins = t => { const m = /(\d{1,2}):(\d\d)\s*([AP])M/i.exec(String(t || "")); if (!m) return null; const v = (m[1] % 12 + (/p/i.test(m[3]) ? 12 : 0)) * 60 + +m[2]; return v < 240 ? v + 1440 : v; };
 const exImgs = {}, exImg = id => exImgs[id] = exImgs[id] || (async () => { const r = await fetch(SAVER, {method: "POST", headers: {"Content-Type": "text/plain;charset=UTF-8"}, body: JSON.stringify({kind: "dm-ex-get", id, passcode: got("foodAddPass") || got("foodGuestPass")})}); if (!r.ok) throw 0; return URL.createObjectURL(await r.blob()); })().catch(e => { delete exImgs[id]; throw e; });
-function exerciseBox(x, dayName, group, iso) { const st = el("span", "steps"); Object.assign(st.dataset, {day: iso, t: x.t, sec: x.sec, typed: x.steps || ""}); stepsFill(st); const ps = (Array.isArray(x.pics) ? x.pics : []).filter(p => p && p.id), min = Math.floor(x.sec / 60), long = x.sec < 60 ? x.sec + " sec" : min < 60 ? min + " min" : foodSleep.text(min);
-  const box = (t, pic, ...words) => { const b = el(ps.length ? "div" : "li", "entry"), it = el("div", "items"), p = el("p"); p.append(...words); it.append(p); b.append(el("div", "time", t), pic, it); return b; };
-  if (!ps.length) { const f = el("div", "fpic", "💪"); f.setAttribute("aria-hidden", "true"); return box(x.t, f, el("span", "qty", long), x.name, st); }
-  const li = el("li", "wide exgroup"), h = el("h3", null, "💪 " + x.t + " Exercise"), row = el("div", "exrow"); h.append(el("span", null, [x.name, long].join(", ")), st);
-  ps.forEach(p => { const name = {start: "Start", mid: "Middle", end: "End"}[p.k] || "Photo", f = el("div", "fpic exwait", "Loading photo…"); row.append(box(p.t, f, name));
-    exImg(p.id).then(src => f.replaceWith(foodPic([{src, cap: dayName + ", " + p.t + ": " + x.name + ", " + name.toLowerCase()}], group)), () => { f.textContent = "Photo didn't load"; }); });
-  li.append(h, row); return li; }
+const exPlace = async id => { const r = await fetch(SAVER, {method: "POST", headers: {"Content-Type": "text/plain;charset=UTF-8"}, body: JSON.stringify({kind: "dm-ex-place", id, passcode: got("foodAddPass") || got("foodGuestPass")})}), j = await r.json(); if (!j.ok) throw 0; return j.place; };
+function exerciseBox(x, dayName, group, iso) { const st = el("span", "steps"); Object.assign(st.dataset, {day: iso, t: x.t, sec: x.sec, typed: x.steps || ""}); stepsFill(st); const pc = (Array.isArray(x.pics) ? x.pics : []).find(p => p && p.id), min = Math.floor(x.sec / 60), long = x.sec < 60 ? x.sec + " sec" : min < 60 ? min + " min" : foodSleep.text(min);
+  const b = el("li", "entry exbox"), it = el("div", "items"), p = el("p"), f = el("div", pc ? "fpic exwait" : "fpic", pc ? "Loading photo…" : "💪"); if (!pc) f.setAttribute("aria-hidden", "true"); p.append(el("span", "qty", long), x.name);
+  if (pc) exImg(pc.id).then(src => f.replaceWith(foodPic([{src, cap: dayName + ", " + (pc.t || x.t) + ": " + x.name}], group)), () => { f.textContent = "Photo didn't load"; });
+  if (pc && pc.t && pc.t !== x.t) p.append(el("span", "exat", "📷 " + pc.t)); if (pc && pc.loc) { const w = el("span", "exat", "📍 …"); p.append(w); exPlace(pc.id).then(t => { w.textContent = "📍 " + t; }, () => { w.textContent = "📍 Didn't load"; }); }
+  p.append(st); it.append(p); b.append(el("div", "time", x.t), f, it); return b; }
 // The day's weigh-ins as its first and last box, like in the phone app (Wade, Dec 28). None until it is logged; one typed in later says Morning or Night instead of a time.
 function weighBox(d, k) { const v = num((d.weight || {})[k]); if (v == null) return null;
   const am = k === "morning", name = am ? "Morning" : "Night", logged = foodSleep.at(d, k), li = el("li", "entry"), f = el("div", "fpic", am ? "☀️" : "🌙"), it = el("div", "items"), p = el("p");
