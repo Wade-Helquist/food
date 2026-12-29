@@ -594,9 +594,9 @@ function exBox(d, {ex, i}) { const sn = foodSteps.walk(view, d.date, ex), pc = (
   if (canEdit()) { const edit = el("button", "edit", "Edit"); edit.type = "button"; edit.setAttribute("aria-label", "Edit " + ex.name); edit.onclick = () => { at = {date: d.date, t: ex.t}; exSheet({date: d.date, idx: i, ex}); }; b.append(edit); }
   return b; }
 // After Stop: only a label, which can be left empty (then it says Exercise). Moving the start on top keeps the stop. Edit also has the minutes and the steps. src: {sec, pics, done}
-function exSheet(ed, src) { const sec = ed ? ed.ex.sec : src.sec, from = ed ? 0 : dayMs(at.date, clock(at.t)); openSheet(ed ? shortDate(ed.date) : "Add a label?", s => {
+function exSheet(ed, src) { const sec = ed ? ed.ex.sec : src.sec, from = ed ? 0 : dayMs(at.date, clock(at.t)); openSheet(ed ? shortDate(ed.date) : src.name ? "Save exercise" : "Add a label?", s => {
   const [l, name] = field("Label", {type: "text", maxlength: "60", placeholder: "optional"}), [l2, min] = field("Time", {type: "number", inputmode: "decimal", step: "any", min: "0", max: "1440", placeholder: "0"}, "min"), [l3, steps] = field("Steps", {type: "number", inputmode: "numeric", step: "1", min: "0", max: "200000", placeholder: "optional"}), was = String(Math.round(sec / 6) / 10), box = el("div", "labs");
-  name.className = "long"; min.value = was; steps.value = ed ? ed.ex.steps || "" : ""; if (ed && ed.ex.name !== "Exercise") name.value = ed.ex.name;
+  name.className = "long"; min.value = was; steps.value = ed ? ed.ex.steps || "" : ""; if (ed && ed.ex.name !== "Exercise") name.value = ed.ex.name; if (!ed) name.value = src.name || "";
   const mark = () => [...box.children].forEach(b => b.setAttribute("aria-pressed", String(b.textContent.toLowerCase() === name.value.trim().toLowerCase())));
   lastLabels().forEach(t => { const b = el("button", null, t); b.type = "button"; b.onclick = () => { name.value = t; err.textContent = ""; mark(); }; box.append(b); }); name.oninput = () => { err.textContent = ""; mark(); };
   const err = el("p", "err"), go = el("button", "go", "Save"); go.type = "button"; mark();
@@ -641,6 +641,12 @@ function shotSheet() { const who = view, k = "pic", had = exPics(who)[k]; at = n
     s.append(im, l, l2, osm, l3, err, go);
     if (!p) { const re = el("button", "ptime row", "Change picture"), del = el("button", "del row", "Remove"); re.type = del.type = "button"; re.onclick = pick; del.onclick = () => { exPicsDrop(who); closeSheet(); draw(true); }; s.append(re, del); } }, true);
   if (had) shotGet(who, k).then(b64 => form(b64 ? jpg(b64) : "", null, had)); else pick(); }
+// The label, which can be put in at any moment too (Wade, Dec 28: "Need a label on the exercise stuff too"). It waits on the phone until Save.
+const EXL = "foodExLabel-", exLabel = who => ls.get(EXL + who) || "", exLabelSet = (who, t) => t ? ls.set(EXL + who, t) : ls.del(EXL + who);
+function labelSheet() { const who = view, use = t => { exLabelSet(who, t); closeSheet(); draw(true); }; at = null;
+  openSheet("Label", s => { const box = el("div", "labs"), [l, name] = field("Label", {type: "text", maxlength: "60", placeholder: "Type a new one"}), go = el("button", "go", "Done"), had = exLabel(who); name.className = "long"; name.value = had; go.type = "button";
+    lastLabels().forEach(t => { const b = el("button", null, t); b.type = "button"; b.setAttribute("aria-pressed", String(t.toLowerCase() === had.toLowerCase())); b.onclick = () => use(t); box.append(b); });
+    go.onclick = () => use(name.value.trim()); s.append(box, l, go); }, true); }
 let exTab = "record";
 function drawExercise(main) { const who = view, rec = canSave();
   if (rec) { const seg = el("div", "seg extabs"); [["record", "Record"], ["history", "History"]].forEach(([v, t]) => { const b = el("button", null, t); b.type = "button"; b.setAttribute("aria-pressed", String(exTab === v)); b.onclick = () => { exTab = v; jShown = 7; draw(); }; seg.append(b); }); main.append(seg);
@@ -654,11 +660,12 @@ function drawRecord(main, who) { const t = timerOf(who), pic1 = exPics(who).pic,
   if (t) c.append(line("Start", t.start), line("Stop", t.end));
   if (!t) c.append(btn("go", "Start", () => set({start: Date.now()}))); else if (!t.end) c.append(btn("go stop", "Stop", () => set({start: t.start, end: Date.now()})));
   // Optional, at any moment: before Start, in between or after Stop.
+  const lab = exLabel(who), lb = btn("expic exlb", "", labelSheet), li = el("span", "jpic"), lt = el("span"); li.append(ic("pencil")); lt.append(el("b", null, lab || "Add a label"), el("small", null, lab ? "Label. Tap to change" : "Optional")); lb.append(li, lt); c.append(lb);
   const b = btn("expic", "", shotSheet), im = el("span", "jpic"), tx = el("span"); tx.append(el("b", null, pic1 ? "Picture" : "Add a picture"), el("small", null, pic1 ? [pic1.time && unclock(pic1.time), pic1.place, pic1.steps && pic1.steps + " steps"].filter(Boolean).join(", ") || "Tap to add a time or address" : "Optional")); b.append(im, tx); c.append(b);
   if (pic1) shotGet(who, "pic").then(b64 => { if (b64) { const i = el("img"); i.src = jpg(b64); i.alt = ""; im.append(i); } else im.append(ic("image")); }); else im.append(ic("camera"));
   if (t && t.end) { c.append(btn("go", "Save", async () => { const list = []; if (pic1) { const b64 = await shotGet(who, "pic"); if (!b64) { toast("The picture is gone from this phone. Tap it to add it again."); return; } list.push({...pic1, b64}); }
-      at = startedAt(t); exSheet(null, {sec: secsOf(t), pics: list, done: () => { timerSet(who, null); exPicsDrop(who); }}); }), btn("cancel", "Not done yet", () => set({start: t.start}))); }
-  if (t) { let sure = false; const x = btn("del", "Throw away", () => { if (!sure) { sure = true; x.textContent = "Tap again to throw away"; return; } exPicsDrop(who); set(null); }); c.append(x); }
+      at = startedAt(t); exSheet(null, {sec: secsOf(t), name: lab, pics: list, done: () => { timerSet(who, null); exPicsDrop(who); exLabelSet(who, ""); }}); }), btn("cancel", "Not done yet", () => set({start: t.start}))); }
+  if (t) { let sure = false; const x = btn("del", "Throw away", () => { if (!sure) { sure = true; x.textContent = "Tap again to throw away"; return; } exPicsDrop(who); exLabelSet(who, ""); set(null); }); c.append(x); }
   main.append(c); }
 // Under the Exercise button on every tab, so one that was started isn't forgotten.
 function exOn() { const t = gated() || !canSave() ? null : timerOf(view), n = $("exlab"), run = !!t && !t.end; n.textContent = run ? "Started" : "Exercise"; n.classList.toggle("run", run); }
