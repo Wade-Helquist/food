@@ -338,15 +338,13 @@ if (COMMENTS) { const wide = window.matchMedia("(min-width:900px)"), mk = (t, c,
   const go = () => { if (!ready || !want) return; const w = want; want = null; try { f.contentWindow.foodChatDay(w.who, w.date); } catch (e) {} };
   const fit = () => { const on = wide.matches || shown; if (on && !f) { f = mk("iframe"); f.title = "Messages"; f.id = "chatframe"; f.onload = () => { ready = true; chatTo(); go(); }; f.src = "app.html?pane=tim&to=" + diary; pane.append(f); }
     pane.hidden = !on; pane.classList.toggle("over", !wide.matches); x.hidden = wide.matches; b.hidden = on; document.body.classList.toggle("haspane", wide.matches); };
-  // Shows the chat of the diary that is open.
-  chatTo = () => { head.textContent = "💬 " + (foodName.title(foodName.me(got), diary) || "Messages"); if (ready) try { f.contentWindow.foodChatTo(diary); } catch (e) {} };
+  // Tells the chat which diary is open. The chat itself is one for all (Wade, Dec 28).
+  chatTo = () => { head.textContent = "💬 Messages"; if (ready) try { f.contentWindow.foodChatTo(diary); } catch (e) {} };
   openChat = date => { shown = true; if (date) want = {who: diary, date}; fit(); go(); };
   const shut = () => { if (!shown || wide.matches) return; shown = false; fit(); b.focus(); };
   b.onclick = () => openChat(); x.onclick = shut; document.addEventListener("keydown", e => { if (e.key === "Escape") shut(); });
   startChat = () => { chatTo(); fit(); wide.addEventListener("change", fit); }; }
-// The chat calls this after a message to Everyone is sent, so that day's number goes up.
-window.foodSent = (who, date) => { if (who === diary && date in HCB_COUNT) { HCB_COUNT[date]++; showCount(date); } };
-// Private messages (Dec 27) are only readable by the chat, so it hands over how many there are for each diary and day.
+// Messages kept in the saver are only readable by the chat, so it hands over how many there are for each diary and day.
 let PRIVATE = {}; window.foodPrivate = n => { PRIVATE = n; Object.keys(HCB_COUNT).forEach(showCount); };
 // Comment counts: each day's thread is read in a hidden frame on its own.
 const HCB_COUNT = {}, HCB_WAIT = [];
@@ -1189,7 +1187,7 @@ function startPage() {
 if (Array.isArray(window.FOOD_LOG)) { { const hd = hashDay(); if (hd) reveal(window.FOOD_LOG, hd); } { const w0 = withPending(window.FOOD_LOG); render(w0.docs); if (w0.left) watchForUpdate(); } const m = /^#meal-([a-z0-9-]+)$/.exec(location.hash); if (m) toMeal(m[1]); if (/^#e-/.test(location.hash)) toEntry(location.hash.slice(1)); if (/^#d-\d{4}-\d{2}-\d{2}$/.test(location.hash)) toDay(location.hash.slice(1)); }
 else document.getElementById("summary").textContent = "The log couldn't be opened.";
 }
-// Pick a diary in the left pane: shows that diary, and that person's chat in the messages pane.
+// Pick a diary in the left pane: shows that diary.
 const wadeTitle = document.getElementById("ptitle").innerHTML, wadeTab = document.title;
 function pickDiary(who) { if (who === diary || !DIARIES[who]) return; diary = who;
   document.querySelectorAll(".whopane [data-diary]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.diary === who)));

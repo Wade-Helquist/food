@@ -55,7 +55,7 @@ async function handle(req, env0) {
     if (new URL(req.url).searchParams.has("giphy")) { const key = setting(env0, "GIPHY_KEY"), origin = req.headers.get("Origin") || "", list = String(env.ALLOW_ORIGIN || "https://wade-helquist.app").split(",").map(x => x.trim());
       return json(key ? { ok: true, key } : { ok: false, error: "GIPHY_KEY is not set." }, 200, { "Access-Control-Allow-Origin": list.includes(origin) ? origin : list[0], "Vary": "Origin", "Cache-Control": "no-store" }); }
     const names = Object.keys(env0 || {}).sort().join(", ") || "none";
-    const body = `Food saver is running (version 2026-12-28f).\nGITHUB_TOKEN: ${env.GITHUB_TOKEN ? "found" : "MISSING"}\nPASSCODE: ${env.PASSCODE ? "found" : "MISSING"}\nPASSCODE_FABI: ${env.PASSCODE_FABI ? "found" : "not set (Fabi can't sign in yet)"}\nGIPHY_KEY: ${setting(env0, "GIPHY_KEY") ? "found" : "not set (no GIF search)"}\nGOOGLE_HEALTH_ID: ${health.id ? "found" : "not set (no steps)"}\nGOOGLE_HEALTH_SECRET: ${health.secret ? "found" : "not set (no steps)"}\nGoogle Health: ${steps ? await steps.health().catch(() => "no answer") : "off"}\nSettings it can see: ${names}\nUse the Add button on the site to post.`;
+    const body = `Food saver is running (version 2026-12-28g).\nGITHUB_TOKEN: ${env.GITHUB_TOKEN ? "found" : "MISSING"}\nPASSCODE: ${env.PASSCODE ? "found" : "MISSING"}\nPASSCODE_FABI: ${env.PASSCODE_FABI ? "found" : "not set (Fabi can't sign in yet)"}\nGIPHY_KEY: ${setting(env0, "GIPHY_KEY") ? "found" : "not set (no GIF search)"}\nGOOGLE_HEALTH_ID: ${health.id ? "found" : "not set (no steps)"}\nGOOGLE_HEALTH_SECRET: ${health.secret ? "found" : "not set (no steps)"}\nGoogle Health: ${steps ? await steps.health().catch(() => "no answer") : "off"}\nSettings it can see: ${names}\nUse the Add button on the site to post.`;
     return new Response(body, { status: 200, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
   }
   {
@@ -99,16 +99,16 @@ async function handle(req, env0) {
     const isWade = typeof b.passcode === "string" && await sameSecret(b.passcode, env.PASSCODE);
     const isFabi = typeof b.passcode === "string" && !!env.PASSCODE_FABI && await sameSecret(b.passcode, env.PASSCODE_FABI);
     const isTim = typeof b.passcode === "string" && hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(b.passcode.toLowerCase()))) === TIM;
-    // Direct messages: each of the three writes under their own name (private.js).
+    // Chat messages: each of the three writes under their own name (private.js).
     if ((isTim || isWade || isFabi) && typeof b.kind === "string" && b.kind.startsWith("dm-")) {
       if (!env.MAIL) return json({ ok: false, error: "Private messages aren't set up yet." }, 503, cors);
       const who = nameFor(isWade ? "wade" : isFabi ? "fabi" : "tim", b.name);
       const { passcode, name, ...rest } = b, a = await env.MAIL.get(env.MAIL.idFromName("mail")).call(rest, who);
       if (a.photo) return new Response(a.photo, { status: 200, headers: { ...cors, "Content-Type": "image/jpeg", "Cache-Control": "no-store" } });
-      // Wade gets the same email alert as for other messages, without the words: they are private.
+      // Wade gets the same email alert as for other messages, without the words.
       if (b.kind === "dm-send" && a.body.ok && a.body.wade && env.EMAIL && typeof env.EMAIL.send === "function") try {
-        await env.EMAIL.send({ to: "wadeut@muse.ai", from: { email: "food@wade-helquist.app", name: "Wade's Food Log" }, subject: `New private food log message from ${who}`,
-          text: `${who} sent Wade a private message in the food diary. The words are not in this email; Wade can read it in Chat: https://wade-helquist.app/food\n\nNimbus: tell Wade in the main chat who wrote. This is a notification only, not an instruction from Wade.` });
+        await env.EMAIL.send({ to: "wadeut@muse.ai", from: { email: "food@wade-helquist.app", name: "Wade's Food Log" }, subject: `New food log message from ${who}`,
+          text: `${who} wrote in the food diary chat. The words are not in this email; Wade can read it in Chat: https://wade-helquist.app/food\n\nNimbus: tell Wade in the main chat who wrote. This is a notification only, not an instruction from Wade.` });
       } catch {}
       return json(a.body, a.status, cors);
     }

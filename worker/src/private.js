@@ -1,6 +1,7 @@
-// Direct messages (Wade, Dec 27): each goes to one person (a few early ones went to two). They are kept here, in the saver's own storage (a Durable Object with
-// SQLite), never in the public comment threads (HTML Comment Box, still used for Everyone) and never in the repo. The password says who somebody is, with nothing more
-// to type (Wade, Dec 27: "no extra password"). Wade and Fabi can each open the other's chat, so both read all that either sent or got; Tim reads only his own.
+// The chat (Wade, Dec 28: "no direct message complication simple send to chat"): one for Wade, Fabi and Tim, and each message goes to the other two. The messages are
+// kept here, in the saver's own storage (a Durable Object with SQLite), never in the repo. The public comment threads (HTML Comment Box) only have older ones.
+// Before Dec 28 a message could go to one person: Wade and Fabi both read all of those, Tim only his own. The password says who somebody is, with nothing more
+// to type (Wade, Dec 27: "no extra password").
 import { DurableObject } from "cloudflare:workers";
 import "../../names.js";
 
@@ -62,8 +63,9 @@ export class Mail extends DurableObject {
     if (b.kind === "dm-photo") { const m = this.one("SELECT photo FROM mail WHERE " + mine + " AND id = ? AND photo IS NOT NULL", boxes, Number(b.id) || 0);
       return m ? { status: 200, photo: m.photo } : no("That photo isn't here.", 404); }
     if (b.kind === "dm-send") {
-      const to = [...new Set((Array.isArray(b.to) ? b.to : []).slice(0, 5).map(x => key(String(x))))], text = String(b.text || "").trim(), nonce = /^[\w-]{16,64}$/.test(b.nonce || "") ? k + ":" + b.nonce : null;
-      if (to.length !== 1 || !people.some(n => key(n) === to[0])) return no("Pick who it is for again.");
+      // No "to": the chat, so both others. Pages still open from before Dec 28 name one person, and that still holds.
+      const to = b.to === undefined ? people.map(key) : [...new Set((Array.isArray(b.to) ? b.to : []).slice(0, 5).map(x => key(String(x))))], text = String(b.text || "").trim(), nonce = /^[\w-]{16,64}$/.test(b.nonce || "") ? k + ":" + b.nonce : null;
+      if (b.to !== undefined && (to.length !== 1 || !people.some(n => key(n) === to[0]))) return no("Pick who it is for again.");
       const about = /^(wade|fabi)\d{4}-\d{2}-\d{2}$/.test(b.about || "") ? b.about : ""; // The diary and day it is about.
       if (text.length > 3200) return no("That message is too long.");
       let photo = null;
