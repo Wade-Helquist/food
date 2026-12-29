@@ -563,9 +563,8 @@ const askSaver = async body => { const {r, j} = await post({passcode: ls.get("fo
 const exImgs = {}, exImg = id => exImgs[id] = exImgs[id] || (async () => { const r = await fetch(ADD_URL, {method: "POST", headers: {"Content-Type": "text/plain;charset=UTF-8"}, body: JSON.stringify({kind: "dm-ex-get", id, passcode: ls.get("foodAddPass") || ls.get("foodGuestPass")})}); if (!r.ok) throw 0; return URL.createObjectURL(await r.blob()); })().catch(e => { delete exImgs[id]; throw e; });
 // The address, as typed. Also private: the diary, which anyone can read, only has loc: true.
 const exPlaces = {}, exPlace = id => exPlaces[id] = exPlaces[id] || askSaver({kind: "dm-ex-place", id}).then(j => j.place).catch(e => { delete exPlaces[id]; throw e; });
-// The titles to tap: Wade's own first, then the last ones used in this diary, up to 5 different ones besides.
-const EX_TITLES = ["Stretches", "Dog walk"];
-function lastLabels() { const out = []; logOf(view).slice().reverse().forEach(d => exOf(d).reverse().forEach(o => { if (out.length < 5 && !EX_TITLES.concat("Exercise", out).some(n => n.toLowerCase() === o.ex.name.toLowerCase())) out.push(o.ex.name); })); return EX_TITLES.concat(out); }
+// The labels to tap: only ones this diary has used, the last 5 different ones. No ready-made ones (Wade, Dec 29: "no preset labels").
+function lastLabels() { const out = []; logOf(view).slice().reverse().forEach(d => exOf(d).reverse().forEach(o => { if (out.length < 5 && !["Exercise", ...out].some(n => n.toLowerCase() === o.ex.name.toLowerCase())) out.push(o.ex.name); })); return out; }
 const exSum = d => withIc("div", "dwt", "arm", lasted(exOf(d).reduce((n, o) => n + o.ex.sec, 0)) + " exercise" + (mi => mi ? ", " + mi : "")(foodSteps.split(view, [d.date], () => exOf(d).map(o => o.ex)).mi), "arm");
 // One square for each (Wade, Dec 28): its time, the picture or the drawn arm, how long, the label, and when they are there the picture's time, its address and the steps.
 function exBox(d, {ex, i}) { const sn = foodSteps.exText(view, d.date, ex), pc = (Array.isArray(ex.pics) ? ex.pics : []).find(x => x && x.id), b = el("div", "fbox"), tx = el("div", "itx"), more = t => { const x = el("div", "exat", t); b.append(x); return x; };
@@ -594,7 +593,7 @@ function exSheet(ed, src) { const sec = ed ? ed.ex.sec : src.sec, from = ed ? 0 
       catch (e) { err.textContent = "⚠️ Not saved: " + (e instanceof TypeError ? "can't reach the saver. Check your connection." : e.message); go.disabled = false; return; }
       body.pics = pics.map(p => ({id: p.id, ...(p.time ? {t: p.time} : {}), ...(p.place ? {loc: true} : {})})); }
     save(body, go, err, null, () => { if (src.done) src.done(); tab = "journal"; ls.set("foodAppTab", tab); jShown = 7; window.scrollTo(0, 0); }); };
-  if (ed) s.append(box, l, l2, l3, err, go); else s.append(box, l, err, go);
+  if (ed) s.append(...(box.children.length ? [box] : []), l, l2, l3, err, go); else { if (box.children.length) s.append(box); s.append(l, err, go); }
   if (ed) { const del = el("button", "del row", "Delete this exercise"); del.type = "button"; let sure = false;
     del.onclick = () => { if (!sure) { sure = true; del.textContent = "Tap again to delete"; return; } save({kind: "delete", target: "exercise", date: ed.date, idx: ed.idx, t: ed.ex.t, first: ed.ex.name}, del, err, null, () => { if (ed.ex.pics) askSaver({kind: "dm-ex-drop", ids: ed.ex.pics.map(p => p.id)}).catch(() => {}); }); }; s.append(del); } }, true); }
 const dayMs = (date, time) => Date.parse(date + "T" + time + ":00Z");
@@ -629,7 +628,7 @@ const EXL = "foodExLabel-", exLabel = who => ls.get(EXL + who) || "", exLabelSet
 function labelSheet() { const who = view, use = t => { exLabelSet(who, t); closeSheet(); draw(true); }; at = null;
   openSheet("Label", s => { const box = el("div", "labs"), [l, name] = field("Label", {type: "text", maxlength: "60", placeholder: "Type a new one"}), go = el("button", "go", "Done"), had = exLabel(who); name.className = "long"; name.value = had; go.type = "button";
     lastLabels().forEach(t => { const b = el("button", null, t); b.type = "button"; b.setAttribute("aria-pressed", String(t.toLowerCase() === had.toLowerCase())); b.onclick = () => use(t); box.append(b); });
-    go.onclick = () => use(name.value.trim()); s.append(box, l, go); }, true); }
+    go.onclick = () => use(name.value.trim()); if (box.children.length) s.append(box); s.append(l, go); }, true); }
 function drawRecord(main, who) { const t = timerOf(who), pic1 = exPics(who).pic, c = el("section", "card exc"), btn = (cls, text, fn) => { const b = el("button", cls, text); b.type = "button"; b.onclick = fn; return b; }, set = v => { timerSet(who, v); draw(true); };
   const say = v => { const f = startedAt(v); return (f.date === todayIso() ? "" : bigDay(f.date) + ", ") + f.t; }, line = (name, v) => { const p = el("div", "exline"); p.append(el("span", null, name), el("b", null, v ? say({start: v}) : "–")); return p; };
   if (t) c.append(line("Start", t.start), line("Stop", t.end));
