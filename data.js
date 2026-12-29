@@ -3388,8 +3388,22 @@ window.FOOD_LOG = [
  },
  {
   "date": "2026-12-29",
-  "entries": [],
-  "photos": [],
+  "entries": [
+   {
+    "t": "10:51 AM",
+    "items": [
+     "Soft boiled eggs, 2"
+    ]
+   }
+  ],
+  "photos": [
+   {
+    "id": "e1021a644b4e1a88e64eb1e6c5f5fe8b",
+    "t": "10:51 AM",
+    "i": 0,
+    "name": "Soft boiled eggs"
+   }
+  ],
   "source": "Chat",
   "weight": {
    "morning": 235.6,
