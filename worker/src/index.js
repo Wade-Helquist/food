@@ -27,6 +27,8 @@ async function sameSecret(a, b) {
 function b64ToBytes(b64) { const s = atob(b64); const out = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) out[i] = s.charCodeAt(i); return out; }
 function b64ToUtf8(b64) { return new TextDecoder().decode(b64ToBytes(b64.replace(/\s/g, ""))); }
 
+// An exercise's picture: at most one, only its number, time and whether it has an address.
+const exShots = b => (Array.isArray(b.pics) ? b.pics : []).filter(p => p && /^[0-9a-f]{32}$/.test(p.id || "")).slice(0, 1).map(p => ({ id: p.id, ...(pickedTime(p.t) ? { t: pickedTime(p.t) } : {}), ...(p.loc === true ? { loc: true } : {}) }));
 export default {
   // Any unexpected error still answers with the site's CORS header, so the page shows the reason instead of "check your connection".
   async fetch(req, env) {
@@ -55,7 +57,7 @@ async function handle(req, env0) {
     if (new URL(req.url).searchParams.has("giphy")) { const key = setting(env0, "GIPHY_KEY"), origin = req.headers.get("Origin") || "", list = String(env.ALLOW_ORIGIN || "https://wade-helquist.app").split(",").map(x => x.trim());
       return json(key ? { ok: true, key } : { ok: false, error: "GIPHY_KEY is not set." }, 200, { "Access-Control-Allow-Origin": list.includes(origin) ? origin : list[0], "Vary": "Origin", "Cache-Control": "no-store" }); }
     const names = Object.keys(env0 || {}).sort().join(", ") || "none";
-    const body = `Food saver is running (version 2026-12-29b).\nGITHUB_TOKEN: ${env.GITHUB_TOKEN ? "found" : "MISSING"}\nPASSCODE: ${env.PASSCODE ? "found" : "MISSING"}\nPASSCODE_FABI: ${env.PASSCODE_FABI ? "found" : "not set (Fabi can't sign in yet)"}\nGIPHY_KEY: ${setting(env0, "GIPHY_KEY") ? "found" : "not set (no GIF search)"}\nGOOGLE_HEALTH_ID: ${health.id ? "found" : "not set (no steps)"}\nGOOGLE_HEALTH_SECRET: ${health.secret ? "found" : "not set (no steps)"}\nGoogle Health: ${steps ? await steps.health().catch(() => "no answer") : "off"}\nSettings it can see: ${names}\nUse the Add button on the site to post.`;
+    const body = `Food saver is running (version 2026-12-29c).\nGITHUB_TOKEN: ${env.GITHUB_TOKEN ? "found" : "MISSING"}\nPASSCODE: ${env.PASSCODE ? "found" : "MISSING"}\nPASSCODE_FABI: ${env.PASSCODE_FABI ? "found" : "not set (Fabi can't sign in yet)"}\nGIPHY_KEY: ${setting(env0, "GIPHY_KEY") ? "found" : "not set (no GIF search)"}\nGOOGLE_HEALTH_ID: ${health.id ? "found" : "not set (no steps)"}\nGOOGLE_HEALTH_SECRET: ${health.secret ? "found" : "not set (no steps)"}\nGoogle Health: ${steps ? await steps.health().catch(() => "no answer") : "off"}\nSettings it can see: ${names}\nUse the Add button on the site to post.`;
     return new Response(body, { status: 200, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
   }
   {
@@ -185,8 +187,7 @@ async function handle(req, env0) {
           what = `food at ${t}`; }
         else if (b.kind === "exercise") { const t = pickedTime(b.time); if (!okDate || !t) throw new Error("Pick the day and time.");
           if (iso === now.date && timeMinutes(t) % 1440 > timeMinutes(now.time) % 1440 + 5) throw new Error(`${t} hasn't happened yet today. Check AM or PM.`);
-          const shots = (Array.isArray(b.pics) ? b.pics : []).filter(p => p && /^[0-9a-f]{32}$/.test(p.id || "")).slice(0, 1).map(p => ({ id: p.id, ...(pickedTime(p.t) ? { t: pickedTime(p.t) } : {}), ...(p.loc === true ? { loc: true } : {}) }));
-          addExercise(parts.log, iso, t, b.name, b.sec, b.steps, shots); what = `exercise at ${t}`; }
+          addExercise(parts.log, iso, t, b.name, b.sec, b.steps, exShots(b)); what = `exercise at ${t}`; }
         else if (b.kind === "notes") { if (!okDate) throw new Error("Pick a day.");
           setNotes(parts.log, iso, Number(b.idx), b.t, b.first, b.notes); what = `notes at ${b.t}`; }
         else if (b.kind === "note") { const pt = pickedTime(b.time), t = pt || now.time;
@@ -201,7 +202,7 @@ async function handle(req, env0) {
             // Moved to today at a time still to come: the same slip as on Add.
             if ((nt || moved) && toIso === now.date) { const at = timeMinutes(nt || b.t), mins = timeMinutes(now.time);
               if (at != null && at % 1440 > mins % 1440 + 5) throw new Error(`${nt || b.t} hasn't happened yet today. Check the day and AM or PM.`); }
-            if (b.target === "exercise") editExercise(parts.log, iso, Number(b.idx), b.t, b.first, b.name, b.sec, b.steps, toIso, nt);
+            if (b.target === "exercise") editExercise(parts.log, iso, Number(b.idx), b.t, b.first, b.name, b.sec, b.steps, toIso, nt, exShots(b));
             else if (b.target === "note") { const d0 = parts.log.find(x => x.date === iso), e0 = d0 && Array.isArray(d0.entries) ? d0.entries[Number(b.idx)] : null;
               if (!e0 || !e0.note) throw new Error("That entry changed. Refresh the page and try again.");
               editEntry(parts.log, iso, Number(b.idx), b.t, b.first, [String(b.text == null ? "" : b.text).slice(0, 300)], nt); }
