@@ -3424,6 +3424,12 @@ window.FOOD_LOG = [
     "items": [
      "Hash brown pattie, 2"
     ]
+   },
+   {
+    "t": "1:32 PM",
+    "items": [
+     "Soft boiled eggs, 2"
+    ]
    }
   ],
   "photos": [
@@ -3444,6 +3450,12 @@ window.FOOD_LOG = [
     "t": "12:05 PM",
     "i": 0,
     "name": "Hash brown pattie"
+   },
+   {
+    "id": "e1021a644b4e1a88e64eb1e6c5f5fe8b",
+    "t": "1:32 PM",
+    "i": 0,
+    "name": "Soft boiled eggs"
    }
   ],
   "source": "Chat",
