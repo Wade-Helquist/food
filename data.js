@@ -3438,7 +3438,7 @@ window.FOOD_LOG = [
     ]
    },
    {
-    "t": "3:32 PM",
+    "t": "2:30 PM",
     "items": [
      "Propel Water, 32 oz"
     ]
@@ -3477,7 +3477,7 @@ window.FOOD_LOG = [
    },
    {
     "id": "79cbd26059b9a7283347b32fe1207f44",
-    "t": "3:32 PM",
+    "t": "2:30 PM",
     "i": 0,
     "name": "Propel Water, 32 oz"
    }
