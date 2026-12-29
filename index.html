@@ -63,7 +63,7 @@ h1{font-size:28px;line-height:1.15;margin:0 0 8px}
 .meta{margin:4px 0 0;color:var(--soft);font-size:17px}
 .cal{display:inline-block;margin-top:8px;font-weight:700;font-size:18px;color:var(--accent)}
 .items :is(.steps,.exat){display:block}.items .steps[hidden]{display:none}
-.stp{display:block}.stp.in{margin-left:1.6em;font-weight:600}
+.stp{display:block}.day[hidden]{display:none}.day>.dayhead:only-child{border-bottom:0}
 .weight{margin:10px 0 0;font-weight:700;font-size:19px;line-height:1.3}
 ol{list-style:none;margin:0;padding:0}
 .meal{font-weight:700;font-size:18px;color:var(--accent)}
@@ -1073,12 +1073,14 @@ const stepsFill = p => { const {day, t, sec, typed, sum} = p.dataset;
   if (t) { const n = foodSteps.exText(diary, day, {t, sec, steps: Number(typed)}); p.hidden = !n; p.textContent = n ? "🚶\u00a0" + n : ""; return; }
   const wk = sum === "week" ? foodSteps.week(day) : [day], s = foodSteps.split(diary, wk, iso => ((window.FOOD_LOG || []).find(d => d && d.date === iso) || {}).exercise || []);
   const parts = [s.home && "🏠 " + s.home, s.mi && "💪 " + s.mi + " exercise"].filter(Boolean); p.hidden = !parts.length; p.textContent = "";
-  if (sum === "week" && parts.length) p.append(wk.includes(todayIso()) ? "📅 This week" : "📅 Week"); parts.forEach(x => p.append(el("span", sum === "week" ? "stp in" : "stp", x))); };
+  parts.forEach(x => p.append(el("span", "stp", x))); if (sum) p.closest("section").hidden = p.hidden; };
 function renderDays(docs) {
   const main = document.getElementById("days"); main.replaceChildren();
   const dated = docs.filter(d => ISO.test(d.date || "")).sort((a,b) => b.date.localeCompare(a.date));
   const undated = docs.filter(d => !ISO.test(d.date || ""));
   if (!dated.length && !undated.length) { main.append(el("div","empty","Nothing logged yet.")); return; }
+  // The week's running total, Monday to Sunday, once above the days (Wade, Dec 29: "No need to keep running total daily just at top"). Only where this week's days are shown.
+  if (dated.length && foodSteps.week(todayIso()).includes(dated[0].date)) { const s = el("section","day"), h = el("div","dayhead"), p = el("p","weight steps"); p.dataset.day = todayIso(); p.dataset.sum = "week"; h.append(el("h2", null, "📅 This week"), p); s.append(h); stepsFill(p); main.append(s); }
   let count = 0, photoCount = 0;
   for (const d of [...dated, ...undated]) {
     const dayName = d.date === "undated" ? "Notebook pages with no date" : fmtDay(d.date);
@@ -1113,9 +1115,7 @@ function renderDays(docs) {
       if (!first) { head.append(p); notes.forEach(n => head.append(n));
         } }
     // Household steps and exercise miles from Wade's Google Health (Wade, Dec 28 and 29).
-    // On the newest day of each week also the week's (Wade, Dec 29).
-    { const wk = foodSteps.week(d.date), newest = docs.reduce((m, x) => wk.includes(x.date) && x.date <= todayIso() && x.date > m ? x.date : m, "");
-      ["day", ...(newest === d.date ? ["week"] : [])].forEach(k => { const p = el("p","weight steps"); p.dataset.day = d.date; p.dataset.sum = k; stepsFill(p); head.append(p); }); }
+    { const p = el("p","weight steps"); p.dataset.day = d.date; stepsFill(p); head.append(p); }
     if (roundOf(d.date) >= 1) { let oz = 0, any = false;
       (Array.isArray(d.entries) ? d.entries : []).forEach(e => { if (e.feel || e.note) return; (Array.isArray(e.items) ? e.items : []).forEach((it, i) => { const t = String(it);
         // An item saved as a drink (oz) always counts (Wade, Dec 25: added items didn't count); older items count by their drink name.
