@@ -3441,6 +3441,17 @@ window.FOOD_LOG = [
       "t": "7:59 AM"
      }
     ]
+   },
+   {
+    "t": "11:25 AM",
+    "name": "Dog walk",
+    "sec": 1492,
+    "pics": [
+     {
+      "id": "09b3e45edf73e0110c86fac4f13b0fd6",
+      "t": "11:29 AM"
+     }
+    ]
    }
   ]
  },
