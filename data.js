@@ -3405,7 +3405,7 @@ window.FOOD_LOG = [
     ]
    },
    {
-    "t": "10:52 AM",
+    "t": "10:30 AM",
     "items": [
      "Red apple, 1"
     ]
@@ -3420,7 +3420,7 @@ window.FOOD_LOG = [
    },
    {
     "id": "d13bee5feca02145eceda86200129d09",
-    "t": "10:52 AM",
+    "t": "10:30 AM",
     "i": 0,
     "name": "Red apple"
    }
