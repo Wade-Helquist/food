@@ -246,7 +246,7 @@ label.row{font-weight:600}label.row input{font-weight:700}
 .full .opts button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;border-radius:22px}.full .opts button span{margin:0}
 .tile{display:grid;place-items:center;width:1.35em;height:1.35em;border-radius:28%;color:#fff}.tile .ic{width:.82em;height:.82em;stroke-width:2}
 .full .opts.four .tile{width:1.2em;height:1.2em}.full .opts.four .ic{width:.72em;height:.72em}
-.t-scale,.t-image{background:linear-gradient(160deg,#a07bff,#6a3de8)}.t-cup,.t-camera{background:linear-gradient(160deg,#4db5ff,#1479e6)}.t-food{background:linear-gradient(160deg,#4cd964,#0a9d3c)}.t-reuse{background:linear-gradient(160deg,#ffb36b,#e2571e)}.t-none{background:linear-gradient(160deg,#a5abb8,#6b7280)}
+.t-scale,.t-image{background:linear-gradient(160deg,#a07bff,#6a3de8)}.t-cup,.t-camera{background:linear-gradient(160deg,#4db5ff,#1479e6)}.t-food{background:linear-gradient(160deg,#4cd964,#0a9d3c)}.t-reuse{background:linear-gradient(160deg,#ffb36b,#e2571e)}.t-arm{background:linear-gradient(160deg,#ff7d92,#d81b52)}.t-none{background:linear-gradient(160deg,#a5abb8,#6b7280)}
 @media(max-height:620px){.full .opts:not(.four) button{flex-direction:row;justify-content:flex-start;gap:18px;padding:4px 20px}}
 .keep{box-shadow:var(--shadow)}
 .toast{width:max-content;border-radius:18px;padding:14px 20px;box-shadow:0 8px 28px rgba(0,0,0,.28)}
@@ -259,7 +259,6 @@ html:not(.pane) dialog.full[open]{animation:up .26s cubic-bezier(.2,.8,.2,1)}@ke
 /* exercise: the timer, and its boxes here and in the journal (Wade, Dec 28) */
 .exc{display:flex;flex-direction:column;gap:10px;text-align:center}.exc .go{min-height:var(--btn)}.exc .go.stop{background:light-dark(#c5221f,#d93a36);color:#fff}
 .exline{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:0 6px;text-align:left}.exline span{color:var(--soft);font-size:var(--t-body);font-weight:500}.exline b{font-size:var(--t-lg);font-weight:700}
-.extabs{margin-bottom:14px}.extabs button{background:var(--card);box-shadow:var(--shadow)}
 .osm{margin:-4px 0 0;color:var(--soft);font-size:var(--t-cap);text-align:right}.osm a{color:inherit}
 .expic{display:flex;align-items:center;gap:14px;width:100%;padding:10px;border:0;border-radius:18px;background:var(--chip);text-align:left;cursor:pointer}.expic .jpic{flex:none;width:84px;color:var(--soft)}.expic>span:last-child{min-width:0;overflow-wrap:anywhere}.expic b,.expic small{display:block}.expic b{font-size:var(--t-body);font-weight:700;color:var(--accent)}.expic small{color:var(--soft);font-size:var(--t-sub)}
 .full :is(.row,.wsrc)[hidden]{display:none}.full>.wsrc{text-align:center}
@@ -544,7 +543,7 @@ function drawJournal(main) { const days = logOf(view).filter(d => (Array.isArray
   if (days.length > jShown) { const b = el("button", "more", "Load 7 more days"); b.type = "button"; const more = () => { jShown += 7; draw(true); }; b.onclick = more; main.append(b);
     if ("IntersectionObserver" in window) { jWatch = new IntersectionObserver(en => { if (en.some(x => x.isIntersecting)) more(); }, {rootMargin: "300px"}); jWatch.observe(b); } } }
 
-// ---------- exercise (Wade, Dec 28): Record and History on top. Recording is one Start and one Stop, with one optional picture (Wade, later that day: "Not a timer") ----------
+// ---------- exercise (Wade, Dec 28): also on Add, and no History (Dec 29: "Add excersising onto add remove history on it"); the squares are in the Journal. Recording is one Start and one Stop, with one optional picture (Wade, later that day: "Not a timer") ----------
 // Start and Stop are only two times kept on the phone, so nothing has to stay open in between. Each diary has its own.
 const TIMER = "foodTimer-", timerOf = who => { try { const t = JSON.parse(ls.get(TIMER + who)); return t && t.start > 0 ? t : null; } catch (e) { return null; } }, timerSet = (who, t) => t ? ls.set(TIMER + who, JSON.stringify(t)) : ls.del(TIMER + who);
 const secsOf = t => Math.max(1, Math.round(((t.end || Date.now()) - t.start) / 1000));
@@ -593,7 +592,7 @@ function exSheet(ed, src) { const sec = ed ? ed.ex.sec : src.sec, from = ed ? 0 
       try { for (const p of pics) if (!p.sent) { p.id = p.id || [...crypto.getRandomValues(new Uint8Array(16))].map(x => x.toString(16).padStart(2, "0")).join(""); await askSaver({kind: "dm-ex-put", id: p.id, photo: p.b64, place: p.place || ""}); p.sent = true; if (p.place) exPlaces[p.id] = Promise.resolve(p.place); exImgs[p.id] = Promise.resolve(jpg(p.b64)); } }
       catch (e) { err.textContent = "⚠️ Not saved: " + (e instanceof TypeError ? "can't reach the saver. Check your connection." : e.message); go.disabled = false; return; }
       body.pics = pics.map(p => ({id: p.id, ...(p.time ? {t: p.time} : {}), ...(p.place ? {loc: true} : {})})); }
-    save(body, go, err, null, () => { if (src.done) src.done(); exTab = "history"; }); };
+    save(body, go, err, null, () => { if (src.done) src.done(); tab = "journal"; ls.set("foodAppTab", tab); jShown = 7; window.scrollTo(0, 0); }); };
   if (ed) s.append(box, l, l2, l3, err, go); else s.append(box, l, err, go);
   if (ed) { const del = el("button", "del row", "Delete this exercise"); del.type = "button"; let sure = false;
     del.onclick = () => { if (!sure) { sure = true; del.textContent = "Tap again to delete"; return; } save({kind: "delete", target: "exercise", date: ed.date, idx: ed.idx, t: ed.ex.t, first: ed.ex.name}, del, err, null, () => { if (ed.ex.pics) askSaver({kind: "dm-ex-drop", ids: ed.ex.pics.map(p => p.id)}).catch(() => {}); }); }; s.append(del); } }, true); }
@@ -630,10 +629,8 @@ function labelSheet() { const who = view, use = t => { exLabelSet(who, t); close
   openSheet("Label", s => { const box = el("div", "labs"), [l, name] = field("Label", {type: "text", maxlength: "60", placeholder: "Type a new one"}), go = el("button", "go", "Done"), had = exLabel(who); name.className = "long"; name.value = had; go.type = "button";
     lastLabels().forEach(t => { const b = el("button", null, t); b.type = "button"; b.setAttribute("aria-pressed", String(t.toLowerCase() === had.toLowerCase())); b.onclick = () => use(t); box.append(b); });
     go.onclick = () => use(name.value.trim()); s.append(box, l, go); }, true); }
-let exTab = "record";
-function drawExercise(main) { const who = view, rec = canSave();
-  if (rec) { const seg = el("div", "seg extabs"); [["record", "Record"], ["history", "History"]].forEach(([v, t]) => { const b = el("button", null, t); b.type = "button"; b.setAttribute("aria-pressed", String(exTab === v)); b.onclick = () => { exTab = v; jShown = 7; draw(); }; seg.append(b); }); main.append(seg);
-    if (exTab === "record") { drawRecord(main, who); return; } }
+// Somebody who can only look (Tim on a phone) gets the list, since there is nothing to record.
+function drawExercise(main) { if (canSave()) { drawRecord(main, view); return; }
   const days = logOf(view).filter(d => exOf(d).length).reverse(); if (!days.length) { main.append(el("p", "empty", "No exercise yet.")); return; }
   days.slice(0, jShown).forEach(d => { const list = exOf(d), card = el("section", "dayc"), h = el("div", "dayh"), g = el("div", "foods");
     h.append(el("h2", null, dayName(d.date)), exSum(d)); byTime([], list).forEach(([o]) => g.append(exBox(d, o))); card.append(h, g); main.append(card); });
@@ -898,8 +895,8 @@ function recordMenu() {
   if (tim()) { openSheet("Add", s => { const b = el("button", "go", "Sign in"); b.type = "button"; b.onclick = signIn; s.append(el("p", null, "This password is for looking only. To add food, sign in with a password that can add."), b); }); return; }
   if (!ls.get("foodAddPass")) { signIn(); return; }
   if (!canSave()) { openSheet("Add", s => s.append(el("p", null, NAMES[view] + "'s diary can't be saved to yet. The saver needs its update first."))); return; }
-  at = newAt(); openSheet("Add for " + NAMES[view], s => { const o = el("div", "opts");
-    [["scale", "Weight", () => recWeight()], ["cup", "Drink", recDrink], ["food", "Food", recFood]].forEach(([e, t, fn]) => { const b = el("button"), tile = el("i", "tile t-" + e); b.type = "button"; tile.append(ic(e)); b.append(tile, el("span", null, t)); b.onclick = fn; o.append(b); }); s.append(o);
+  at = newAt(); openSheet("Add for " + NAMES[view], s => { const o = el("div", "opts four");
+    [["scale", "Weight", () => recWeight()], ["cup", "Drink", recDrink], ["food", "Food", recFood], ["arm", "Exercise", () => { closeSheet(); tab = "exercise"; ls.set("foodAppTab", tab); draw(); window.scrollTo(0, 0); }]].forEach(([e, t, fn]) => { const b = el("button"), tile = el("i", "tile t-" + e); b.type = "button"; tile.append(ic(e)); b.append(tile, el("span", null, t)); b.onclick = fn; o.append(b); }); s.append(o);
     if (me) { const out = el("button", "out", sender() + " signed in. Sign out"); out.type = "button"; out.onclick = () => { signOut(); closeSheet(); draw(); toast("Signed out."); }; s.append(out); } }, true); }
 function recWeight(ed) { ed = ed && ed.date ? ed : null; openSheet(ed ? shortDate(ed.date) : "Weight", s => { const [l, i] = field("Weight", {type: "number", inputmode: "decimal", step: "0.1", min: "80", max: "600", placeholder: "0.0"}, "lb");
   const h = Number(new Intl.DateTimeFormat("en-US", {timeZone: "America/Denver", hour: "numeric", hour12: false}).format(new Date())); let which = ed ? ed.which : h < 14 ? "morning" : "night"; if (ed) i.value = ed.value; else { at.which = which; showWhen(); }
@@ -949,7 +946,7 @@ function draw(keepScroll) { setTimeout(fitChat); if (jWatch) { jWatch.disconnect
   document.querySelectorAll(".bar [data-tab]").forEach(b => { if (b.dataset.tab === tab) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
   if (tab === "am") drawWeight(main, "morning"); else if (tab === "pm") drawWeight(main, "night"); else if (tab === "exercise") drawExercise(main); else if (tab === "comments") drawComments(main); else drawJournal(main);
   if (keepScroll) window.scrollTo(0, y); }
-document.querySelectorAll(".bar [data-tab]").forEach(b => { b.onclick = () => { tab = b.dataset.tab; ls.set("foodAppTab", tab); jShown = 7; exTab = "record"; draw(); if (tab !== "comments") window.scrollTo(0, 0); }; });
+document.querySelectorAll(".bar [data-tab]").forEach(b => { b.onclick = () => { tab = b.dataset.tab; ls.set("foodAppTab", tab); jShown = 7; draw(); if (tab !== "comments") window.scrollTo(0, 0); }; });
 $("view").onchange = () => { view = $("view").value; ls.set("foodAppView", view); jShown = 7; if (tab === "comments" && !gated()) { head(); window.foodChatTo(view); return; } draw(); window.scrollTo(0, 0); };
 $("rec").onclick = recordMenu;
 sheet.addEventListener("click", e => { if (e.target === sheet) closeSheet(); });
