@@ -3328,6 +3328,19 @@ window.FOOD_LOG = [
     "items": [
      "Pizole/w Avacado, 1"
     ]
+   },
+   {
+    "t": "7:05 PM",
+    "items": [
+     "Packaged Salad, 0.5"
+    ],
+    "photos": [
+     {
+      "id": "f86dd32ce2aa8da6f58d497675336f68",
+      "i": 0,
+      "name": "Packaged Salad"
+     }
+    ]
    }
   ],
   "photos": [
