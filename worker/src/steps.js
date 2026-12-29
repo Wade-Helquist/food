@@ -42,7 +42,8 @@ const midnight = iso => [7, 6].map(h => Date.parse(iso + "T00:00:00Z") + h * 360
 export class Steps extends DurableObject {
   constructor(ctx, env) { super(ctx, env); this.kv = ctx.storage; this.busy = null; this.access = null; this.raw = null;
     ctx.storage.sql.exec("CREATE TABLE IF NOT EXISTS steps (day TEXT PRIMARY KEY, n INTEGER NOT NULL)");
-    ctx.storage.sql.exec("CREATE TABLE IF NOT EXISTS walks (k TEXT PRIMARY KEY, n INTEGER NOT NULL, asked INTEGER NOT NULL)"); }
+    ctx.storage.sql.exec("CREATE TABLE IF NOT EXISTS walks (k TEXT PRIMARY KEY, n INTEGER NOT NULL, asked INTEGER NOT NULL)");
+    ctx.storage.sql.exec("CREATE TABLE IF NOT EXISTS far (k TEXT PRIMARY KEY, mm INTEGER NOT NULL)"); }
   days() { return Object.fromEntries(this.ctx.storage.sql.exec("SELECT day, n FROM steps").toArray().map(r => [r.day, r.n])); }
   // Google's address for the sign-in. state: a one-time word, so only a sign-in started here is taken.
   async start(id, back) { const state = crypto.randomUUID(); await this.kv.put("state", { state, at: Date.now() });
@@ -58,16 +59,24 @@ export class Steps extends DurableObject {
   // The steps, asked from Google again when they are older than 10 minutes. When Google can't be reached the last ones are given.
   async list(id, secret, walks) {
     if (await this.kv.get("refresh") && Date.now() - (await this.kv.get("asked") || 0) > FRESH) { this.busy = this.busy || this.refresh(id, secret).catch(() => {}).finally(() => { this.busy = null; }); await this.busy; }
-    return { state: await this.kv.get("refresh") ? "ok" : "connect", days: this.days(), walks: await this.walks(id, secret, walks).catch(() => ({})) }; }
+    return { state: await this.kv.get("refresh") ? "ok" : "connect", days: this.days(), ...await this.walks(id, secret, walks).catch(() => ({ walks: {}, miles: {} })) }; }
   // Steps walked between the start and end of each exercise (Wade, Dec 28). One is asked again, at most every 10 minutes, until a day after it ended, since a watch or phone can send late.
-  async walks(id, secret, list) { const out = {}, now = Date.now(), spans = (Array.isArray(list) ? list.slice(0, 60) : []).map(walkSpan).filter(s => s && s.start < now); let asks = 0, token;
-    for (const s of spans) { const had = this.ctx.storage.sql.exec("SELECT n, asked FROM walks WHERE k = ?", s.key).toArray()[0]; if (had) out[s.key] = had.n;
-      if ((had && (had.asked > s.end + 86400000 || now - had.asked < FRESH)) || asks >= 10) continue; asks++;
+  // Also how far, from Google's distance for the same time (Wade, Dec 29); an exercise from before that is asked once more.
+  async walks(id, secret, list) { const out = {}, miles = {}, now = Date.now(), spans = (Array.isArray(list) ? list.slice(0, 60) : []).map(walkSpan).filter(s => s && s.start < now); let asks = 0, token;
+    for (const s of spans) { const had = this.ctx.storage.sql.exec("SELECT n, asked FROM walks WHERE k = ?", s.key).toArray()[0]; const far = this.ctx.storage.sql.exec("SELECT mm FROM far WHERE k = ?", s.key).toArray()[0]; if (had) out[s.key] = had.n; if (far && far.mm > 0) miles[s.key] = Math.round(far.mm / 16093.44) / 100;
+      if ((had && far && (had.asked > s.end + 86400000 || now - had.asked < FRESH)) || asks >= 10) continue; asks++;
       token = token || await this.token(id, secret); if (!token) break;
-      const r = await this.ask(token, "rollUp", { range: { startTime: new Date(s.start).toISOString(), endTime: new Date(s.end).toISOString() }, windowSize: (s.end - s.start) / 1000 + "s" }); if (!r.ok) break;
+      const body = { range: { startTime: new Date(s.start).toISOString(), endTime: new Date(s.end).toISOString() }, windowSize: (s.end - s.start) / 1000 + "s" }, r = await this.ask(token, "rollUp", body); if (!r.ok) break;
       const sum = Math.round(((await r.json()).rollupDataPoints || []).reduce((sum, p) => sum + (Number(p && p.steps && p.steps.countSum) || 0), 0)), raw = await this.points(token), n = raw && s.start >= raw.from ? best(sum, perSource(raw.list, s.start, s.end)) : sum; out[s.key] = n;
-      this.ctx.storage.sql.exec("INSERT INTO walks (k, n, asked) VALUES (?, ?, ?) ON CONFLICT (k) DO UPDATE SET n = excluded.n, asked = excluded.asked", s.key, n, now); }
-    return out; }
+      this.ctx.storage.sql.exec("INSERT INTO walks (k, n, asked) VALUES (?, ?, ?) ON CONFLICT (k) DO UPDATE SET n = excluded.n, asked = excluded.asked", s.key, n, now);
+      const mm = await this.distance(token, body), keep = Math.max(mm, far ? far.mm : 0); if (keep > 0) miles[s.key] = Math.round(keep / 16093.44) / 100;
+      this.ctx.storage.sql.exec("INSERT INTO far (k, mm) VALUES (?, ?) ON CONFLICT (k) DO UPDATE SET mm = excluded.mm", s.key, keep); }
+    return { walks: out, miles }; }
+  // Millimeters between two moments, 0 without any. A refusal never stops the steps; the saver's page says which it was, never how far.
+  async distance(token, body) { let mm = 0, said = "not reached";
+    try { const r = await fetch("https://health.googleapis.com/v4/users/me/dataTypes/distance/dataPoints:rollUp", { method: "POST", headers: { "Authorization": "Bearer " + token, "Content-Type": "application/json" }, body: JSON.stringify(body) }), j = await r.json().catch(() => ({}));
+      if (r.ok) mm = Math.round((j.rollupDataPoints || []).reduce((sum, p) => sum + (Number(p && p.distance && p.distance.millimetersSum) || 0), 0)); said = r.ok ? mm > 0 ? "yes" : "none" : String(r.status); } catch (e) {}
+    await this.kv.put("far", said); return mm; }
   async ask(token, how, body) { const r = await fetch("https://health.googleapis.com/v4/users/me/dataTypes/steps/dataPoints:" + how, { method: "POST", headers: { "Authorization": "Bearer " + token, "Content-Type": "application/json" }, body: JSON.stringify(body) });
     if (!r.ok) { if (r.status === 401) this.access = null; await this.note(how, r.status, await r.clone().json().catch(() => null)); } return r; }
   // Every single record since yesterday's midnight, kept in memory for 10 minutes. null when Google doesn't give them; then its own totals are used.
@@ -80,7 +89,7 @@ export class Steps extends DurableObject {
   // What Google last answered, for the saver's own page: the kind of question, the code and Google's one-word reasons. Never a step count, a name or a key.
   async note(how, code, data) { const e = data && data.error, words = e && typeof e === "object" ? [e.status, ...(Array.isArray(e.details) ? e.details : []).map(d => d && d.reason)] : [e];
     await this.kv.put("said", { at: denverStamp(), how, code, why: [...new Set(words.filter(w => typeof w === "string" && /^[A-Za-z_]{1,60}$/.test(w)))].join(" ") }); }
-  async health() { const s = await this.kv.get("said"); return (await this.kv.get("refresh") ? "connected" : "not connected") + (s ? `, last answer ${s.at}: ${s.how} ${s.code}${s.why ? " " + s.why : ""}${s.today ? "; today: " + s.today : ""}` : ", not asked yet"); }
+  async health() { const s = await this.kv.get("said"); const far = await this.kv.get("far"); return (await this.kv.get("refresh") ? "connected" : "not connected") + (s ? `, last answer ${s.at}: ${s.how} ${s.code}${s.why ? " " + s.why : ""}${s.today ? "; today: " + s.today : ""}${far ? "; distance of the last exercise asked: " + far : ""}` : ", not asked yet"); }
   // A key for reading, good for an hour, or null.
   async token(id, secret) { const refresh = await this.kv.get("refresh"); if (!refresh) return null;
     if (!this.access || this.access.until < Date.now()) { const r = await fetch("https://oauth2.googleapis.com/token", form({ client_id: id, client_secret: secret, refresh_token: refresh, grant_type: "refresh_token" })), j = await r.json().catch(() => ({}));

@@ -78,7 +78,7 @@ main{padding:10px 8px}
 .ms{padding:3px min(3vw,12px);border-radius:999px;border:3px solid currentColor;font-size:min(5.6vw,var(--t-body));font-weight:800;white-space:nowrap}
 .ms.am{color:light-dark(#7a5b00,#ffd60a);background:light-dark(#fff4cc,#2e2600)}.ms.pm{color:light-dark(#00646f,#00e5ff);background:light-dark(#d8f6fa,#002a30)}
 .dwt{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:min(6.2vw,var(--t-hl));font-weight:800}.dwt .lab{flex:1;white-space:nowrap}
-.dwt .edit{padding:4px}.gfit{align-self:flex-start;margin:4px 0}.dwt.carried{color:var(--red);font-size:var(--t-body)}
+.dwt .edit{padding:4px}.stp{margin:-2px 0 2px 1.5em;font-size:var(--t-body);font-weight:600}.gfit{align-self:flex-start;margin:4px 0}.dwt.carried{color:var(--red);font-size:var(--t-body)}
 /* food: boxes like the weight boxes, 3 across (Wade, Dec 26); a tap on a picture opens the full-screen viewer */
 .foods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:10px 8px;border-top:2px solid var(--line)}
 .fbox{display:flex;flex-direction:column;gap:6px;padding:6px;border:1px solid var(--line);border-radius:16px;background:var(--chip);text-align:center}
@@ -497,7 +497,7 @@ function weighBox(d, k) { const v = num((d.weight || {})[k]); if (v == null) ret
   if (canEdit()) { const e = el("button", "edit", "Edit"); e.type = "button"; e.setAttribute("aria-label", "Edit " + k + " weigh-in"); e.onclick = () => editWeight(d, k, v); b.append(e); }
   return b; }
 const editWeight = (d, k, v) => { at = {date: d.date, which: k, t: k === "morning" ? "Morning" : "Night"}; recWeight({date: d.date, which: k, value: v}); };
-function drawJournal(main) { const days = logOf(view).filter(d => (Array.isArray(d.entries) && d.entries.some(e => !e.note)) || (Array.isArray(d.photos) && d.photos.length) || exOf(d).length || (d.weight && (num(d.weight.morning) != null || num(d.weight.night) != null))).reverse(), won = achievements(view), r1 = roundStart(view);
+function drawJournal(main) { const days = logOf(view).filter(d => (Array.isArray(d.entries) && d.entries.some(e => !e.note)) || (Array.isArray(d.photos) && d.photos.length) || exOf(d).length || (d.weight && (num(d.weight.morning) != null || num(d.weight.night) != null))).reverse(), won = achievements(view), r1 = roundStart(view), byDate = Object.fromEntries(logOf(view).map(d => [d.date, d])), exsOn = iso => exOf(byDate[iso] || {}).map(o => o.ex);
   // Nothing since Day 1 yet: an empty Day 1 on top, gone with the first thing logged (Wade, Dec 26).
   if (!days.some(d => d.date >= r1)) { const card = el("section", "dayc hold"), h = el("div", "dayh"), foods = el("div", "foods");
     h.append(el("h2", null, dayName(r1)), el("div", "rday", roundDay(r1, r1)), withIc("div", "dwt", "sun", NOLB, "sun"), withIc("div", "dwt", "moon", NOLB, "moon"), withIc("div", "dwt", "drop", "-- oz total liquid", "drop"));
@@ -512,11 +512,14 @@ function drawJournal(main) { const days = logOf(view).filter(d => (Array.isArray
       const n = (won[d.date] || {})[k === "morning" ? "am" : "pm"]; if (n) row.append(withIc("span", "ms " + (k === "morning" ? "am" : "pm"), n % 25 === 0 ? "trophy" : n % 5 === 0 ? "medal" : "down", n.toFixed(1) + " lb"));
       if (can) { const c = withIc("button", "edit", "pencil", ""); c.type = "button"; c.setAttribute("aria-label", "Edit " + k + " weight"); c.onclick = () => editWeight(d, k, v); row.append(c); }
       if (logged != null) row.append(el("span", "wat", "🕐 " + foodSleep.clock(logged))); h.append(row); });
-    // Total steps from Wade's Google Health, and today the button to connect it, on Wade's own phone (Wade, Dec 28).
-    { const n = foodSteps.text(view, d.date); if (n) h.append(el("div", "dwt", "🚶 " + n + " steps"));
+    // Steps from Wade's Google Health, and today the button to connect it, on Wade's own phone (Wade, Dec 28).
+    // Household steps are the day's total without the exercise ones; exercise is in miles, on its own line (Wade, Dec 29).
+    { const s = foodSteps.split(view, [d.date], exsOn); if (s.home) h.append(el("div", "dwt", "🏠 " + s.home));
       if (d.date === todayIso() && view === "wade" && sender() === "Wade" && foodSteps.state === "connect") { const b = el("button", "edit gfit", "🚶 Connect Google Health"); b.type = "button"; b.onclick = () => stepsConnect(b); h.append(b); } }
     { const oz = liquidOz(d); if (oz != null) h.append(withIc("div", "dwt", "drop", oz + " oz total liquid", "drop")); }
     if (exOf(d).length) h.append(exSum(d));
+    // On the newest day of each week, Monday to Sunday, the same for the week (Wade, Dec 29).
+    { const wk = foodSteps.week(d.date), s = foodSteps.split(view, wk, exsOn); if ((s.home || s.mi) && days.find(x => wk.includes(x.date)) === d) h.append(el("div", "dwt", wk.includes(todayIso()) ? "📅 This week" : "📅 Week"), ...[s.home && "🏠 " + s.home, s.mi && "💪 " + s.mi + " exercise"].filter(Boolean).map(t => el("div", "stp", t))); }
     card.append(h); main.append(card);
     const es = (Array.isArray(d.entries) ? d.entries : []), ph = (Array.isArray(d.photos) ? d.photos : []), used = new Set(), group = [];
     const foods = el("div", "foods"), sun = weighBox(d, "morning"), moon = weighBox(d, "night"); if (sun) foods.append(sun);
@@ -566,14 +569,14 @@ const exPlaces = {}, exPlace = id => exPlaces[id] = exPlaces[id] || askSaver({ki
 // The titles to tap: Wade's own first, then the last ones used in this diary, up to 5 different ones besides.
 const EX_TITLES = ["Stretches", "Dog walk"];
 function lastLabels() { const out = []; logOf(view).slice().reverse().forEach(d => exOf(d).reverse().forEach(o => { if (out.length < 5 && !EX_TITLES.concat("Exercise", out).some(n => n.toLowerCase() === o.ex.name.toLowerCase())) out.push(o.ex.name); })); return EX_TITLES.concat(out); }
-const exSum = d => withIc("div", "dwt", "arm", lasted(exOf(d).reduce((n, o) => n + o.ex.sec, 0)) + " exercise", "arm");
+const exSum = d => withIc("div", "dwt", "arm", lasted(exOf(d).reduce((n, o) => n + o.ex.sec, 0)) + " exercise" + (mi => mi ? ", " + mi : "")(foodSteps.split(view, [d.date], () => exOf(d).map(o => o.ex)).mi), "arm");
 // One square for each (Wade, Dec 28): its time, the picture or the drawn arm, how long, the label, and when they are there the picture's time, its address and the steps.
-function exBox(d, {ex, i}) { const sn = foodSteps.walk(view, d.date, ex), pc = (Array.isArray(ex.pics) ? ex.pics : []).find(x => x && x.id), b = el("div", "fbox"), tx = el("div", "itx"), more = t => { const x = el("div", "exat", t); b.append(x); return x; };
+function exBox(d, {ex, i}) { const sn = foodSteps.exText(view, d.date, ex), pc = (Array.isArray(ex.pics) ? ex.pics : []).find(x => x && x.id), b = el("div", "fbox"), tx = el("div", "itx"), more = t => { const x = el("div", "exat", t); b.append(x); return x; };
   let p = el("div", "jpic ex"); if (!pc) p.append(ic("arm"));
   else { const im = el("img"), note = el("span", "wait", "Loading photo…"); p = el("button", "jpic"); p.type = "button"; p.setAttribute("aria-label", "Open photo: " + ex.name); im.alt = ""; p.append(note); exImg(pc.id).then(u => { im.src = u; note.replaceWith(im); }, () => { note.textContent = "Photo didn't load"; });
     p.onclick = async () => { try { vList = [{src: await exImg(pc.id), cap: ex.name + ", " + (pc.t || ex.t)}]; vAt = 0; vShow(); if (!pic.open) pic.showModal(); } catch (e) { toast("The photo didn't load. Check your connection."); } }; }
   tx.append(el("span", "qty", lasted(ex.sec)), el("span", null, ex.name)); b.append(el("div", "ft", ex.t), p, tx);
-  if (pc && pc.t && pc.t !== ex.t) more("📷 " + pc.t); if (pc && pc.loc) { const w = more("📍 …"); exPlace(pc.id).then(t => { w.textContent = "📍 " + t; }, () => { w.textContent = "📍 Didn't load"; }); } if (sn) more("🚶 " + sn + " steps");
+  if (pc && pc.t && pc.t !== ex.t) more("📷 " + pc.t); if (pc && pc.loc) { const w = more("📍 …"); exPlace(pc.id).then(t => { w.textContent = "📍 " + t; }, () => { w.textContent = "📍 Didn't load"; }); } if (sn) more("🚶\u00a0" + sn);
   if (canEdit()) { const edit = el("button", "edit", "Edit"); edit.type = "button"; edit.setAttribute("aria-label", "Edit " + ex.name); edit.onclick = () => { at = {date: d.date, t: ex.t}; exSheet({date: d.date, idx: i, ex}); }; b.append(edit); }
   return b; }
 // After Stop: only a label, which can be left empty (then it says Exercise). Moving the start on top keeps the stop. Edit also has the minutes and the steps. src: {sec, pics, done}
