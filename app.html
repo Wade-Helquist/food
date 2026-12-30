@@ -263,7 +263,6 @@ html:not(.pane) dialog.full[open]{animation:up .26s cubic-bezier(.2,.8,.2,1)}@ke
 .expk{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}.expk button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:var(--btn);padding:6px;border:0;border-radius:14px;background:var(--chip);color:var(--accent);font-size:var(--t-body);font-weight:600;line-height:1.2;cursor:pointer}
 .exph{display:flex;align-items:center;gap:14px;width:100%;padding:10px;border:0;border-radius:18px;background:var(--chip);color:var(--ink);font-size:var(--t-body);font-weight:600;text-align:left;overflow-wrap:anywhere;cursor:pointer}.exph img{flex:none;width:84px;aspect-ratio:1/1;border-radius:12px;object-fit:cover;background:var(--card)}.exph span{min-width:0}
 .exq{min-height:44px;padding:0 16px;border:0;background:none;color:var(--soft);font-size:var(--t-body);font-weight:600;text-decoration:underline;cursor:pointer}
-.exbar{display:flex;align-items:center;gap:10px;width:100%;min-height:var(--btn);margin-bottom:14px;padding:8px 8px 8px 14px;border:0;border-radius:16px;background:var(--card);box-shadow:var(--shadow);color:var(--ink);font-size:var(--t-body);font-weight:600;text-align:left;cursor:pointer}.exbar b{margin-left:auto;padding:8px 16px;border-radius:999px;background:light-dark(#c5221f,#d93a36);color:#fff}
 .osm{margin:-4px 0 0;color:var(--soft);font-size:var(--t-cap);text-align:right}.osm a{color:inherit}
 .full :is(.row,.wsrc)[hidden]{display:none}.full>.wsrc{text-align:center}
 .ic.arm{color:light-dark(#d81b52,#ff8fa3)}.mhead h3 small{display:block;margin-top:2px;color:var(--ink);font-size:var(--t-sub);font-weight:600}.exat{font-size:var(--t-sub);font-weight:600;line-height:1.2;color:var(--accent)}.jpic.wam{background:linear-gradient(160deg,#fff27a,#ffc400);color:#e07a00}.jpic.wpm{background:linear-gradient(160deg,#5b6be0,#1f2560);color:#ffe9a0}.jpic.ex{background:linear-gradient(160deg,#ff7d92,#d81b52);color:#fff}.bar .run .ico{position:relative}.bar .run .ico::after{content:"";position:absolute;top:-5px;right:-5px;width:16px;height:16px;border:2px solid var(--card);border-radius:50%;background:#e0245e}
@@ -372,7 +371,7 @@ const tim = () => !ls.get("foodAddPass") && !!ls.get("foodGuestPass") && ls.get(
 const gated = () => !ls.get("foodAddPass") && !tim();
 // Signed in: the app always opens on your own diary (Wade, Dec 26). Not signed in: the diary looked at last.
 let view = PANE && NAMES[q0.get("to")] ? q0.get("to") : NAMES[q0.get("who")] ? q0.get("who") : me ? me : NAMES[ls.get("foodAppView")] ? ls.get("foodAppView") : "wade";
-let tab = PANE ? "comments" : ["am", "pm", "exercise", "journal", "comments"].includes(ls.get("foodAppTab")) ? ls.get("foodAppTab") : "journal";
+let tab = PANE ? "comments" : ["am", "pm", "journal", "comments"].includes(ls.get("foodAppTab")) ? ls.get("foodAppTab") : "journal";
 const toast = t => { const n = $("toast"); n.textContent = t; n.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { n.hidden = true; }, 3500); };
 const post = async body => { const r = await fetch(ADD_URL, {method: "POST", headers: {"Content-Type": "text/plain;charset=UTF-8"}, body: JSON.stringify(body)}); const j = await r.json().catch(() => ({})); return {r, j}; };
 const signedInAs = (user, showOwn) => { me = user; ls.set("foodAddUser", me); if (showOwn) { view = me; ls.set("foodAppView", me); } draw(); exSync(view); };
@@ -581,7 +580,7 @@ const exPut = async p => { if (!p.sent) { p.id = p.id || [...crypto.getRandomVal
   return [{id: p.id, ...(p.time ? {t: p.time} : {}), ...(p.place ? {loc: true} : {})}]; };
 const exOops = e => "⚠️ Not saved: " + (e instanceof TypeError ? "can't reach the saver. Check your connection." : e.message);
 // Stop saves by itself and then shows a summary (Wade, Dec 29: "should auto save on stop with summary screen"). exLast is the one the summary is about, until Done or another screen. When saving fails the times stay on the phone, with Try again.
-const exLast = {}, exBusy = {}, exErr = {}, exSent = {}, exWait = {};
+let exLate = false; const exLast = {}, exBusy = {}, exErr = {}, exSent = {}, exWait = {};
 const exMine = who => { const l = exLast[who], d = l && logOf(who).find(x => x.date === l.date), o = d && exOf(d).find(({ex}) => ex.t === l.t && ex.name === l.name && ex.sec === l.sec); return o ? {date: d.date, idx: o.i, ex: o.ex} : null; };
 async function exSave(who, moved) { const t = timerOf(who); if (!t || !t.end || exBusy[who]) return; const a = moved || startedAt(t), sec = moved ? moved.sec : secsOf(t); if (sec > 86400) { exErr[who] = "That is more than 24 hours. Set when it started."; draw(true); return; }
   exBusy[who] = true; exErr[who] = ""; draw(true); if (exWait[who]) { await exWait[who]; delete exWait[who]; } const p0 = exPics(who).pic, name = (ls.get("foodExLabel-" + who) || "").replace(/\s+/g, " ").trim() || "Exercise", time = moved ? moved.time : clock(a.t), err = {}, body = {who, kind: "exercise", name, sec, steps: (p0 || {}).steps || "", date: a.date, time}; let gone = false;
@@ -642,17 +641,20 @@ function exPic(saved) { const who = view, k = "pic"; onPic = p => { const spot =
 function exPicEdit(who, w, url) { at = null; openSheet("Picture", s => { const im = el("img", "prev row"), go = el("button", "go", "Done"), [l, time] = field("Time", {type: "time"}), [l2, place] = field("Address", {type: "text", maxlength: "120", placeholder: "optional"}), osm = el("p", "osm"), a = el("a", null, "OpenStreetMap"), del = el("button", "del row", "Remove picture");
   im.src = url; im.alt = ""; go.type = del.type = "button"; time.value = w.time || ""; place.value = w.place || ""; place.className = "long"; a.href = "https://www.openstreetmap.org/copyright"; a.target = "_blank"; a.rel = "noopener"; osm.append("Address from ", a);
   go.onclick = () => { exPicsSet(who, {pic: {...w, time: time.value, place: place.value.trim()}}); closeSheet(); draw(true); }; del.onclick = () => { exPicsDrop(who); closeSheet(); draw(true); }; s.append(im, l, l2, osm, go, del); }, true); }
-// The whole feature is one screen with one thing to do at a time (Wade, Dec 29: "Re do whole feature start over best UI an uX principals"): a round Start, then a round Stop, then what was saved. No labels to pick from (Wade: "no last used or frequency used labels"): the label is one box to type in, after Stop, and it saves itself.
+// The whole feature is one screen with one thing to do at a time (Wade, Dec 29: "Re do whole feature start over best UI an uX principals"): a round Start, then a round Stop, then what was saved. No labels to pick from (Wade: "no last used or frequency used labels"): the label is one box to type in, before Start, while it runs or after Stop (Wade: "bring back type in label"), and it saves itself.
 function drawRecord(main, who) { const t = timerOf(who), m = t ? null : exMine(who), c = el("section", "card exc"), add = (tag, cls, text) => { const x = el(tag, cls, text); c.append(x); return x; }, btn = (cls, text, fn) => { const b = add("button", cls, text); b.type = "button"; b.onclick = fn; return b; };
   const say = v => { const f = startedAt({start: v}); return (f.date === todayIso() ? "" : bigDay(f.date) + ", ") + f.t; }, pics = saved => { const o = el("div", "expk"); [["camera", "Camera", "cam"], ["image", "Phone picture", "gal"]].forEach(([e, n, id]) => { const b = withIc("button", "", e, n); b.type = "button"; b.onclick = () => { exPic(saved); $(id).click(); }; o.append(b); }); c.append(o); };
   const shown = (label, cap, fn) => { const b = el("button", "exph"), im = el("img"), tx = el("span", null, cap); b.type = "button"; b.setAttribute("aria-label", label); im.alt = ""; b.append(im, tx); b.onclick = fn; c.append(b); return [im, tx]; };
-  const away = () => { let sure = false; const x = btn("exq", "Throw away", () => { if (!sure) { sure = true; x.textContent = "Tap again to throw away"; return; } exPicsDrop(who); ls.del("foodExLabel-" + who); delete exSent[who]; delete exWait[who]; exErr[who] = ""; exClear(who); draw(true); }); };
+  const away = () => { let sure = false; const x = btn("exq", "Throw away", () => { if (!sure) { sure = true; x.textContent = "Tap again to throw away"; return; } exPicsDrop(who); ls.del("foodExLabel-" + who); delete exSent[who]; delete exWait[who]; exErr[who] = ""; exClear(who); if ($("exname")) $("exname").blur(); draw(true); }); };
+  const box = had => { const i = add("input"); Object.entries({id: "exname", type: "text", maxlength: "60", placeholder: "Type a label", "aria-label": "Label", autocomplete: "off", enterkeyhint: "done"}).forEach(([k, v]) => i.setAttribute(k, v)); i.value = had; i.onkeydown = e => { if (e.key === "Enter") i.blur(); }; return i; };
+  // Before Stop the label waits on the phone, letter by letter, so nothing has to be tapped to keep it.
+  const early = () => { const i = box(ls.get("foodExLabel-" + who) || ""); i.oninput = () => { if (i.value.trim()) ls.set("foodExLabel-" + who, i.value); else ls.del("foodExLabel-" + who); }; i.onblur = () => { if (exLate) setTimeout(() => { exLate = false; draw(true); }, 300); }; return i; };
   main.append(c);
-  if (m) { const pc = (m.ex.pics || [])[0], sn = foodSteps.exText(who, m.date, m.ex), had = m.ex.name === "Exercise" ? "" : m.ex.name, name = el("input"), err = el("p", "err");
+  if (m) { const pc = (m.ex.pics || [])[0], sn = foodSteps.exText(who, m.date, m.ex), err = el("p", "err");
     add("p", "exok", "✓ Saved"); add("p", "exbig", lasted(m.ex.sec)); add("p", "exsub", (m.date === todayIso() ? "" : bigDay(m.date) + ", ") + m.ex.t + " to " + unclock(exEnd(m.ex.t, m.ex.sec))); if (sn) add("p", "exsub", sn);
-    Object.entries({id: "exname", type: "text", maxlength: "60", placeholder: "Add a label", "aria-label": "Label", autocomplete: "off", enterkeyhint: "done"}).forEach(([k, v]) => name.setAttribute(k, v)); name.value = had; c.append(name, err);
+    const name = box(m.ex.name === "Exercise" ? "" : m.ex.name); c.append(err);
     const put = done => { const n = name.value.replace(/\s+/g, " ").trim() || "Exercise"; if (n === m.ex.name) { if (done) done(); else draw(true); return; } const say = {}; exChange({name: n}, {auto: true}, say, () => { say.ok = true; if (done) done(); }).then(() => { if (!say.ok) { err.textContent = say.textContent; leaving = false; } }); };
-    name.onkeydown = e => { if (e.key === "Enter") name.blur(); }; let leaving = false; name.onfocus = () => { leaving = false; }; name.onblur = () => { if (!leaving) put(); };
+    let leaving = false; name.onfocus = () => { leaving = false; }; name.onblur = () => { if (!leaving) put(); };
     if (!pc) pics(true); else { const [im, tx] = shown("Open picture", pc.t || "", () => exImg(pc.id).then(src => { vList = [{src, cap: m.ex.name + ", " + (pc.t || m.ex.t)}]; vAt = 0; vShow(); if (!pic.open) pic.showModal(); }, () => toast("The photo didn't load. Check your connection."))); exImg(pc.id).then(u => { im.src = u; }, () => { tx.textContent = "Photo didn't load"; }); if (pc.loc) exPlace(pc.id).then(p => { tx.textContent = [pc.t, p].filter(Boolean).join(", "); }, () => {}); }
     const home = () => { delete exLast[who]; tab = "journal"; ls.set("foodAppTab", tab); jShown = 7; draw(); window.scrollTo(0, 0); }; btn("go", "Done", () => { leaving = true; put(home); });
     // The box keeps the focus while a button is tapped, or the screen would be drawn again under the finger.
@@ -660,16 +662,15 @@ function drawRecord(main, who) { const t = timerOf(who), m = t ? null : exMine(w
     btn("exq", "Edit or delete", () => { leaving = true; put(() => { const x = exMine(who); if (x) setTimeout(() => { at = {date: x.date, t: x.ex.t}; exSheet(x); }); }); }); return; }
   if (t && t.end) { const busy = exBusy[who], long = secsOf(t) > 86400; add("p", "exbig", long ? "Over 24 hours" : lasted(secsOf(t))); add("p", "exsub", say(t.start) + " to " + say(t.end));
     if (busy) { add("p", "exsub", "Saving…"); return; } add("p", "err", exErr[who] || "Not saved yet."); btn("go", long ? "Set the start" : "Try again", () => { if (long) { at = startedAt(t); exSheet(null, {sec: secsOf(t)}); } else exSave(who); }); away(); return; }
-  if (!t) { btn("exgo", "Start", () => { timerSet(who, {start: Date.now()}); draw(true); exSync(who); }); add("p", "exsub", "You can close the app while you exercise."); return; }
-  add("p", "exsub", "Started " + say(t.start)); add("p", "exbig", lasted(secsOf(t))).id = "exnow";
-  btn("exgo stop", "Stop", () => { timerSet(who, {start: t.start, end: Date.now()}); exSave(who); });
+  if (!t) { const i = early(); btn("exgo", "Start", () => { i.blur(); timerSet(who, {start: Date.now()}); draw(true); exSync(who); }); add("p", "exsub", "You can close the app while you exercise."); return; }
+  const lab = early(); add("p", "exsub", "Started " + say(t.start)); add("p", "exbig", lasted(secsOf(t))).id = "exnow";
+  btn("exgo stop", "Stop", () => { lab.blur(); timerSet(who, {start: t.start, end: Date.now()}); exSave(who); });
   const w = exPics(who).pic; if (!w) pics(false); else { let url = ""; const [im] = shown("Change picture", [w.time && unclock(w.time), w.place].filter(Boolean).join(", ") || "Picture", () => exPicEdit(who, w, url)); shotGet(who, "pic").then(b64 => { if (b64) im.src = url = jpg(b64); }); }
   away(); }
 setInterval(() => { const x = $("exnow"), t = x && timerOf(view); if (t && !t.end) x.textContent = lasted(secsOf(t)); }, 1000);
-// One that was started and not stopped, or not saved yet, is on top of Morning, Night and Journal, and puts a dot on the Add button, so it isn't forgotten.
+// One that was started and not stopped, or not saved yet, puts a dot on the Add button, so it isn't forgotten. Nothing else about it shows before Exercise is tapped, also not when the app opens (Wade, Dec 29: "Remove the start that shows up before you click on excersise").
 const exRuns = () => { const t = gated() || !canSave() ? null : timerOf(view); return !t ? "" : t.end ? "Save exercise" : "Stop exercise"; };
 const exOpen = () => { closeSheet(); delete exLast[view]; tab = "exercise"; ls.set("foodAppTab", tab); draw(); window.scrollTo(0, 0); exSync(view); };
-function exBar(main) { const t = exRuns() && timerOf(view); if (!t) return; const b = withIc("button", "exbar", "arm", t.end ? "Exercise not saved yet" : "Exercise started " + startedAt(t).t, "arm"); b.type = "button"; b.append(el("b", null, t.end ? "Save" : "Stop")); b.onclick = e => { const now = timerOf(view); if (e.target.tagName === "B" && now) { if (!now.end) timerSet(view, {start: now.start, end: Date.now()}); exOpen(); exSave(view); } else exOpen(); }; main.prepend(b); }
 function exOn() { const b = $("rec"), run = !!exRuns(); b.classList.toggle("run", run); b.setAttribute("aria-label", run ? "Add. Exercise is started" : "Add"); if (tab === "exercise") b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); }
 
 // ---------- comments: every day's HTML Comment Box thread in one scroll, like a messenger ----------
@@ -962,12 +963,12 @@ function foodDetails(pic, name0) { openSheet("Food", s => { const im = pic && el
 
 // ---------- shell ----------
 const head = () => { $("view").value = view; $("face").src = FACE[view]; $("title").textContent = {am: "Morning", pm: "Night", exercise: "Exercise", journal: "Journal", comments: "Chat"}[tab]; document.querySelector(".whose").classList.toggle("off", tab === "comments"); };
-function draw(keepScroll) { if (keepScroll && tab === "exercise" && document.activeElement && document.activeElement.id === "exname") return; // not while a label is typed; leaving the box draws again
+function draw(keepScroll) { if (keepScroll && tab === "exercise" && document.activeElement && document.activeElement.id === "exname") { exLate = true; return; } // not while a label is typed; leaving the box draws again
   setTimeout(fitChat); if (jWatch) { jWatch.disconnect(); jWatch = null; } const main = $("main"), y = window.scrollY; main.replaceChildren();
   if (gated()) { if (!PANE && !sheet.open) signIn(); return; }
   if (tab === "exercise" && !canSave()) tab = "journal"; head(); exOn();
   document.querySelectorAll(".bar [data-tab]").forEach(b => { if (b.dataset.tab === tab) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
-  if (tab === "am") drawWeight(main, "morning"); else if (tab === "pm") drawWeight(main, "night"); else if (tab === "exercise") drawRecord(main, view); else if (tab === "comments") drawComments(main); else drawJournal(main); if (["am", "pm", "journal"].includes(tab)) exBar(main);
+  if (tab === "am") drawWeight(main, "morning"); else if (tab === "pm") drawWeight(main, "night"); else if (tab === "exercise") drawRecord(main, view); else if (tab === "comments") drawComments(main); else drawJournal(main);
   if (keepScroll) window.scrollTo(0, y); }
 document.querySelectorAll(".bar [data-tab]").forEach(b => { b.onclick = () => { tab = b.dataset.tab; ls.set("foodAppTab", tab); jShown = 7; draw(); if (tab !== "comments") window.scrollTo(0, 0); }; });
 $("view").onchange = () => { view = $("view").value; ls.set("foodAppView", view); jShown = 7; if (tab === "comments" && !gated()) { head(); window.foodChatTo(view); return; } draw(); window.scrollTo(0, 0); exSync(view); };
