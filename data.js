@@ -3568,6 +3568,12 @@ window.FOOD_LOG = [
     "items": [
      "Banana"
     ]
+   },
+   {
+    "t": "12:01 PM",
+    "items": [
+     "Turkey and cheese sandwich, 1"
+    ]
    }
   ],
   "photos": [
@@ -3582,6 +3588,12 @@ window.FOOD_LOG = [
     "t": "10:07 AM",
     "i": 0,
     "name": "Banana"
+   },
+   {
+    "id": "8b81042ebd6b1fa7421ed27dfce4740b",
+    "t": "12:01 PM",
+    "i": 0,
+    "name": "Turkey and cheese sandwich"
    }
   ],
   "source": "Chat",
