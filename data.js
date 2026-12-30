@@ -3580,6 +3580,12 @@ window.FOOD_LOG = [
     "items": [
      "Milk, 10 oz"
     ]
+   },
+   {
+    "t": "4:21 PM",
+    "items": [
+     "Propel Water, 64"
+    ]
    }
   ],
   "photos": [
@@ -3606,6 +3612,12 @@ window.FOOD_LOG = [
     "t": "12:03 PM",
     "i": 0,
     "name": "Milk, 10 oz"
+   },
+   {
+    "id": "29641be8cfd6a8d836973b9eeef51cd9",
+    "t": "4:21 PM",
+    "i": 0,
+    "name": "Propel Water"
    }
   ],
   "source": "Chat",
