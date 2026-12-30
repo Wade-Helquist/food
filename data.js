@@ -3566,7 +3566,7 @@ window.FOOD_LOG = [
   "exercise": [
    {
     "t": "8:25 AM",
-    "name": "Exercise",
+    "name": "Walk Nimbus",
     "sec": 448,
     "pics": [
      {
