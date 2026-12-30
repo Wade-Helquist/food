@@ -3538,6 +3538,11 @@ window.FOOD_LOG = [
     "t": "7:37 PM",
     "name": "Dog walk",
     "sec": 660
+   },
+   {
+    "t": "9:15 PM",
+    "name": "Exercise",
+    "sec": 5
    }
   ]
  },
