@@ -3533,11 +3533,6 @@ window.FOOD_LOG = [
       "loc": true
      }
     ]
-   },
-   {
-    "t": "7:51 PM",
-    "name": "Exercise",
-    "sec": 7
    }
   ]
  },
