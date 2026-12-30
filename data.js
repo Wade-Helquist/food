@@ -3562,7 +3562,20 @@ window.FOOD_LOG = [
   "weight": {
    "morning": 234.2,
    "morningAt": "2026-12-30 08:24"
-  }
+  },
+  "exercise": [
+   {
+    "t": "8:25 AM",
+    "name": "Exercise",
+    "sec": 448,
+    "pics": [
+     {
+      "id": "52a462f5383ecde151974f7e655e08ad",
+      "t": "8:31 AM"
+     }
+    ]
+   }
+  ]
  },
  {
   "date": "undated",
