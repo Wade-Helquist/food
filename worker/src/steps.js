@@ -5,7 +5,7 @@ import { DurableObject } from "cloudflare:workers";
 import { denverNow, denverStamp, addDays } from "./log.js";
 
 const SCOPE = "https://www.googleapis.com/auth/googlehealth.activity_and_fitness.readonly"; // Look only.
-const FRESH = 10 * 60000, WAIT = 10 * 60000; // Google is asked at most every 10 minutes; a started sign-in is good for 10.
+const FRESH = 10 * 60000, SOON = 55000, DAY = 86400000, WAIT = 10 * 60000; // Google is asked at most every 10 minutes; a started sign-in is good for 10.
 const civil = iso => { const [year, month, day] = iso.split("-").map(Number); return { date: { year, month, day } }; };
 const form = o => ({ method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams(o).toString() });
 
@@ -58,13 +58,15 @@ export class Steps extends DurableObject {
     return "ok"; }
   // The steps, asked from Google again when they are older than 10 minutes. When Google can't be reached the last ones are given.
   async list(id, secret, walks) {
-    if (await this.kv.get("refresh") && Date.now() - (await this.kv.get("asked") || 0) > FRESH) { this.busy = this.busy || this.refresh(id, secret).catch(() => {}).finally(() => { this.busy = null; }); await this.busy; }
+    if (await this.kv.get("refresh") && Date.now() - (await this.kv.get("asked") || 0) > (this.bare(walks) ? SOON : FRESH)) { this.busy = this.busy || this.refresh(id, secret).catch(() => {}).finally(() => { this.busy = null; }); await this.busy; }
     return { state: await this.kv.get("refresh") ? "ok" : "connect", days: this.days(), ...await this.walks(id, secret, walks).catch(() => ({ walks: {}, miles: {} })) }; }
-  // Steps walked between the start and end of each exercise (Wade, Dec 28). One is asked again, at most every 10 minutes, until a day after it ended, since a watch or phone can send late.
+  // True when an exercise of the last day has no steps yet: the phone hasn't sent them (it does when Google Health is opened), so Google is asked again after a minute, not ten (Wade, Dec 29: "it isn't recording steps or miles for excersising").
+  bare(list) { const now = Date.now(); return (Array.isArray(list) ? list.slice(0, 60) : []).map(walkSpan).some(s => s && s.start < now && now - s.end < DAY && !this.ctx.storage.sql.exec("SELECT n FROM walks WHERE k = ? AND n > 0", s.key).toArray().length); }
+  // Steps walked between the start and end of each exercise (Wade, Dec 28). One is asked again, at most every 10 minutes, until a day after it ended, since a watch or phone can send late. One with no steps is asked every minute that day, and then every 10 minutes for a week.
   // Also how far, from Google's distance for the same time (Wade, Dec 29); an exercise from before that is asked once more.
   async walks(id, secret, list) { const out = {}, miles = {}, now = Date.now(), spans = (Array.isArray(list) ? list.slice(0, 60) : []).map(walkSpan).filter(s => s && s.start < now); let asks = 0, token;
     for (const s of spans) { const had = this.ctx.storage.sql.exec("SELECT n, asked FROM walks WHERE k = ?", s.key).toArray()[0]; const far = this.ctx.storage.sql.exec("SELECT mm FROM far WHERE k = ?", s.key).toArray()[0]; if (had) out[s.key] = had.n; if (far && far.mm > 0) miles[s.key] = Math.round(far.mm / 16093.44) / 100;
-      if ((had && far && (had.asked > s.end + 86400000 || now - had.asked < FRESH)) || asks >= 10) continue; asks++;
+      if ((had && far && (had.asked > s.end + (had.n > 0 ? 1 : 7) * DAY || now - had.asked < (had.n > 0 || now - s.end > DAY ? FRESH : SOON))) || asks >= 10) continue; asks++;
       token = token || await this.token(id, secret); if (!token) break;
       const body = { range: { startTime: new Date(s.start).toISOString(), endTime: new Date(s.end).toISOString() }, windowSize: (s.end - s.start) / 1000 + "s" }, r = await this.ask(token, "rollUp", body); if (!r.ok) break;
       const sum = Math.round(((await r.json()).rollupDataPoints || []).reduce((sum, p) => sum + (Number(p && p.steps && p.steps.countSum) || 0), 0)), raw = await this.points(token), n = raw && s.start >= raw.from ? best(sum, perSource(raw.list, s.start, s.end)) : sum; out[s.key] = n;
