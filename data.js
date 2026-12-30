@@ -3497,7 +3497,9 @@ window.FOOD_LOG = [
   "source": "Chat",
   "weight": {
    "morning": 235.6,
-   "morningAt": "2026-12-29 08:57"
+   "morningAt": "2026-12-29 08:57",
+   "night": 235.6,
+   "nightAt": "2026-12-29 22:23"
   },
   "exercise": [
    {
