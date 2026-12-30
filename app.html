@@ -299,7 +299,7 @@ html:not(.pane) .full>.row:not(.prev,.keep,.going){max-height:60px}
 <input id="chatpic" type="file" accept="image/*" hidden>
 <p class="toast" id="toast" role="status" hidden></p>
 <script>document.write('<script src="data.js?v=' + Date.now() + '"><\/script><script src="fabi.js?v=' + Date.now() + '"><\/script>');</script>
-<script>/* Fresh on every visit, like the log: the site's files are kept for 10 minutes, and a new page with an old names.js left Chat blank (Dec 26). */ ["emoji.js", "names.js", "sleep.js", "steps.js", "comments.js"].forEach(f => document.write('<script src="' + f + '?v=' + Date.now() + '"><\/script>'));</script>
+<script>/* Fresh on every visit, like the log: the site's files are kept for 10 minutes, and a new page with an old names.js left Chat blank (Dec 26). */ ["emoji.js", "names.js", "sleep.js", "steps.js", "fresh.js", "comments.js"].forEach(f => document.write('<script src="' + f + '?v=' + Date.now() + '"><\/script>'));</script>
 <script>
 "use strict";
 const ADD_URL = "https://food.wadeut.workers.dev/";
@@ -982,6 +982,8 @@ sheet.addEventListener("click", e => { if (e.target === sheet) closeSheet(); });
 // Back from connecting Google Health.
 { const how = q0.get("health"); if (how && !PANE) { const u = new URL(location.href); u.searchParams.delete("health"); history.replaceState(null, "", u.pathname + u.search + u.hash); if (!gated()) { tab = "journal"; view = me || view; }
   toast(how === "ok" ? "Google Health is connected." : how === "late" ? "That took too long. Tap Connect again." : "Not connected. Tap Connect again and tick the activity box."); } }
+// A page left open gets new saves too, see fresh.js. The chat has its own.
+if (!PANE) foodFresh.watch(() => { if (tab !== "comments" && !gated()) draw(true); });
 draw(); if (!PANE) { exAgain(); stepsLoad(); whoAmI(); picsKept().then(found => { if (found && tab === "journal" && !gated()) draw(true); }); }
 // The app asks for a password the first time it opens (Wade, Dec 26). The phone's back button can close the screen, so it comes back until there is one.
 sheet.addEventListener("close", () => { if (gated() && !sheet.open) signIn(); });

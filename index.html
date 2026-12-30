@@ -313,7 +313,7 @@ html.locked .signin{display:grid;place-items:center;min-height:100vh;min-height:
   <div class="stage"><img id="vimg" alt=""></div>
 </div>
 
-<script>/* Fresh on every visit, like the log: the site's files are kept for 10 minutes, and a new page with an old names.js left Chat blank (Dec 26). */ ["emoji.js", "names.js", "sleep.js", "steps.js", "comments.js"].forEach(f => document.write('<script src="' + f + '?v=' + Date.now() + '"><\/script>'));</script>
+<script>/* Fresh on every visit, like the log: the site's files are kept for 10 minutes, and a new page with an old names.js left Chat blank (Dec 26). */ ["emoji.js", "names.js", "sleep.js", "steps.js", "fresh.js", "comments.js"].forEach(f => document.write('<script src="' + f + '?v=' + Date.now() + '"><\/script>'));</script>
 <script>/* Fresh copy of the log on every visit (GitHub Pages caches files for 10 minutes). */ document.write('<script src="data.js?v=' + Date.now() + '"><\/script><script src="fabi.js?v=' + Date.now() + '"><\/script><script src="meals.js?v=' + Date.now() + '"><\/script>');</script>
 <script>
 {
@@ -1228,6 +1228,8 @@ function enter() { document.documentElement.classList.remove("locked");
 // The steps come after the page is up. Added to the days already shown, so nothing moves back or closes.
 const stepsLoad = async () => { if (await foodSteps.load(SAVER, got("foodAddPass") || got("foodGuestPass"), (window.FOOD_LOG || []).flatMap(d => (d && Array.isArray(d.exercise) ? d.exercise : []).filter(x => x && x.sec > 0).map(x => ({date: d.date, t: x.t, sec: x.sec}))).slice(-60).reverse())) document.querySelectorAll(".steps").forEach(stepsFill); };
 document.addEventListener("visibilitychange", () => { if (!document.hidden && signedIn()) stepsLoad(); });
+// A page left open gets new saves too, see fresh.js. It stays where it was scrolled to.
+foodFresh.watch(() => { if (!signedIn()) return; const y = window.scrollY; render(diary === "fabi" ? window.FOOD_LOG_FABI || [] : withPending(window.FOOD_LOG || []).docs); window.scrollTo(0, y); });
 document.getElementById("signout").onclick = () => { forget(); foodSteps.forget(); location.reload(); };
 document.getElementById("signform").onsubmit = async e => { e.preventDefault(); const i = document.getElementById("signpass"), err = document.getElementById("signerr"), go = document.getElementById("signgo"), pass = i.value.trim();
   if (!pass) { err.textContent = "Type your password."; i.focus(); return; }

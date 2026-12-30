@@ -62,7 +62,9 @@ Chat (Wade, Dec 28: "No direct message complication simple send to chat no dropd
 - No Undo, Edit or Delete on messages (Wade, Dec 28: "Remove edit delete undo"); they were there from Dec 27. The saver still answers `dm-undo` and `dm-edit`, for pages still open from before.
 - The email alert to Wade for a message from Fabi or Tim says who wrote, never the words.
 
-Files shared by both pages (`names.js`, `emoji.js`, `sleep.js`, `steps.js`, `comments.js`) are asked for fresh on every visit, like `data.js`. GitHub Pages lets phones keep a file for 10 minutes; on Dec 26 a new `app.html` with an old `names.js` left Chat blank. Load any new shared file the same way, and keep changes to it working with the page before, which can still be up to 10 minutes old.
+Files shared by both pages (`names.js`, `emoji.js`, `sleep.js`, `steps.js`, `fresh.js`, `comments.js`) are asked for fresh on every visit, like `data.js`. GitHub Pages lets phones keep a file for 10 minutes; on Dec 26 a new `app.html` with an old `names.js` left Chat blank. Load any new shared file the same way, and keep changes to it working with the page before, which can still be up to 10 minutes old.
+
+A page left open (Dec 30, `fresh.js`): both pages read the diaries again when they are looked at again and every 5 minutes, and draw again only when something changed. Before, an open app went back to its old copy 20 minutes after a save, so a new lowest weight went away until the app was closed and opened.
 
 ## The original page: `index.html` (computers and tablets, what Tim uses)
 
