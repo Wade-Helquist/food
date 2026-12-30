@@ -20,6 +20,7 @@ export class Mail extends DurableObject {
       CREATE TABLE IF NOT EXISTS mail (id INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER NOT NULL, sender TEXT NOT NULL, rcpts TEXT NOT NULL, about TEXT NOT NULL, text TEXT NOT NULL, photo BLOB, nonce TEXT UNIQUE);
       CREATE TABLE IF NOT EXISTS shot (id TEXT PRIMARY KEY, photo BLOB NOT NULL);
       CREATE TABLE IF NOT EXISTS place (id TEXT PRIMARY KEY, text TEXT NOT NULL);
+      CREATE TABLE IF NOT EXISTS run (who TEXT PRIMARY KEY, start INTEGER, gone TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS box (k TEXT NOT NULL, id INTEGER NOT NULL, PRIMARY KEY (k, id)) WITHOUT ROWID;`);
     // edited: when its writer last changed it (Dec 27, added after the first messages were saved).
     if (!this.one("SELECT 1 AS x FROM pragma_table_info('mail') WHERE name = 'edited'")) this.sql.exec("ALTER TABLE mail ADD COLUMN edited INTEGER"); }
@@ -47,6 +48,12 @@ export class Mail extends DurableObject {
       if (!(photo[0] === 0xff && photo[1] === 0xd8)) return no("Photo must be a JPEG."); if (photo.length > 1_800_000) return no("Photo is too big.", 413);
       this.sql.exec("INSERT INTO shot (id, photo) VALUES (?, ?) ON CONFLICT (id) DO NOTHING", b.id, photo);
       const place = String(b.place || "").replace(/\s+/g, " ").trim().slice(0, 120); if (place) this.sql.exec("INSERT INTO place (id, text) VALUES (?, ?) ON CONFLICT (id) DO NOTHING", b.id, place); return yes({ id: b.id }); }
+    // The exercise that is started in a diary, so a phone that loses it gets it back. gone: the last ones that were saved or thrown away; those never start again.
+    if (b.kind === "dm-ex-run") { if (name === "Tim") return no("Tim's password is for looking only.", 403); if (b.who !== "wade" && b.who !== "fabi") return no("Bad request.");
+      const ok = x => Number.isSafeInteger(x) && x > 0 && x < Date.now() + 600000, row = this.one("SELECT start, gone FROM run WHERE who = ?", b.who) || { start: null, gone: "[]" };
+      const gone = [...new Set([...JSON.parse(row.gone), ...(Array.isArray(b.gone) ? b.gone : []).slice(0, 5).filter(ok)])].slice(-10), want = ok(b.start) ? b.start : row.start, start = gone.includes(want) ? (gone.includes(row.start) ? null : row.start) : want;
+      if (start !== row.start || JSON.stringify(gone) !== row.gone) this.sql.exec("INSERT INTO run (who, start, gone) VALUES (?, ?, ?) ON CONFLICT (who) DO UPDATE SET start = excluded.start, gone = excluded.gone", b.who, start, JSON.stringify(gone));
+      return yes({ start, gone }); }
     // Undo (Wade, Dec 27): the writer takes a message back. Undoing one already gone is fine.
     if (b.kind === "dm-undo") { if (!Number.isSafeInteger(b.id)) return no("Bad request."); const m = this.one("SELECT sender FROM mail WHERE id = ?", b.id);
       if (m && m.sender !== k) return no("You can only undo your own messages.", 403);
