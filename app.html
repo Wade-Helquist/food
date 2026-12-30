@@ -88,7 +88,7 @@ main{padding:10px 8px}
 .jpic .n{position:absolute;right:4px;bottom:4px;padding:2px 8px;border-radius:999px;background:rgba(0,0,0,.75);color:#fff;font-size:min(4.2vw,var(--t-cap));font-weight:700;line-height:1.3}
 .itx{font-size:min(4.7vw,var(--t-sub));font-weight:700;line-height:1.22;overflow-wrap:break-word;hyphens:auto}.itx+.itx{padding-top:6px;border-top:2px solid var(--line)}
 .itx .qty{display:table;margin:0 auto 3px;white-space:nowrap}
-.fbox .edit{width:100%;min-width:0;min-height:48px;margin-top:auto;padding:0 2px;font-size:min(4.6vw,var(--t-sub));white-space:nowrap;background:var(--card)}
+html:not(.pane) .fbox .edit.gst{margin-top:4px;padding:4px 0}.exc .gst{align-self:center}a.go{display:grid;place-items:center;text-decoration:none}.fbox .edit{width:100%;min-width:0;min-height:48px;margin-top:auto;padding:0 2px;font-size:min(4.6vw,var(--t-sub));white-space:nowrap;background:var(--card)}
 #pic{width:100%;height:100dvh;max-height:none;margin:0;border-radius:0;background:#000;color:#fff;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);overflow:hidden}
 #pic[open]{display:flex;flex-direction:column}
 #pic .vbar{padding:10px 12px;font-size:var(--t-body);font-weight:700}
@@ -444,10 +444,15 @@ function drawWeight(main, which) { const label = which === "morning" ? "Morning"
   const g = el("div", "wgrid"); lows.slice().reverse().forEach(p => g.append(box("", "", p))); main.append(withIc("h2", "wh", "trophy", "Lowest points", "gold"), g); }
 
 // ---------- steps (Wade, Dec 28), see steps.js ----------
-const stepsLoad = async () => { if (PANE || gated()) return; if (await foodSteps.load(ADD_URL, ls.get("foodAddPass") || ls.get("foodGuestPass"), logOf("wade").flatMap(d => exOf(d).map(o => ({date: d.date, t: o.ex.t, sec: o.ex.sec}))).slice(-60).reverse()) && ["journal", "exercise"].includes(tab) && !gated()) draw(true); };
+// An exercise of the last week in Wade's own diary with no steps yet: the phone sends them to Google when Google Health is opened. It gets a Get steps button, and while one of the last day has none the saver is asked again after a minute, three times each time the app is opened.
+const noSteps = (date, ex) => view === "wade" && sender() === "Wade" && foodSteps.state === "ok" && !foodSteps.walk("wade", date, ex) && date >= isoAdd(todayIso(), -6);
+const stepsBtn = b => { const x = el("button", "edit gst", "Get steps"); x.type = "button"; x.onclick = () => openSheet("Get steps", s => { const a = el("a", "go", "Open Google Health"), ios = /iPhone|iPad/.test(navigator.userAgent); a.href = ios ? "https://apps.apple.com/app/id462638897" : "https://play.google.com/store/apps/details?id=com.fitbit.FitbitMobile"; a.target = "_blank"; a.rel = "noopener";
+  s.append(el("p", "row", "Your phone sends its steps to Google when Google Health is open."), el("p", "row", "1. Tap the button below, then Open."), el("p", "row", "2. Wait until your steps show there."), el("p", "row", "3. Come back here. They fill in within a minute or two."), a); }); b.append(x); };
+let againN = 0, againT = 0; const stepsAgain = () => { clearTimeout(againT); if (againN < 3) againT = setTimeout(() => { if (!document.hidden && logOf("wade").slice(-3).some(d => d.date >= isoAdd(todayIso(), -1) && exOf(d).some(o => !foodSteps.walk("wade", d.date, o.ex)))) { againN++; stepsLoad(); } }, 60000); };
+const stepsLoad = async () => { stepsAgain(); if (PANE || gated()) return; if (await foodSteps.load(ADD_URL, ls.get("foodAddPass") || ls.get("foodGuestPass"), logOf("wade").flatMap(d => exOf(d).map(o => ({date: d.date, t: o.ex.t, sec: o.ex.sec}))).slice(-60).reverse()) && ["journal", "exercise"].includes(tab) && !gated()) draw(true); };
 // Opens Google's own sign-in; Google comes back to the app with ?health=ok.
 async function stepsConnect(b) { b.disabled = true; try { const {r, j} = await post({passcode: ls.get("foodAddPass"), kind: "steps-connect"}); if (r.ok && j.ok && /^https:\/\/accounts\.google\.com\//.test(j.url)) { location.href = j.url; return; } toast("⚠️ " + (j.error || "Can't connect right now.")); } catch (e) { toast("⚠️ Can't reach the saver. Check your connection."); } b.disabled = false; }
-document.addEventListener("visibilitychange", () => { if (!document.hidden) stepsLoad(); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { againN = 0; stepsLoad(); } });
 
 // ---------- journal: days newest first, big pictures, item and quantity only; 7 days at a time ----------
 let jShown = 7, jWatch = null;
@@ -572,7 +577,7 @@ function exBox(d, {ex, i}) { const sn = foodSteps.exText(view, d.date, ex), pc =
   else { const im = el("img"), note = el("span", "wait", "Loading photo…"); p = el("button", "jpic"); p.type = "button"; p.setAttribute("aria-label", "Open photo: " + ex.name); im.alt = ""; p.append(note); exImg(pc.id).then(u => { im.src = u; note.replaceWith(im); }, () => { note.textContent = "Photo didn't load"; });
     p.onclick = async () => { try { vList = [{src: await exImg(pc.id), cap: ex.name + ", " + (pc.t || ex.t)}]; vAt = 0; vShow(); if (!pic.open) pic.showModal(); } catch (e) { toast("The photo didn't load. Check your connection."); } }; }
   tx.append(el("span", "qty", lasted(ex.sec)), el("span", null, ex.name)); b.append(el("div", "ft", ex.t), p, tx);
-  if (pc && pc.t && pc.t !== ex.t) more("📷 " + pc.t); if (pc && pc.loc) { const w = more("📍 …"); exPlace(pc.id).then(t => { w.textContent = "📍 " + t; }, () => { w.textContent = "📍 Didn't load"; }); } if (sn) more("🚶\u00a0" + sn);
+  if (pc && pc.t && pc.t !== ex.t) more("📷 " + pc.t); if (pc && pc.loc) { const w = more("📍 …"); exPlace(pc.id).then(t => { w.textContent = "📍 " + t; }, () => { w.textContent = "📍 Didn't load"; }); } if (sn) more("🚶\u00a0" + sn); else if (noSteps(d.date, ex)) stepsBtn(b);
   if (canEdit()) { const edit = el("button", "edit", "Edit"); edit.type = "button"; edit.setAttribute("aria-label", "Edit " + ex.name); edit.onclick = () => { at = {date: d.date, t: ex.t}; exSheet({date: d.date, idx: i, ex}); }; b.append(edit); }
   return b; }
 // The picture goes to the private storage first. It keeps its number when it is sent again, so it is never stored twice.
@@ -651,7 +656,7 @@ function drawRecord(main, who) { const t = timerOf(who), m = t ? null : exMine(w
   const early = () => { const i = box(ls.get("foodExLabel-" + who) || ""); i.oninput = () => { if (i.value.trim()) ls.set("foodExLabel-" + who, i.value); else ls.del("foodExLabel-" + who); }; i.onblur = () => { if (exLate) setTimeout(() => { exLate = false; draw(true); }, 300); }; return i; };
   main.append(c);
   if (m) { const pc = (m.ex.pics || [])[0], sn = foodSteps.exText(who, m.date, m.ex), err = el("p", "err");
-    add("p", "exok", "✓ Saved"); add("p", "exbig", lasted(m.ex.sec)); add("p", "exsub", (m.date === todayIso() ? "" : bigDay(m.date) + ", ") + m.ex.t + " to " + unclock(exEnd(m.ex.t, m.ex.sec))); if (sn) add("p", "exsub", sn);
+    add("p", "exok", "✓ Saved"); add("p", "exbig", lasted(m.ex.sec)); add("p", "exsub", (m.date === todayIso() ? "" : bigDay(m.date) + ", ") + m.ex.t + " to " + unclock(exEnd(m.ex.t, m.ex.sec))); if (sn) add("p", "exsub", sn); else if (noSteps(m.date, m.ex)) stepsBtn(c);
     const name = box(m.ex.name === "Exercise" ? "" : m.ex.name); c.append(err);
     const put = done => { const n = name.value.replace(/\s+/g, " ").trim() || "Exercise"; if (n === m.ex.name) { if (done) done(); else draw(true); return; } const say = {}; exChange({name: n}, {auto: true}, say, () => { say.ok = true; if (done) done(); }).then(() => { if (!say.ok) { err.textContent = say.textContent; leaving = false; } }); };
     let leaving = false; name.onfocus = () => { leaving = false; }; name.onblur = () => { if (!leaving) put(); };
