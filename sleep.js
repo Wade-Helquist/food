@@ -6,6 +6,11 @@ globalThis.foodSleep = {
     const min = Math.round((Date.parse(m[1]) - Date.parse(day.date)) / 60000) + m[2] * 60 + +m[3]; return (which === "morning" ? min >= 180 && min < 840 : min >= 840 && min < 1740) ? min : null; },
   // "8:31 AM"
   clock: min => { const h = Math.floor(min / 60) % 24; return (h % 12 || 12) + ":" + String(min % 60).padStart(2, "0") + (h < 12 ? " AM" : " PM"); },
+  // One total for both kinds (Wade, Dec 30): from the very first weight that counts, morning or night, to the lowest of all. pre is the weight before Round 1.
+  // {v, date, which, start, down}, or null without a weight. The first time a weight was reached is the one that shows.
+  total: (days, pre, today) => { const pts = [], n = v => v == null || v === "" || !isFinite(Number(v)) ? null : Number(v), from = (pre && pre.date) || "", add = (date, w) => ["morning", "night"].forEach(which => { const v = n(w[which]); if (v != null && !pts.some(p => p.date === date && p.which === which)) pts.push({v, date, which}); });
+    (days || []).forEach(d => { if (d && /^\d{4}-\d\d-\d\d$/.test(d.date || "") && d.date >= from && d.date <= today && d.weight && typeof d.weight === "object") add(d.date, d.weight); }); if (from) add(from, pre);
+    if (!pts.length) return null; pts.sort((a, b) => a.date.localeCompare(b.date) || a.which.localeCompare(b.which)); const low = pts.reduce((a, b) => b.v < a.v ? b : a); return {...low, start: pts[0].v, down: Math.round((pts[0].v - low.v) * 10) / 10}; },
   // Hours slept were taken off (Wade, Dec 28). Pages up to 10 minutes old still ask, and get nothing to show.
   slept: () => null,
   // "7 hrs 2 min"
