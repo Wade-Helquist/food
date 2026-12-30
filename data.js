@@ -3574,6 +3574,12 @@ window.FOOD_LOG = [
     "items": [
      "Turkey and cheese sandwich, 1"
     ]
+   },
+   {
+    "t": "12:03 PM",
+    "items": [
+     "Milk, 10 oz"
+    ]
    }
   ],
   "photos": [
@@ -3594,6 +3600,12 @@ window.FOOD_LOG = [
     "t": "12:01 PM",
     "i": 0,
     "name": "Turkey and cheese sandwich"
+   },
+   {
+    "id": "0fe5f599de8493bc8ec20d9de1591dd3",
+    "t": "12:03 PM",
+    "i": 0,
+    "name": "Milk, 10 oz"
    }
   ],
   "source": "Chat",
