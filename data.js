@@ -3521,17 +3521,6 @@ window.FOOD_LOG = [
       "loc": true
      }
     ]
-   },
-   {
-    "t": "5:16 PM",
-    "name": "To the mail",
-    "sec": 58,
-    "pics": [
-     {
-      "id": "860042ab429ad1b99187deb8263b8cac",
-      "t": "11:29 AM"
-     }
-    ]
    }
   ]
  },
