@@ -3582,7 +3582,7 @@ window.FOOD_LOG = [
     ]
    },
    {
-    "t": "4:21 PM",
+    "t": "3:45 PM",
     "items": [
      "Propel Water, 64"
     ]
@@ -3615,7 +3615,7 @@ window.FOOD_LOG = [
    },
    {
     "id": "29641be8cfd6a8d836973b9eeef51cd9",
-    "t": "4:21 PM",
+    "t": "3:45 PM",
     "i": 0,
     "name": "Propel Water"
    }
