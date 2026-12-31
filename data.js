@@ -3697,7 +3697,7 @@ window.FOOD_LOG = [
    {
     "t": "9:31 PM",
     "name": "Walk with Nimbus",
-    "sec": 1596,
+    "sec": 960,
     "pics": [
      {
       "id": "36c918165a7f60c927d029ab3e24d3eb",
