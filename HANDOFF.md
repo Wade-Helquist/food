@@ -64,7 +64,7 @@ Chat (Wade, Dec 28: "No direct message complication simple send to chat no dropd
 
 Files shared by both pages (`names.js`, `emoji.js`, `sleep.js`, `steps.js`, `fresh.js`, `comments.js`) are asked for fresh on every visit, like `data.js`. GitHub Pages lets phones keep a file for 10 minutes; on Dec 26 a new `app.html` with an old `names.js` left Chat blank. Load any new shared file the same way, and keep changes to it working with the page before, which can still be up to 10 minutes old.
 
-One total (Wade, Dec 30: "Count 234.2 in one overall total"): from the first weight that counts (Wade's 244.4 night of Dec 6) to the lowest of all, morning or night (`foodSleep.total`). In the app it is the top box, the same on Morning and Night; each kind's own lows are the squares under the chart. On the original page it is a wide box above the Morning and Night ones, which did not change.
+Lowest and total (Wade, Dec 30): in the app, Morning and Night each show only their own weights: that tab's lowest weigh-in on top, then its chart and its lows. A combined total was on both tabs for a few hours that day and was taken off ("each tab should only related to day and night"); don't put it back there. The one total, from the first weight that counts (Wade's 244.4 night of Dec 6) to the lowest of all (`foodSleep.total`), is only on the original page, in a wide box above the Morning and Night ones.
 
 A page left open (Dec 30, `fresh.js`): both pages read the diaries again when they are looked at again and every 5 minutes, and draw again only when something changed. Before, an open app went back to its old copy 20 minutes after a save, so a new lowest weight went away until the app was closed and opened.
 
@@ -75,6 +75,7 @@ A page left open (Dec 30, `fresh.js`): both pages read the diaries again when th
 - No Add, Edit or Delete buttons; those are only in the app. `?classic=1` opens this page on a phone.
 - Left pane: Wade's and Fabi's pictures switch the diary. The messages pane stays the same.
 - Right pane, 900 px and wider: messages, written as whoever is signed in (`app.html?pane=tim`). On narrower screens a Messages button in the corner opens the same chat. Each day's Messages button opens it for that day.
+- Notes box (Wade, Dec 30: "bringing back the html box daily notes boxes"): a green framed box at the end of every day, both diaries, for whoever is signed in. Send to chat sends the note straight to the saver (`dm-send`, with that diary and day), so it is in the same private chat, not in HTML Comment Box (`noteBox`). Words not sent yet stay when the page draws itself again (`NOTES`, `redraw`), not after a reload. Wade wants the rest of this page kept as it is.
 - Food is in boxes 4 across, like the weight boxes (3 or 2 across only where the column is too thin). Symbols for food without a picture come from `emoji.js`, shared with the app.
 - Every day shows its Round and Day, 90 days to a round. Wade's Round 1 Day 1 is Dec 7, 2026; Fabi's is Dec 28, 2026, and Fabi has no Round 0 (anything earlier shows as "Before Day 1" and its weights don't count). Until something is logged, Fabi's charts, weight boxes and Day 1 show empty with "--"; these are display only.
 - Sizes on this page: body text 18 px (about 25% over normal print), headings 19 to 28 px, nothing under 15 px, the messages pane the same size as the page.
