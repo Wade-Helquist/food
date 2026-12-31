@@ -64,6 +64,8 @@ Chat (Wade, Dec 28: "No direct message complication simple send to chat no dropd
 
 Files shared by both pages (`names.js`, `emoji.js`, `sleep.js`, `steps.js`, `fresh.js`, `comments.js`) are asked for fresh on every visit, like `data.js`. GitHub Pages lets phones keep a file for 10 minutes; on Dec 26 a new `app.html` with an old `names.js` left Chat blank. Load any new shared file the same way, and keep changes to it working with the page before, which can still be up to 10 minutes old.
 
+One total (Wade, Dec 30: "Count 234.2 in one overall total"): from the first weight that counts (Wade's 244.4 night of Dec 6) to the lowest of all, morning or night (`foodSleep.total`). In the app it is the top box, the same on Morning and Night; each kind's own lows are the squares under the chart. On the original page it is a wide box above the Morning and Night ones, which did not change.
+
 A page left open (Dec 30, `fresh.js`): both pages read the diaries again when they are looked at again and every 5 minutes, and draw again only when something changed. Before, an open app went back to its old copy 20 minutes after a save, so a new lowest weight went away until the app was closed and opened.
 
 ## The original page: `index.html` (computers and tablets, what Tim uses)
