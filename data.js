@@ -3764,7 +3764,7 @@ window.FOOD_LOG = [
    },
    {
     "t": "2:06 PM",
-    "name": "Smith's",
+    "name": "Smith's groceries",
     "sec": 1843
    }
   ]
