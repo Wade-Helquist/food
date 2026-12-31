@@ -3619,6 +3619,12 @@ window.FOOD_LOG = [
     "liq": [
      0
     ]
+   },
+   {
+    "t": "9:57 PM",
+    "items": [
+     "Banana bread slice, 0.5"
+    ]
    }
   ],
   "photos": [
@@ -3675,6 +3681,12 @@ window.FOOD_LOG = [
     "t": "8:06 PM",
     "i": 0,
     "name": "Took home 1/2"
+   },
+   {
+    "id": "7da060fa72fafc4f91dc9307b9d0b483",
+    "t": "9:57 PM",
+    "i": 0,
+    "name": "Banana bread slice"
    }
   ],
   "source": "Chat",
