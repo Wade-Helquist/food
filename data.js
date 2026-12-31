@@ -3592,6 +3592,12 @@ window.FOOD_LOG = [
     "items": [
      "Strawberry, 2"
     ]
+   },
+   {
+    "t": "7:36 PM",
+    "items": [
+     "Tofo spring rolls with peanut sauce"
+    ]
    }
   ],
   "photos": [
@@ -3630,6 +3636,12 @@ window.FOOD_LOG = [
     "t": "7:05 PM",
     "i": 0,
     "name": "Strawberry"
+   },
+   {
+    "id": "0e4d8d1dfe8ef6573e63f3f24198be3d",
+    "t": "7:36 PM",
+    "i": 0,
+    "name": "Tofo spring rolls with peanut sauce"
    }
   ],
   "source": "Chat",
