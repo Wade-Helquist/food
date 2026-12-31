@@ -3729,6 +3729,12 @@ window.FOOD_LOG = [
     "items": [
      "Plain corn flakes with honey"
     ]
+   },
+   {
+    "t": "12:47 PM",
+    "items": [
+     "Sparkling apple cider, 8 oz"
+    ]
    }
   ],
   "photos": [
@@ -3737,6 +3743,12 @@ window.FOOD_LOG = [
     "t": "11:54 AM",
     "i": 0,
     "name": "Plain corn flakes with honey"
+   },
+   {
+    "id": "8a4c5dd984ec5d7a22cfe2ea9dea7014",
+    "t": "12:47 PM",
+    "i": 0,
+    "name": "Sparkling apple cider, 8 oz"
    }
   ],
   "source": "Chat",
