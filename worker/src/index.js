@@ -57,7 +57,7 @@ async function handle(req, env0) {
     if (new URL(req.url).searchParams.has("giphy")) { const key = setting(env0, "GIPHY_KEY"), origin = req.headers.get("Origin") || "", list = String(env.ALLOW_ORIGIN || "https://wade-helquist.app").split(",").map(x => x.trim());
       return json(key ? { ok: true, key } : { ok: false, error: "GIPHY_KEY is not set." }, 200, { "Access-Control-Allow-Origin": list.includes(origin) ? origin : list[0], "Vary": "Origin", "Cache-Control": "no-store" }); }
     const names = Object.keys(env0 || {}).sort().join(", ") || "none";
-    const body = `Food saver is running (version 2026-12-30b).\nGITHUB_TOKEN: ${env.GITHUB_TOKEN ? "found" : "MISSING"}\nPASSCODE: ${env.PASSCODE ? "found" : "MISSING"}\nPASSCODE_FABI: ${env.PASSCODE_FABI ? "found" : "not set (Fabi can't sign in yet)"}\nGIPHY_KEY: ${setting(env0, "GIPHY_KEY") ? "found" : "not set (no GIF search)"}\nGOOGLE_HEALTH_ID: ${health.id ? "found" : "not set (no steps)"}\nGOOGLE_HEALTH_SECRET: ${health.secret ? "found" : "not set (no steps)"}\nGoogle Health: ${steps ? await steps.health().catch(() => "no answer") : "off"}\nSettings it can see: ${names}\nUse the Add button on the site to post.`;
+    const body = `Food saver is running (version 2026-12-31a).\nGITHUB_TOKEN: ${env.GITHUB_TOKEN ? "found" : "MISSING"}\nPASSCODE: ${env.PASSCODE ? "found" : "MISSING"}\nPASSCODE_FABI: ${env.PASSCODE_FABI ? "found" : "not set (Fabi can't sign in yet)"}\nGIPHY_KEY: ${setting(env0, "GIPHY_KEY") ? "found" : "not set (no GIF search)"}\nGOOGLE_HEALTH_ID: ${health.id ? "found" : "not set (no steps)"}\nGOOGLE_HEALTH_SECRET: ${health.secret ? "found" : "not set (no steps)"}\nGoogle Health: ${steps ? await steps.health().catch(() => "no answer") : "off"}\nSettings it can see: ${names}\nUse the Add button on the site to post.`;
     return new Response(body, { status: 200, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
   }
   {
@@ -116,6 +116,8 @@ async function handle(req, env0) {
     }
     // The steps, for all three. Only Wade can connect Google Health: it is his.
     if ((isTim || isWade || isFabi) && b.kind === "steps") return json({ ok: true, ...(steps ? await steps.list(health.id, health.secret, b.walks) : { state: "off", days: {}, walks: {}, miles: {} }) }, 200, cors);
+    // When the last walk started and ended, for an exercise that wasn't started in the app (Wade, Dec 31). His steps, so only for him.
+    if (isWade && b.kind === "steps-find") return json({ ok: true, ...(steps ? await steps.find(health.id, health.secret).catch(() => ({ state: "no", walk: null })) : { state: "off", walk: null }) }, 200, cors);
     if (isWade && b.kind === "steps-connect") return steps ? json({ ok: true, url: await steps.start(health.id, health.back) }, 200, cors) : json({ ok: false, error: "Google Health isn't set up in Cloudflare yet." }, 503, cors);
     if (isTim && !isWade && !isFabi) return b.kind === "whoami" ? json({ ok: true, user: "guest", guest: "both", name: "Tim" }, 200, cors) : json({ ok: false, error: "Tim's password is for looking only." }, 403, cors);
     if (!isWade && !isFabi) {

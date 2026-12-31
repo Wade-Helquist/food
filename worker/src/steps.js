@@ -35,6 +35,16 @@ export function readPoints(data) { const out = [];
 export function perSource(points, from, to) { const out = {};
   for (const p of points) { const len = p.end - p.start, part = len > 0 ? Math.max(0, Math.min(p.end, to) - Math.max(p.start, from)) / len : p.start >= from && p.start < to ? 1 : 0; if (part) { const o = out[p.src] = out[p.src] || { kind: p.kind, n: 0 }; o.n += p.n * part; } }
   return Object.values(out).map(o => ({ kind: o.kind, n: Math.round(o.n) })); }
+// The last walk before now, from the single records (Wade, Dec 31: "look back and find when activity ramped up"): {start, end, n}, or null.
+// Only the counter with the most steps is used, minute by minute. A minute of 40 steps or more is walking (a slow walk is about 80), a stop of up to 5 minutes, for a dog or a red light, is part of the walk,
+// and less than 5 such minutes or 300 steps is walking about the house, so the look goes further back, up to 6 hours.
+export function findWalk(points, now) { const MIN = 60000, len = 360, from = Math.floor(now / MIN) * MIN - (len - 1) * MIN, bySrc = {};
+  for (const p of points) { if (p.end < from || p.start > now) continue; const bins = bySrc[p.src] = bySrc[p.src] || new Array(len).fill(0), long = p.end - p.start, a = Math.max(0, Math.floor((p.start - from) / MIN)), z = Math.min(len - 1, Math.floor((p.end - from) / MIN));
+    for (let i = a; i <= z; i++) { const t = from + i * MIN, part = long > 0 ? Math.max(0, Math.min(p.end, t + MIN) - Math.max(p.start, t)) / long : p.start >= t && p.start < t + MIN ? 1 : 0; bins[i] += p.n * part; } }
+  const sum = l => l.reduce((x, y) => x + y, 0), bins = Object.values(bySrc).sort((x, y) => sum(y) - sum(x))[0]; if (!bins) return null;
+  for (let i = len - 1; i >= 0; i--) { if (bins[i] < 40) continue; let first = i, on = 1; for (let k = i - 1; k >= 0 && first - k <= 6; k--) if (bins[k] >= 40) { first = k; on++; }
+    const n = Math.round(sum(bins.slice(first, i + 1))); if (on >= 5 && n >= 300) return { start: from + first * MIN, end: Math.min(now, from + (i + 1) * MIN), n }; i = first; }
+  return null; }
 const best = (n, list) => Math.max(n || 0, ...list.map(o => o.n));
 // Midnight in Denver at the start of a day. On the two days the clocks change this is still right, since they change at 2 AM.
 const midnight = iso => [7, 6].map(h => Date.parse(iso + "T00:00:00Z") + h * 3600000).find(x => denverStamp(new Date(x)) === iso + " 00:00");
@@ -88,6 +98,10 @@ export class Steps extends DurableObject {
         const r = await fetch("https://health.googleapis.com/v4/users/me/dataTypes/steps/dataPoints?" + q, { headers: { "Authorization": "Bearer " + token } }), j = await r.json().catch(() => ({})); if (!r.ok) { this.rawSaid = "records " + r.status; break; }
         list.push(...readPoints(j)); page = j.nextPageToken || ""; if (!page) { ok = true; break; } } if (page) this.rawSaid = "too many records"; } catch (e) { this.rawSaid = "records not reached"; }
     if (ok) { this.raw.list = list; this.rawSaid = ""; } return ok ? this.raw : null; }
+  // The last walk, for the app's Find my walk. The records are read again when they are older than a minute. state: "ok" (walk may be null), "connect", or "no" when Google didn't give them. newest: how far the records go, since the phone sends them late.
+  async find(id, secret) { const token = await this.token(id, secret); if (!token) return { state: await this.kv.get("refresh") ? "no" : "connect", walk: null };
+    if (this.raw && Date.now() - this.raw.at > SOON) this.raw = null; const raw = await this.points(token), now = Date.now(); if (!raw) return { state: "no", walk: null };
+    return { state: "ok", walk: findWalk(raw.list, now), newest: raw.list.reduce((m, p) => Math.max(m, Math.min(p.end, now)), 0) }; }
   // What Google last answered, for the saver's own page: the kind of question, the code and Google's one-word reasons. Never a step count, a name or a key.
   async note(how, code, data) { const e = data && data.error, words = e && typeof e === "object" ? [e.status, ...(Array.isArray(e.details) ? e.details : []).map(d => d && d.reason)] : [e];
     await this.kv.put("said", { at: denverStamp(), how, code, why: [...new Set(words.filter(w => typeof w === "string" && /^[A-Za-z_]{1,60}$/.test(w)))].join(" ") }); }
