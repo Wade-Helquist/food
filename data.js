@@ -3723,8 +3723,22 @@ window.FOOD_LOG = [
  },
  {
   "date": "2026-12-31",
-  "entries": [],
-  "photos": [],
+  "entries": [
+   {
+    "t": "11:54 AM",
+    "items": [
+     "Plain corn flakes with honey"
+    ]
+   }
+  ],
+  "photos": [
+   {
+    "id": "7202ace58be5cc70f6ea27d2136a9941",
+    "t": "11:54 AM",
+    "i": 0,
+    "name": "Plain corn flakes with honey"
+   }
+  ],
   "source": "Chat",
   "weight": {
    "morning": 234.6,
