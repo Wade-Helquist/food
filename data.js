@@ -3604,6 +3604,12 @@ window.FOOD_LOG = [
     "items": [
      "Beef and vegetables with rice, 0.5"
     ]
+   },
+   {
+    "t": "8:06 PM",
+    "items": [
+     "Took home 1/2"
+    ]
    }
   ],
   "photos": [
@@ -3654,6 +3660,12 @@ window.FOOD_LOG = [
     "t": "7:41 PM",
     "i": 0,
     "name": "Beef and vegetables with rice"
+   },
+   {
+    "id": "263a161440649d934297c369f18b5777",
+    "t": "8:06 PM",
+    "i": 0,
+    "name": "Took home 1/2"
    }
   ],
   "source": "Chat",
