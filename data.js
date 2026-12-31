@@ -3586,6 +3586,12 @@ window.FOOD_LOG = [
     "items": [
      "Propel Water, 64"
     ]
+   },
+   {
+    "t": "7:05 PM",
+    "items": [
+     "Strawberry, 2"
+    ]
    }
   ],
   "photos": [
@@ -3618,6 +3624,12 @@ window.FOOD_LOG = [
     "t": "3:45 PM",
     "i": 0,
     "name": "Propel Water"
+   },
+   {
+    "id": "2034590663680de5b508f2d51396064d",
+    "t": "7:05 PM",
+    "i": 0,
+    "name": "Strawberry"
    }
   ],
   "source": "Chat",
