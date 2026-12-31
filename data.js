@@ -3610,6 +3610,15 @@ window.FOOD_LOG = [
     "items": [
      "Took home 1/2"
     ]
+   },
+   {
+    "t": "8:22 PM",
+    "items": [
+     "Water, 32 oz"
+    ],
+    "liq": [
+     0
+    ]
    }
   ],
   "photos": [
