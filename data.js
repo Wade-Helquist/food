@@ -3598,6 +3598,12 @@ window.FOOD_LOG = [
     "items": [
      "Tofo spring rolls with peanut sauce"
     ]
+   },
+   {
+    "t": "7:41 PM",
+    "items": [
+     "Beef and vegetables with rice, 0.5"
+    ]
    }
   ],
   "photos": [
@@ -3642,6 +3648,12 @@ window.FOOD_LOG = [
     "t": "7:36 PM",
     "i": 0,
     "name": "Tofo spring rolls with peanut sauce"
+   },
+   {
+    "id": "0f7e7667865050efc9246a39f4535c07",
+    "t": "7:41 PM",
+    "i": 0,
+    "name": "Beef and vegetables with rice"
    }
   ],
   "source": "Chat",
