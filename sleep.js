@@ -6,6 +6,7 @@ globalThis.foodSleep = {
     const min = Math.round((Date.parse(m[1]) - Date.parse(day.date)) / 60000) + m[2] * 60 + +m[3]; return (which === "morning" ? min >= 180 && min < 840 : min >= 840 && min < 1740) ? min : null; },
   // "8:31 AM"
   clock: min => { const h = Math.floor(min / 60) % 24; return (h % 12 || 12) + ":" + String(min % 60).padStart(2, "0") + (h < 12 ? " AM" : " PM"); },
+  // Not shown any more (Wade, Dec 30: it mixed night and morning weights). Pages up to 10 minutes old still ask for it.
   // One total for both kinds (Wade, Dec 30): from the very first weight that counts, morning or night, to the lowest of all. pre is the weight before Round 1.
   // {v, date, which, start, down}, or null without a weight. The first time a weight was reached is the one that shows.
   total: (days, pre, today) => { const pts = [], n = v => v == null || v === "" || !isFinite(Number(v)) ? null : Number(v), from = (pre && pre.date) || "", add = (date, w) => ["morning", "night"].forEach(which => { const v = n(w[which]); if (v != null && !pts.some(p => p.date === date && p.which === which)) pts.push({v, date, which}); });

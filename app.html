@@ -409,14 +409,10 @@ function weightPoints(who, which) { const pre = who === "wade" ? (window.FOOD_BA
   pts.sort((a, b) => a.date.localeCompare(b.date)); let min = Infinity; pts.forEach(p => { p.low = p.v < min; if (p.low) min = p.v; }); return pts; }
 // Before the first weight: the same boxes and chart, empty, waiting for Day 1 (Wade, Dec 26). Display only, nothing is saved.
 const NOLB = "-- lb", day1Text = who => new Date(roundStart(who) + "T00:00:00Z").toLocaleDateString("en-US", {weekday: "short", month: "short", day: "numeric", timeZone: "UTC"});
-// The box on top is the same on Morning and Night: one total, from the first weight to the lowest of both (Wade, Dec 30). Each kind's own lows are the squares under the chart.
-function totalBox(main) { const p = foodSleep.total(logOf(view), view === "wade" ? window.FOOD_BASELINE : {date: roundStart(view)}, todayIso()); if (!p) return false;
-  const b = el("div", "wbox top1"), sky = p.which === "morning" ? "sun" : "moon", day = p.date === todayIso() ? "Today" : new Date(p.date + "T00:00:00Z").toLocaleDateString("en-US", {weekday: "short", month: "short", day: "numeric", timeZone: "UTC"});
-  b.append(withIc("div", "wl", "scale", "Total weight loss"), p.down > 0 ? withIc("div", "wd", "down", p.down.toFixed(1) + " lb down") : el("div", "wd flat", "Start"), el("div", "ww", p.v.toFixed(1) + " lb"), withIc("div", "wl", sky, day + (sky === "sun" ? ", morning" : ", night"), sky), el("div", "wdate wnum", dayNum(p.date, roundStart(view)))); main.append(b); return true; }
 function emptyWeight(main, label, sky) { const start = roundStart(view);
   const box = (cls, title) => { const b = el("div", "wbox hold " + cls); if (title) b.append(withIc("div", "wl", sky, title, sky));
     b.append(el("div", "wd flat", "Start"), el("div", "ww", NOLB), el("div", "wdate", day1Text(view)), el("div", "wdate wnum", dayNum(start, start))); return b; };
-  if (!totalBox(main)) main.append(box("top1", "Lowest weigh-in"));
+  main.append(box("top1", "Total weight loss"));
   const W = 340, H = 190, L = 44, R = 12, T = 14, B = 26, svg = sv("svg", {viewBox: "0 0 " + W + " " + H, role: "img", "aria-label": label + " weight, nothing yet"});
   [T, (T + H - B) / 2, H - B].forEach(y => { svg.append(sv("line", {x1: L, x2: W - R, y1: y, y2: y, stroke: "var(--line)", "stroke-width": 1}));
     const tx = sv("text", {x: L - 6, y: y + 5, "text-anchor": "end", "font-size": 14, fill: "var(--soft)"}); tx.textContent = "--"; svg.append(tx); });
@@ -430,7 +426,8 @@ function drawWeight(main, which) { const label = which === "morning" ? "Morning"
   const boxDay = d => d === todayIso() ? "Today" : new Date(d + "T00:00:00Z").toLocaleDateString("en-US", {weekday: "short", month: "short", day: "numeric", timeZone: "UTC"});
   const box = (cls, title, p) => { const b = el("div", "wbox " + cls), down = Math.round((start - p.v) * 10) / 10; if (title) b.append(withIc("div", "wl", sky, title, sky));
     b.append(down > 0 ? withIc("div", "wd", "down", down.toFixed(1) + " lb" + (title ? " down" : "")) : el("div", "wd flat", p === pts[0] ? "Start" : "No change"), el("div", "ww", p.v.toFixed(1) + " lb"), el("div", "wdate", boxDay(p.date)), el("div", "wdate wnum", dayNum(p.date, roundStart(view)))); return b; };
-  totalBox(main);
+  // On top, this tab's own total weight loss, its first weight to its lowest: only morning weights on Morning, only night ones on Night (Wade, Dec 30).
+  main.append(box("top1", "Total weight loss", best));
   // chart
   const W = 340, H = 190, L = 44, R = 12, T = 14, B = 26, t0 = Date.parse(pts[0].date), t1 = Math.max(Date.parse(last.date), t0 + 86400000);
   const vs = pts.map(p => p.v), lo = Math.floor(Math.min(...vs) - 1), hi = Math.ceil(Math.max(...vs) + 1);
@@ -768,6 +765,8 @@ function setDay(d, whose) { cDay = d && d !== todayIso() ? d : ""; cWhose = whos
 window.foodChatDay = (who, date) => { if (cBusy || gated() || tab !== "comments" || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !shown().includes(who)) return;
   setDay(date, who); $("ctext").focus();
   const m = [...document.querySelectorAll('.who[data-day="' + who + date + '"]')].pop(); if (m && cDay) { cStick = false; m.scrollIntoView({block: "center"}); } };
+// A note sent from a day's box on the original page shows here right away.
+window.foodChatNew = () => { if (tab !== "comments" || gated()) return; cStick = true; dmLoad(); };
 const say = (t, bad) => { const m = $("cmsg"); if (m) { m.textContent = t; m.className = "cmsg" + (bad ? " bad" : ""); } };
 // Sent: what was sent leaves the box (anything typed since stays) and the chat is back on today. The message showing up is the sign that it went.
 const sentNow = raw => { clearTimeout(cSent); say(""); const ta = $("ctext"); if (ta) ta.value = ta.value.startsWith(raw) ? ta.value.slice(raw.length) : ta.value; setPic(); setDay(""); };
