@@ -3755,7 +3755,14 @@ window.FOOD_LOG = [
   "weight": {
    "morning": 234.6,
    "morningAt": "2026-12-31 08:13"
-  }
+  },
+  "exercise": [
+   {
+    "t": "7:45 AM",
+    "name": "Walk Nimbus",
+    "sec": 900
+   }
+  ]
  },
  {
   "date": "undated",
