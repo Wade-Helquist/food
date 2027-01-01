@@ -3894,18 +3894,11 @@ window.FOOD_LOG = [
         "k": "orange"
        },
        {
-        "name": "strawberry",
-        "k": "red"
-       },
-       {
         "name": "grapes",
         "k": "purple"
-       },
-       {
-        "name": "apple",
-        "k": "red"
        }
-      ]
+      ],
+      "hand": true
      }
     ]
    },
