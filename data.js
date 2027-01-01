@@ -3839,7 +3839,11 @@ window.FOOD_LOG = [
     "name": "Sparkling apple cider, 8 oz"
    }
   ],
-  "source": "Chat"
+  "source": "Chat",
+  "weight": {
+   "morning": 233.2,
+   "morningAt": "2027-01-01 07:57"
+  }
  },
  {
   "date": "undated",
