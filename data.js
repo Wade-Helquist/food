@@ -3916,7 +3916,14 @@ window.FOOD_LOG = [
    {
     "t": "4:18 PM",
     "name": "Exercise",
-    "sec": 1408
+    "sec": 1408,
+    "pics": [
+     {
+      "id": "0ddf3837b3e7b07efb9079d22560abc0",
+      "t": "4:42 PM",
+      "loc": true
+     }
+    ]
    }
   ]
  },
