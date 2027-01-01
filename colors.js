@@ -1,6 +1,6 @@
 // Shared by app.html, index.html and the saver (worker/src/name.js and log.js), which uses KEYS and clean.
 // The colors of the fruit, vegetables and other plants eaten (Wade, Jan 1: Tim said to eat more colorful meals, "I want to track that").
-// Only whole foods count: fruits, vegetables, whole grains, legumes "and things like that" (nuts, seeds, mushrooms), "nothing processed" (Wade, Jan 1). In a mixed dish its main items count: "it has to be main items in dish herbs don't count".
+// Only whole foods count: fruits, vegetables, whole grains, legumes "and things like that" (nuts, seeds, mushrooms), "nothing processed" (Wade, Jan 1). In a mixed dish every one that is a visible, real part of the meal counts, not only the biggest; herbs and garnish don't (Wade, Jan 1: "visable as a healthy part of a meal not garnish or hrrb").
 // Of the drinks, "natural fruit drinks and vegetable drinks do": a smoothie or a plain juice counts its fruit or vegetable.
 // Wade's final plan (Jan 1): "Snap picture. Save. Eat. That is logging. Done. Colors fill in by themselves in the background."
 // An entry keeps its foods ("foods": [{name, foods: [{name, k}]}]), written by the saver in the background after it is saved (worker/src/name.js), or by the nine circles under the big picture (then "hand": true).
