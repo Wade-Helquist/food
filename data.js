@@ -3793,7 +3793,7 @@ window.FOOD_LOG = [
    },
    {
     "t": "3:24 PM",
-    "name": "Exercise",
+    "name": "Walk Nimbus",
     "sec": 1656
    }
   ]
