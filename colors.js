@@ -40,7 +40,7 @@ globalThis.foodColors = (() => {
     ["orange", "orange", /\bmandarins?( oranges?)?\b|\bclementines?\b|\btangerines?\b|\boranges?\b/], ["orange", "carrots", /\bcarrots?\b/], ["orange", "mango", /\bmango(s|es)?\b/], ["orange", "papaya", /\bpapayas?\b/], ["orange", "cantaloupe", /\bcantaloupe\b/],
     ["orange", "persimmon", /\bpersimmons?\b/], ["orange", "peach", /\bpeach(es)?\b|\bnectarines?\b|\bapricots?\b/],
     ["yellow", "banana", /\bbananas?\b|\bplantains?\b/], ["yellow", "pineapple", /\bpineapple\b/], ["yellow", "corn", /\bcorn\b|\belotes?\b/],
-    ["green", "avocado", /\bav[oa]cados?\b|\bguacamole\b/], ["green", "broccoli", /\bbroccoli(ni)?\b/], ["green", "spinach", /\bspinach\b/], ["green", "greens", /\bkale\b|\bchard\b|\bcollards?\b|\barugula\b|\bleafy greens\b/], ["green", "lettuce", /\blettuce\b/],
+    ["green", "avocado", /\bav[oa]cados?\b|\bguacamole\b/], ["green", "broccoli", /\bbroccoli(ni)?\b/], ["green", "spinach", /\bspinach\b/], ["green", "watercress", /\bwater ?cress\b/], ["green", "greens", /\bkale\b|\bchard\b|\bcollards?\b|\barugula\b|\bleafy greens\b/], ["green", "lettuce", /\blettuce\b/],
     ["white", "potato", /\bpotato(es)?\b/], ["green", "cabbage", /\bcabbage\b|\bbok choy\b|\bbrussels? sprouts?\b/], ["green", "zucchini", /\bzucchinis?\b/], ["green", "cucumber", /\bcucumbers?\b/], ["green", "celery", /\bcelery\b/],
     ["green", "asparagus", /\basparagus\b/], ["green", "peas", /\bpeas\b|\bedamame\b/], ["green", "chayote", /\bchayotes?\b/], ["green", "cactus", /\bnopal(es)?\b|\bcactus\b/], ["green", "okra", /\bokra\b/], ["green", "artichoke", /\bartichokes?\b/],
     ["green", "kiwi", /\bkiwis?\b/], ["green", "pear", /\bpears?\b/], ["green", "honeydew", /\bhoneydew\b/], ["green", "salad", /(?<!\bfruit )\bsalad\b/],

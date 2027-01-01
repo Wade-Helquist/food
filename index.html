@@ -207,7 +207,7 @@ html.locked .signin{display:grid;place-items:center;min-height:100vh;min-height:
 .cweek{display:flex;flex-wrap:wrap;gap:12px 18px;margin:10px 0 0}.cweek>div{display:grid;justify-items:center;gap:4px;font-size:16px;font-weight:700}
 .cdot{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--c);color:var(--ct);font-size:18px;font-weight:800;box-shadow:inset 0 0 0 2px light-dark(rgba(0,0,0,.18),rgba(255,255,255,.25))}.cdot.no{background:none;box-shadow:none;border:2px dashed var(--c)}
 .cchips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0}.cchip{display:inline-flex;align-items:center;gap:6px;padding:3px 12px;border-radius:999px;background:var(--chip);color:var(--ink);font-size:16px;font-weight:700}
-.cdots{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px;margin:0 0 8px;color:light-dark(#9a6a00,#ffd60a);font-size:18px;line-height:1}.cdots i,.cchip i{flex:none;width:15px;height:15px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px light-dark(rgba(0,0,0,.25),rgba(255,255,255,.3))}#vfoods{padding:10px 12px}#vfoods:empty{display:none}#vfoods .cchips{justify-content:center;margin:0}
+.cdots{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px;margin:0 0 8px;color:light-dark(#9a6a00,#ffd60a);font-size:18px;line-height:1}.cdots i,.cchip i{flex:none;width:15px;height:15px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px light-dark(rgba(0,0,0,.25),rgba(255,255,255,.3))}.cdots i.k-all{width:22px;height:22px;background:conic-gradient(#d93025,#f57c00,#fbc900,#2e8b3d,#7b3fc4,#d93025)}#vfoods{padding:10px 12px;max-height:34dvh;overflow-y:auto}#vfoods p{margin:8px 0 6px;color:#fff;font-size:16px;font-weight:700;text-align:center}#vfoods p:first-child{margin-top:0}#vfoods:empty{display:none}#vfoods .cchips{justify-content:center;margin:0}
 /* empty boxes waiting for Fabi's first day (Wade, Dec 26) */
 .avgbox.hold,.lowbox.hold,.hold .entry{border:3px dashed var(--line)}.avgbox.hold .avgchg:not(.wnum),.hold .lbw,.hold .weight,.hold .items,.hold .time{color:var(--soft)}.hold .fpic{filter:grayscale(1);opacity:.5}
 </style>
@@ -370,7 +370,7 @@ const srcOf = p => { const v = typeof p === "string" ? p : (p && p.id); if (type
 // viewer
 const viewer = document.getElementById("viewer"), vimg = document.getElementById("vimg"), vcap = document.getElementById("vcap");
 let list = [], at = 0, opener = null;
-const show = () => { const it = list[at]; vimg.src = it.src; vimg.alt = it.cap; vcap.textContent = it.cap + (list.length > 1 ? `  (${at+1} of ${list.length})` : ""); document.getElementById("vfoods").replaceChildren(...(it.foods && it.foods.length ? [foodChips(it.foods)] : []));
+const show = () => { const it = list[at]; vimg.src = it.src; vimg.alt = it.cap; vcap.textContent = it.cap + (list.length > 1 ? `  (${at+1} of ${list.length})` : ""); document.getElementById("vfoods").replaceChildren(...(it.foods && it.foods.length ? [el("p", null, "In this picture"), foodChips(it.foods), el("p", null, "Whole day: " + colorText(it.day)), foodChips(foodsOf(it.day))] : []));
   document.getElementById("vprev").hidden = document.getElementById("vnext").hidden = list.length < 2; };
 const openViewer = (group, i, btn) => { list = group; at = i; opener = btn; show(); viewer.classList.add("open"); document.getElementById("vclose").focus(); };
 const closeViewer = () => { viewer.classList.remove("open"); vimg.removeAttribute("src"); opener && opener.focus(); };
@@ -829,7 +829,8 @@ const stepsFill = p => { const {day, t, sec, typed, sum} = p.dataset;
 const foodsOf = r => foodColors.LIST.flatMap(c => [...new Map(r.by[c.k].map(f => [f.name, {name: f.name, k: c.k, n: r.by[c.k].filter(x => x.name === f.name).length}])).values()]);
 const colorText = r => r.n + " of " + foodColors.LIST.length + (r.bonus.length ? " + " + r.bonus.length + " ★ bonus" : "");
 const foodChips = foods => { const o = el("div","cchips"); foods.forEach(f => { const s = el("span","cchip"); s.append(el("i","k-" + f.k), f.name + (f.n > 1 ? " ×" + f.n : "") + (foodColors.bonus(f.name) ? " ★" : "")); o.append(s); }); return o; };
-const colorDots = r => { const s = el("span","cdots"); s.setAttribute("aria-hidden","true"); foodColors.LIST.forEach(c => { if (r.by[c.k].length) s.append(el("i","k-" + c.k)); }); if (r.bonus.length) s.append("★"); return s; };
+// More than three colors are one rainbow dot (Wade, Jan 1); the big picture lists them.
+const colorDots = r => { const s = el("span","cdots"); s.setAttribute("aria-hidden","true"); if (r.n > 3) s.append(el("i","k-all")); else foodColors.LIST.forEach(c => { if (r.by[c.k].length) s.append(el("i","k-" + c.k)); }); if (r.bonus.length) s.append("★"); return s; };
 function colorWeek(head) { const of7 = iso => foodColors.sum(foodSteps.week(iso).map(x => allDocs.find(d => d.date === x))), r = of7(todayIso()), was = of7(isoAdd(todayIso(), -7)); if (!r.any) return;
   const row = el("div","cweek"); foodColors.LIST.forEach(c => { const n = r.by[c.k].length, b = el("div"); b.append(el("span","cdot k-" + c.k + (n ? "" : " no"), n ? String(n) : ""), el("span", null, c.name)); row.append(b); });
   head.append(el("p","weight","🎨 Colors: " + colorText(r)), row); if (was.any) head.append(el("p","meta","Last week: " + colorText(was))); }
@@ -882,7 +883,7 @@ function renderDays(docs) {
         const isLiq = Array.isArray(e.liq) && e.liq.includes(i); if (!isLiq && !DRINK.test(t)) return; const m = /(\d+(?:\.\d+)?)\s*oz\b/i.exec(t);
         if (m) { oz += parseFloat(m[1]); any = true; } else if (/coffee|water/i.test(t)) { oz += 17; any = true; } }); });
       if (any) head.append(el("p","weight","💧 Total liquid: " + (Math.round(oz * 10) / 10) + " oz")); }
-    { const c = foodColors.sum([d]); if (c.any) { head.append(el("p","weight","🎨 Colors: " + colorText(c))); if (c.n) head.append(foodChips(foodsOf(c))); } }
+    const dayCol = foodColors.sum([d]); { const c = dayCol; if (c.any) { head.append(el("p","weight","🎨 Colors: " + colorText(c))); if (c.n) head.append(foodChips(foodsOf(c))); } }
     // Note at the top of the day, in Wade's words (Dec 15).
     if (typeof d.topNote === "string" && d.topNote.trim()) head.append(el("p","topnote","📝 " + d.topNote.trim()));
     sec.append(head);
@@ -919,7 +920,7 @@ function renderDays(docs) {
         li.append(el("div","time", String(e.t || "No time")));
         const c = cap + (idxs.length ? ": " + idxs.map(i => String(its[i])).join(", ") : "");
         const col = plain ? null : foodColors.add([[d, e]], idxs.length ? idxs : all), plants = col ? foodsOf(col) : [];
-        if (srcs.length) { photoCount += srcs.length; li.append(foodPic(srcs.map(src => ({src, cap: c, foods: plants})), group)); }
+        if (srcs.length) { photoCount += srcs.length; li.append(foodPic(srcs.map(src => ({src, cap: c, foods: plants, day: dayCol})), group)); }
         else if (!plain) { const f = el("div","fpic", emo(idxs.map(i => String(its[i])).join(", ")).trim()); f.setAttribute("aria-hidden","true"); li.append(f); }
         if (plants.length) li.append(colorDots(col)); // Under the picture, not on it (Wade, Jan 1).
         const box = el("div","items"); idxs.forEach(i => box.append(line(its[i], i))); li.append(box); ol.append(li); };
