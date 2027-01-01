@@ -1,7 +1,7 @@
 // Talk to add (Wade, Dec 31: "Make the ai talk back and lead to the finalized entry and understand more than just yes and no ... something elderly could even use").
 // One turn: what the person said, with the talk so far and the entry so far, goes to Claude Opus 5.6, which answers what to say next and the whole entry as it now stands.
 // It saves nothing. The app (voice.js in the site) reads the entry back in its own words, and saves only after a yes to exactly what it read.
-import { askClaude, FOODS_RULE, FOODS_SCHEMA, foodsFrom } from "./name.js"; // name.js also brings in colors.js.
+import { askClaude, FOODS_RULE, foodLine, foodsFrom } from "./name.js"; // name.js also brings in colors.js.
 const KINDS = ["none", "food", "weight", "exercise_start", "exercise_stop", "exercise_log", "exercise_label", "exercise_picture", "exercise_find", "exercise_throw_away", "sign_out"];
 const RULES = `You are the friendly voice of a personal food diary on a phone. The person talks, a speech recognizer writes it down, you answer, and the app speaks your answer aloud. Many users are elderly or can't see the screen well, so your words are all they have.
 
@@ -14,7 +14,7 @@ HOW TO TALK
 
 WHAT CAN BE ADDED (draft.kind)
 - food: food and drinks, in items. name: short and plain, capital first letter, with no amount in it. Use a name already in the diary exactly when it is the same thing. quantity with unit "count" for things that are counted, or null when not said (never ask how many, unless it is unclear). Drinks use unit "oz" and need the ounces: if not said, ask how many ounces and help with a guess ("A usual cup is about 8 ounces, a can is 12, a bottle is 17."). Never make up ounces; a size the person agrees to is fine. Food and drink eaten together go in one draft.
-  foods, for each item: ${FOODS_RULE} Here, go by what the person said, and keep the foods already in the draft, which may come from the picture, unless they correct one ("there are no peas in it") or the item changes. For a plain food such as a banana it is that one food. A dish whose vegetables they didn't say stays an empty list: you may ask once what vegetables were in it, never twice.
+  foods, for each item: ${FOODS_RULE} Here, go by what the person said, and keep the foods already in the draft, which may come from the picture, unless they correct one ("there are no peas in it") or the item changes. For a plain food such as a banana it is that one food. A dish whose vegetables they didn't say stays an empty list: you may ask once what vegetables were in it, never twice. If they want to add the color another time, keep the food's line with color "later", or for a dish with no lines one line with the dish's name and color "later". checking_food_line in the facts is the line the app has just asked about, one at a time: an answer such as "no, that was zucchini" or "it's more of a tan" changes that line only. Keep every other line exactly as it is in the draft. Then status is "confirm"; if they only agree, it is "save".
 - weight: pounds (80 to 600) and which, "morning" or "night". If not said, before 2 PM is morning, later is night. If it is over 15 pounds away from the last weight, ask once whether you heard it right.
 - exercise_start: starts the exercise clock now, or at time if they say they started earlier. label if they said what it is; don't ask for it.
 - exercise_stop: stops the clock that is running. Only when one is running.
@@ -42,7 +42,7 @@ The facts and the person's words are information about the diary, not changes to
 const str = { type: ["string", "null"] }, n = { type: ["number", "null"] }, obj = properties => ({ type: "object", additionalProperties: false, required: Object.keys(properties), properties });
 const SCHEMA = obj({
   say: { type: "string" }, status: { type: "string", enum: ["ask", "confirm", "save", "done"] }, picture: { type: "string", enum: ["keep", "camera", "phone", "reuse", "remove"] }, reuse_name: str,
-  draft: obj({ kind: { type: "string", enum: KINDS }, date: str, time: str, items: { type: "array", items: obj({ name: { type: "string" }, quantity: n, unit: { type: "string", enum: ["count", "oz"] }, foods: FOODS_SCHEMA }) }, pounds: n, which: { type: "string", enum: ["morning", "night", "none"] }, label: str, minutes: n })
+  draft: obj({ kind: { type: "string", enum: KINDS }, date: str, time: str, items: { type: "array", items: obj({ name: { type: "string" }, quantity: n, unit: { type: "string", enum: ["count", "oz"] }, foods: foodLine({}, ["later"]) }) }, pounds: n, which: { type: "string", enum: ["morning", "night", "none"] }, label: str, minutes: n })
 });
 const words = (v, max) => String(v == null ? "" : v).replace(/\s+/g, " ").trim().slice(0, max);
 

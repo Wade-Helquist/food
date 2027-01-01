@@ -203,7 +203,7 @@ html.locked .signin{display:grid;place-items:center;min-height:100vh;min-height:
 @media(min-width:900px){.whopane .signout{margin-top:auto;width:100%}}
 .whopane button[hidden]{display:none}
 /* colors of the food (Wade, Jan 1), see colors.js */
-.k-red{--c:#d93025;--ct:#fff}.k-orange{--c:#f57c00;--ct:#111}.k-yellow{--c:#fbc900;--ct:#111}.k-green{--c:#2e8b3d;--ct:#fff}.k-purple{--c:#7b3fc4;--ct:#fff}.k-purple.no{--c:light-dark(#7b3fc4,#a77be0)}.k-brown{--c:#8d5a2b;--ct:#fff}.k-brown.no{--c:light-dark(#8d5a2b,#b98552)}.k-white{--c:#e9dfc8;--ct:#111}.k-white.no{--c:light-dark(#b3a684,#e9dfc8)}
+.k-red{--c:#d93025;--ct:#fff}.k-orange{--c:#f57c00;--ct:#111}.k-yellow{--c:#fbc900;--ct:#111}.k-green{--c:#2e8b3d;--ct:#fff}.k-purple{--c:#7b3fc4;--ct:#fff}.k-purple.no{--c:light-dark(#7b3fc4,#a77be0)}.k-black{--c:#161618;--ct:#fff}.k-black.no{--c:light-dark(#161618,#8e8e93)}.k-brown{--c:#8a5526;--ct:#fff}.k-brown.no{--c:light-dark(#8a5526,#b98552)}.k-tan{--c:#d9b98a;--ct:#111}.k-tan.no{--c:light-dark(#b08d57,#d9b98a)}.k-white{--c:#fff;--ct:#111}.k-white.no{--c:light-dark(#a3a3a8,#fff)}.k-later{--c:var(--soft)}
 .cweek{display:flex;flex-wrap:wrap;gap:12px 18px;margin:10px 0 0}.cweek>div{display:grid;justify-items:center;gap:4px;font-size:16px;font-weight:700}
 .cdot{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--c);color:var(--ct);font-size:18px;font-weight:800;box-shadow:inset 0 0 0 2px light-dark(rgba(0,0,0,.18),rgba(255,255,255,.25))}.cdot.no{background:none;box-shadow:none;border:2px dashed var(--c)}
 .cchips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0}.cchip{display:inline-flex;align-items:center;gap:6px;padding:3px 12px;border-radius:999px;background:var(--chip);color:var(--ink);font-size:16px;font-weight:700}
@@ -831,7 +831,7 @@ const colorText = r => r.n + " of " + foodColors.LIST.length + (r.bonus.length ?
 const foodChips = foods => { const o = el("div","cchips"); foods.forEach(f => { const s = el("span","cchip"); s.append(el("i","k-" + f.k), f.name + (f.n > 1 ? " ×" + f.n : "") + (foodColors.bonus(f.name) ? " ★" : "")); o.append(s); }); return o; };
 // More than three colors are one rainbow dot (Wade, Jan 1); the big picture lists them.
 const colorDots = r => { const s = el("span","cdots"); s.setAttribute("aria-hidden","true"); if (r.n > 3) s.append(el("i","k-all")); else foodColors.LIST.forEach(c => { if (r.by[c.k].length) s.append(el("i","k-" + c.k)); }); if (r.bonus.length) s.append("★"); return s; };
-// The seven colors in a row, each with its number, and an empty circle for a missing one.
+// The nine colors in a row, each with its number, and an empty circle for a missing one.
 const colorRow = r => { const row = el("div","cweek"); foodColors.LIST.forEach(c => { const n = r.by[c.k].length, b = el("div"); b.append(el("span","cdot k-" + c.k + (n ? "" : " no"), n ? String(n) : ""), el("span", null, c.name)); row.append(b); }); return row; };
 function colorWeek(head) { const of7 = iso => foodColors.sum(foodSteps.week(iso).map(x => allDocs.find(d => d.date === x))), r = of7(todayIso()), was = of7(isoAdd(todayIso(), -7)); if (!r.any) return;
   head.append(el("p","weight","🎨 Colors: " + colorText(r)), colorRow(r)); if (was.any) head.append(el("p","meta","Last week: " + colorText(was))); }
