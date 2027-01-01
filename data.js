@@ -3896,6 +3896,14 @@ window.FOOD_LOG = [
        {
         "name": "grapes",
         "k": "purple"
+       },
+       {
+        "name": "strawberry",
+        "k": "red"
+       },
+       {
+        "name": "apple",
+        "k": "red"
        }
       ],
       "hand": true
