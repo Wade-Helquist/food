@@ -1,5 +1,5 @@
-// Shared by app.html and the saver (worker/src/name.js and log.js), which uses KEYS and clean.
-// The colors of the fruit, vegetables and other plants eaten (Wade, Jan 1: Tim said to eat more colorful meals, "I want to track that"). Used by app.html.
+// Shared by app.html, index.html and the saver (worker/src/name.js and log.js), which uses KEYS and clean.
+// The colors of the fruit, vegetables and other plants eaten (Wade, Jan 1: Tim said to eat more colorful meals, "I want to track that").
 // Worked out from the food's name each time the diary is drawn, so older days have them too.
 // An entry can also have its foods saved ("foods": [{name, foods: [{name, k}]}], from Get AI name, Talk to add, or corrected by hand on Add). Those win while the
 // food keeps that name, so editing the name still corrects it, and Add offers them again for the same name, without asking Claude twice.
