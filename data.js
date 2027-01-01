@@ -3883,9 +3883,31 @@ window.FOOD_LOG = [
    {
     "t": "10:48 AM",
     "items": [
-     "Photo"
+     "Papaya, strawberries, grapes and apple fruit salad"
     ],
-    "wait": true
+    "foods": [
+     {
+      "name": "Papaya, strawberries, grapes and apple fruit salad",
+      "foods": [
+       {
+        "name": "papaya",
+        "k": "orange"
+       },
+       {
+        "name": "strawberry",
+        "k": "red"
+       },
+       {
+        "name": "grapes",
+        "k": "purple"
+       },
+       {
+        "name": "apple",
+        "k": "red"
+       }
+      ]
+     }
+    ]
    },
    {
     "t": "12:00 AM",
