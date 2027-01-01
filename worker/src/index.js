@@ -10,6 +10,7 @@
 import { parseDataJs, buildDataJs, denverNow, denverStamp, addDays, addFood, addWeight, removeEntry, removeWeight, pickedTime, timeMinutes, addFoodRows, editEntry, editEntryRows, addNote, setNotes, setPicture, moveEntry, moveWeight, addExercise, editExercise, removeExercise } from "./log.js";
 import { nameFor } from "./private.js";
 import { foodName } from "./name.js"; // Get AI name (Dec 31).
+import { voiceTurn } from "./voice.js"; // Hold Add and talk (Dec 31).
 export { Mail } from "./private.js"; // Private messages (Wade, Dec 27) live in this class's own storage.
 export { Steps } from "./steps.js"; // Wade's Google Health sign-in and steps (Dec 28), in its own storage.
 
@@ -58,7 +59,7 @@ async function handle(req, env0) {
     if (new URL(req.url).searchParams.has("giphy")) { const key = setting(env0, "GIPHY_KEY"), origin = req.headers.get("Origin") || "", list = String(env.ALLOW_ORIGIN || "https://wade-helquist.app").split(",").map(x => x.trim());
       return json(key ? { ok: true, key } : { ok: false, error: "GIPHY_KEY is not set." }, 200, { "Access-Control-Allow-Origin": list.includes(origin) ? origin : list[0], "Vary": "Origin", "Cache-Control": "no-store" }); }
     const names = Object.keys(env0 || {}).sort().join(", ") || "none";
-    const body = `Food saver is running (version 2026-12-31b).\nGITHUB_TOKEN: ${env.GITHUB_TOKEN ? "found" : "MISSING"}\nPASSCODE: ${env.PASSCODE ? "found" : "MISSING"}\nPASSCODE_FABI: ${env.PASSCODE_FABI ? "found" : "not set (Fabi can't sign in yet)"}\nGIPHY_KEY: ${setting(env0, "GIPHY_KEY") ? "found" : "not set (no GIF search)"}\nANTHROPIC_API_KEY: ${setting(env0, "ANTHROPIC_API_KEY") ? "found" : "not set (no AI names)"}\nGOOGLE_HEALTH_ID: ${health.id ? "found" : "not set (no steps)"}\nGOOGLE_HEALTH_SECRET: ${health.secret ? "found" : "not set (no steps)"}\nGoogle Health: ${steps ? await steps.health().catch(() => "no answer") : "off"}\nSettings it can see: ${names}\nUse the Add button on the site to post.`;
+    const body = `Food saver is running (version 2026-12-31c).\nGITHUB_TOKEN: ${env.GITHUB_TOKEN ? "found" : "MISSING"}\nPASSCODE: ${env.PASSCODE ? "found" : "MISSING"}\nPASSCODE_FABI: ${env.PASSCODE_FABI ? "found" : "not set (Fabi can't sign in yet)"}\nGIPHY_KEY: ${setting(env0, "GIPHY_KEY") ? "found" : "not set (no GIF search)"}\nANTHROPIC_API_KEY: ${setting(env0, "ANTHROPIC_API_KEY") ? "found" : "not set (no AI names)"}\nGOOGLE_HEALTH_ID: ${health.id ? "found" : "not set (no steps)"}\nGOOGLE_HEALTH_SECRET: ${health.secret ? "found" : "not set (no steps)"}\nGoogle Health: ${steps ? await steps.health().catch(() => "no answer") : "off"}\nSettings it can see: ${names}\nUse the Add button on the site to post.`;
     return new Response(body, { status: 200, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
   }
   {
@@ -134,6 +135,12 @@ async function handle(req, env0) {
       if (typeof b.pic !== "string" || !b.pic.startsWith("/9j/")) return json({ ok: false, error: "Photo must be a JPEG." }, 400, cors);
       if (b.pic.length > 5_000_000) return json({ ok: false, error: "Photo is too big." }, 413, cors);
       try { return json({ ok: true, ...await foodName(key, b.pic, b.used) }, 200, cors); } catch (e) { return json({ ok: false, error: e.message }, 502, cors); }
+    }
+    // Talk to add: what was said goes to Claude, and what to say back and the entry so far come back. Nothing is saved here either; the app saves like its other screens do.
+    if (b.kind === "voice") {
+      const key = setting(env0, "ANTHROPIC_API_KEY");
+      if (!key) return json({ ok: false, error: "The talking helper needs the Claude key in Cloudflare first (ANTHROPIC_API_KEY)." }, 503, cors);
+      try { return json({ ok: true, ...await voiceTurn(key, b, denverNow()) }, 200, cors); } catch (e) { return json({ ok: false, error: e.message }, 502, cors); }
     }
     const who = b.who === "wade" || b.who === "fabi" ? b.who : user; // Either key edits either log (Wade, Dec 26): b.who picks the diary; without it, your own.
     const logFile = who === "fabi" ? "fabi.js" : "data.js", logName = who === "fabi" ? "FOOD_LOG_FABI" : "FOOD_LOG";
