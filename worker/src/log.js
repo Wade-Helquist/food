@@ -58,10 +58,25 @@ export function timeMinutes(t) {
 }
 // Food: each line of what he typed is one item; the photo (if any) sits beside the whole entry.
 // A picked time puts the entry in time order; "now" adds it at the end.
-// foods: the plants in each item with their colors (Wade, Jan 1), see colors.js.
-const keepFoods = (entry, foods) => { const f = globalThis.foodColors.forEntry(foods); if (f) entry.foods = f; };
-// Edit changed the colors of some of an entry's foods: theirs are replaced, the others stay. Call it after the words are changed, before a move.
-export const setFoods = (entry, foods) => { const f = globalThis.foodColors.forEntry(foods); if (!f) return; const mine = new Set(f.map(x => x.name.toLowerCase())); entry.foods = (Array.isArray(entry.foods) ? entry.foods : []).filter(x => x && !mine.has(String(x.name).toLowerCase())).concat(f); };
+// foods: the plants in each item with their colors (Wade, Jan 1), see colors.js. What isn't known yet is worked out after the save (name.js); until then the entry has wait.
+const mark = entry => { if (globalThis.foodColors.todo(entry).length) entry.wait = true; else delete entry.wait; };
+const keepFoods = (entry, foods) => { const f = globalThis.foodColors.forEntry(foods); if (f) entry.foods = f; mark(entry); };
+const put = (entry, list) => { const mine = new Set(list.map(x => x.name.toLowerCase())); entry.foods = (Array.isArray(entry.foods) ? entry.foods : []).filter(x => x && !mine.has(String(x.name).toLowerCase())).concat(list); };
+// The colors of some of an entry's foods, put in by hand: theirs are replaced, the others stay.
+export const setFoods = (entry, foods) => { const f = globalThis.foodColors.forEntry(foods); if (!f) return; put(entry, f); if (entry.wait) mark(entry); };
+// After Edit: a new name keeps the colors put in by hand; otherwise it is looked at again, and so is a food with a new picture (fresh: its place, or null for the whole entry). An older entry that never had colors stays as it is. was: the items before, now: after, "" for one taken out.
+export function editFoods(entry, was, now, fresh) { const C = globalThis.foodColors, had = Array.isArray(entry.foods) ? entry.foods : []; let again = !!entry.wait; const out = [];
+  was.forEach((w, i) => { const f = had.find(x => x && C.same(x.name, w)), t = String(now[i] || "").trim(); if (!t) return; const looked = fresh !== undefined && (fresh == null || fresh === i);
+    if (f && (f.hand || (C.same(t, w) && !looked))) { if (!out.some(x => C.same(x.name, t))) out.push({ ...f, name: C.nameOf(t) }); } else if (f || looked) again = true; });
+  if (out.length) entry.foods = out; else delete entry.foods; if (again) mark(entry); }
+// The pictures of an entry: [{id, i}], i the food's place, or null for the whole entry.
+export const picsOf = (d, e) => (d.entries.find(x => !x.note && String(x.t) === String(e.t)) === e && Array.isArray(d.photos) ? d.photos.filter(p => p && typeof p === "object" && String(p.t) === String(e.t)) : []).concat(Array.isArray(e.photos) ? e.photos : []).filter(p => p && /^[0-9a-f]{32}$/.test(p.id)).map(p => ({ id: p.id, i: Number.isInteger(p.i) ? p.i : null }));
+// The entry waiting for its colors.
+export const waiting = (log, iso, t, first) => { const d = log.find(x => x.date === iso), e = d && (d.entries || []).find(x => x.wait && String(x.t) === String(t) && String((x.items || [])[0]) === String(first)); return e ? { d, e } : null; };
+// What Claude found: [{i, item, name, qty, foods}]. An item changed in the meantime is left for the next look. A picture saved without a name gets one.
+export function fillFoods(entry, found) { const C = globalThis.foodColors, open = C.todo(entry);
+  found.forEach(a => { if (!open.includes(a.i) || String(entry.items[a.i]) !== a.item) return; if (a.item === "Photo" && a.name) entry.items[a.i] = a.name + (a.qty ? ", " + a.qty : ""); put(entry, [{ name: C.nameOf(entry.items[a.i]), foods: a.foods }]); });
+  mark(entry); }
 export function addFood(log, iso, time, text, photoIds, ordered = false, foods = null) {
   const ids = (Array.isArray(photoIds) ? photoIds : photoIds ? [photoIds] : []).filter(Boolean);
   const items = String(text || "").split(/\r?\n/).map(s => s.trim()).filter(Boolean).slice(0, 20).map(s => s.slice(0, 300));

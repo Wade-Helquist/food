@@ -3607,6 +3607,7 @@ window.FOOD_LOG = [
     "foods": [
      {
       "name": "Beef and vegetables with rice",
+      "hand": true,
       "foods": [
        {
         "name": "broccoli",
@@ -3777,6 +3778,7 @@ window.FOOD_LOG = [
     "foods": [
      {
       "name": "Vegetables and beef and rice leftovers",
+      "hand": true,
       "foods": [
        {
         "name": "broccoli",

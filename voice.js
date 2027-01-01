@@ -54,15 +54,10 @@ if (!PANE) (() => {
   const say1 = n => String(Math.round(n * 100) / 100), today = () => todayIso();
   const dayWord = iso => !iso || iso === today() ? "today" : iso === isoAdd(today(), -1) ? "yesterday" : new Date(iso + "T12:00:00Z").toLocaleDateString("en-US", {weekday: "long", month: "long", day: "numeric", timeZone: "UTC"});
   const exTime = m => { const h = Math.floor(m / 60), r = Math.round(m % 60); return [h ? h + (h === 1 ? " hour" : " hours") : "", r ? r + (r === 1 ? " minute" : " minutes") : ""].filter(Boolean).join(" and ") || "less than a minute"; };
-  const itemText = x => x.name + (x.quantity ? ", " + say1(x.quantity) + (x.unit === "oz" ? " ounces" : "") : "");
-  // The food lines (Wade, Jan 1: "also in ai add", "Same type of one at a time on ai add"): what Claude or the name says, or what was saved for the same food before. Two or more are checked one at a time before the entry is read back.
-  const foodsIn = x => x.foods && (x.foods.length || x.none) ? x.foods : foodColors.savedFor(x.name) || foodColors.of(x.name).foods;
-  const lineWord = f => f.k === "later" ? f.name + ", color later" : f.name + ", " + f.k, lineKey = (x, f) => [x.name, f.name, f.k].join("|").toLowerCase();
-  const allLines = d => d.kind === "food" ? d.items.flatMap(x => foodsIn(x).map(f => ({x, f}))) : [], toCheck = v => { const all = allLines(v.draft); return all.length > 1 ? all.filter(({x, f}) => !v.okd.has(lineKey(x, f))) : []; };
-  const colorLine = d => { const fs = allLines(d); return fs.length === 1 ? ["Color: " + lineWord(fs[0].f)] : fs.length ? [fs.length + " foods with their colors"] : []; };
+  const itemText = x => (x.name || "Your food") + (x.quantity ? ", " + say1(x.quantity) + (x.unit === "oz" ? " ounces" : "") : "");
   const hadWeight = d => { const day = logOf(view).find(x => x.date === (d.date || today())); return day && day.weight ? num(day.weight[d.which]) : null; };
   function lines(v) { const d = v.draft, when = dayWord(d.date) + (d.time ? " at " + unclock(d.time) : "");
-    if (d.kind === "food") return [...d.items.map(itemText), ...(v.pic ? ["With the picture"] : []), ...colorLine(d), d.time || d.date ? when[0].toUpperCase() + when.slice(1) : "Just now"];
+    if (d.kind === "food") return [...d.items.map(itemText), ...(v.pic ? ["With the picture"] : []), d.time || d.date ? when[0].toUpperCase() + when.slice(1) : "Just now"];
     if (d.kind === "weight") { const was = hadWeight(d); return [d.pounds.toFixed(1) + " pounds", (d.which === "night" ? "Night" : "Morning") + " weight, " + dayWord(d.date), ...(was != null ? ["Instead of " + was.toFixed(1)] : [])]; }
     if (d.kind === "exercise_log") return [d.label || "Exercise", exTime(d.minutes), when[0].toUpperCase() + when.slice(1) + " to " + unclock(exEnd(unclock(d.time), d.minutes * 60))];
     if (d.kind === "exercise_throw_away") return ["Throw away the exercise that is running, without saving it"];
@@ -85,61 +80,46 @@ if (!PANE) (() => {
     if (d.kind === "exercise_find") return view === "wade" && me === "wade" && !t ? "" : "I can't look that up here. What time did you start, and how long was it?";
     return ""; }
   // Foods in another order are still the same entry.
-  const keyOf = v => JSON.stringify([{...v.draft, items: v.draft.items.map(x => ({...x, foods: (x.foods || []).map(f => f.k + f.name).sort()}))}, v.pic && (v.pic.site || v.pic.url)]);
+  const keyOf = v => JSON.stringify([{...v.draft, items: v.draft.items.map(x => ({name: x.name, quantity: x.quantity, unit: x.unit}))}, v.pic && (v.pic.site || v.pic.url)]);
   function paint(v) { const ls1 = missing(v) ? v.draft.kind === "food" ? v.draft.items.map(itemText) : v.draft.kind === "weight" && v.draft.pounds ? [v.draft.pounds + " pounds"] : [] : lines(v), ready = v.stage === "confirm";
-    v.card.replaceChildren(); v.lines.replaceChildren(); v.card.hidden = !ls1.length && !v.pic; if (v.pic) { const im = el("img"); im.src = v.pic.url; im.alt = "The picture"; v.card.append(im); } const box = el("div"); ls1.forEach((t, i) => box.append(el("p", i ? "" : "vmain", t))); v.card.append(box);
-    // The same lines as on the Add screen, to change by touch as well.
-    if (v.draft.kind === "food" && (ready || v.stage === "line")) v.draft.items.forEach(x => { if (!foodsIn(x).length && x.unit === "oz") return; const fl = foodLines(() => x.name, foodsIn(x), y => { x.foods = fl.save().foods; x.none = !x.foods.length; if (y && y.name) v.okd.add(lineKey(x, {name: y.name, k: y.k || "later"})); v.asked = keyOf(v); quiet(v); mode(v, SR && !v.deaf ? "tap" : "type"); }); if (v.draft.items.length > 1) fl.box.prepend(el("p", "vmain", x.name)); v.lines.append(fl.box); });
-    if (v.stage === "line") { const t = toCheck(v)[0], n = t ? allLines(v.draft).findIndex(o => o.x === t.x && o.f.name === t.f.name) : -1, now = v.lines.querySelectorAll(".cline")[n]; if (now) { now.classList.add("now"); setTimeout(() => now.scrollIntoView({block: "nearest"})); } }
-    v.save.hidden = !ready && v.stage !== "line"; v.save.textContent = v.stage === "line" ? "Yes, that's right" : v.draft.kind === "sign_out" ? "Yes, sign out" : v.draft.kind === "exercise_throw_away" ? "Yes, throw away" : "Yes, save it"; }
+    v.card.replaceChildren(); v.card.hidden = !ls1.length && !v.pic; if (v.pic) { const im = el("img"); im.src = v.pic.url; im.alt = "The picture"; v.card.append(im); } const box = el("div"); ls1.forEach((t, i) => box.append(el("p", i ? "" : "vmain", t))); v.card.append(box);
+    v.save.hidden = !ready; v.save.textContent = v.draft.kind === "sign_out" ? "Yes, sign out" : v.draft.kind === "exercise_throw_away" ? "Yes, throw away" : "Yes, save it"; }
 
   // ---------- the talk ----------
   function facts() { const log = logOf(view).slice().reverse(), t = timerOf(view), m = !t && exMine(view), last = k => { const d = log.find(x => x.weight && num(x.weight[k]) != null); return d ? {date: d.date, pounds: num(d.weight[k])} : null; };
     return {diary_of: NAMES[view], talking_with: sender(), recent_days: log.slice(0, 3).map(d => ({date: d.date, food: (d.entries || []).filter(e => !e.note).map(e => e.t + ": " + (e.items || []).join("; ")).slice(0, 20), exercise: exOf(d).map(({ex}) => ex.t + ": " + ex.name + ", " + lasted(ex.sec))})),
       foods_in_diary: [...new Set(log.flatMap(d => (d.entries || []).filter(e => !e.note).flatMap(e => (e.items || []).map(String))))].slice(0, 80).map(x => x.slice(0, 80)), pictures: [...new Set(sitePics().map(p => p.name).filter(Boolean))].slice(0, 100).map(x => x.slice(0, 80)),
-      last_morning_weight: last("morning"), last_night_weight: last("night"), exercise_running: t && !t.end ? {since: startedAt(t).t, label: ls.get("foodExLabel-" + view) || null} : null, exercise_just_stopped: m ? {name: m.ex.name, started: m.ex.t} : null, can_find_walk: view === "wade" && me === "wade", picture_in_draft: !!V.pic}; }
+      last_morning_weight: last("morning"), last_night_weight: last("night"), exercise_running: t && !t.end ? {since: startedAt(t).t, label: ls.get("foodExLabel-" + view) || null} : null, exercise_just_stopped: m ? {name: m.ex.name, started: m.ex.t} : null, can_find_walk: view === "wade" && me === "wade", picture_in_draft: !!V.pic, just_saved: V.last ? V.last.draft : null}; }
   // Something was said, or typed.
   function heard(v, text) { v.silent = 0; v.you.textContent = text; const p = plainWords(text);
     if (v.cam) { if (TAKE.test(p) && !NOTYET.test(p)) { snap(v); return; } closeCam(v); if (/^(no|cancel|stop|close|never mind)$/.test(p)) { v.turns.push({me: true, text}); ask(v, "Okay, no picture. " + (missing(v) || "Shall I save it without one?")); v.stage = missing(v) ? "" : "confirm"; v.asked = v.stage ? keyOf(v) : ""; paint(v); return; } }
     if (v.stage === "confirm" && YES.test(p)) { v.turns.push({me: true, text}); commit(v); return; }
-    if (v.stage === "line" && checked(v, p)) { v.turns.push({me: true, text}); confirm(v); return; }
+    if (v.stage === "more" && v.last && /^(undo( (it|that))?|no undo|(no )?(that's|thats|that is|it's|its) (wrong|not right)|take (it|that) back|delete (it|that))$/.test(p)) { v.turns.push({me: true, text}); undo(v); return; }
     if (v.stage === "more" && NO.test(p)) { bye(v, "Okay. Goodbye."); return; }
     think(v, text); }
-  // The answer about one food line, when it is a plain one: right, all right, color later, take it out, or another color. Anything else goes to Claude. True when it was understood.
-  function checked(v, p) { const todo = toCheck(v), now = todo[0]; if (!now) return YES.test(p); const {x, f} = now, set = fs => { x.foods = fs; x.none = !fs.length; };
-    if (/^((yes|yep|yeah|okay|ok) )?(all good|all right|all of (them|it)|(they're|they are) all (good|right|correct)|all correct|yes to all|everything( is)? (good|right|correct))$/.test(p)) { todo.forEach(o => v.okd.add(lineKey(o.x, o.f))); return true; }
-    if (YES.test(p)) { v.okd.add(lineKey(x, f)); return true; }
-    if (/^(no )?(add |do |pick )?(the |its )?(colou?r )?later$|^skip( it| that| this)?$/.test(p)) { const g = {name: f.name, k: "later"}; set(foodsIn(x).map(y => y === f || y.name === f.name ? g : y)); v.okd.add(lineKey(x, g)); return true; }
-    if (/^(no )?(remove|delete|take out|take|leave out) (it|that|this|that one|this one)( out| off| away)?$|^(remove|delete)$/.test(p)) { set(foodsIn(x).filter(y => y.name !== f.name)); return true; }
-    const c = new RegExp("^(no )?((it's|its|it is|it was|make it|that's) )?(" + foodColors.KEYS.join("|") + ")$").exec(p); if (c) { const g = {name: f.name, k: c[4]}; set(foodsIn(x).map(y => y.name === f.name ? g : y)); v.okd.add(lineKey(x, g)); return true; }
-    return false; }
   async function think(v, text) { quiet(v); mode(v, "think"); const run = v.run; v.turns.push({me: true, text});
     later(v, 5000, () => { if (TTS && !v.mute) TTS.speak(v.u = new SpeechSynthesisUtterance("One moment.")); });
-    let a; try { a = await askSaver({kind: "voice", text, turns: v.turns.slice(0, -1).slice(-20), draft: v.draft, facts: {...facts(), ...(v.stage === "line" && toCheck(v).length ? {checking_food_line: toCheck(v)[0].f.name} : {})}}); }
+    let a; try { a = await askSaver({kind: "voice", text, turns: v.turns.slice(0, -1).slice(-20), draft: v.draft, facts: facts()}); }
     catch (e) { if (!alive(v, run)) return; v.turns.pop(); v.fails++; const why = e instanceof TypeError ? "I can't reach the diary. Check your internet connection." : e.message; speak(v, v.fails > 1 || /key|credit/i.test(why) ? why + " You can still add it with the buttons: close this, then tap Add." : why + " Please say that again.", () => v.fails > 1 || /key|credit/i.test(why) ? mode(v, "tap") : listen(v)); return; }
-    if (!alive(v, run)) return; v.fails = 0;
-    // A processed food put in by hand stays, though Claude never lists one.
-    a.draft.items.forEach(x => { const was = v.draft.items.find(y => y.name === x.name); if (was && was.foods) x.foods = (x.foods || []).concat(was.foods.filter(f => foodColors.made(f.name) && !(x.foods || []).some(y => y.name === f.name))); if (was && was.none && !(x.foods || []).length) x.none = true; });
-    if (v.stage === "line" && a.status === "save") { const t = toCheck(v)[0]; if (t) v.okd.add(lineKey(t.x, t.f)); } // agreed, in other words
-    v.draft = a.draft; answer(v, a); }
+    if (!alive(v, run)) return; v.fails = 0; v.draft = a.draft; answer(v, a); }
   function answer(v, a) { const d = v.draft;
+    // A correction of the food just saved: the old one is taken out, and the corrected one saved in its place.
+    if (a.status === "fix" && v.last && d.kind === "food" && !missing(v)) { if (!v.pic) v.pic = v.last.pic; quiet(v); mode(v, "think"); const run = v.run; takeBack(v).then(ok => { if (!alive(v, run)) return; if (ok) commit(v); else ask(v, "I couldn't change that. You can change it with Edit in the Journal. Anything else?"); }); return; }
     if (a.picture === "remove") v.pic = null;
-    if (a.picture === "reuse") { const p = sitePics().find(x => plainWords(x.name) === plainWords(a.reuse || "")); if (p) { v.pic = {site: p.id, url: srcOf(p.id), name: p.name}; if (d.kind === "none") d.kind = "food"; if (d.kind === "food" && !d.items.length) d.items = [{name: splitItem(p.name).name, quantity: null, unit: "count", foods: foodColors.savedFor(p.name) || []}]; } else { v.stage = ""; paint(v); ask(v, "I couldn't find that picture in the diary. Which food is it?"); return; } }
+    if (a.picture === "reuse") { const p = sitePics().find(x => plainWords(x.name) === plainWords(a.reuse || "")); if (p) { v.pic = {site: p.id, url: srcOf(p.id), name: p.name}; if (d.kind === "none") d.kind = "food"; if (d.kind === "food" && !d.items.length) d.items = [{name: splitItem(p.name).name, quantity: null, unit: "count"}]; } else { v.stage = ""; paint(v); ask(v, "I couldn't find that picture in the diary. Which food is it?"); return; } }
     if (a.status === "done") { bye(v, a.say || "Okay. Goodbye."); return; }
     if (a.picture === "camera" || a.picture === "phone") { if (d.kind === "none") d.kind = "food"; v.stage = ""; paint(v); if (a.picture === "camera") openCam(v); else pickPhoto(v); return; }
     if (d.kind === "exercise_picture" && !missing(v)) { v.stage = ""; paint(v); openCam(v); return; }
     if (a.status === "ask") { v.stage = ""; paint(v); ask(v, a.say || missing(v) || "What would you like to add?"); return; }
     const gap = missing(v); if (gap) { v.stage = ""; paint(v); ask(v, gap); return; }
-    if (NOW.includes(d.kind) || (a.status === "save" && v.stage === "confirm" && v.asked === keyOf(v))) { commit(v); return; }
+    // Food is saved as soon as it is clear (Wade's final plan, Jan 1: "say what you ate. It saves"), and read back after.
+    if (d.kind === "food" || NOW.includes(d.kind) || (a.status === "save" && v.stage === "confirm" && v.asked === keyOf(v))) { commit(v); return; }
     confirm(v, a.status === "confirm" && !/sav/i.test(a.say) ? a.say : ""); }
   // Reads back the entry itself, then waits for a yes.
-  function confirm(v, lead) { const d = v.draft, todo = toCheck(v); v.extra();
-    if (todo.length) { const all = allLines(d).length, first = todo.length === all && v.stage !== "line"; v.stage = "line"; v.asked = ""; paint(v); v.extra("Add color later", () => { if (v.mode !== "think") { quiet(v); heard(v, "add color later"); } });
-      const q = (lineWord(todo[0].f) + ". Is that right?").replace(/^./, c => c.toUpperCase()); ask(v, (first ? "I have " + all + " foods. I'll check them one at a time, or say, all good. " : "") + q, q); return; }
-    v.stage = "confirm"; v.asked = keyOf(v); paint(v); const what = lines(v).join(". ") + ". ", own = d.kind === "sign_out" || d.kind === "exercise_throw_away", q = own ? "Are you sure?" : d.kind === "food" && !v.pic ? "Shall I save it? You can also say, take a picture." : "Shall I save it?";
+  function confirm(v, lead) { const d = v.draft; v.stage = "confirm"; v.asked = keyOf(v); paint(v); const what = lines(v).join(". ") + ". ", own = d.kind === "sign_out" || d.kind === "exercise_throw_away", q = own ? "Are you sure?" : "Shall I save it?";
     ask(v, (lead && lead.length < 40 && !lead.includes("?") ? lead + " " : "") + what + q, own ? q : "Say yes to save it, or tell me what to change."); }
   // Saves with the same calls as the buttons.
-  async function commit(v) { const d = v.draft, who = view; quiet(v); mode(v, "think"); v.says.textContent = "Saving…"; v.save.hidden = true; const run = v.run, err = {}; let ok = false; const yes = () => { ok = true; }, when = {...(d.date || d.time ? {date: d.date || today()} : {}), ...(d.time ? {time: d.time} : {})}, next = (text, more) => { v.draft = EMPTY(); v.okd.clear(); v.pic = null; v.stage = "more"; v.asked = ""; paint(v); ask(v, text + " " + (more || "Would you like to add anything else?"), more || "Would you like to add anything else?"); };
+  async function commit(v) { const d = v.draft, who = view; quiet(v); mode(v, "think"); v.says.textContent = "Saving…"; v.save.hidden = true; const run = v.run, err = {}; let ok = false, got = null; const yes = j => { ok = true; got = j; }, when = {...(d.date || d.time ? {date: d.date || today()} : {}), ...(d.time ? {time: d.time} : {})}, next = (text, more) => { v.draft = EMPTY(); v.pic = null; v.stage = "more"; v.asked = ""; paint(v); ask(v, text + " " + (more || "Would you like to add anything else?"), more || "Would you like to add anything else?"); };
     if (d.kind === "sign_out") { stop(v); signOut(); closeSheet(); draw(); toast("Signed out."); return; }
     if (d.kind === "exercise_throw_away") { exPicsDrop(who); ls.del("foodExLabel-" + who); delete exSent[who]; delete exWait[who]; exErr[who] = ""; exClear(who); draw(true); next("It's thrown away."); return; }
     if (d.kind === "exercise_start") { let start = Date.now(); if (d.time) start -= Math.max(0, dayMs(today(), clock(nowT())) - dayMs(d.date || today(), d.time)); if (d.label) ls.set("foodExLabel-" + who, d.label); delete exLast[who]; timerSet(who, {start}); draw(true); exSync(who);
@@ -157,10 +137,16 @@ if (!PANE) (() => {
       else { let p = null; if (v.pic) try { p = v.pic.site ? {site: v.pic.site} : {new: await v.pic.jpg}; } catch (e) { v.pic = null; throw new Error("I couldn't read that picture."); } if (!alive(v, run)) return;
         const url = [v.pic && v.pic.file ? v.pic.url : null], amount = x => x.quantity ? say1(x.quantity) : "";
         // One food goes as on the Add screen. Several with one picture go as a meal that shares it.
-        await save({kind: "food", who, ...(p && d.items.length > 1 ? {text: d.items.map(x => x.name + (x.quantity ? ", " + amount(x) + (x.unit === "oz" ? " oz" : "") : "")).join("\n"), pics: [p]} : {rows: d.items.map(x => ({text: x.name, qty: amount(x), unit: x.unit === "oz" ? "oz" : "", note: "", pic: p}))}), foods: d.items.map(x => ({name: x.name, foods: foodsIn(x)})).filter(x => x.foods.length), ...when}, {auto: true}, err, url, yes); }
+        await save({kind: "food", who, ...(p && d.items.length > 1 ? {text: d.items.map(x => x.name + (x.quantity ? ", " + amount(x) + (x.unit === "oz" ? " oz" : "") : "")).join("\n"), pics: [p]} : {rows: d.items.map(x => ({text: x.name, qty: amount(x), unit: x.unit === "oz" ? "oz" : "", note: "", pic: p}))}), ...(v.pic && v.pic.file ? {} : knownFoods(d.items.map(x => x.name))), ...when}, {auto: true}, err, url, yes); }
       if (!ok) throw new Error(String(err.textContent || "It isn't saved.").replace(/^⚠️ ?/, ""));
     } catch (e) { if (!alive(v, run)) return; v.stage = "confirm"; v.asked = keyOf(v); paint(v); ask(v, e.message + " Shall I try again?"); return; }
-    if (alive(v, run)) next("It's saved."); }
+    if (!alive(v, run)) return; if (d.kind !== "food") { next("It's saved."); return; }
+    const day = got && got.day, list = day && Array.isArray(day.entries) ? day.entries : [], k = list.findLastIndex(e => !e.note && String(e.t) === String(got.time) && (e.items || []).length === d.items.length), pic0 = v.pic; v.draft = d;
+    const what = lines(v).filter(x => x !== "Just now").join(", "); next("Saved. " + what + ".", "Say undo if that's wrong. Anything else?"); v.last = k < 0 ? null : {date: day.date, idx: k, t: list[k].t, first: list[k].items[0], draft: d, pic: pic0}; }
+  // Takes back the food just saved. The saver checks that it is still the same entry.
+  async function takeBack(v) { const l = v.last, run = v.run, err = {}; let ok = false; if (!l) return false; const day = logOf(view).find(x => x.date === l.date), e = day && (day.entries || [])[l.idx], first = e && String(e.t) === String(l.t) && e.items ? e.items[0] : l.first; // a picture without a name has got one by now
+    await save({kind: "delete", target: "entry", date: l.date, idx: l.idx, t: l.t, first}, {auto: true}, err, null, () => { ok = true; }); if (ok) v.last = null; return ok && alive(v, run); }
+  async function undo(v) { quiet(v); mode(v, "think"); const run = v.run; const ok = await takeBack(v); if (!alive(v, run)) return; ask(v, ok ? "I took it back. What was it?" : "I couldn't take that back. You can delete it with Edit in the Journal. Anything else?"); }
   const bye = (v, text) => { v.stage = ""; speak(v, text, () => { stop(v); closeSheet(); }); };
 
   // ---------- pictures ----------
@@ -178,27 +164,26 @@ if (!PANE) (() => {
   async function gotPic(v, p) { if (V !== v) return; v.extra();
     // The exercise's own picture screen takes it from here: it adds the time and the address and saves by itself.
     if (v.draft.kind === "exercise_picture") { const saved = !timerOf(view); stop(v); exPic(saved); onPic(p); return; }
-    quiet(v); mode(v, "think"); const run = v.run, d = v.draft; d.kind = "food"; p.jpg = shrink(p.file); p.jpg.catch(() => {}); v.pic = p; v.stage = ""; v.says.textContent = "Looking at the picture…"; paint(v);
+    quiet(v); mode(v, "think"); const run = v.run, d = v.draft; d.kind = "food"; p.jpg = shrink(p.file); p.jpg.catch(() => {}); v.pic = p; v.stage = ""; paint(v);
     const w = await p.taken; if (!alive(v, run)) return; if (w && !d.date && !d.time) { d.date = w.date === today() ? null : w.date; d.time = w.time; }
-    const dish = d.items.length === 1 && d.items[0].unit !== "oz" && !foodsIn(d.items[0]).length ? d.items[0] : null; // named, but not what is in it: only the colors come from the picture
-    if (!d.items.length || dish) { let j; try { j = await askSaver({kind: "food-name", pic: await p.jpg, used: [...new Set(sitePics().map(x => splitItem(x.name).name).filter(Boolean))].slice(0, 60)}); } catch (e) {}
-      if (!alive(v, run)) return; if (dish) { if (j) dish.foods = j.foods || []; } else if (!j) { paint(v); ask(v, "I have the picture, but I can't tell what it is. What did you have?"); return; } else d.items = [{name: j.name, quantity: j.qty || null, unit: "count", foods: j.foods || []}]; }
-    const gap = missing(v); if (gap) { paint(v); ask(v, gap); } else confirm(v, "Got it."); }
+    // No name needed: the saver works out what it is after it is saved.
+    if (!d.items.length) d.items = [{name: "", quantity: null, unit: "count"}];
+    const gap = missing(v); if (gap) { paint(v); ask(v, gap); } else commit(v); }
 
   // ---------- the screen ----------
   function stop(v) { if (V !== v) return; quiet(v); if (v.cam) v.cam.s.getTracks().forEach(t => t.stop()); v.cam = null; if (v.lock) v.lock.release().catch(() => {}); V = null; }
   // talkNow: false while the finger is still down, since the phone only lets a page speak once it is lifted.
   function open(talkNow) { if (gated() || tim() || !ls.get("foodAddPass") || !canSave()) { recordMenu(); return null; } if (V) stop(V); at = null;
-    const v = V = {run: 0, timers: [], turns: [], draft: EMPTY(), pic: null, stage: "", asked: "", silent: 0, fails: 0, prompt: "", okd: new Set()};
+    const v = V = {run: 0, timers: [], turns: [], draft: EMPTY(), pic: null, stage: "", asked: "", silent: 0, fails: 0, prompt: ""};
     openSheet("Talk to add for " + NAMES[view], s => { const box = el("div", "voice"), foot = el("form", "vtype"), inp = el("input"), send = el("button", "vsend", "Send");
-      v.says = el("p", "vsays"); v.you = el("p", "vyou"); v.card = el("div", "vcard"); v.view = el("div", "vview"); v.lines = el("div", "vlines"); v.save = el("button", "vyes", "Yes, save it"); v.more = el("button", "vextra"); v.mic = el("button", "vmic"); v.state = el("p", "vstate"); v.hint = el("p", "vhint"); v.mic.append(ic("mic")); v.save.type = v.mic.type = v.more.type = "button"; v.card.hidden = v.view.hidden = v.save.hidden = v.more.hidden = true;
+      v.says = el("p", "vsays"); v.you = el("p", "vyou"); v.card = el("div", "vcard"); v.view = el("div", "vview"); v.save = el("button", "vyes", "Yes, save it"); v.more = el("button", "vextra"); v.mic = el("button", "vmic"); v.state = el("p", "vstate"); v.hint = el("p", "vhint"); v.mic.append(ic("mic")); v.save.type = v.mic.type = v.more.type = "button"; v.card.hidden = v.view.hidden = v.save.hidden = v.more.hidden = true;
       v.extra = (text, fn) => { v.more.hidden = !text; v.more.textContent = text || ""; v.more.onclick = fn || null; };
-      v.save.onclick = () => { if (v.mode === "think") return; if (v.stage === "confirm") commit(v); else if (v.stage === "line") { quiet(v); heard(v, "yes"); } };
+      v.save.onclick = () => { if (v.stage === "confirm" && v.mode !== "think") commit(v); };
       v.mic.onclick = () => { if (v.mode === "start") { const f = v.again; v.again = null; f(); } else if (v.mode === "hear" && v.finish && v.you.textContent) v.finish(); else if (v.mode !== "think") { v.silent = 0; listen(v); } };
       // Typing works the same as talking. The phone's own voice then answers, and it goes on listening when it can.
       Object.entries({type: "text", maxlength: "300", placeholder: "Or type here", "aria-label": "Type instead of talking", autocomplete: "off", enterkeyhint: "send"}).forEach(([k, x]) => inp.setAttribute(k, x)); inp.onfocus = () => { if (v.mode !== "think") { quiet(v); mode(v, SR && !v.deaf ? "tap" : "type"); } };
       foot.onsubmit = e => { e.preventDefault(); const t = inp.value.trim(); if (!t || v.mode === "think") return; inp.value = ""; inp.blur(); quiet(v); heard(v, t); }; send.type = "submit"; foot.append(inp, send);
-      const mid = el("div", "vmid"); mid.append(v.says, v.view, v.card, v.lines, v.you); box.append(mid, v.save, v.more, v.mic, v.state, v.hint, foot); s.append(box); }, true);
+      const mid = el("div", "vmid"); mid.append(v.says, v.view, v.card, v.you); box.append(mid, v.save, v.more, v.mic, v.state, v.hint, foot); s.append(box); }, true);
     sheet.querySelector(".cancel").textContent = "Close";
     mode(v, "start"); if (navigator.wakeLock) navigator.wakeLock.request("screen").then(l => { if (V === v) v.lock = l; else l.release(); }, () => {});
     const t = timerOf(view), hi = "Hi " + sender() + ". " + (t && !t.end ? "Your exercise is still going. Say stop to finish it, or tell me what to add." : "What would you like to add? You can say food, a drink, your weight, or exercise.");
