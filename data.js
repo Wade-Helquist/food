@@ -3747,6 +3747,12 @@ window.FOOD_LOG = [
     "items": [
      "Vegetables and beef and rice leftovers"
     ]
+   },
+   {
+    "t": "8:16 PM",
+    "items": [
+     "Mexican lamb soup"
+    ]
    }
   ],
   "photos": [
@@ -3773,6 +3779,12 @@ window.FOOD_LOG = [
     "t": "5:34 PM",
     "i": 0,
     "name": "Vegetables and beef and rice leftovers"
+   },
+   {
+    "id": "2bf348c580041ed30755f32e8bcac42f",
+    "t": "8:16 PM",
+    "i": 0,
+    "name": "Mexican lamb soup"
    }
   ],
   "source": "Chat",
