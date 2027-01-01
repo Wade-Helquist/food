@@ -3820,6 +3820,26 @@ window.FOOD_LOG = [
   ]
  },
  {
+  "date": "2027-01-01",
+  "entries": [
+   {
+    "t": "12:00 AM",
+    "items": [
+     "Sparkling apple cider, 8 oz"
+    ]
+   }
+  ],
+  "photos": [
+   {
+    "id": "8a4c5dd984ec5d7a22cfe2ea9dea7014",
+    "t": "12:00 AM",
+    "i": 0,
+    "name": "Sparkling apple cider, 8 oz"
+   }
+  ],
+  "source": "Chat"
+ },
+ {
   "date": "undated",
   "entries": [
    {
