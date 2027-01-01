@@ -252,18 +252,18 @@ label.row{font-weight:600}label.row input{font-weight:700}
 @media(prefers-reduced-motion:no-preference){html:not(.pane) .bar .ico,html:not(.pane) .opts button,.go,.cancel{transition:transform .12s}.opts button:active,.go:active,.cancel:active{transform:scale(.97)}
 html:not(.pane) dialog.full[open]{animation:up .26s cubic-bezier(.2,.8,.2,1)}@keyframes up{from{transform:translateY(40px);opacity:0}}}
 /* the colors of the food (Wade, Jan 1), see colors.js. A number or a check as well as the color, so nobody has to tell the colors apart */
-.cweek{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}.cweek button,.cday1{border:0;background:none;color:var(--ink);cursor:pointer}
-.cweek button{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:64px;padding:4px 0;font-size:min(3.2vw,var(--t-cap));font-weight:700}
+.cweek{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}.cweek button{border:0;background:none;color:var(--ink);cursor:pointer}
+.cweek button,.cweek div{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:64px;padding:4px 0;font-size:min(3.2vw,var(--t-cap));font-weight:700}
 .cdot{flex:none;display:grid;place-items:center;width:min(10vw,44px);aspect-ratio:1/1;border-radius:50%;background:var(--c);color:var(--ct);font-size:min(5vw,var(--t-body));font-weight:800;line-height:1;box-shadow:inset 0 0 0 2px light-dark(rgba(0,0,0,.18),rgba(255,255,255,.25))}
 .cdot.no{background:none;color:var(--soft);box-shadow:none;border:2px dashed var(--c)}
-.cday1{display:flex;align-items:center;gap:5px;min-height:48px;margin:0 -4px;padding:0 4px;border-radius:12px;text-align:left}.cday1 .cdot{width:22px;font-size:13px}.cday1 b{flex:1;margin-left:5px;font-size:min(5vw,var(--t-body));font-weight:700}
-.cweek button:focus-visible,.cday1:focus-visible{outline:3px solid var(--accent)}
-.k-red{--c:#d93025;--ct:#fff}.k-orange{--c:#f57c00;--ct:#111}.k-yellow{--c:#fbc900;--ct:#111}.k-green{--c:#2e8b3d;--ct:#fff}.k-purple{--c:#7b3fc4;--ct:#fff}.k-brown{--c:#8d5a2b;--ct:#fff}.k-brown.no{--c:light-dark(#8d5a2b,#b98552)}.k-white{--c:#e9dfc8;--ct:#111}.k-white.no{--c:light-dark(#b3a684,#e9dfc8)}
+.cday1{margin:0 0 6px;font-size:min(5vw,var(--t-body));font-weight:700}
+.cweek button:focus-visible{outline:3px solid var(--accent)}
+.k-red{--c:#d93025;--ct:#fff}.k-orange{--c:#f57c00;--ct:#111}.k-yellow{--c:#fbc900;--ct:#111}.k-green{--c:#2e8b3d;--ct:#fff}.k-purple{--c:#7b3fc4;--ct:#fff}.k-purple.no{--c:light-dark(#7b3fc4,#a77be0)}.k-brown{--c:#8d5a2b;--ct:#fff}.k-brown.no{--c:light-dark(#8d5a2b,#b98552)}.k-white{--c:#e9dfc8;--ct:#111}.k-white.no{--c:light-dark(#b3a684,#e9dfc8)}
 .crow{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.crow .cdot{width:40px}.crow>div{flex:1}.crow b,.crow div span{display:block}.crow div span{color:var(--soft);font-size:var(--t-sub);line-height:1.3}
 /* one food or meal: dots under the small square, labels on the big picture and on Add */
 .cdots{display:inline-flex;align-items:center;gap:3px;color:light-dark(#9a6a00,#ffd60a);font-size:15px;line-height:1}.cdots i,.cchip i{flex:none;width:13px;height:13px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px light-dark(rgba(0,0,0,.25),rgba(255,255,255,.3))}.cdots i.k-all{width:20px;height:20px;background:conic-gradient(#d93025,#f57c00,#fbc900,#2e8b3d,#7b3fc4,#d93025)}.fbox .cdots{flex-wrap:wrap;justify-content:center}
 .mcols{display:grid;place-items:center;min-width:44px;min-height:48px;padding:0;border:0;background:none;cursor:pointer}.mcols:focus-visible{outline:3px solid var(--accent)}
-.cchips{display:flex;flex-wrap:wrap;gap:6px}.cchip{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border:0;border-radius:999px;background:var(--card);color:var(--ink);font-size:var(--t-sub);font-weight:600;line-height:1.2}button.cchip{min-height:44px;box-shadow:var(--shadow);cursor:pointer}.cchip.off{opacity:.5;text-decoration:line-through}#vfoods{padding:10px 12px 0;max-height:36dvh;overflow-y:auto}#vfoods p{margin:8px 0 6px;font-size:var(--t-sub);font-weight:700;text-align:center}#vfoods p:first-child{margin-top:0}.cday2{margin:-4px 0 8px;color:var(--soft);font-size:var(--t-sub);line-height:1.35}#vfoods:empty{display:none}#vfoods .cchips{justify-content:center}.crowadd .csay{margin:2px 0 6px}.crowadd .cchips{margin:6px 0 0}.crowadd[hidden]{display:none}
+.cchips{display:flex;flex-wrap:wrap;gap:6px}.cchip{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border:0;border-radius:999px;background:var(--card);color:var(--ink);font-size:var(--t-sub);font-weight:600;line-height:1.2}button.cchip{min-height:44px;box-shadow:var(--shadow);cursor:pointer}.cchip.off{opacity:.5;text-decoration:line-through}#vfoods{color-scheme:dark;padding:10px 12px 0;max-height:42dvh;overflow-y:auto}#vfoods p{margin:8px 0 6px;font-size:var(--t-sub);font-weight:700;text-align:center}#vfoods p:first-child{margin-top:0}#vfoods .csay{margin:6px 0 0;color:#ddd;text-align:center}#vfoods .cweek{max-width:460px;margin:0 auto}.cday3{margin:6px 0 2px}.cday2{margin:4px 0 8px;color:var(--soft);font-size:var(--t-sub);line-height:1.35}#vfoods:empty{display:none}#vfoods .cchips{justify-content:center}.crowadd .csay{margin:2px 0 6px}.crowadd .cchips{margin:6px 0 0}.crowadd[hidden]{display:none}
 .csay{margin:0 0 8px;color:var(--soft);font-size:var(--t-sub);line-height:1.35}.csheet{padding-bottom:14px}
 /* empty boxes waiting for the first day (Wade, Dec 26) */
 .wbox.hold,.hold .fbox{border:3px dashed var(--line);box-shadow:none}.hold .ww,.hold .dwt,.hold .ft,.hold .itx,.hold .jpic{color:var(--soft)}.hold .jpic .ic{opacity:.45}
@@ -490,7 +490,7 @@ const splitItem = (t, liq) => { const s = String(t); let m = /^(.*\S),\s*(~?\d+(
   m = /^(.*\S),\s*(\d+(?:\.\d+)?)$/.exec(s); if (m) return {name: m[1], qty: m[2]}; return {name: s, qty: ""}; };
 // Full-screen picture viewer (as on the original page): Back and Next go through that day's pictures.
 const pic = $("pic"); let vList = [], vAt = 0;
-const vShow = () => { const it = vList[vAt]; $("vimg").src = it.src; $("vimg").alt = it.cap; $("vcap").textContent = it.cap + (vList.length > 1 ? " (" + (vAt + 1) + " of " + vList.length + ")" : ""); $("vfoods").replaceChildren(...(it.foods && it.foods.length ? [el("p", null, "In this picture"), foodChips(it.foods), ...(it.day ? [el("p", null, "Whole day: " + colorText(it.day)), foodChips(foodsOf(it.day))] : [])] : [])); $("vprev").hidden = $("vnext").hidden = vList.length < 2; };
+const vShow = () => { const it = vList[vAt]; $("vimg").src = it.src; $("vimg").alt = it.cap; $("vcap").textContent = it.cap + (vList.length > 1 ? " (" + (vAt + 1) + " of " + vList.length + ")" : ""); $("vfoods").replaceChildren(...(it.foods && it.foods.length ? [el("p", null, "In this picture"), foodChips(it.foods), ...(it.day ? [el("p", null, "Whole day: " + colorText(it.day)), colorRow(it.day), el("p", "csay", foodsOf(it.day).map(foodWord).join(", "))] : [])] : [])); $("vprev").hidden = $("vnext").hidden = vList.length < 2; };
 $("vprev").onclick = () => { vAt = (vAt - 1 + vList.length) % vList.length; vShow(); }; $("vnext").onclick = () => { vAt = (vAt + 1) % vList.length; vShow(); };
 $("vclose").onclick = () => pic.close(); pic.querySelector(".stage").onclick = () => pic.close();
 // The site needs about a minute to show a new photo. If the app is opened again before that, the box says so and keeps trying, instead of staying blank (Dec 26).
@@ -534,6 +534,8 @@ const editWeight = (d, k, v) => { at = {date: d.date, which: k, t: k === "mornin
 // ---------- colors of the food (Wade, Jan 1: Tim said to eat more colorful meals), see colors.js ----------
 // A filled circle with a check (a day) or how many times (a week); a dashed one is still missing.
 const colorDot = (k, n, week) => { const s = el("span", "cdot k-" + k + (n ? "" : " no"), n ? (week ? String(n) : "✓") : ""); s.setAttribute("aria-hidden", "true"); return s; };
+// The seven colors in a row, each with its number, and an empty circle for a missing one (Wade, Jan 1: "In daily do number of each in circles"). tap: makes them buttons.
+const colorRow = (r, tap, when) => { const g = el("div", "cweek"); foodColors.LIST.forEach(c => { const n = r.by[c.k].length, b = el(tap ? "button" : "div"); if (tap) { b.type = "button"; b.setAttribute("aria-label", c.name + ", " + n + (n === 1 ? " time" : " times") + when); b.onclick = tap; } b.append(colorDot(c.k, n, true), el("span", null, c.name)); g.append(b); }); return g; };
 const colorCount = n => n + " of " + foodColors.LIST.length + " colors";
 // A tap opens which foods gave each color, what to eat for the missing ones, and the names that don't say what is in them.
 const colorText = r => colorCount(r.n) + (r.bonus.length ? " + " + r.bonus.length + " ★" : "");
@@ -564,13 +566,11 @@ function colorSheet(title, r, week) { const meal = week === "meal"; if (meal) we
   if (!meal) box.append(el("p", "csay", "Worked out from the food's name, or the colors picked on Add or Edit. Nothing processed counts."));
   s.append(box); }); sheet.querySelectorAll(".cancel").forEach(b => { b.textContent = "Close"; }); }
 function colorWeek(main, byDate) { const week = foodSteps.week(todayIso()), r = foodColors.sum(week.map(d => byDate[d])); if (!r.any) return;
-  const was = foodColors.sum(foodSteps.week(isoAdd(todayIso(), -7)).map(d => byDate[d])), card = el("section", "dayc colw"), h = el("div", "dayh"), g = el("div", "cweek"), open = () => colorSheet("Colors this week", r, true);
-  foodColors.LIST.forEach(c => { const n = r.by[c.k].length, b = el("button"); b.type = "button"; b.setAttribute("aria-label", c.name + ", " + n + (n === 1 ? " time" : " times") + " this week"); b.append(colorDot(c.k, n, true), el("span", null, c.name)); b.onclick = open; g.append(b); });
+  const was = foodColors.sum(foodSteps.week(isoAdd(todayIso(), -7)).map(d => byDate[d])), card = el("section", "dayc colw"), h = el("div", "dayh"), g = colorRow(r, () => colorSheet("Colors this week", r, true), " this week");
   h.append(el("h2", null, "Colors this week"), el("div", "rday", colorText(r)), g); if (was.any) h.append(el("p", "csay", "Last week: " + colorCount(was.n))); card.append(h); main.append(card); }
-function colorDay(d) { const r = foodColors.sum([d]); if (!r.any) return null; const b = el("button", "cday1"); b.type = "button"; b.setAttribute("aria-label", colorText(r) + " on " + dayName(d.date) + ": " + (foodColors.LIST.filter(c => r.by[c.k].length).map(c => c.name).join(", ") || "none"));
-  b.append(...foodColors.LIST.map(c => colorDot(c.k, r.by[c.k].length)), el("b", null, colorText(r))); b.onclick = () => colorSheet("Colors, " + dayName(d.date), r);
-  // The day's foods in words under the circles (Wade, Jan 1: "daily total list").
-  const o = el("div"); o.append(b); if (r.n) o.append(el("p", "cday2", foodsOf(r).map(foodWord).join(", "))); return o; }
+// The day's circles, and its foods in words under them (Wade, Jan 1: "daily total list"). A tap names the foods of each color.
+function colorDay(d) { const r = foodColors.sum([d]); if (!r.any) return null; const o = el("div", "cday3"); o.append(el("div", "cday1", colorText(r)), colorRow(r, () => colorSheet("Colors, " + dayName(d.date), r), " on " + dayName(d.date)));
+  if (r.n) o.append(el("p", "cday2", foodsOf(r).map(foodWord).join(", "))); return o; }
 function drawJournal(main) { const days = logOf(view).filter(d => (Array.isArray(d.entries) && d.entries.some(e => !e.note)) || (Array.isArray(d.photos) && d.photos.length) || exOf(d).length || (d.weight && (num(d.weight.morning) != null || num(d.weight.night) != null))).reverse(), won = achievements(view), r1 = roundStart(view), byDate = Object.fromEntries(logOf(view).map(d => [d.date, d])), exsOn = iso => exOf(byDate[iso] || {}).map(o => o.ex);
   // Nothing since Day 1 yet: an empty Day 1 on top, gone with the first thing logged (Wade, Dec 26).
   if (!days.some(d => d.date >= r1)) { const card = el("section", "dayc hold"), h = el("div", "dayh"), foods = el("div", "foods");
