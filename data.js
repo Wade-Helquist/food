@@ -3800,7 +3800,7 @@ window.FOOD_LOG = [
   "weight": {
    "morning": 234.6,
    "morningAt": "2026-12-31 08:13",
-   "night": 233.2,
+   "night": 235.2,
    "nightAt": "2027-01-01 01:41"
   },
   "exercise": [
