@@ -3603,6 +3603,34 @@ window.FOOD_LOG = [
     "t": "7:41 PM",
     "items": [
      "Beef and vegetables with rice, 0.5"
+    ],
+    "foods": [
+     {
+      "name": "Beef and vegetables with rice",
+      "hand": true,
+      "foods": [
+       {
+        "name": "broccoli",
+        "k": "green"
+       },
+       {
+        "name": "watercress",
+        "k": "green"
+       },
+       {
+        "name": "onion",
+        "k": "white"
+       },
+       {
+        "name": "cauliflower",
+        "k": "white"
+       },
+       {
+        "name": "carrots",
+        "k": "orange"
+       }
+      ]
+     }
     ]
    },
    {
@@ -3746,6 +3774,34 @@ window.FOOD_LOG = [
     "t": "5:34 PM",
     "items": [
      "Vegetables and beef and rice leftovers"
+    ],
+    "foods": [
+     {
+      "name": "Vegetables and beef and rice leftovers",
+      "hand": true,
+      "foods": [
+       {
+        "name": "broccoli",
+        "k": "green"
+       },
+       {
+        "name": "watercress",
+        "k": "green"
+       },
+       {
+        "name": "onion",
+        "k": "white"
+       },
+       {
+        "name": "cauliflower",
+        "k": "white"
+       },
+       {
+        "name": "carrots",
+        "k": "orange"
+       }
+      ]
+     }
     ]
    },
    {

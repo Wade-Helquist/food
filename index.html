@@ -202,6 +202,12 @@ html.locked .signin{display:grid;place-items:center;min-height:100vh;min-height:
 .whopane .signout{width:auto;padding:8px 4px;font-size:16px;font-weight:700;text-decoration:underline;text-underline-offset:4px;color:var(--soft)}
 @media(min-width:900px){.whopane .signout{margin-top:auto;width:100%}}
 .whopane button[hidden]{display:none}
+/* colors of the food (Wade, Jan 1), see colors.js */
+.k-red{--c:#d93025;--ct:#fff}.k-orange{--c:#f57c00;--ct:#111}.k-yellow{--c:#fbc900;--ct:#111}.k-green{--c:#2e8b3d;--ct:#fff}.k-purple{--c:#7b3fc4;--ct:#fff}.k-purple.no{--c:light-dark(#7b3fc4,#a77be0)}.k-black{--c:#161618;--ct:#fff}.k-black.no{--c:light-dark(#161618,#8e8e93)}.k-brown{--c:#8a5526;--ct:#fff}.k-brown.no{--c:light-dark(#8a5526,#b98552)}.k-tan{--c:#d9b98a;--ct:#111}.k-tan.no{--c:light-dark(#b08d57,#d9b98a)}.k-white{--c:#fff;--ct:#111}.k-white.no{--c:light-dark(#a3a3a8,#fff)}.k-later{--c:var(--soft)}
+.cweek{display:flex;flex-wrap:wrap;gap:12px 10px;margin:10px 0 0}.cweek>div{display:grid;justify-items:center;gap:4px;font-size:16px;font-weight:700}
+.cdot{display:grid;place-items:center;width:54px;height:54px;border-radius:50%;background:var(--c);color:var(--ct);font-size:22px;font-weight:800;box-shadow:inset 0 0 0 2px light-dark(rgba(0,0,0,.18),rgba(255,255,255,.25))}.cdot.no{background:none;box-shadow:none;border:2px dashed var(--c)}
+.cchips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0}.cchip{display:inline-flex;align-items:center;gap:6px;padding:3px 12px;border-radius:999px;background:var(--chip);color:var(--ink);font-size:16px;font-weight:700}
+.cdots{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px;margin:0 0 8px;color:light-dark(#9a6a00,#ffd60a);font-size:18px;line-height:1}.cdots i,.cchip i{flex:none;width:15px;height:15px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px light-dark(rgba(0,0,0,.25),rgba(255,255,255,.3))}.cdots i.k-all{width:22px;height:22px;background:conic-gradient(#d93025,#f57c00,#fbc900,#2e8b3d,#7b3fc4,#d93025)}#vfoods .cweek{justify-content:center;margin:0;color:#fff}#vfoods{color-scheme:dark;padding:10px 12px;max-height:34dvh;overflow-y:auto}#vfoods p{margin:8px 0 6px;color:#fff;font-size:16px;font-weight:700;text-align:center}#vfoods p:first-child{margin-top:0}#vfoods:empty{display:none}#vfoods .cchips{justify-content:center;margin:0}
 /* empty boxes waiting for Fabi's first day (Wade, Dec 26) */
 .avgbox.hold,.lowbox.hold,.hold .entry{border:3px dashed var(--line)}.avgbox.hold .avgchg:not(.wnum),.hold .lbw,.hold .weight,.hold .items,.hold .time{color:var(--soft)}.hold .fpic{filter:grayscale(1);opacity:.5}
 </style>
@@ -244,9 +250,10 @@ html.locked .signin{display:grid;place-items:center;min-height:100vh;min-height:
     </div>
   </div>
   <div class="stage"><img id="vimg" alt=""></div>
+  <div id="vfoods"></div>
 </div>
 
-<script>/* Fresh on every visit, like the log: the site's files are kept for 10 minutes, and a new page with an old names.js left Chat blank (Dec 26). */ ["emoji.js", "names.js", "sleep.js", "steps.js", "fresh.js", "comments.js"].forEach(f => document.write('<script src="' + f + '?v=' + Date.now() + '"><\/script>'));</script>
+<script>/* Fresh on every visit, like the log: the site's files are kept for 10 minutes, and a new page with an old names.js left Chat blank (Dec 26). */ ["emoji.js", "names.js", "sleep.js", "steps.js", "fresh.js", "comments.js", "colors.js"].forEach(f => document.write('<script src="' + f + '?v=' + Date.now() + '"><\/script>'));</script>
 <script>/* Fresh copy of the log on every visit (GitHub Pages caches files for 10 minutes). */ document.write('<script src="data.js?v=' + Date.now() + '"><\/script><script src="fabi.js?v=' + Date.now() + '"><\/script><script src="meals.js?v=' + Date.now() + '"><\/script>');</script>
 <script>
 {
@@ -363,7 +370,7 @@ const srcOf = p => { const v = typeof p === "string" ? p : (p && p.id); if (type
 // viewer
 const viewer = document.getElementById("viewer"), vimg = document.getElementById("vimg"), vcap = document.getElementById("vcap");
 let list = [], at = 0, opener = null;
-const show = () => { const it = list[at]; vimg.src = it.src; vimg.alt = it.cap; vcap.textContent = it.cap + (list.length > 1 ? `  (${at+1} of ${list.length})` : "");
+const show = () => { const it = list[at]; vimg.src = it.src; vimg.alt = it.cap; vcap.textContent = it.cap + (list.length > 1 ? `  (${at+1} of ${list.length})` : ""); document.getElementById("vfoods").replaceChildren(...(it.foods && it.foods.length ? [el("p", null, "In this picture"), foodChips(it.foods), el("p", null, "Whole day: " + colorText(it.day)), colorRow(it.day)] : []));
   document.getElementById("vprev").hidden = document.getElementById("vnext").hidden = list.length < 2; };
 const openViewer = (group, i, btn) => { list = group; at = i; opener = btn; show(); viewer.classList.add("open"); document.getElementById("vclose").focus(); };
 const closeViewer = () => { viewer.classList.remove("open"); vimg.removeAttribute("src"); opener && opener.focus(); };
@@ -817,14 +824,25 @@ const stepsFill = p => { const {day, t, sec, typed, sum} = p.dataset;
   if (t) { const n = foodSteps.exText(diary, day, {t, sec, steps: Number(typed)}); p.hidden = !n; p.textContent = n ? "🚶\u00a0" + n : ""; return; }
   const wk = sum === "week" ? foodSteps.week(day) : [day], s = foodSteps.split(diary, wk, iso => ((window.FOOD_LOG || []).find(d => d && d.date === iso) || {}).exercise || []);
   const parts = [s.home && "🏠 " + s.home, s.mi && "💪 " + s.mi + " exercise"].filter(Boolean); p.hidden = !parts.length; p.textContent = "";
-  parts.forEach(x => p.append(el("span", "stp", x))); if (sum) p.closest("section").hidden = p.hidden; };
+  parts.forEach(x => p.append(el("span", "stp", x))); if (sum) { const s = p.closest("section"); s.hidden = p.hidden && !s.querySelector(".cweek"); } };
+// Colors of the food (Wade, Jan 1: on the computer page too, so Tim sees them). The same counts as in the app, see colors.js.
+const foodsOf = r => foodColors.LIST.flatMap(c => [...new Map(r.by[c.k].map(f => [f.name, {name: f.name, k: c.k, n: r.by[c.k].filter(x => x.name === f.name).length}])).values()]);
+const colorText = r => r.n + " of " + foodColors.LIST.length;
+const foodChips = foods => { const o = el("div","cchips"); foods.forEach(f => { const s = el("span","cchip"); s.append(el("i","k-" + f.k), f.name + (f.n > 1 ? " ×" + f.n : "")); o.append(s); }); return o; };
+// More than three colors are one rainbow dot (Wade, Jan 1); the big picture lists them.
+const colorDots = r => { const s = el("span","cdots"); s.setAttribute("aria-hidden","true"); if (r.n > 3) s.append(el("i","k-all")); else foodColors.LIST.forEach(c => { if (r.by[c.k].length) s.append(el("i","k-" + c.k)); }); return s; };
+// The nine colors in a row, each with its number, and an empty circle for a missing one.
+const colorRow = r => { const row = el("div","cweek"); foodColors.LIST.forEach(c => { const n = r.by[c.k].length, b = el("div"); b.append(el("span","cdot k-" + c.k + (n ? "" : " no"), n ? String(n) : ""), el("span", null, c.name)); row.append(b); }); return row; };
+function colorWeek(head) { const of7 = iso => foodColors.sum(foodSteps.week(iso).map(x => allDocs.find(d => d.date === x))), r = of7(todayIso()), was = of7(isoAdd(todayIso(), -7)); if (!r.any) return;
+  head.append(el("p","weight","🎨 Colors: " + colorText(r)), colorRow(r)); if (was.n) head.append(el("p","meta","Last week: " + colorText(was))); }
 function renderDays(docs) {
+  foodColors.learn(diary === "wade" ? window.FOOD_LOG_FABI : window.FOOD_LOG, allDocs);
   const main = document.getElementById("days"); main.replaceChildren();
   const dated = docs.filter(d => ISO.test(d.date || "")).sort((a,b) => b.date.localeCompare(a.date));
   const undated = docs.filter(d => !ISO.test(d.date || ""));
   if (!dated.length && !undated.length) { main.append(el("div","empty","Nothing logged yet.")); return; }
   // The week's running total, Monday to Sunday, once above the days (Wade, Dec 29: "No need to keep running total daily just at top"). Only where this week's days are shown.
-  if (dated.length && foodSteps.week(todayIso()).includes(dated[0].date)) { const s = el("section","day"), h = el("div","dayhead"), p = el("p","weight steps"); p.dataset.day = todayIso(); p.dataset.sum = "week"; h.append(el("h2", null, "📅 This week"), p); s.append(h); stepsFill(p); main.append(s); }
+  if (dated.length && foodSteps.week(todayIso()).includes(dated[0].date)) { const s = el("section","day"), h = el("div","dayhead"), p = el("p","weight steps"); p.dataset.day = todayIso(); p.dataset.sum = "week"; h.append(el("h2", null, "📅 This week"), p); colorWeek(h); s.append(h); stepsFill(p); main.append(s); }
   let count = 0, photoCount = 0;
   for (const d of [...dated, ...undated]) {
     const dayName = d.date === "undated" ? "Notebook pages with no date" : fmtDay(d.date);
@@ -866,6 +884,7 @@ function renderDays(docs) {
         const isLiq = Array.isArray(e.liq) && e.liq.includes(i); if (!isLiq && !DRINK.test(t)) return; const m = /(\d+(?:\.\d+)?)\s*oz\b/i.exec(t);
         if (m) { oz += parseFloat(m[1]); any = true; } else if (/coffee|water/i.test(t)) { oz += 17; any = true; } }); });
       if (any) head.append(el("p","weight","💧 Total liquid: " + (Math.round(oz * 10) / 10) + " oz")); }
+    const dayCol = foodColors.sum([d]); { const c = dayCol; if (c.any) { head.append(el("p","weight","🎨 Colors: " + colorText(c)), colorRow(c)); if (c.n) head.append(foodChips(foodsOf(c))); } }
     // Note at the top of the day, in Wade's words (Dec 15).
     if (typeof d.topNote === "string" && d.topNote.trim()) head.append(el("p","topnote","📝 " + d.topNote.trim()));
     sec.append(head);
@@ -901,8 +920,10 @@ function renderDays(docs) {
         if (ISO.test(d.date || "")) { li.dataset.e = "e-" + d.date + "-" + k; if (first) li.id = li.dataset.e; }
         li.append(el("div","time", String(e.t || "No time")));
         const c = cap + (idxs.length ? ": " + idxs.map(i => String(its[i])).join(", ") : "");
-        if (srcs.length) { photoCount += srcs.length; li.append(foodPic(srcs.map(src => ({src, cap: c})), group)); }
+        const col = plain ? null : foodColors.add([[d, e]], idxs.length ? idxs : all), plants = col ? foodsOf(col) : [];
+        if (srcs.length) { photoCount += srcs.length; li.append(foodPic(srcs.map(src => ({src, cap: c, foods: plants, day: dayCol})), group)); }
         else if (!plain) { const f = el("div","fpic", emo(idxs.map(i => String(its[i])).join(", ")).trim()); f.setAttribute("aria-hidden","true"); li.append(f); }
+        if (plants.length) li.append(colorDots(col)); // Under the picture, not on it (Wade, Jan 1).
         const box = el("div","items"); idxs.forEach(i => box.append(line(its[i], i))); li.append(box); ol.append(li); };
       const all = its.map((_, i) => i), shared = whole.length ? all.filter(i => !byItem[i].length) : [];
       if (plain) boxOf(all, whole.concat(...byItem), true);
