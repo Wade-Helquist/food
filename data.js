@@ -3881,6 +3881,13 @@ window.FOOD_LOG = [
   "date": "2027-01-01",
   "entries": [
    {
+    "t": "10:48 AM",
+    "items": [
+     "Photo"
+    ],
+    "wait": true
+   },
+   {
     "t": "12:00 AM",
     "items": [
      "Sparkling apple cider, 8 oz"
@@ -3893,6 +3900,11 @@ window.FOOD_LOG = [
     "t": "12:00 AM",
     "i": 0,
     "name": "Sparkling apple cider, 8 oz"
+   },
+   {
+    "id": "f8e9c4a404c0977d07e3ca619db85a93",
+    "t": "10:48 AM",
+    "i": 0
    }
   ],
   "source": "Chat",
