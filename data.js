@@ -3735,6 +3735,12 @@ window.FOOD_LOG = [
     "items": [
      "Sparkling apple cider, 8 oz"
     ]
+   },
+   {
+    "t": "2:56 PM",
+    "items": [
+     "Zero cal energy drink"
+    ]
    }
   ],
   "photos": [
@@ -3749,6 +3755,12 @@ window.FOOD_LOG = [
     "t": "12:47 PM",
     "i": 0,
     "name": "Sparkling apple cider, 8 oz"
+   },
+   {
+    "id": "5081520d282f3f6872e239ef1a577741",
+    "t": "2:56 PM",
+    "i": 0,
+    "name": "Zero cal energy drink"
    }
   ],
   "source": "Chat",
