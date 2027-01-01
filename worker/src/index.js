@@ -59,7 +59,7 @@ async function handle(req, env0) {
     if (new URL(req.url).searchParams.has("giphy")) { const key = setting(env0, "GIPHY_KEY"), origin = req.headers.get("Origin") || "", list = String(env.ALLOW_ORIGIN || "https://wade-helquist.app").split(",").map(x => x.trim());
       return json(key ? { ok: true, key } : { ok: false, error: "GIPHY_KEY is not set." }, 200, { "Access-Control-Allow-Origin": list.includes(origin) ? origin : list[0], "Vary": "Origin", "Cache-Control": "no-store" }); }
     const names = Object.keys(env0 || {}).sort().join(", ") || "none";
-    const body = `Food saver is running (version 2026-12-31c).\nGITHUB_TOKEN: ${env.GITHUB_TOKEN ? "found" : "MISSING"}\nPASSCODE: ${env.PASSCODE ? "found" : "MISSING"}\nPASSCODE_FABI: ${env.PASSCODE_FABI ? "found" : "not set (Fabi can't sign in yet)"}\nGIPHY_KEY: ${setting(env0, "GIPHY_KEY") ? "found" : "not set (no GIF search)"}\nANTHROPIC_API_KEY: ${setting(env0, "ANTHROPIC_API_KEY") ? "found" : "not set (no AI names)"}\nGOOGLE_HEALTH_ID: ${health.id ? "found" : "not set (no steps)"}\nGOOGLE_HEALTH_SECRET: ${health.secret ? "found" : "not set (no steps)"}\nGoogle Health: ${steps ? await steps.health().catch(() => "no answer") : "off"}\nSettings it can see: ${names}\nUse the Add button on the site to post.`;
+    const body = `Food saver is running (version 2027-01-01a).\nGITHUB_TOKEN: ${env.GITHUB_TOKEN ? "found" : "MISSING"}\nPASSCODE: ${env.PASSCODE ? "found" : "MISSING"}\nPASSCODE_FABI: ${env.PASSCODE_FABI ? "found" : "not set (Fabi can't sign in yet)"}\nGIPHY_KEY: ${setting(env0, "GIPHY_KEY") ? "found" : "not set (no GIF search)"}\nANTHROPIC_API_KEY: ${setting(env0, "ANTHROPIC_API_KEY") ? "found" : "not set (no AI names)"}\nGOOGLE_HEALTH_ID: ${health.id ? "found" : "not set (no steps)"}\nGOOGLE_HEALTH_SECRET: ${health.secret ? "found" : "not set (no steps)"}\nGoogle Health: ${steps ? await steps.health().catch(() => "no answer") : "off"}\nSettings it can see: ${names}\nUse the Add button on the site to post.`;
     return new Response(body, { status: 200, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
   }
   {
@@ -128,7 +128,7 @@ async function handle(req, env0) {
     }
     const user = isWade ? "wade" : "fabi", NAMES = { wade: "Wade", fabi: "Fabi" };
     if (b.kind === "whoami") return json({ ok: true, user }, 200, cors);
-    // Get AI name: the picture goes to Claude and a name comes back. Nothing is saved.
+    // Get AI name: the picture goes to Claude, and a name and the foods in it with their colors come back. Nothing is saved.
     if (b.kind === "food-name") {
       const key = setting(env0, "ANTHROPIC_API_KEY");
       if (!key) return json({ ok: false, error: "AI names need the Claude key in Cloudflare first (ANTHROPIC_API_KEY)." }, 503, cors);
@@ -200,8 +200,8 @@ async function handle(req, env0) {
           if (pt && iso === now.date) { const mins = x => { const m = /(\d{1,2}):(\d{2})\s*([AP]M)/.exec(x); return (Number(m[1]) % 12 + (m[3] === "PM" ? 12 : 0)) * 60 + Number(m[2]); };
             if (mins(pt) > mins(now.time) + 5) throw new Error(`${pt} hasn't happened yet today. Check AM or PM.`); }
           checkSitePics(parts, otherIds);
-          if (rowsIn) addFoodRows(parts.log, iso, t, rowRecords(), !!pt);
-          else addFood(parts.log, iso, t, b.text, [...new Set(pics.map(p => p.id).filter(Boolean))], !!pt);
+          if (rowsIn) addFoodRows(parts.log, iso, t, rowRecords(), !!pt, b.foods);
+          else addFood(parts.log, iso, t, b.text, [...new Set(pics.map(p => p.id).filter(Boolean))], !!pt, b.foods);
           what = `food at ${t}`; }
         else if (b.kind === "exercise") { const t = pickedTime(b.time); if (!okDate || !t) throw new Error("Pick the day and time.");
           if (iso === now.date && timeMinutes(t) % 1440 > timeMinutes(now.time) % 1440 + 5) throw new Error(`${t} hasn't happened yet today. Check AM or PM.`);

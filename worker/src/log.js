@@ -1,5 +1,6 @@
 // Pure helpers that change the food log (data.js) for one Add post. No network here.
 import "../../sleep.js";
+import "../../colors.js";
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 
 // Split data.js into the text before the array, the array, and the text after it.
@@ -57,14 +58,16 @@ export function timeMinutes(t) {
 }
 // Food: each line of what he typed is one item; the photo (if any) sits beside the whole entry.
 // A picked time puts the entry in time order; "now" adds it at the end.
-export function addFood(log, iso, time, text, photoIds, ordered = false) {
+// foods: the plants in each item with their colors (Wade, Jan 1), see colors.js.
+const keepFoods = (entry, foods) => { const f = globalThis.foodColors.forEntry(foods); if (f) entry.foods = f; };
+export function addFood(log, iso, time, text, photoIds, ordered = false, foods = null) {
   const ids = (Array.isArray(photoIds) ? photoIds : photoIds ? [photoIds] : []).filter(Boolean);
   const items = String(text || "").split(/\r?\n/).map(s => s.trim()).filter(Boolean).slice(0, 20).map(s => s.slice(0, 300));
   if (!items.length && !ids.length) throw new Error("Nothing to add");
   if (!items.length) items.push("Photo");
   const d = dayDoc(log, iso);
   if (!Array.isArray(d.entries)) d.entries = [];
-  const entry = { t: time, items }, mine = timeMinutes(time);
+  const entry = { t: time, items }; keepFoods(entry, foods); const mine = timeMinutes(time);
   const at = ordered && mine != null ? d.entries.findIndex(e => { const v = timeMinutes(e.t); return v != null && v > mine; }) : -1;
   if (at < 0) d.entries.push(entry); else d.entries.splice(at, 0, entry);
   if (ids.length) { if (!Array.isArray(d.photos)) d.photos = []; ids.forEach(id => d.photos.push({ id, t: time })); }
@@ -124,7 +127,7 @@ export function isLastWeight(log, iso, which) {
 const cleanNote = v => String(v == null ? "" : v).replace(/\s+/g, " ").trim().slice(0, 300);
 // Food as item rows (Wade, Dec 17): each row is one item ("name" or "name, qty") with its own photo beside it.
 // rows: [{ item: "Boiled eggs, 2", photoId?: "...", name?: "Boiled eggs" }]. The photo keeps the row's name for reuse later.
-export function addFoodRows(log, iso, time, rows, ordered = false) {
+export function addFoodRows(log, iso, time, rows, ordered = false, foods = null) {
   const clean = (rows || []).map(r => ({ item: String(r.item || "").trim().slice(0, 300), photoId: r.photoId || null, name: String(r.name || "").trim().slice(0, 120), liq: r.liq === true, note: cleanNote(r.note) }))
     .filter(r => r.item || r.photoId).slice(0, 20);
   if (!clean.length) throw new Error("Nothing to add");
@@ -135,6 +138,7 @@ export function addFoodRows(log, iso, time, rows, ordered = false) {
   // Liquids (Wade, Dec 18): which lines are drinks measured in oz, so the page shows their oz in the badge.
   const liq = clean.map((r, i) => r.liq ? i : -1).filter(i => i >= 0); if (liq.length) entry.liq = liq;
   if (clean.some(r => r.note)) entry.notes = clean.map(r => r.note);
+  keepFoods(entry, foods);
   const at = ordered && mine != null ? d.entries.findIndex(e => { const v = timeMinutes(e.t); return v != null && v > mine; }) : -1;
   if (at < 0) d.entries.push(entry); else d.entries.splice(at, 0, entry);
   // The day's photos go to the first entry with their time, so when another entry already has this time the new one keeps its own (as moveEntry does).

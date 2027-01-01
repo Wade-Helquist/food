@@ -55,9 +55,12 @@ if (!PANE) (() => {
   const dayWord = iso => !iso || iso === today() ? "today" : iso === isoAdd(today(), -1) ? "yesterday" : new Date(iso + "T12:00:00Z").toLocaleDateString("en-US", {weekday: "long", month: "long", day: "numeric", timeZone: "UTC"});
   const exTime = m => { const h = Math.floor(m / 60), r = Math.round(m % 60); return [h ? h + (h === 1 ? " hour" : " hours") : "", r ? r + (r === 1 ? " minute" : " minutes") : ""].filter(Boolean).join(" and ") || "less than a minute"; };
   const itemText = x => x.name + (x.quantity ? ", " + say1(x.quantity) + (x.unit === "oz" ? " ounces" : "") : "");
+  // The colors (Wade, Jan 1: "also in ai add"): what Claude or the name says, or what was saved for the same food before. "Colors: red tomato, green lettuce"
+  const foodsIn = x => x.foods && x.foods.length ? x.foods : foodColors.savedFor(x.name) || foodColors.of(x.name).foods;
+  const colorLine = d => { const fs = d.items.filter(x => x.unit !== "oz").flatMap(foodsIn).slice(0, 6); return fs.length ? [(fs.length > 1 ? "Colors: " : "Color: ") + fs.map(f => f.k + (f.name.startsWith(f.k) ? f.name.slice(f.k.length) : " " + f.name)).join(", ") + (fs.some(f => foodColors.bonus(f.name)) ? ". Bonus: " + fs.filter(f => foodColors.bonus(f.name)).map(f => f.name).join(", ") : "")] : []; };
   const hadWeight = d => { const day = logOf(view).find(x => x.date === (d.date || today())); return day && day.weight ? num(day.weight[d.which]) : null; };
   function lines(v) { const d = v.draft, when = dayWord(d.date) + (d.time ? " at " + unclock(d.time) : "");
-    if (d.kind === "food") return [...d.items.map(itemText), ...(v.pic ? ["With the picture"] : []), d.time || d.date ? when[0].toUpperCase() + when.slice(1) : "Just now"];
+    if (d.kind === "food") return [...d.items.map(itemText), ...(v.pic ? ["With the picture"] : []), ...colorLine(d), d.time || d.date ? when[0].toUpperCase() + when.slice(1) : "Just now"];
     if (d.kind === "weight") { const was = hadWeight(d); return [d.pounds.toFixed(1) + " pounds", (d.which === "night" ? "Night" : "Morning") + " weight, " + dayWord(d.date), ...(was != null ? ["Instead of " + was.toFixed(1)] : [])]; }
     if (d.kind === "exercise_log") return [d.label || "Exercise", exTime(d.minutes), when[0].toUpperCase() + when.slice(1) + " to " + unclock(exEnd(unclock(d.time), d.minutes * 60))];
     if (d.kind === "exercise_throw_away") return ["Throw away the exercise that is running, without saving it"];
@@ -79,7 +82,8 @@ if (!PANE) (() => {
     if (d.kind === "exercise_label" || d.kind === "exercise_picture") return !t && !exMine(view) ? "There is no exercise running. What would you like to add?" : d.kind === "exercise_label" && !d.label ? "What kind of exercise is it?" : "";
     if (d.kind === "exercise_find") return view === "wade" && me === "wade" && !t ? "" : "I can't look that up here. What time did you start, and how long was it?";
     return ""; }
-  const keyOf = v => JSON.stringify([v.draft, v.pic && (v.pic.site || v.pic.url)]);
+  // Foods in another order are still the same entry.
+  const keyOf = v => JSON.stringify([{...v.draft, items: v.draft.items.map(x => ({...x, foods: (x.foods || []).map(f => f.k + f.name).sort()}))}, v.pic && (v.pic.site || v.pic.url)]);
   function paint(v) { const ls1 = missing(v) ? v.draft.kind === "food" ? v.draft.items.map(itemText) : v.draft.kind === "weight" && v.draft.pounds ? [v.draft.pounds + " pounds"] : [] : lines(v), ready = v.stage === "confirm";
     v.card.replaceChildren(); v.card.hidden = !ls1.length && !v.pic; if (v.pic) { const im = el("img"); im.src = v.pic.url; im.alt = "The picture"; v.card.append(im); } const box = el("div"); ls1.forEach((t, i) => box.append(el("p", i ? "" : "vmain", t))); v.card.append(box);
     v.save.hidden = !ready; v.save.textContent = v.draft.kind === "sign_out" ? "Yes, sign out" : v.draft.kind === "exercise_throw_away" ? "Yes, throw away" : "Yes, save it"; }
@@ -102,7 +106,7 @@ if (!PANE) (() => {
     if (!alive(v, run)) return; v.fails = 0; v.draft = a.draft; answer(v, a); }
   function answer(v, a) { const d = v.draft;
     if (a.picture === "remove") v.pic = null;
-    if (a.picture === "reuse") { const p = sitePics().find(x => plainWords(x.name) === plainWords(a.reuse || "")); if (p) { v.pic = {site: p.id, url: srcOf(p.id), name: p.name}; if (d.kind === "none") d.kind = "food"; if (d.kind === "food" && !d.items.length) d.items = [{name: splitItem(p.name).name, quantity: null, unit: "count"}]; } else { v.stage = ""; paint(v); ask(v, "I couldn't find that picture in the diary. Which food is it?"); return; } }
+    if (a.picture === "reuse") { const p = sitePics().find(x => plainWords(x.name) === plainWords(a.reuse || "")); if (p) { v.pic = {site: p.id, url: srcOf(p.id), name: p.name}; if (d.kind === "none") d.kind = "food"; if (d.kind === "food" && !d.items.length) d.items = [{name: splitItem(p.name).name, quantity: null, unit: "count", foods: foodColors.savedFor(p.name) || []}]; } else { v.stage = ""; paint(v); ask(v, "I couldn't find that picture in the diary. Which food is it?"); return; } }
     if (a.status === "done") { bye(v, a.say || "Okay. Goodbye."); return; }
     if (a.picture === "camera" || a.picture === "phone") { if (d.kind === "none") d.kind = "food"; v.stage = ""; paint(v); if (a.picture === "camera") openCam(v); else pickPhoto(v); return; }
     if (d.kind === "exercise_picture" && !missing(v)) { v.stage = ""; paint(v); openCam(v); return; }
@@ -132,7 +136,7 @@ if (!PANE) (() => {
       else { let p = null; if (v.pic) try { p = v.pic.site ? {site: v.pic.site} : {new: await v.pic.jpg}; } catch (e) { v.pic = null; throw new Error("I couldn't read that picture."); } if (!alive(v, run)) return;
         const url = [v.pic && v.pic.file ? v.pic.url : null], amount = x => x.quantity ? say1(x.quantity) : "";
         // One food goes as on the Add screen. Several with one picture go as a meal that shares it.
-        await save({kind: "food", who, ...(p && d.items.length > 1 ? {text: d.items.map(x => x.name + (x.quantity ? ", " + amount(x) + (x.unit === "oz" ? " oz" : "") : "")).join("\n"), pics: [p]} : {rows: d.items.map(x => ({text: x.name, qty: amount(x), unit: x.unit === "oz" ? "oz" : "", note: "", pic: p}))}), ...when}, {auto: true}, err, url, yes); }
+        await save({kind: "food", who, ...(p && d.items.length > 1 ? {text: d.items.map(x => x.name + (x.quantity ? ", " + amount(x) + (x.unit === "oz" ? " oz" : "") : "")).join("\n"), pics: [p]} : {rows: d.items.map(x => ({text: x.name, qty: amount(x), unit: x.unit === "oz" ? "oz" : "", note: "", pic: p}))}), foods: d.items.filter(x => x.unit !== "oz").map(x => ({name: x.name, foods: foodsIn(x)})).filter(x => x.foods.length), ...when}, {auto: true}, err, url, yes); }
       if (!ok) throw new Error(String(err.textContent || "It isn't saved.").replace(/^⚠️ ?/, ""));
     } catch (e) { if (!alive(v, run)) return; v.stage = "confirm"; v.asked = keyOf(v); paint(v); ask(v, e.message + " Shall I try again?"); return; }
     if (alive(v, run)) next("It's saved."); }
@@ -155,8 +159,9 @@ if (!PANE) (() => {
     if (v.draft.kind === "exercise_picture") { const saved = !timerOf(view); stop(v); exPic(saved); onPic(p); return; }
     quiet(v); mode(v, "think"); const run = v.run, d = v.draft; d.kind = "food"; p.jpg = shrink(p.file); p.jpg.catch(() => {}); v.pic = p; v.stage = ""; v.says.textContent = "Looking at the picture…"; paint(v);
     const w = await p.taken; if (!alive(v, run)) return; if (w && !d.date && !d.time) { d.date = w.date === today() ? null : w.date; d.time = w.time; }
-    if (!d.items.length) { let j; try { j = await askSaver({kind: "food-name", pic: await p.jpg, used: [...new Set(sitePics().map(x => splitItem(x.name).name).filter(Boolean))].slice(0, 60)}); } catch (e) {}
-      if (!alive(v, run)) return; if (!j) { paint(v); ask(v, "I have the picture, but I can't tell what it is. What did you have?"); return; } d.items = [{name: j.name, quantity: j.qty || null, unit: "count"}]; }
+    const dish = d.items.length === 1 && d.items[0].unit !== "oz" && !foodsIn(d.items[0]).length ? d.items[0] : null; // named, but not what is in it: only the colors come from the picture
+    if (!d.items.length || dish) { let j; try { j = await askSaver({kind: "food-name", pic: await p.jpg, used: [...new Set(sitePics().map(x => splitItem(x.name).name).filter(Boolean))].slice(0, 60)}); } catch (e) {}
+      if (!alive(v, run)) return; if (dish) { if (j) dish.foods = j.foods || []; } else if (!j) { paint(v); ask(v, "I have the picture, but I can't tell what it is. What did you have?"); return; } else d.items = [{name: j.name, quantity: j.qty || null, unit: "count", foods: j.foods || []}]; }
     const gap = missing(v); if (gap) { paint(v); ask(v, gap); } else confirm(v, "Got it."); }
 
   // ---------- the screen ----------

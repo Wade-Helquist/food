@@ -251,6 +251,20 @@ label.row{font-weight:600}label.row input{font-weight:700}
 .toast{width:max-content;border-radius:18px;padding:14px 20px;box-shadow:0 8px 28px rgba(0,0,0,.28)}
 @media(prefers-reduced-motion:no-preference){html:not(.pane) .bar .ico,html:not(.pane) .opts button,.go,.cancel{transition:transform .12s}.opts button:active,.go:active,.cancel:active{transform:scale(.97)}
 html:not(.pane) dialog.full[open]{animation:up .26s cubic-bezier(.2,.8,.2,1)}@keyframes up{from{transform:translateY(40px);opacity:0}}}
+/* the colors of the food (Wade, Jan 1), see colors.js. A number or a check as well as the color, so nobody has to tell the colors apart */
+.cweek{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}.cweek button,.cday1{border:0;background:none;color:var(--ink);cursor:pointer}
+.cweek button{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:64px;padding:4px 0;font-size:min(3.5vw,var(--t-cap));font-weight:700}
+.cdot{flex:none;display:grid;place-items:center;width:min(11vw,46px);aspect-ratio:1/1;border-radius:50%;background:var(--c);color:var(--ct);font-size:min(5vw,var(--t-body));font-weight:800;line-height:1;box-shadow:inset 0 0 0 2px light-dark(rgba(0,0,0,.18),rgba(255,255,255,.25))}
+.cdot.no{background:none;color:var(--soft);box-shadow:none;border:2px dashed var(--c)}
+.cday1{display:flex;align-items:center;gap:5px;min-height:48px;margin:0 -4px;padding:0 4px;border-radius:12px;text-align:left}.cday1 .cdot{width:22px;font-size:13px}.cday1 b{flex:1;margin-left:5px;font-size:min(5vw,var(--t-body));font-weight:700}
+.cweek button:focus-visible,.cday1:focus-visible{outline:3px solid var(--accent)}
+.k-red{--c:#d93025;--ct:#fff}.k-orange{--c:#f57c00;--ct:#111}.k-yellow{--c:#fbc900;--ct:#111}.k-green{--c:#2e8b3d;--ct:#fff}.k-purple{--c:#7b3fc4;--ct:#fff}.k-white{--c:#e9dfc8;--ct:#111}.k-white.no{--c:light-dark(#b3a684,#e9dfc8)}
+.crow{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.crow .cdot{width:40px}.crow>div{flex:1}.crow b,.crow div span{display:block}.crow div span{color:var(--soft);font-size:var(--t-sub);line-height:1.3}
+/* one food or meal: dots on the small square, labels on the big picture and on Add */
+.cdots{display:inline-flex;align-items:center;gap:3px;padding:3px 6px;border-radius:999px;background:rgba(255,255,255,.92);color:#9a6a00;font-size:13px;line-height:1;box-shadow:0 1px 3px rgba(0,0,0,.35)}.cdots i,.cchip i{flex:none;width:11px;height:11px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.22)}.jpic .cdots{position:absolute;left:4px;bottom:4px}
+.mcols{display:grid;place-items:center;min-width:44px;min-height:48px;padding:0;border:0;background:none;cursor:pointer}.mcols:focus-visible{outline:3px solid var(--accent)}
+.cchips{display:flex;flex-wrap:wrap;gap:6px}.cchip{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border:0;border-radius:999px;background:var(--card);color:var(--ink);font-size:var(--t-sub);font-weight:600;line-height:1.2}button.cchip{min-height:44px;box-shadow:var(--shadow);cursor:pointer}.cchip.off{opacity:.5;text-decoration:line-through}.vbar .cchips{margin-top:8px}.crowadd{max-height:150px;overflow-y:auto}.crowadd:empty{display:none}.crowadd .csay{margin:6px 0 0}
+.csay{margin:0 0 8px;color:var(--soft);font-size:var(--t-sub);line-height:1.35}.csheet{padding-bottom:14px}
 /* empty boxes waiting for the first day (Wade, Dec 26) */
 .wbox.hold,.hold .fbox{border:3px dashed var(--line);box-shadow:none}.hold .ww,.hold .dwt,.hold .ft,.hold .itx,.hold .jpic{color:var(--soft)}.hold .jpic .ic{opacity:.45}
 .wsrc{font-size:var(--t-sub);font-weight:600;color:var(--soft);white-space:normal}.wsrc:empty,.full.tight .wsrc{display:none}
@@ -313,7 +327,7 @@ html:not(.pane) .full>.row:not(.prev,.keep,.going){max-height:60px}
 <input id="chatpic" type="file" accept="image/*" hidden>
 <p class="toast" id="toast" role="status" hidden></p>
 <script>document.write('<script src="data.js?v=' + Date.now() + '"><\/script><script src="fabi.js?v=' + Date.now() + '"><\/script>');</script>
-<script>/* Fresh on every visit, like the log: the site's files are kept for 10 minutes, and a new page with an old names.js left Chat blank (Dec 26). */ ["emoji.js", "names.js", "sleep.js", "steps.js", "fresh.js", "comments.js"].forEach(f => document.write('<script src="' + f + '?v=' + Date.now() + '"><\/script>'));</script>
+<script>/* Fresh on every visit, like the log: the site's files are kept for 10 minutes, and a new page with an old names.js left Chat blank (Dec 26). */ ["emoji.js", "names.js", "sleep.js", "steps.js", "fresh.js", "comments.js", "meals.js", "colors.js"].forEach(f => document.write('<script src="' + f + '?v=' + Date.now() + '"><\/script>'));</script>
 <script>
 "use strict";
 const ADD_URL = "https://food.wadeut.workers.dev/";
@@ -476,7 +490,7 @@ const splitItem = (t, liq) => { const s = String(t); let m = /^(.*\S),\s*(~?\d+(
   m = /^(.*\S),\s*(\d+(?:\.\d+)?)$/.exec(s); if (m) return {name: m[1], qty: m[2]}; return {name: s, qty: ""}; };
 // Full-screen picture viewer (as on the original page): Back and Next go through that day's pictures.
 const pic = $("pic"); let vList = [], vAt = 0;
-const vShow = () => { const it = vList[vAt]; $("vimg").src = it.src; $("vimg").alt = it.cap; $("vcap").textContent = it.cap + (vList.length > 1 ? " (" + (vAt + 1) + " of " + vList.length + ")" : ""); $("vprev").hidden = $("vnext").hidden = vList.length < 2; };
+const vShow = () => { const it = vList[vAt]; $("vimg").src = it.src; $("vimg").alt = it.cap; $("vcap").textContent = it.cap + (vList.length > 1 ? " (" + (vAt + 1) + " of " + vList.length + ")" : ""); if (it.foods && it.foods.length) $("vcap").append(foodChips(it.foods)); $("vprev").hidden = $("vnext").hidden = vList.length < 2; };
 $("vprev").onclick = () => { vAt = (vAt - 1 + vList.length) % vList.length; vShow(); }; $("vnext").onclick = () => { vAt = (vAt + 1) % vList.length; vShow(); };
 $("vclose").onclick = () => pic.close(); pic.querySelector(".stage").onclick = () => pic.close();
 // The site needs about a minute to show a new photo. If the app is opened again before that, the box says so and keeps trying, instead of staying blank (Dec 26).
@@ -484,7 +498,7 @@ const picWait = (im, b) => { const src = im.src; let n = 0, note = null;
   im.onload = () => { if (note) note.remove(); note = null; im.hidden = false; };
   im.onerror = () => { im.hidden = true; if (!note) { note = el("span", "wait"); b.prepend(note); } note.textContent = n < 24 ? "Loading photo…" : "Photo didn't load"; if (n++ < 24) setTimeout(() => { if (b.isConnected) { im.loading = "eager"; im.src = src + (src.includes("?") ? "&" : "?") + "again=" + Date.now(); } }, 5000); }; };
 // A food box's picture. More than one shows a count; a tap opens the first, and Next goes through the rest.
-const picBtn = (ps, cap, group) => { const srcs = ps.map(srcOf).filter(Boolean); if (!srcs.length) return null; const i = group.push(...srcs.map(src => ({src, cap}))) - srcs.length, b = el("button", "jpic"), im = el("img"); b.type = "button"; b.setAttribute("aria-label", "Open photo: " + cap);
+const picBtn = (ps, cap, group, foods) => { const srcs = ps.map(srcOf).filter(Boolean); if (!srcs.length) return null; const i = group.push(...srcs.map(src => ({src, cap, foods}))) - srcs.length, b = el("button", "jpic"), im = el("img"); b.type = "button"; b.setAttribute("aria-label", "Open photo: " + cap);
   im.src = srcs[0]; im.loading = "lazy"; im.decoding = "async"; im.alt = ""; b.append(im); picWait(im, b); if (srcs.length > 1) b.append(el("span", "n", srcs.length + " photos")); b.onclick = () => { vList = group; vAt = i; vShow(); if (!pic.open) pic.showModal(); }; return b; };
 const DRINK = /\b(water|coffee|mocha|champurrado|atole|frappuccino|cider|milk|juice|tea|soda|coke|coca-cola|pepsi|sprite|monster|eggnog|egg nog|hot chocolate|cocoa|cacao|lemonade|smoothie|shake|latte|espresso|gatorade|propel|powerade|kombucha)\b/i;
 // Achievements, same rule as the original page: a badge on the day the morning (or night) loss first reaches a new 0.2 lb step.
@@ -517,6 +531,31 @@ function weighBox(d, k) { const v = num((d.weight || {})[k]); if (v == null) ret
   if (canEdit()) { const e = el("button", "edit", "Edit"); e.type = "button"; e.setAttribute("aria-label", "Edit " + k + " weigh-in"); e.onclick = () => editWeight(d, k, v); b.append(e); }
   return b; }
 const editWeight = (d, k, v) => { at = {date: d.date, which: k, t: k === "morning" ? "Morning" : "Night"}; recWeight({date: d.date, which: k, value: v}); };
+// ---------- colors of the food (Wade, Jan 1: Tim said to eat more colorful meals), see colors.js ----------
+// A filled circle with a check (a day) or how many times (a week); a dashed one is still missing.
+const colorDot = (k, n, week) => { const s = el("span", "cdot k-" + k + (n ? "" : " no"), n ? (week ? String(n) : "✓") : ""); s.setAttribute("aria-hidden", "true"); return s; };
+const colorCount = n => n + " of " + foodColors.LIST.length + " colors";
+// A tap opens which foods gave each color, what to eat for the missing ones, and the names that don't say what is in them.
+const colorText = r => colorCount(r.n) + (r.bonus.length ? " + " + r.bonus.length + " ★" : "");
+const foodsOf = r => foodColors.LIST.flatMap(c => r.by[c.k].map(f => ({name: f.name, k: c.k})));
+// The colors of one food or meal as small dots, with a star for a bonus food.
+const colorDots = r => { const s = el("span", "cdots"); s.setAttribute("aria-hidden", "true"); foodColors.LIST.forEach(c => { if (r.by[c.k].length) s.append(el("i", "k-" + c.k)); }); if (r.bonus.length) s.append("★"); return s; };
+// Foods with their color, as small labels. tap(f): makes each one a button; off: the names taken out.
+const foodChips = (foods, tap, off) => { const o = el("div", "cchips"); foods.forEach(f => { const gone = !!off && off.has(f.name), b = el(tap ? "button" : "span", "cchip" + (gone ? " off" : "")); b.append(el("i", "k-" + f.k), f.name + (foodColors.bonus(f.name) ? " ★" : "")); if (tap) { b.type = "button"; b.setAttribute("aria-pressed", String(!gone)); b.setAttribute("aria-label", f.name + ", " + f.k); b.onclick = () => tap(f); } o.append(b); }); return o; };
+// week: true for a week, "meal" for one meal or food, which shows only the colors in it.
+function colorSheet(title, r, week) { const meal = week === "meal"; if (meal) week = false; at = null; openSheet(title, s => { const box = el("div", "csheet"); box.append(el("p", "csay", meal ? r.n + (r.n === 1 ? " color" : " colors") + " in this " + (title.endsWith("Meal") ? "meal." : "food.") : colorCount(r.n) + (week ? " so far this week. Aim for all six every day." : ". Aim for all six.")));
+  foodColors.LIST.forEach(c => { if (meal && !r.by[c.k].length) return; const got = r.by[c.k], row = el("div", "crow"), tx = el("div"), names = {}; got.forEach(f => { names[f.name] = (names[f.name] || 0) + 1; });
+    tx.append(el("b", null, c.name + (week && got.length ? ", " + got.length + (got.length === 1 ? " time" : " times") : "")), el("span", null, got.length ? Object.entries(names).map(([n, x]) => n + (foodColors.bonus(n) ? " ★" : "") + (x > 1 ? " ×" + x : "")).join(", ") : "Try " + c.eg)); row.append(colorDot(c.k, got.length, week), tx); box.append(row); });
+  if (r.bonus.length) box.append(el("p", "csay", "★ Bonus food: one of the deep-colored ones, such as blueberries, black rice and red cabbage."));
+  if (r.vague.length) box.append(el("p", "csay", "Not counted, because the name doesn't say which vegetables: " + [...new Set(r.vague.map(v => splitItem(v.item).name))].join("; ") + "." + (canEdit() ? " Tap Edit on that food and add them, such as “carrots and peas”." : "")));
+  if (!meal) box.append(el("p", "csay", "Counts fruit, vegetables, beans and nuts by the food's name. Drinks, sweets, chips, fries and bread don't count."));
+  s.append(box); }); sheet.querySelectorAll(".cancel").forEach(b => { b.textContent = "Close"; }); }
+function colorWeek(main, byDate) { const week = foodSteps.week(todayIso()), r = foodColors.sum(week.map(d => byDate[d])); if (!r.any) return;
+  const was = foodColors.sum(foodSteps.week(isoAdd(todayIso(), -7)).map(d => byDate[d])), card = el("section", "dayc colw"), h = el("div", "dayh"), g = el("div", "cweek"), open = () => colorSheet("Colors this week", r, true);
+  foodColors.LIST.forEach(c => { const n = r.by[c.k].length, b = el("button"); b.type = "button"; b.setAttribute("aria-label", c.name + ", " + n + (n === 1 ? " time" : " times") + " this week"); b.append(colorDot(c.k, n, true), el("span", null, c.name)); b.onclick = open; g.append(b); });
+  h.append(el("h2", null, "Colors this week"), el("div", "rday", colorText(r)), g); if (was.any) h.append(el("p", "csay", "Last week: " + colorCount(was.n))); card.append(h); main.append(card); }
+function colorDay(d) { const r = foodColors.sum([d]); if (!r.any) return null; const b = el("button", "cday1"); b.type = "button"; b.setAttribute("aria-label", colorText(r) + " on " + dayName(d.date) + ": " + (foodColors.LIST.filter(c => r.by[c.k].length).map(c => c.name).join(", ") || "none"));
+  b.append(...foodColors.LIST.map(c => colorDot(c.k, r.by[c.k].length)), el("b", null, colorText(r))); b.onclick = () => colorSheet("Colors, " + dayName(d.date), r); return b; }
 function drawJournal(main) { const days = logOf(view).filter(d => (Array.isArray(d.entries) && d.entries.some(e => !e.note)) || (Array.isArray(d.photos) && d.photos.length) || exOf(d).length || (d.weight && (num(d.weight.morning) != null || num(d.weight.night) != null))).reverse(), won = achievements(view), r1 = roundStart(view), byDate = Object.fromEntries(logOf(view).map(d => [d.date, d])), exsOn = iso => exOf(byDate[iso] || {}).map(o => o.ex);
   // Nothing since Day 1 yet: an empty Day 1 on top, gone with the first thing logged (Wade, Dec 26).
   if (!days.some(d => d.date >= r1)) { const card = el("section", "dayc hold"), h = el("div", "dayh"), foods = el("div", "foods");
@@ -525,6 +564,7 @@ function drawJournal(main) { const days = logOf(view).filter(d => (Array.isArray
     card.append(h, foods); main.append(card); }
   // The week's running total, Monday to Sunday, once on top and not on the days (Wade, Dec 29: "No need to keep running total daily just at top").
   { const s = foodSteps.split(view, foodSteps.week(todayIso()), exsOn); if (s.home || s.mi) { const card = el("section", "dayc wkc"), h = el("div", "dayh"); h.append(el("h2", null, "This week"), ...[s.home && "🏠 " + s.home, s.mi && "💪 " + s.mi + " exercise"].filter(Boolean).map(t => el("div", "dwt", t))); card.append(h); main.append(card); } }
+  foodColors.learn(logOf(view === "wade" ? "fabi" : "wade"), logOf(view)); colorWeek(main, byDate);
   days.slice(0, jShown).forEach(d => { const card = el("section", "dayc"), h = el("div", "dayh"), w = d.weight && typeof d.weight === "object" ? d.weight : {}, can = canEdit();
     h.append(el("h2", null, dayName(d.date)), el("div", "rday", roundDay(d.date, r1)));
     [["morning", "sun"], ["night", "moon"]].forEach(([k, e]) => { const v = num(w[k]), cv = w[k + "Carried"];
@@ -540,25 +580,29 @@ function drawJournal(main) { const days = logOf(view).filter(d => (Array.isArray
       if (d.date === todayIso() && view === "wade" && sender() === "Wade" && foodSteps.state === "connect") { const b = el("button", "edit gfit", "🚶 Connect Google Health"); b.type = "button"; b.onclick = () => stepsConnect(b); h.append(b); } }
     { const oz = liquidOz(d); if (oz != null) h.append(withIc("div", "dwt", "drop", oz + " oz total liquid", "drop")); }
     if (exOf(d).length) h.append(exSum(d));
+    { const c = colorDay(d); if (c) h.append(c); }
     card.append(h); main.append(card);
     const es = (Array.isArray(d.entries) ? d.entries : []), ph = (Array.isArray(d.photos) ? d.photos : []), used = new Set(), group = [];
     const foods = el("div", "foods"), sun = weighBox(d, "morning"), moon = weighBox(d, "night"); if (sun) foods.append(sun);
     byTime(es, exOf(d)).forEach(set => { if (set[0].ex) { foods.append(exBox(d, set[0])); return; } const tm = String(set[0].t || ""), exact = minsOf(tm) != null, joined = set.length > 1, many = joined || (set[0].items || []).length > 1;
       let into = foods, head = null;
-      if (many) { const m = el("div", "meal"), drinks = set.every(e => (e.items || []).every((t, i) => isDrink(e, t, i))); head = el("div", "mhead"); into = el("div", "mfoods"); head.append(el("h3", null, (tm + (!exact ? "" : drinks ? " Drinks" : " Meal")).trim())); m.append(head, into); foods.append(m); }
+      if (many) { const m = el("div", "meal"), drinks = set.every(e => (e.items || []).every((t, i) => isDrink(e, t, i))); head = el("div", "mhead"); into = el("div", "mfoods"); head.append(el("h3", null, (tm + (!exact ? "" : drinks ? " Drinks" : " Meal")).trim())); { const c = foodColors.add(set.map(e => [d, e])); if (c.n) { const b = el("button", "mcols"); b.type = "button"; b.setAttribute("aria-label", colorText(c) + " in this meal"); b.append(colorDots(c)); b.onclick = () => colorSheet(tm + " Meal", c, "meal"); head.append(b); } } m.append(head, into); foods.append(m); }
       set.forEach(e => { const its = Array.isArray(e.items) ? e.items : [], first = es.find(z => !z.note && String(z.t) === String(e.t)) === e;
       const mine = (first ? ph.filter(p => p && typeof p === "object" && String(p.t) === String(e.t)) : []).concat(Array.isArray(e.photos) ? e.photos : []).filter(srcOf); mine.forEach(p => used.add(p));
-      const own = its.map((_, i) => mine.filter(p => p && p.i === i)), whole = mine.filter(p => !own.some(o => o.includes(p)));
+      const all = its.map((_, i) => i), own = its.map((_, i) => mine.filter(p => p && p.i === i)), whole = mine.filter(p => !own.some(o => o.includes(p)));
       // One box per food: time, picture (or the food's symbol), count, name, Edit. Foods that share one photo share one box.
       // A meal is only the foods with the exact same time (Wade, Dec 26): one line, "7:54 PM Meal" (or Drinks), over their boxes, in a frame of its own.
       // Saved together: one Edit on that line. Saved apart but at the same time: an Edit on each box, since each is its own entry.
       const editBtn = names => { const eb = el("button", "edit", "Edit"); eb.type = "button"; eb.setAttribute("aria-label", "Edit " + names); eb.onclick = () => { at = {date: d.date, t: String(e.t || "")}; editEntry(d.date, es.indexOf(e), e); }; return eb; };
       if (many && !joined && can) head.append(editBtn(its.map(it => splitItem(it).name).join(", ")));
       const boxOf = (idxs, pics) => { const box = el("div", "fbox"), names = idxs.map(i => splitItem(its[i]).name).join(", ") || its.map(it => splitItem(it).name).join(", ") || String(e.t || "Photo"); if (!many) box.append(el("div", "ft", String(e.t || "")));
-        let top = picBtn(pics, names, group); if (!top) { top = el("div", "jpic", emo(names).trim()); top.setAttribute("aria-hidden", "true"); } box.append(top);
+        const col = foodColors.add([[d, e]], idxs.length ? idxs : all), plants = foodsOf(col);
+        // The small square has only the dots; the big picture, or a tap on the symbol, names the foods.
+        let top = picBtn(pics, names, group, plants); if (!top) { top = el(plants.length ? "button" : "div", "jpic", emo(names).trim()); if (plants.length) { top.type = "button"; top.setAttribute("aria-label", "Colors of " + names); top.onclick = () => colorSheet(names, col, "meal"); } else top.setAttribute("aria-hidden", "true"); }
+        if (plants.length) top.append(colorDots(col)); box.append(top);
         idxs.forEach(i => { const s = splitItem(its[i]), tx = el("div", "itx"); if (s.qty) tx.append(el("span", "qty", /oz$/.test(s.qty) ? s.qty : "×" + s.qty)); tx.append(el("span", null, s.name)); box.append(tx); });
         if (can && (!many || joined)) box.append(editBtn(names)); into.append(box); };
-      const all = its.map((_, i) => i), shared = whole.length ? all.filter(i => !own[i].length) : [];
+      const shared = whole.length ? all.filter(i => !own[i].length) : [];
       if (whole.length || !its.length) boxOf(shared, whole);
       all.filter(i => !shared.includes(i)).forEach(i => boxOf([i], own[i])); }); });
     ph.filter(p => !used.has(p) && (typeof p === "string" || !es.some(e => !e.note && String(e.t) === String(p.t)))).forEach(p => { const b = picBtn([p], dayName(d.date), group); if (!b) return; const box = el("div", "fbox"); box.append(b); foods.append(box); });
@@ -993,18 +1037,24 @@ function foodDetails(pic, name0) { openSheet("Food", s => { const im = pic && el
   const [l1, name] = field("Item", {type: "text", maxlength: "200", placeholder: "What is it?"}), [l2, qty] = field("Quantity", {type: "number", inputmode: "decimal", step: "0.5", min: "0", max: "999", placeholder: "1"}); name.value = name0 || "";
   const err = el("p", "err"), go = el("button", "go", "Save"); go.type = "button";
   // Get AI name (Wade, Dec 31): only a tap sends the picture. It fills in the boxes; nothing is saved until Save. Words typed while it looks are kept.
-  const ready = () => pic.jpg || (pic.jpg = shrink(pic.file).catch(e => { pic.jpg = null; throw e; })), ai = pic && pic.file && el("button", "ptime row", "Get AI name");
+  // It also suggests each food in the picture and its color (Wade, Jan 1); a picture from Reuse that has none yet can be looked at too, and keeps its name.
+  const ready = () => pic.jpg || (pic.jpg = (pic.file ? Promise.resolve(pic.file) : fetch(pic.url).then(r => { if (!r.ok) throw new Error(); return r.blob(); })).then(shrink).catch(e => { pic.jpg = null; throw e; })), aiText = pic && pic.site && name0 ? "Get AI colors" : "Get AI name and colors", ai = pic && (pic.file || !foodColors.savedFor(name0)) && el("button", "ptime row", aiText);
+  // The foods and colors under the name: Claude's, or the ones saved for this name before, or what the name says. A tap takes a wrong one out. A food typed into the name afterwards is added when its color isn't there yet.
+  let found = null, foundFor = "", off = new Set(); const colors = el("div", "crowadd"), nameNow = () => name.value.trim();
+  const plants = () => { const own = foodColors.of(nameNow()).foods, was = found || foodColors.savedFor(nameNow()); return !was ? own : found && nameNow() !== foundFor ? was.concat(own.filter(f => !was.some(w => w.k === f.k))) : was; };
+  const showColors = () => { const ps = plants(); colors.replaceChildren(...(ps.length ? [foodChips(ps, f => { if (off.has(f.name)) off.delete(f.name); else off.add(f.name); showColors(); }, off), el("p", "csay", "Tap one that is wrong.")] : found ? [el("p", "csay", "No colors to count in this one.")] : [])); };
+  const foodsToSave = () => { const ps = plants(); return nameNow() && (found || off.size || foodColors.savedFor(nameNow())) ? {foods: [{name: nameNow(), foods: ps.filter(f => !off.has(f.name))}]} : {}; }; name.addEventListener("input", showColors); showColors();
   if (ai) { ai.type = "button"; ai.onclick = async () => { const n0 = name.value, q0 = qty.value; ai.disabled = true; ai.textContent = "Looking…"; err.textContent = "";
     try { let jpg; try { jpg = await ready(); } catch (e) { throw new Error("Could not read that picture."); } const j = await askSaver({kind: "food-name", pic: jpg, used: [...new Set(sitePics().map(p => splitItem(p.name).name).filter(Boolean))].slice(0, 60)});
-      if (name.value === n0) name.value = j.name; if (qty.value === q0) qty.value = j.qty || ""; }
+      if (name.value === n0 && !(pic.site && n0)) name.value = j.name; if (Array.isArray(j.foods)) { found = j.foods; foundFor = nameNow(); off = new Set(); } showColors(); if (qty.value === q0) qty.value = j.qty || ""; }
     catch (e) { if (!go.disabled) err.textContent = "⚠️ " + (e instanceof TypeError ? "Can't reach the saver. Check your connection." : e.message); }
-    ai.disabled = false; ai.textContent = "Get AI name"; }; }
+    ai.disabled = false; ai.textContent = aiText; }; }
   go.onclick = async () => { if (!pic) { if (!name.value.trim()) { err.textContent = "Type what it is."; name.focus(); name.oninput = () => { err.textContent = ""; }; return; }
-      save({kind: "food", rows: [{text: name.value.trim(), qty: qty.value, unit: "", note: "", pic: null}], ...addWhen()}, go, err); return; }
+      save({kind: "food", rows: [{text: name.value.trim(), qty: qty.value, unit: "", note: "", pic: null}], ...foodsToSave(), ...addWhen()}, go, err); return; }
     go.disabled = true; err.textContent = "Getting the picture ready…"; let p;
     try { p = pic.site ? {site: pic.site} : {new: await ready()}; } catch (e) { err.textContent = "Could not read that picture."; go.disabled = false; return; }
-    save({kind: "food", rows: [{text: name.value.trim(), qty: qty.value, unit: "", note: "", pic: p}], ...addWhen()}, go, err, [pic.file ? pic.url : null]); };
-  if (im) s.append(im); if (ai) s.append(ai); s.append(l1, l2, err, go); setTimeout(() => (name.value ? qty : name).focus(), 50); }, true); }
+    save({kind: "food", rows: [{text: name.value.trim(), qty: qty.value, unit: "", note: "", pic: p}], ...foodsToSave(), ...addWhen()}, go, err, [pic.file ? pic.url : null]); };
+  if (im) s.append(im); if (ai) s.append(ai); s.append(l1, colors, l2, err, go); setTimeout(() => (name.value ? qty : name).focus(), 50); }, true); }
 
 // ---------- shell ----------
 const head = () => { $("view").value = view; $("face").src = FACE[view]; $("title").textContent = {am: "Morning", pm: "Night", exercise: "Exercise", journal: "Journal", comments: "Chat"}[tab]; document.querySelector(".whose").classList.toggle("off", tab === "comments"); };
