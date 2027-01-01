@@ -57,7 +57,7 @@ if (!PANE) (() => {
   const itemText = x => x.name + (x.quantity ? ", " + say1(x.quantity) + (x.unit === "oz" ? " ounces" : "") : "");
   // The colors (Wade, Jan 1: "also in ai add"): what Claude or the name says, or what was saved for the same food before. "Colors: red tomato, green lettuce"
   const foodsIn = x => x.foods && x.foods.length ? x.foods : foodColors.savedFor(x.name) || foodColors.of(x.name).foods;
-  const colorLine = d => { const fs = d.items.filter(x => x.unit !== "oz").flatMap(foodsIn).slice(0, 6); return fs.length ? [(fs.length > 1 ? "Colors: " : "Color: ") + fs.map(f => f.k + (f.name.startsWith(f.k) ? f.name.slice(f.k.length) : " " + f.name)).join(", ") + (fs.some(f => foodColors.bonus(f.name)) ? ". Bonus: " + fs.filter(f => foodColors.bonus(f.name)).map(f => f.name).join(", ") : "")] : []; };
+  const colorLine = d => { const fs = d.items.filter(x => x.unit !== "oz").flatMap(foodsIn).slice(0, 10); return fs.length ? [(fs.length > 1 ? "Colors: " : "Color: ") + fs.map(f => f.k + (f.name.startsWith(f.k) ? f.name.slice(f.k.length) : " " + f.name)).join(", ") + (fs.some(f => foodColors.bonus(f.name)) ? ". Bonus: " + fs.filter(f => foodColors.bonus(f.name)).map(f => f.name).join(", ") : "")] : []; };
   const hadWeight = d => { const day = logOf(view).find(x => x.date === (d.date || today())); return day && day.weight ? num(day.weight[d.which]) : null; };
   function lines(v) { const d = v.draft, when = dayWord(d.date) + (d.time ? " at " + unclock(d.time) : "");
     if (d.kind === "food") return [...d.items.map(itemText), ...(v.pic ? ["With the picture"] : []), ...colorLine(d), d.time || d.date ? when[0].toUpperCase() + when.slice(1) : "Just now"];

@@ -7,7 +7,7 @@
 // (default: the person whose passcode it is). Wade's food is in data.js, Fabi's in fabi.js, same shape.
 // Tim's password (TIM below) only looks; every save with it is refused.
 // kind:"whoami" only checks the passcode and answers with the user, for the app's sign-in.
-import { parseDataJs, buildDataJs, denverNow, denverStamp, addDays, addFood, addWeight, removeEntry, removeWeight, pickedTime, timeMinutes, addFoodRows, editEntry, editEntryRows, addNote, setNotes, setPicture, moveEntry, moveWeight, addExercise, editExercise, removeExercise } from "./log.js";
+import { parseDataJs, buildDataJs, denverNow, denverStamp, addDays, addFood, addWeight, removeEntry, removeWeight, pickedTime, timeMinutes, addFoodRows, editEntry, editEntryRows, addNote, setNotes, setPicture, moveEntry, moveWeight, setFoods, addExercise, editExercise, removeExercise } from "./log.js";
 import { nameFor } from "./private.js";
 import { foodName } from "./name.js"; // Get AI name (Dec 31).
 import { voiceTurn } from "./voice.js"; // Hold Add and talk (Dec 31).
@@ -228,7 +228,7 @@ async function handle(req, env0) {
             else { if (picIn) { checkSitePics(parts, otherIds); setPicture(parts.log, iso, Number(b.idx), b.t, b.first, picIn._id, b.picItem, b.picOld || null, b.picName); }
               else if (b.picOff === true) setPicture(parts.log, iso, Number(b.idx), b.t, b.first, null, b.picItem, b.picOld);
               editEntry(parts.log, iso, Number(b.idx), b.t, b.first, b.items);
-              const e0 = parts.log.find(x => x.date === iso).entries[Number(b.idx)]; moveEntry(parts.log, iso, Number(b.idx), e0.t, e0.items[0], toIso, nt); }
+              const e0 = parts.log.find(x => x.date === iso).entries[Number(b.idx)]; setFoods(e0, b.foods); moveEntry(parts.log, iso, Number(b.idx), e0.t, e0.items[0], toIso, nt); }
             what = `edit ${b.target === "exercise" ? "exercise" : "entry"} at ${nt || b.t}${rowsIn || b.target === "note" ? "" : moved}`; }
         }
         else if (b.kind === "delete") {

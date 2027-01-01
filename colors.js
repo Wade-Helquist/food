@@ -78,5 +78,5 @@ globalThis.foodColors = (() => {
     pairs.forEach(([d, e]) => { if (!e || e.note || e.feel) return; (Array.isArray(e.items) ? e.items : []).forEach((it, i) => { if (only && !only.includes(i)) return; any = true; const r = item(e, i); if (!r) return;
       r.foods.forEach(f => { by[f.k].push({name: f.name, item: String(it), date: d.date}); if (bonus(f.name)) stars.push(f.name); }); if (r.vague) vague.push({item: String(it), date: d.date}); }); });
     return {n: LIST.filter(c => by[c.k].length).length, by, vague, any, bonus: stars}; }
-  return {LIST, KEYS, of, sum, add, learn, savedFor, forEntry, clean, bonus};
+  return {LIST, KEYS, of, sum, add, learn, savedFor, savedIn: (e, t) => among(e && e.foods, t), same, forEntry, clean, bonus};
 })();

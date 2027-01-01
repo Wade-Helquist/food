@@ -60,6 +60,8 @@ export function timeMinutes(t) {
 // A picked time puts the entry in time order; "now" adds it at the end.
 // foods: the plants in each item with their colors (Wade, Jan 1), see colors.js.
 const keepFoods = (entry, foods) => { const f = globalThis.foodColors.forEntry(foods); if (f) entry.foods = f; };
+// Edit changed the colors of some of an entry's foods: theirs are replaced, the others stay. Call it after the words are changed, before a move.
+export const setFoods = (entry, foods) => { const f = globalThis.foodColors.forEntry(foods); if (!f) return; const mine = new Set(f.map(x => x.name.toLowerCase())); entry.foods = (Array.isArray(entry.foods) ? entry.foods : []).filter(x => x && !mine.has(String(x.name).toLowerCase())).concat(f); };
 export function addFood(log, iso, time, text, photoIds, ordered = false, foods = null) {
   const ids = (Array.isArray(photoIds) ? photoIds : photoIds ? [photoIds] : []).filter(Boolean);
   const items = String(text || "").split(/\r?\n/).map(s => s.trim()).filter(Boolean).slice(0, 20).map(s => s.slice(0, 300));

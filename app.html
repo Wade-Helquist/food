@@ -260,10 +260,10 @@ html:not(.pane) dialog.full[open]{animation:up .26s cubic-bezier(.2,.8,.2,1)}@ke
 .cweek button:focus-visible,.cday1:focus-visible{outline:3px solid var(--accent)}
 .k-red{--c:#d93025;--ct:#fff}.k-orange{--c:#f57c00;--ct:#111}.k-yellow{--c:#fbc900;--ct:#111}.k-green{--c:#2e8b3d;--ct:#fff}.k-purple{--c:#7b3fc4;--ct:#fff}.k-brown{--c:#8d5a2b;--ct:#fff}.k-brown.no{--c:light-dark(#8d5a2b,#b98552)}.k-white{--c:#e9dfc8;--ct:#111}.k-white.no{--c:light-dark(#b3a684,#e9dfc8)}
 .crow{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.crow .cdot{width:40px}.crow>div{flex:1}.crow b,.crow div span{display:block}.crow div span{color:var(--soft);font-size:var(--t-sub);line-height:1.3}
-/* one food or meal: dots on the small square, labels on the big picture and on Add */
-.cdots{display:inline-flex;align-items:center;gap:3px;padding:3px 6px;border-radius:999px;background:rgba(255,255,255,.92);color:#9a6a00;font-size:13px;line-height:1;box-shadow:0 1px 3px rgba(0,0,0,.35)}.cdots i,.cchip i{flex:none;width:11px;height:11px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.22)}.jpic .cdots{position:absolute;left:4px;bottom:4px}
+/* one food or meal: dots under the small square, labels on the big picture and on Add */
+.cdots{display:inline-flex;align-items:center;gap:3px;color:light-dark(#9a6a00,#ffd60a);font-size:15px;line-height:1}.cdots i,.cchip i{flex:none;width:13px;height:13px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px light-dark(rgba(0,0,0,.25),rgba(255,255,255,.3))}.fbox .cdots{flex-wrap:wrap;justify-content:center}
 .mcols{display:grid;place-items:center;min-width:44px;min-height:48px;padding:0;border:0;background:none;cursor:pointer}.mcols:focus-visible{outline:3px solid var(--accent)}
-.cchips{display:flex;flex-wrap:wrap;gap:6px}.cchip{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border:0;border-radius:999px;background:var(--card);color:var(--ink);font-size:var(--t-sub);font-weight:600;line-height:1.2}button.cchip{min-height:44px;box-shadow:var(--shadow);cursor:pointer}.cchip.off{opacity:.5;text-decoration:line-through}.vbar .cchips{margin-top:8px}.crowadd{max-height:150px;overflow-y:auto}.crowadd:empty{display:none}.crowadd .csay{margin:6px 0 0}
+.cchips{display:flex;flex-wrap:wrap;gap:6px}.cchip{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border:0;border-radius:999px;background:var(--card);color:var(--ink);font-size:var(--t-sub);font-weight:600;line-height:1.2}button.cchip{min-height:44px;box-shadow:var(--shadow);cursor:pointer}.cchip.off{opacity:.5;text-decoration:line-through}#vfoods{padding:10px 12px 0}#vfoods:empty{display:none}#vfoods .cchips{justify-content:center}.crowadd .csay{margin:2px 0 6px}.crowadd .cchips{margin:6px 0 0}.crowadd[hidden]{display:none}
 .csay{margin:0 0 8px;color:var(--soft);font-size:var(--t-sub);line-height:1.35}.csheet{padding-bottom:14px}
 /* empty boxes waiting for the first day (Wade, Dec 26) */
 .wbox.hold,.hold .fbox{border:3px dashed var(--line);box-shadow:none}.hold .ww,.hold .dwt,.hold .ft,.hold .itx,.hold .jpic{color:var(--soft)}.hold .jpic .ic{opacity:.45}
@@ -320,7 +320,7 @@ html:not(.pane) .full>.row:not(.prev,.keep,.going){max-height:60px}
   <button type="button" data-tab="comments" aria-label="Comments"><span class="ico" data-ic="chat" aria-hidden="true"></span><span>Chat</span></button>
 </nav>
 <dialog id="sheet"></dialog>
-<dialog id="pic" aria-label="Photo"><div class="vbar" id="vcap"></div><div class="stage"><img id="vimg" alt=""></div>
+<dialog id="pic" aria-label="Photo"><div class="vbar" id="vcap"></div><div class="stage"><img id="vimg" alt=""></div><div id="vfoods"></div>
   <div class="vnav"><button type="button" id="vprev">Back</button><button type="button" id="vnext">Next</button><button type="button" id="vclose">Close</button></div></dialog>
 <input id="cam" type="file" accept="image/*" capture="environment" hidden>
 <input id="gal" type="file" accept="image/*" hidden>
@@ -490,7 +490,7 @@ const splitItem = (t, liq) => { const s = String(t); let m = /^(.*\S),\s*(~?\d+(
   m = /^(.*\S),\s*(\d+(?:\.\d+)?)$/.exec(s); if (m) return {name: m[1], qty: m[2]}; return {name: s, qty: ""}; };
 // Full-screen picture viewer (as on the original page): Back and Next go through that day's pictures.
 const pic = $("pic"); let vList = [], vAt = 0;
-const vShow = () => { const it = vList[vAt]; $("vimg").src = it.src; $("vimg").alt = it.cap; $("vcap").textContent = it.cap + (vList.length > 1 ? " (" + (vAt + 1) + " of " + vList.length + ")" : ""); if (it.foods && it.foods.length) $("vcap").append(foodChips(it.foods)); $("vprev").hidden = $("vnext").hidden = vList.length < 2; };
+const vShow = () => { const it = vList[vAt]; $("vimg").src = it.src; $("vimg").alt = it.cap; $("vcap").textContent = it.cap + (vList.length > 1 ? " (" + (vAt + 1) + " of " + vList.length + ")" : ""); $("vfoods").replaceChildren(...(it.foods && it.foods.length ? [foodChips(it.foods)] : [])); $("vprev").hidden = $("vnext").hidden = vList.length < 2; };
 $("vprev").onclick = () => { vAt = (vAt - 1 + vList.length) % vList.length; vShow(); }; $("vnext").onclick = () => { vAt = (vAt + 1) % vList.length; vShow(); };
 $("vclose").onclick = () => pic.close(); pic.querySelector(".stage").onclick = () => pic.close();
 // The site needs about a minute to show a new photo. If the app is opened again before that, the box says so and keeps trying, instead of staying blank (Dec 26).
@@ -542,6 +542,17 @@ const foodsOf = r => foodColors.LIST.flatMap(c => r.by[c.k].map(f => ({name: f.n
 const colorDots = r => { const s = el("span", "cdots"); s.setAttribute("aria-hidden", "true"); foodColors.LIST.forEach(c => { if (r.by[c.k].length) s.append(el("i", "k-" + c.k)); }); if (r.bonus.length) s.append("★"); return s; };
 // Foods with their color, as small labels. tap(f): makes each one a button; off: the names taken out.
 const foodChips = (foods, tap, off) => { const o = el("div", "cchips"); foods.forEach(f => { const gone = !!off && off.has(f.name), b = el(tap ? "button" : "span", "cchip" + (gone ? " off" : "")); b.append(el("i", "k-" + f.k), f.name + (foodColors.bonus(f.name) ? " ★" : "")); if (tap) { b.type = "button"; b.setAttribute("aria-pressed", String(!gone)); b.setAttribute("aria-label", f.name + ", " + f.k); b.onclick = () => tap(f); } o.append(b); }); return o; };
+// The colors of one food on Add and Edit (Wade, Jan 1: "Allow more than one color per picture"): the foods it knows as labels, and all seven colors as circles, any number of them on. A tap on a label or a circle takes it out or puts it in.
+// The foods are Claude's (find), or the ones saved for this name before, or what the name says. A food typed into the name afterwards is added when its color isn't there yet. A color put in by hand, with no food known for it, is saved under the color's own name.
+function colorPick(nameNow, own0) { let found = own0 || null, foundFor = own0 ? nameNow() : "", touched = false; const off = new Set(), extra = new Set(), box = el("div", "crowadd");
+  const plants = () => { const own = foodColors.of(nameNow()).foods, was = found || foodColors.savedFor(nameNow()); return !was ? own : found && !foodColors.same(nameNow(), foundFor) ? was.concat(own.filter(f => !was.some(w => w.k === f.k))) : was; };
+  const now = () => { const ps = plants().filter(f => !off.has(f.name)); return ps.concat(foodColors.LIST.filter(c => extra.has(c.k) && !ps.some(f => f.k === c.k)).map(c => ({name: c.name.toLowerCase(), k: c.k}))); };
+  const flip = f => { touched = true; if (off.has(f.name)) off.delete(f.name); else off.add(f.name); show(); };
+  const tap = k => { touched = true; if (now().some(f => f.k === k)) { extra.delete(k); plants().forEach(f => { if (f.k === k) off.add(f.name); }); } else { const was = plants().filter(f => f.k === k); was.forEach(f => off.delete(f.name)); if (!was.length) extra.add(k); } show(); };
+  const row = el("div", "cweek"), btns = foodColors.LIST.map(c => { const b = el("button"); b.type = "button"; b.setAttribute("aria-label", c.name); b.onclick = () => tap(c.k); row.append(b); return b; }), chips = el("div");
+  const show = () => { const on = now(), ps = plants(); chips.replaceChildren(...(ps.length ? [foodChips(ps, flip, off)] : [])); foodColors.LIST.forEach((c, i) => { const yes = on.some(f => f.k === c.k); btns[i].setAttribute("aria-pressed", String(yes)); btns[i].replaceChildren(colorDot(c.k, yes ? 1 : 0), el("span", null, c.name)); }); };
+  box.append(el("p", "csay", "Colors: tap all that are in it."), row, chips); show();
+  return {box, show, now, touched: () => touched, find: list => { found = list; foundFor = nameNow(); off.clear(); show(); }, save: () => found || touched || foodColors.savedFor(nameNow()) ? {name: nameNow(), foods: now()} : null}; }
 // week: true for a week, "meal" for one meal or food, which shows only the colors in it.
 function colorSheet(title, r, week) { const meal = week === "meal"; if (meal) week = false; at = null; openSheet(title, s => { const box = el("div", "csheet"); box.append(el("p", "csay", meal ? r.n + (r.n === 1 ? " color" : " colors") + " in this " + (title.endsWith("Meal") ? "meal." : "food.") : colorCount(r.n) + (week ? " so far this week. Aim for all seven every day." : ". Aim for all seven.") + " Only whole foods count: fruits, vegetables, grains, beans, nuts and the like."));
   foodColors.LIST.forEach(c => { if (meal && !r.by[c.k].length) return; const got = r.by[c.k], row = el("div", "crow"), tx = el("div"), names = {}; got.forEach(f => { names[f.name] = (names[f.name] || 0) + 1; });
@@ -599,7 +610,7 @@ function drawJournal(main) { const days = logOf(view).filter(d => (Array.isArray
         const col = foodColors.add([[d, e]], idxs.length ? idxs : all), plants = foodsOf(col);
         // The small square has only the dots; the big picture, or a tap on the symbol, names the foods.
         let top = picBtn(pics, names, group, plants); if (!top) { top = el(plants.length ? "button" : "div", "jpic", emo(names).trim()); if (plants.length) { top.type = "button"; top.setAttribute("aria-label", "Colors of " + names); top.onclick = () => colorSheet(names, col, "meal"); } else top.setAttribute("aria-hidden", "true"); }
-        if (plants.length) top.append(colorDots(col)); box.append(top);
+        box.append(top); if (plants.length) box.append(colorDots(col)); // Under the picture, not on it (Wade, Jan 1).
         idxs.forEach(i => { const s = splitItem(its[i]), tx = el("div", "itx"); if (s.qty) tx.append(el("span", "qty", /oz$/.test(s.qty) ? s.qty : "×" + s.qty)); tx.append(el("span", null, s.name)); box.append(tx); });
         if (can && (!many || joined)) box.append(editBtn(names)); into.append(box); };
       const shared = whole.length ? all.filter(i => !own[i].length) : [];
@@ -981,11 +992,16 @@ function editWords(date, idx, e, its, title, pic, spot) { openSheet(title, s => 
     // On Edit the entry keeps its time; one tap gives it the new photo's.
     if (pic.taken) pic.taken.then(w => { if (!w || !at || !im.isConnected || (w.date === (at.toDate || at.date) && w.time === (at.toTime || clock(at.t)))) return; const b = el("button", "ptime row", "Use photo time: " + (w.date !== at.date ? bigDay(w.date) + ", " : "") + unclock(w.time)); b.type = "button";
       b.onclick = () => { at.toDate = w.date; at.toTime = w.time; at.paint(); b.remove(); }; im.after(b); }); }
-  const ins = its.map((t, i) => { const [l, inp] = field("Item " + (i + 1), {type: "text", maxlength: "300", placeholder: "Will be removed", "aria-label": "Item " + (i + 1)}); l.firstChild.remove(); inp.className = "long"; inp.value = t; s.append(l); return inp; });
+  const picks = [];
+  const ins = its.map((t, i) => { const [l, inp] = field("Item " + (i + 1), {type: "text", maxlength: "300", placeholder: "Will be removed", "aria-label": "Item " + (i + 1)}); l.firstChild.remove(); inp.className = "long"; inp.value = t; s.append(l);
+    // The colors of a food saved earlier can be changed too. With several foods each has a button that opens its colors.
+    if (!isDrink(e, t, i)) { const cp = colorPick(() => inp.value.trim(), foodColors.savedIn(e, t)); picks[i] = cp; inp.addEventListener("input", cp.show);
+      if (its.length === 1) s.append(cp.box); else { const b = el("button", "ptime row", "Colors"); b.type = "button"; cp.box.hidden = true; b.setAttribute("aria-expanded", "false"); b.onclick = () => { cp.box.hidden = !cp.box.hidden; b.setAttribute("aria-expanded", String(!cp.box.hidden)); }; s.append(b, cp.box); } }
+    return inp; });
   const err = el("p", "err"), go = el("button", "go", "Save"), del = el("button", "del row", "Delete this entry"); go.type = del.type = "button";
   const base = {date, idx, t: e.t, first: its[0]};
   go.onclick = async () => { const items = ins.map(x => x.value.trim()); if (!items.some(Boolean)) { err.textContent = "Nothing left. Use Delete to remove it."; return; }
-    const body = {kind: "edit", target: "entry", ...base, items, ...movedTo()};
+    const body = {kind: "edit", target: "entry", ...base, items, ...movedTo()}; const foods = picks.map((p, i) => p && items[i] && p.touched() ? p.save() : null).filter(Boolean); if (foods.length) body.foods = foods;
     if (pic && pic.off) Object.assign(body, {picOff: true, picItem: spot.i, picOld: spot.old});
     else if (pic) { if (spot.i != null && !items[spot.i]) { err.textContent = "That food has the new picture. Type what it is."; return; }
       go.disabled = true; err.textContent = "Getting the picture ready…"; const words = splitItem(items[spot.i == null ? 0 : spot.i]).name;
@@ -1039,14 +1055,12 @@ function foodDetails(pic, name0) { openSheet("Food", s => { const im = pic && el
   // Get AI name (Wade, Dec 31): only a tap sends the picture. It fills in the boxes; nothing is saved until Save. Words typed while it looks are kept.
   // It also suggests each food in the picture and its color (Wade, Jan 1); a picture from Reuse that has none yet can be looked at too, and keeps its name.
   const ready = () => pic.jpg || (pic.jpg = (pic.file ? Promise.resolve(pic.file) : fetch(pic.url).then(r => { if (!r.ok) throw new Error(); return r.blob(); })).then(shrink).catch(e => { pic.jpg = null; throw e; })), aiText = pic && pic.site && name0 ? "Get AI colors" : "Get AI name and colors", ai = pic && (pic.file || !foodColors.savedFor(name0)) && el("button", "ptime row", aiText);
-  // The foods and colors under the name: Claude's, or the ones saved for this name before, or what the name says. A tap takes a wrong one out. A food typed into the name afterwards is added when its color isn't there yet.
-  let found = null, foundFor = "", off = new Set(); const colors = el("div", "crowadd"), nameNow = () => name.value.trim();
-  const plants = () => { const own = foodColors.of(nameNow()).foods, was = found || foodColors.savedFor(nameNow()); return !was ? own : found && nameNow() !== foundFor ? was.concat(own.filter(f => !was.some(w => w.k === f.k))) : was; };
-  const showColors = () => { const ps = plants(); colors.replaceChildren(...(ps.length ? [foodChips(ps, f => { if (off.has(f.name)) off.delete(f.name); else off.add(f.name); showColors(); }, off), el("p", "csay", "Tap one that is wrong.")] : found ? [el("p", "csay", "No colors to count in this one.")] : [])); };
-  const foodsToSave = () => { const ps = plants(); return nameNow() && (found || off.size || foodColors.savedFor(nameNow())) ? {foods: [{name: nameNow(), foods: ps.filter(f => !off.has(f.name))}]} : {}; }; name.addEventListener("input", showColors); showColors();
+  // The foods and colors under the name, and the seven colors to tap, see colorPick.
+  const cp = colorPick(() => name.value.trim()), colors = cp.box; name.addEventListener("input", cp.show);
+  const foodsToSave = () => { const f = name.value.trim() && cp.save(); return f ? {foods: [f]} : {}; };
   if (ai) { ai.type = "button"; ai.onclick = async () => { const n0 = name.value, q0 = qty.value; ai.disabled = true; ai.textContent = "Looking…"; err.textContent = "";
     try { let jpg; try { jpg = await ready(); } catch (e) { throw new Error("Could not read that picture."); } const j = await askSaver({kind: "food-name", pic: jpg, used: [...new Set(sitePics().map(p => splitItem(p.name).name).filter(Boolean))].slice(0, 60)});
-      if (name.value === n0 && !(pic.site && n0)) name.value = j.name; if (Array.isArray(j.foods)) { found = j.foods; foundFor = nameNow(); off = new Set(); } showColors(); if (qty.value === q0) qty.value = j.qty || ""; }
+      if (name.value === n0 && !(pic.site && n0)) name.value = j.name; if (Array.isArray(j.foods)) cp.find(j.foods); else cp.show(); if (qty.value === q0) qty.value = j.qty || ""; }
     catch (e) { if (!go.disabled) err.textContent = "⚠️ " + (e instanceof TypeError ? "Can't reach the saver. Check your connection." : e.message); }
     ai.disabled = false; ai.textContent = aiText; }; }
   go.onclick = async () => { if (!pic) { if (!name.value.trim()) { err.textContent = "Type what it is."; name.focus(); name.oninput = () => { err.textContent = ""; }; return; }

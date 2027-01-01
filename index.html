@@ -207,7 +207,7 @@ html.locked .signin{display:grid;place-items:center;min-height:100vh;min-height:
 .cweek{display:flex;flex-wrap:wrap;gap:12px 18px;margin:10px 0 0}.cweek>div{display:grid;justify-items:center;gap:4px;font-size:16px;font-weight:700}
 .cdot{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--c);color:var(--ct);font-size:18px;font-weight:800;box-shadow:inset 0 0 0 2px light-dark(rgba(0,0,0,.18),rgba(255,255,255,.25))}.cdot.no{background:none;box-shadow:none;border:2px dashed var(--c)}
 .cchips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0}.cchip{display:inline-flex;align-items:center;gap:6px;padding:3px 12px;border-radius:999px;background:var(--chip);color:var(--ink);font-size:16px;font-weight:700}
-.cdots{position:absolute;left:5px;bottom:5px;display:inline-flex;align-items:center;gap:3px;padding:4px 7px;border-radius:999px;background:rgba(255,255,255,.92);color:#9a6a00;font-size:15px;line-height:1;box-shadow:0 1px 3px rgba(0,0,0,.35)}.cdots i,.cchip i{flex:none;width:13px;height:13px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.22)}
+.cdots{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px;margin:0 0 8px;color:light-dark(#9a6a00,#ffd60a);font-size:18px;line-height:1}.cdots i,.cchip i{flex:none;width:15px;height:15px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px light-dark(rgba(0,0,0,.25),rgba(255,255,255,.3))}#vfoods{padding:10px 12px}#vfoods:empty{display:none}#vfoods .cchips{justify-content:center;margin:0}
 /* empty boxes waiting for Fabi's first day (Wade, Dec 26) */
 .avgbox.hold,.lowbox.hold,.hold .entry{border:3px dashed var(--line)}.avgbox.hold .avgchg:not(.wnum),.hold .lbw,.hold .weight,.hold .items,.hold .time{color:var(--soft)}.hold .fpic{filter:grayscale(1);opacity:.5}
 </style>
@@ -250,6 +250,7 @@ html.locked .signin{display:grid;place-items:center;min-height:100vh;min-height:
     </div>
   </div>
   <div class="stage"><img id="vimg" alt=""></div>
+  <div id="vfoods"></div>
 </div>
 
 <script>/* Fresh on every visit, like the log: the site's files are kept for 10 minutes, and a new page with an old names.js left Chat blank (Dec 26). */ ["emoji.js", "names.js", "sleep.js", "steps.js", "fresh.js", "comments.js", "colors.js"].forEach(f => document.write('<script src="' + f + '?v=' + Date.now() + '"><\/script>'));</script>
@@ -369,7 +370,7 @@ const srcOf = p => { const v = typeof p === "string" ? p : (p && p.id); if (type
 // viewer
 const viewer = document.getElementById("viewer"), vimg = document.getElementById("vimg"), vcap = document.getElementById("vcap");
 let list = [], at = 0, opener = null;
-const show = () => { const it = list[at]; vimg.src = it.src; vimg.alt = it.cap; vcap.textContent = it.cap + (list.length > 1 ? `  (${at+1} of ${list.length})` : ""); if (it.foods && it.foods.length) vcap.append(foodChips(it.foods));
+const show = () => { const it = list[at]; vimg.src = it.src; vimg.alt = it.cap; vcap.textContent = it.cap + (list.length > 1 ? `  (${at+1} of ${list.length})` : ""); document.getElementById("vfoods").replaceChildren(...(it.foods && it.foods.length ? [foodChips(it.foods)] : []));
   document.getElementById("vprev").hidden = document.getElementById("vnext").hidden = list.length < 2; };
 const openViewer = (group, i, btn) => { list = group; at = i; opener = btn; show(); viewer.classList.add("open"); document.getElementById("vclose").focus(); };
 const closeViewer = () => { viewer.classList.remove("open"); vimg.removeAttribute("src"); opener && opener.focus(); };
@@ -920,7 +921,7 @@ function renderDays(docs) {
         const col = plain ? null : foodColors.add([[d, e]], idxs.length ? idxs : all), plants = col ? foodsOf(col) : [];
         if (srcs.length) { photoCount += srcs.length; li.append(foodPic(srcs.map(src => ({src, cap: c, foods: plants})), group)); }
         else if (!plain) { const f = el("div","fpic", emo(idxs.map(i => String(its[i])).join(", ")).trim()); f.setAttribute("aria-hidden","true"); li.append(f); }
-        { const top = li.querySelector(".fpic"); if (top && plants.length) top.append(colorDots(col)); }
+        if (plants.length) li.append(colorDots(col)); // Under the picture, not on it (Wade, Jan 1).
         const box = el("div","items"); idxs.forEach(i => box.append(line(its[i], i))); li.append(box); ol.append(li); };
       const all = its.map((_, i) => i), shared = whole.length ? all.filter(i => !byItem[i].length) : [];
       if (plain) boxOf(all, whole.concat(...byItem), true);
