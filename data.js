@@ -3753,6 +3753,15 @@ window.FOOD_LOG = [
     "items": [
      "Mexican lamb soup"
     ]
+   },
+   {
+    "t": "9:15 PM",
+    "items": [
+     "Electrolyte water, 32 oz"
+    ],
+    "liq": [
+     0
+    ]
    }
   ],
   "photos": [
