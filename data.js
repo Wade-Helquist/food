@@ -3315,6 +3315,17 @@ window.FOOD_LOG = [
     "t": "11:25 AM",
     "items": [
      "Apple juice, chips and cheese, 8 oz"
+    ],
+    "foods": [
+     {
+      "name": "Apple juice, chips and cheese",
+      "foods": [
+       {
+        "name": "apple",
+        "k": "red"
+       }
+      ]
+     }
     ]
    },
    {
@@ -3327,6 +3338,29 @@ window.FOOD_LOG = [
     "t": "7:05 PM",
     "items": [
      "Pizole/w Avacado, 1"
+    ],
+    "foods": [
+     {
+      "name": "Pizole/w Avacado",
+      "foods": [
+       {
+        "name": "avocado",
+        "k": "green"
+       },
+       {
+        "name": "cabbage",
+        "k": "green"
+       },
+       {
+        "name": "radish",
+        "k": "red"
+       },
+       {
+        "name": "hominy",
+        "k": "white"
+       }
+      ]
+     }
     ]
    },
    {
@@ -3339,6 +3373,33 @@ window.FOOD_LOG = [
       "id": "f86dd32ce2aa8da6f58d497675336f68",
       "i": 0,
       "name": "Packaged Salad"
+     }
+    ],
+    "foods": [
+     {
+      "name": "Packaged Salad",
+      "foods": [
+       {
+        "name": "greens",
+        "k": "green"
+       },
+       {
+        "name": "cabbage",
+        "k": "green"
+       },
+       {
+        "name": "red cabbage",
+        "k": "purple"
+       },
+       {
+        "name": "carrots",
+        "k": "orange"
+       },
+       {
+        "name": "sunflower seeds",
+        "k": "brown"
+       }
+      ]
      }
     ]
    },
@@ -3417,6 +3478,17 @@ window.FOOD_LOG = [
     "t": "10:30 AM",
     "items": [
      "Red apple, 1"
+    ],
+    "foods": [
+     {
+      "name": "Red apple",
+      "foods": [
+       {
+        "name": "apple",
+        "k": "red"
+       }
+      ]
+     }
     ]
    },
    {
@@ -3447,6 +3519,17 @@ window.FOOD_LOG = [
     "t": "7:13 PM",
     "items": [
      "Banana, 1"
+    ],
+    "foods": [
+     {
+      "name": "Banana",
+      "foods": [
+       {
+        "name": "banana",
+        "k": "yellow"
+       }
+      ]
+     }
     ]
    }
   ],
@@ -3531,8 +3614,7 @@ window.FOOD_LOG = [
     "pics": [
      {
       "id": "68b6eb252552e32b2ba9a42f38740faa",
-      "t": "4:00 PM",
-      "loc": true
+      "t": "4:00 PM"
      }
     ]
    },
@@ -3567,6 +3649,17 @@ window.FOOD_LOG = [
     "t": "10:07 AM",
     "items": [
      "Banana"
+    ],
+    "foods": [
+     {
+      "name": "Banana",
+      "foods": [
+       {
+        "name": "banana",
+        "k": "yellow"
+       }
+      ]
+     }
     ]
    },
    {
@@ -3591,18 +3684,68 @@ window.FOOD_LOG = [
     "t": "7:05 PM",
     "items": [
      "Strawberry, 2"
+    ],
+    "foods": [
+     {
+      "name": "Strawberry",
+      "foods": [
+       {
+        "name": "strawberries",
+        "k": "red"
+       }
+      ]
+     }
     ]
    },
    {
     "t": "7:36 PM",
     "items": [
      "Tofo spring rolls with peanut sauce"
+    ],
+    "foods": [
+     {
+      "name": "Tofo spring rolls with peanut sauce",
+      "foods": [
+       {
+        "name": "carrots",
+        "k": "orange"
+       }
+      ]
+     }
     ]
    },
    {
     "t": "7:41 PM",
     "items": [
      "Beef and vegetables with rice, 0.5"
+    ],
+    "foods": [
+     {
+      "name": "Beef and vegetables with rice",
+      "hand": true,
+      "foods": [
+       {
+        "name": "broccoli",
+        "k": "green"
+       },
+       {
+        "name": "watercress",
+        "k": "green"
+       },
+       {
+        "name": "onion",
+        "k": "white"
+       },
+       {
+        "name": "cauliflower",
+        "k": "white"
+       },
+       {
+        "name": "carrots",
+        "k": "orange"
+       }
+      ]
+     }
     ]
    },
    {
@@ -3735,6 +3878,84 @@ window.FOOD_LOG = [
     "items": [
      "Sparkling apple cider, 8 oz"
     ]
+   },
+   {
+    "t": "2:56 PM",
+    "items": [
+     "Zero cal energy drink"
+    ]
+   },
+   {
+    "t": "5:34 PM",
+    "items": [
+     "Vegetables and beef and rice leftovers"
+    ],
+    "foods": [
+     {
+      "name": "Vegetables and beef and rice leftovers",
+      "hand": true,
+      "foods": [
+       {
+        "name": "broccoli",
+        "k": "green"
+       },
+       {
+        "name": "watercress",
+        "k": "green"
+       },
+       {
+        "name": "onion",
+        "k": "white"
+       },
+       {
+        "name": "cauliflower",
+        "k": "white"
+       },
+       {
+        "name": "carrots",
+        "k": "orange"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "t": "8:16 PM",
+    "items": [
+     "Mexican lamb soup"
+    ],
+    "foods": [
+     {
+      "name": "Mexican lamb soup",
+      "foods": [
+       {
+        "name": "carrots",
+        "k": "orange"
+       },
+       {
+        "name": "potato",
+        "k": "white"
+       },
+       {
+        "name": "red onion",
+        "k": "purple"
+       },
+       {
+        "name": "chickpeas",
+        "k": "tan"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "t": "9:15 PM",
+    "items": [
+     "Electrolyte water, 32 oz"
+    ],
+    "liq": [
+     0
+    ]
    }
   ],
   "photos": [
@@ -3749,18 +3970,154 @@ window.FOOD_LOG = [
     "t": "12:47 PM",
     "i": 0,
     "name": "Sparkling apple cider, 8 oz"
+   },
+   {
+    "id": "5081520d282f3f6872e239ef1a577741",
+    "t": "2:56 PM",
+    "i": 0,
+    "name": "Zero cal energy drink"
+   },
+   {
+    "id": "263a161440649d934297c369f18b5777",
+    "t": "5:34 PM",
+    "i": 0,
+    "name": "Vegetables and beef and rice leftovers"
+   },
+   {
+    "id": "2bf348c580041ed30755f32e8bcac42f",
+    "t": "8:16 PM",
+    "i": 0,
+    "name": "Mexican lamb soup"
    }
   ],
   "source": "Chat",
   "weight": {
    "morning": 234.6,
-   "morningAt": "2026-12-31 08:13"
+   "morningAt": "2026-12-31 08:13",
+   "night": 235.2,
+   "nightAt": "2027-01-01 01:41"
   },
   "exercise": [
    {
     "t": "7:45 AM",
     "name": "Walk Nimbus",
     "sec": 900
+   },
+   {
+    "t": "2:06 PM",
+    "name": "Smith's groceries",
+    "sec": 1843
+   },
+   {
+    "t": "3:24 PM",
+    "name": "Walk Nimbus",
+    "sec": 1656
+   }
+  ]
+ },
+ {
+  "date": "2027-01-01",
+  "entries": [
+   {
+    "t": "10:48 AM",
+    "items": [
+     "Papaya, strawberries, grapes and apple fruit salad"
+    ],
+    "foods": [
+     {
+      "name": "Papaya, strawberries, grapes and apple fruit salad",
+      "foods": [
+       {
+        "name": "papaya",
+        "k": "orange"
+       },
+       {
+        "name": "grapes",
+        "k": "purple"
+       },
+       {
+        "name": "strawberry",
+        "k": "red"
+       },
+       {
+        "name": "apple",
+        "k": "red"
+       }
+      ],
+      "hand": true
+     }
+    ]
+   },
+   {
+    "t": "12:00 AM",
+    "items": [
+     "Sparkling apple cider, 8 oz"
+    ]
+   },
+   {
+    "t": "8:07 PM",
+    "items": [
+     "Ham and queso fresco on 1 Pc bread"
+    ],
+    "foods": [
+     {
+      "name": "Ham and queso fresco on 1 Pc bread",
+      "foods": []
+     }
+    ]
+   }
+  ],
+  "photos": [
+   {
+    "id": "8a4c5dd984ec5d7a22cfe2ea9dea7014",
+    "t": "12:00 AM",
+    "i": 0,
+    "name": "Sparkling apple cider, 8 oz"
+   },
+   {
+    "id": "f8e9c4a404c0977d07e3ca619db85a93",
+    "t": "10:48 AM",
+    "i": 0
+   }
+  ],
+  "source": "Chat",
+  "weight": {
+   "morning": 233.2,
+   "morningAt": "2027-01-01 07:57"
+  },
+  "exercise": [
+   {
+    "t": "9:37 AM",
+    "name": "Walk with Nimbus",
+    "sec": 1629,
+    "pics": [
+     {
+      "id": "a95f56315f74ce9d19ee3ec7a679edd2",
+      "t": "10:02 AM"
+     }
+    ]
+   },
+   {
+    "t": "4:18 PM",
+    "name": "Exercise",
+    "sec": 1408,
+    "pics": [
+     {
+      "id": "0ddf3837b3e7b07efb9079d22560abc0",
+      "t": "4:42 PM"
+     }
+    ]
+   },
+   {
+    "t": "7:46 PM",
+    "name": "Walk with 🐕",
+    "sec": 1148,
+    "pics": [
+     {
+      "id": "c9f127e8431dc1a7ad57d07348aa4cb4",
+      "t": "7:55 PM"
+     }
+    ]
    }
   ]
  },

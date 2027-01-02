@@ -1,5 +1,5 @@
 // Add endpoint for Wade's food log. Also kind:"delete" with date and target:"entry" (idx, t, first item), "weight" (which) or "exercise" (idx, t, first = its name).
-// kind:"exercise" is one from the app's Exercise tab: date, time it started, name, sec, and maybe steps and pics (one: {id, and maybe t and loc}), whose picture and address are in private.js.
+// kind:"exercise" is one from the app's Exercise tab: date, time it started, name, sec, and maybe steps and pics (one: {id, and maybe t}), whose picture is in private.js.
 // POST JSON {passcode, kind:"food"|"weight", day:"today"|"yesterday",
 // text, photo (base64 JPEG, already shrunk by the page), weight, which:"morning"|"night"}.
 // It commits the change to the repo with one commit; GitHub Pages then rebuilds the site.
@@ -7,8 +7,10 @@
 // (default: the person whose passcode it is). Wade's food is in data.js, Fabi's in fabi.js, same shape.
 // Tim's password (TIM below) only looks; every save with it is refused.
 // kind:"whoami" only checks the passcode and answers with the user, for the app's sign-in.
-import { parseDataJs, buildDataJs, denverNow, denverStamp, addDays, addFood, addWeight, removeEntry, removeWeight, pickedTime, timeMinutes, addFoodRows, editEntry, editEntryRows, addNote, setNotes, setPicture, moveEntry, moveWeight, addExercise, editExercise, removeExercise } from "./log.js";
+import { parseDataJs, buildDataJs, denverNow, denverStamp, addDays, addFood, addWeight, removeEntry, removeWeight, pickedTime, timeMinutes, addFoodRows, editEntry, editEntryRows, addNote, setNotes, setPicture, moveEntry, moveWeight, setFoods, editFoods, waiting, picsOf, fillFoods, addExercise, editExercise, removeExercise } from "./log.js";
 import { nameFor } from "./private.js";
+import { entryFoods } from "./name.js"; // Identify food and colors (Jan 1).
+import { voiceTurn } from "./voice.js"; // Hold Add and talk (Dec 31).
 export { Mail } from "./private.js"; // Private messages (Wade, Dec 27) live in this class's own storage.
 export { Steps } from "./steps.js"; // Wade's Google Health sign-in and steps (Dec 28), in its own storage.
 
@@ -27,12 +29,13 @@ async function sameSecret(a, b) {
 function b64ToBytes(b64) { const s = atob(b64); const out = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) out[i] = s.charCodeAt(i); return out; }
 function b64ToUtf8(b64) { return new TextDecoder().decode(b64ToBytes(b64.replace(/\s/g, ""))); }
 
-// An exercise's picture: at most one, only its number, time and whether it has an address.
-const exShots = b => (Array.isArray(b.pics) ? b.pics : []).filter(p => p && /^[0-9a-f]{32}$/.test(p.id || "")).slice(0, 1).map(p => ({ id: p.id, ...(pickedTime(p.t) ? { t: pickedTime(p.t) } : {}), ...(p.loc === true ? { loc: true } : {}) }));
+// An exercise's picture: at most one, only its number and time.
+const exShots = b => (Array.isArray(b.pics) ? b.pics : []).filter(p => p && /^[0-9a-f]{32}$/.test(p.id || "")).slice(0, 1).map(p => ({ id: p.id, ...(pickedTime(p.t) ? { t: pickedTime(p.t) } : {}) }));
 export default {
   // Any unexpected error still answers with the site's CORS header, so the page shows the reason instead of "check your connection".
-  async fetch(req, env) {
-    try { return await handle(req, env); }
+  // A save, or the colors after it, goes on when the phone is put away in the middle of it.
+  async fetch(req, env, ctx) {
+    try { const p = handle(req, env); if (ctx && ctx.waitUntil) ctx.waitUntil(p.catch(() => {})); return await p; }
     catch (e) { const origin = req.headers.get("Origin") || "*";
       return new Response(JSON.stringify({ ok: false, error: "Saver error: " + String(e && e.message || e).slice(0, 200) }), { status: 500, headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": origin, "Vary": "Origin" } }); }
   }
@@ -57,7 +60,7 @@ async function handle(req, env0) {
     if (new URL(req.url).searchParams.has("giphy")) { const key = setting(env0, "GIPHY_KEY"), origin = req.headers.get("Origin") || "", list = String(env.ALLOW_ORIGIN || "https://wade-helquist.app").split(",").map(x => x.trim());
       return json(key ? { ok: true, key } : { ok: false, error: "GIPHY_KEY is not set." }, 200, { "Access-Control-Allow-Origin": list.includes(origin) ? origin : list[0], "Vary": "Origin", "Cache-Control": "no-store" }); }
     const names = Object.keys(env0 || {}).sort().join(", ") || "none";
-    const body = `Food saver is running (version 2026-12-31a).\nGITHUB_TOKEN: ${env.GITHUB_TOKEN ? "found" : "MISSING"}\nPASSCODE: ${env.PASSCODE ? "found" : "MISSING"}\nPASSCODE_FABI: ${env.PASSCODE_FABI ? "found" : "not set (Fabi can't sign in yet)"}\nGIPHY_KEY: ${setting(env0, "GIPHY_KEY") ? "found" : "not set (no GIF search)"}\nGOOGLE_HEALTH_ID: ${health.id ? "found" : "not set (no steps)"}\nGOOGLE_HEALTH_SECRET: ${health.secret ? "found" : "not set (no steps)"}\nGoogle Health: ${steps ? await steps.health().catch(() => "no answer") : "off"}\nSettings it can see: ${names}\nUse the Add button on the site to post.`;
+    const body = `Food saver is running (version 2027-01-01g).\nGITHUB_TOKEN: ${env.GITHUB_TOKEN ? "found" : "MISSING"}\nPASSCODE: ${env.PASSCODE ? "found" : "MISSING"}\nPASSCODE_FABI: ${env.PASSCODE_FABI ? "found" : "not set (Fabi can't sign in yet)"}\nGIPHY_KEY: ${setting(env0, "GIPHY_KEY") ? "found" : "not set (no GIF search)"}\nANTHROPIC_API_KEY: ${setting(env0, "ANTHROPIC_API_KEY") ? "found" : "not set (no AI names)"}\nGOOGLE_HEALTH_ID: ${health.id ? "found" : "not set (no steps)"}\nGOOGLE_HEALTH_SECRET: ${health.secret ? "found" : "not set (no steps)"}\nGoogle Health: ${steps ? await steps.health().catch(() => "no answer") : "off"}\nSettings it can see: ${names}\nUse the Add button on the site to post.`;
     return new Response(body, { status: 200, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
   }
   {
@@ -126,6 +129,21 @@ async function handle(req, env0) {
     }
     const user = isWade ? "wade" : "fabi", NAMES = { wade: "Wade", fabi: "Fabi" };
     if (b.kind === "whoami") return json({ ok: true, user }, 200, cors);
+    // The AI name button of an app that was opened before the button went away and is still open (Wade, Jan 1: without this it said "Pick Food or Weight."). No colors in the answer: that app knows only six, and the new one fills them in.
+    if (b.kind === "food-name") {
+      const key = setting(env0, "ANTHROPIC_API_KEY");
+      if (!key) return json({ ok: false, error: "AI names need the Claude key in Cloudflare first (ANTHROPIC_API_KEY)." }, 503, cors);
+      if (typeof b.pic !== "string" || !b.pic.startsWith("/9j/")) return json({ ok: false, error: "Photo must be a JPEG." }, 400, cors);
+      if (b.pic.length > 5_000_000) return json({ ok: false, error: "Photo is too big." }, 413, cors);
+      const used = (Array.isArray(b.used) ? b.used : []).filter(x => typeof x === "string" && x.trim()).slice(0, 60).map(x => x.trim().slice(0, 80));
+      try { const [x] = await entryFoods(key, { items: ["Photo"], asked: [0], pics: [{ i: 0, data: b.pic }], used }); if (!x || !x.name) throw new Error("No food found in that picture. Type what it is."); return json({ ok: true, name: x.name, qty: x.qty }, 200, cors); } catch (e) { return json({ ok: false, error: e.message }, 502, cors); }
+    }
+    // Talk to add: what was said goes to Claude, and what to say back and the entry so far come back. Nothing is saved here either; the app saves like its other screens do.
+    if (b.kind === "voice") {
+      const key = setting(env0, "ANTHROPIC_API_KEY");
+      if (!key) return json({ ok: false, error: "The talking helper needs the Claude key in Cloudflare first (ANTHROPIC_API_KEY)." }, 503, cors);
+      try { return json({ ok: true, ...await voiceTurn(key, b, denverNow()) }, 200, cors); } catch (e) { return json({ ok: false, error: e.message }, 502, cors); }
+    }
     const who = b.who === "wade" || b.who === "fabi" ? b.who : user; // Either key edits either log (Wade, Dec 26): b.who picks the diary; without it, your own.
     const logFile = who === "fabi" ? "fabi.js" : "data.js", logName = who === "fabi" ? "FOOD_LOG_FABI" : "FOOD_LOG";
     // Day: a date from the form (today or earlier, from Oct 2026), else today / yesterday.
@@ -166,6 +184,21 @@ async function handle(req, env0) {
     const rowRecords = () => rowsIn.map(r => { const name = String(r && r.text || "").trim(), q = Number(r && r.qty), oz = r && r.unit === "oz";
       const n = Math.round(q * 100) / 100, item = name && q > 0 && q < 1000 ? `${name}, ${n}${oz ? " oz" : ""}` : name;
       return { item, name, liq: oz || /^Water, \d/.test(name), photoId: r && r.pic && r.pic._id || null, note: r && r.note }; });
+    // The colors of an entry that is already saved (Wade, Jan 1: "Colors fill in by themselves in the background"). The app asks after each save, and again later when it didn't work, so a save never waits for Claude.
+    let found = null;
+    if (b.kind === "colors") {
+      if (!okDate) return json({ ok: false, error: "Pick a day." }, 400, cors);
+      const key = setting(env0, "ANTHROPIC_API_KEY"); if (!key) return json({ ok: false, error: "Colors need the Claude key in Cloudflare first (ANTHROPIC_API_KEY)." }, 503, cors);
+      const file = await gh(`/contents/${logFile}?ref=${branch}`); if (!file.ok) return json({ ok: false, error: "Could not read the log." }, 502, cors);
+      try {
+        const log = parseDataJs(b64ToUtf8(file.data.content), logName).log, w = waiting(log, iso, b.t, b.first); if (!w) return json({ ok: true, user, who, day: null }, 200, cors);
+        const asked = globalThis.foodColors.todo(w.e), pics = [];
+        for (const p of picsOf(w.d, w.e).filter(p => p.i == null || asked.includes(p.i)).slice(0, 8)) { const r = await fetch(`https://api.github.com/repos/${repo}/contents/photos/${p.id}.jpg?ref=${branch}`, { headers: { "Authorization": `Bearer ${env.GITHUB_TOKEN}`, "Accept": "application/vnd.github.raw+json", "User-Agent": "food-add-worker", "X-GitHub-Api-Version": "2022-11-28" } });
+          if (!r.ok) throw new Error("Could not read the photo."); const bytes = new Uint8Array(await r.arrayBuffer()); let s = ""; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000)); pics.push({ i: p.i, data: btoa(s) }); }
+        const used = [...new Set(log.slice().reverse().flatMap(d => (d.entries || []).filter(e => !e.note).flatMap(e => (e.items || []).map(globalThis.foodColors.nameOf))))].filter(n => n && n !== "Photo").slice(0, 60).map(n => n.slice(0, 80));
+        found = await entryFoods(key, { items: w.e.items, asked, pics, used });
+      } catch (e) { return json({ ok: false, error: e.message }, 502, cors); }
+    }
     for (let attempt = 0; attempt < 3; attempt++) {
       const ref = await gh(`/git/ref/heads/${branch}`); if (!ref.ok) return json({ ok: false, error: "Could not reach GitHub (" + ref.status + ")." }, 502, cors);
       const head = ref.data.object.sha;
@@ -184,8 +217,8 @@ async function handle(req, env0) {
           if (pt && iso === now.date) { const mins = x => { const m = /(\d{1,2}):(\d{2})\s*([AP]M)/.exec(x); return (Number(m[1]) % 12 + (m[3] === "PM" ? 12 : 0)) * 60 + Number(m[2]); };
             if (mins(pt) > mins(now.time) + 5) throw new Error(`${pt} hasn't happened yet today. Check AM or PM.`); }
           checkSitePics(parts, otherIds);
-          if (rowsIn) addFoodRows(parts.log, iso, t, rowRecords(), !!pt);
-          else addFood(parts.log, iso, t, b.text, [...new Set(pics.map(p => p.id).filter(Boolean))], !!pt);
+          if (rowsIn) addFoodRows(parts.log, iso, t, rowRecords(), !!pt, b.foods);
+          else addFood(parts.log, iso, t, b.text, [...new Set(pics.map(p => p.id).filter(Boolean))], !!pt, b.foods);
           what = `food at ${t}`; }
         else if (b.kind === "exercise") { const t = pickedTime(b.time); if (!okDate || !t) throw new Error("Pick the day and time.");
           if (iso === now.date && timeMinutes(t) % 1440 > timeMinutes(now.time) % 1440 + 5) throw new Error(`${t} hasn't happened yet today. Check AM or PM.`);
@@ -211,17 +244,20 @@ async function handle(req, env0) {
             else if (rowsIn) { checkSitePics(parts, otherIds); editEntryRows(parts.log, iso, Number(b.idx), b.t, b.first, rowRecords(), nt); }
             else { if (picIn) { checkSitePics(parts, otherIds); setPicture(parts.log, iso, Number(b.idx), b.t, b.first, picIn._id, b.picItem, b.picOld || null, b.picName); }
               else if (b.picOff === true) setPicture(parts.log, iso, Number(b.idx), b.t, b.first, null, b.picItem, b.picOld);
+              const e1 = ((parts.log.find(x => x.date === iso) || {}).entries || [])[Number(b.idx)], was = e1 && (e1.items || []).slice();
               editEntry(parts.log, iso, Number(b.idx), b.t, b.first, b.items);
-              const e0 = parts.log.find(x => x.date === iso).entries[Number(b.idx)]; moveEntry(parts.log, iso, Number(b.idx), e0.t, e0.items[0], toIso, nt); }
+              const e0 = parts.log.find(x => x.date === iso).entries[Number(b.idx)]; editFoods(e0, was, b.items, picIn ? (Number.isInteger(b.picItem) ? b.picItem : null) : undefined); setFoods(e0, b.foods); moveEntry(parts.log, iso, Number(b.idx), e0.t, e0.items[0], toIso, nt); }
             what = `edit ${b.target === "exercise" ? "exercise" : "entry"} at ${nt || b.t}${rowsIn || b.target === "note" ? "" : moved}`; }
         }
+        else if (b.kind === "colors") { const w = waiting(parts.log, iso, b.t, b.first); if (!w) return json({ ok: true, user, who, day: parts.log.find(d => d && d.date === iso) || null }, 200, cors);
+          fillFoods(w.e, found); what = `colors at ${b.t}`; }
         else if (b.kind === "delete") {
           if (!okDate) throw new Error("Pick a day.");
           if (b.target === "weight") { removeWeight(parts.log, iso, b.which); what = `delete ${b.which} weight`; }
           else if (b.target === "exercise") { removeExercise(parts.log, iso, Number(b.idx), b.t, b.first); what = `delete exercise at ${b.t}`; }
           else { removeEntry(parts.log, iso, Number(b.idx), b.t, b.first); what = `delete entry at ${b.t}`; }
         }
-        else return json({ ok: false, error: "Pick Food or Weight." }, 400, cors);
+        else return json({ ok: false, error: "This app is an older copy. Close it fully, open it again and try once more." }, 400, cors);
       } catch (e) { return json({ ok: false, error: e.message }, 400, cors); }
       const tree = [{ path: logFile, mode: "100644", type: "blob", content: buildDataJs(parts) }];
       for (const p of pics) { if (!p.bytes || tree.some(x => x.path === `photos/${p.id}.jpg`)) continue;
@@ -232,7 +268,7 @@ async function handle(req, env0) {
       }
       const t = await gh(`/git/trees`, { method: "POST", body: JSON.stringify({ base_tree: commit.data.tree.sha, tree }) });
       if (!t.ok) return json({ ok: false, error: "GitHub error." }, 502, cors);
-      const c = await gh(`/git/commits`, { method: "POST", body: JSON.stringify({ message: `${b.kind === "delete" ? "Delete" : b.kind === "edit" || b.kind === "notes" ? "Edit" : "Add"} from site${who === "wade" && user === "wade" ? "" : ` (${NAMES[user]}, ${NAMES[who]}'s food)`}: ${iso} ${what}`, tree: t.data.sha, parents: [head], author: { name: "Wade Helquist", email: "57277913+Wade-Helquist@users.noreply.github.com" } }) });
+      const c = await gh(`/git/commits`, { method: "POST", body: JSON.stringify({ message: `${b.kind === "delete" ? "Delete" : b.kind === "colors" || b.kind === "edit" || b.kind === "notes" ? "Edit" : "Add"} from site${who === "wade" && user === "wade" ? "" : ` (${NAMES[user]}, ${NAMES[who]}'s food)`}: ${iso} ${what}`, tree: t.data.sha, parents: [head], author: { name: "Wade Helquist", email: "57277913+Wade-Helquist@users.noreply.github.com" } }) });
       if (!c.ok) return json({ ok: false, error: "GitHub error." }, 502, cors);
       const up = await gh(`/git/refs/heads/${branch}`, { method: "PATCH", body: JSON.stringify({ sha: c.data.sha, force: false }) });
       // The changed day and the photo ids go back so the page can show the change at once (Wade, Dec 17: "It doesn't update fast").
