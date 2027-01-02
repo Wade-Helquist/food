@@ -82,6 +82,8 @@ Files shared by both pages (`names.js`, `emoji.js`, `sleep.js`, `steps.js`, `fre
 
 Total weight loss (Wade, Dec 30): in the app, Morning and Night each have their own on top, from that tab's first weight to its lowest, then that tab's chart and lows. Never mix the two: one combined total (244.4 at night to 234.2 in the morning) was on both pages for a few hours that day and was taken off both. The original page has its Morning and Night boxes, as before.
 
+An app left open when a new one goes live (Jan 1, `foodFresh.renew`): when it comes back to the front the app compares its own script with the one on the site and loads again, but never while a screen is open, in Chat or Exercise, or while something is typed. Before, phones kept the old app for days: Wade's had the AI name button after the saver had dropped its kind `food-name`, and showed "Pick Food or Weight." So the saver must keep answering what the last app asked for; `food-name` is there only for that.
+
 A page left open (Dec 30, `fresh.js`): both pages read the diaries again when they are looked at again and every 5 minutes, and draw again only when something changed. Before, an open app went back to its old copy 20 minutes after a save, so a new lowest weight went away until the app was closed and opened.
 
 ## The original page: `index.html` (computers and tablets, what Tim uses)

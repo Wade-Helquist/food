@@ -560,12 +560,12 @@ function colorFix(d, e, idx, idxs) { const who = view, its = e.items.map(String)
   paint(); box.append(say, row); return box; }
 // Nine small numbered circles in one row, for the day under a big picture.
 const colorMini = r => { const o = el("div", "cmini"); o.setAttribute("role", "img"); o.setAttribute("aria-label", foodColors.LIST.map(c => c.name + " " + r.by[c.k].length).join(", ")); foodColors.LIST.forEach(c => o.append(colorDot(c.k, r.by[c.k].length, true))); return o; };
-// Colors fill in by themselves (Wade's final plan, Jan 1): after food is saved the saver is asked to look at it, in the background. When that didn't work (no signal, no key, Claude is busy) it is asked again later, without a word.
-const COLOR_TRY = "foodColorTry"; let looking = false, lookAgain = 0;
+// Colors fill in by themselves (Wade's final plan, Jan 1): after food is saved the saver is asked to look at it, in the background. When that didn't work (no signal, no key, Claude is busy) it is asked again later, without a word. Only what Wade has to fix (the key, or credit) is said, once each time the app is opened.
+const COLOR_TRY = "foodColorTry"; let looking = false, lookAgain = 0, colorWhy = false;
 async function colorsFill() { if (looking || PANE || gated() || !canSave()) return; looking = true; clearTimeout(lookAgain); const who = view, seen = new Set(); let tries = {}, bad = false; try { tries = JSON.parse(ls.get(COLOR_TRY)) || {}; } catch (x) {}
   for (;;) { const from = isoAdd(todayIso(), -14), all = logOf(who).filter(d => d.date >= from).reverse().flatMap(d => (d.entries || []).filter(e => e && e.wait && !e.note).reverse().map(e => ({date: d.date, t: String(e.t), first: String((e.items || [])[0])}))), key = x => [who, x.date, x.t, x.first].join("|"), x = all.find(x => !seen.has(key(x)) && !(tries[key(x)] >= 4)); if (!x) break; seen.add(key(x));
     try { const j = await askSaver({kind: "colors", who, ...x}); if (j.day) { pendSave(who, j.day); if (tab === "journal" && view === who) draw(true); } }
-    catch (e) { bad = true; if (/^No answer|couldn't read/.test(e.message)) { tries[key(x)] = (tries[key(x)] || 0) + 1; ls.set(COLOR_TRY, JSON.stringify(tries)); continue; } break; } }
+    catch (e) { bad = true; if (!colorWhy && /Claude key|accept the key|out of credit/.test(e.message)) { colorWhy = true; toast("Food saved. No name or colors yet: " + e.message); } if (/^No answer|couldn't read/.test(e.message)) { tries[key(x)] = (tries[key(x)] || 0) + 1; ls.set(COLOR_TRY, JSON.stringify(tries)); continue; } break; } }
   looking = false; if (bad) lookAgain = setTimeout(colorsFill, 3 * 60000); }
 // A new food that was eaten before gets the same dots without asking; a new picture is always looked at.
 const knownFoods = names => { const f = names.map(n => ({name: n, foods: n && foodColors.known(n)})).filter(x => x.foods); return f.length ? {foods: f} : {}; };
@@ -1089,6 +1089,8 @@ sheet.addEventListener("click", e => { if (e.target === sheet) closeSheet(); });
 { const how = q0.get("health"); if (how && !PANE) { const u = new URL(location.href); u.searchParams.delete("health"); history.replaceState(null, "", u.pathname + u.search + u.hash); if (!gated()) { tab = "journal"; view = me || view; }
   toast(how === "ok" ? "Google Health is connected." : how === "late" ? "That took too long. Tap Connect again." : "Not connected. Tap Connect again and tick the activity box."); } }
 // A page left open gets new saves too, see fresh.js. The chat has its own.
+// The app itself is loaded again when there is a newer one, never while something is open, typed or timed.
+if (!PANE && foodFresh.renew) foodFresh.renew(() => !document.querySelector("dialog[open]") && tab !== "comments" && tab !== "exercise" && !/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || "") && !fixes.size);
 if (!PANE) foodFresh.watch(() => { if (tab !== "comments" && !gated()) draw(true); });
 draw(); if (!PANE) { exAgain(); stepsLoad(); whoAmI(); colorsFill(); window.addEventListener("online", colorsFill); document.addEventListener("visibilitychange", () => { if (document.hidden) fixFlush(); else colorsFill(); }); picsKept().then(found => { if (found && tab === "journal" && !gated()) draw(true); }); }
 // The app asks for a password the first time it opens (Wade, Dec 26). The phone's back button can close the screen, so it comes back until there is one.
