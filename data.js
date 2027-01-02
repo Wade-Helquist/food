@@ -3315,6 +3315,17 @@ window.FOOD_LOG = [
     "t": "11:25 AM",
     "items": [
      "Apple juice, chips and cheese, 8 oz"
+    ],
+    "foods": [
+     {
+      "name": "Apple juice, chips and cheese",
+      "foods": [
+       {
+        "name": "apple",
+        "k": "red"
+       }
+      ]
+     }
     ]
    },
    {
@@ -3327,6 +3338,29 @@ window.FOOD_LOG = [
     "t": "7:05 PM",
     "items": [
      "Pizole/w Avacado, 1"
+    ],
+    "foods": [
+     {
+      "name": "Pizole/w Avacado",
+      "foods": [
+       {
+        "name": "avocado",
+        "k": "green"
+       },
+       {
+        "name": "cabbage",
+        "k": "green"
+       },
+       {
+        "name": "radish",
+        "k": "red"
+       },
+       {
+        "name": "hominy",
+        "k": "white"
+       }
+      ]
+     }
     ]
    },
    {
@@ -3339,6 +3373,29 @@ window.FOOD_LOG = [
       "id": "f86dd32ce2aa8da6f58d497675336f68",
       "i": 0,
       "name": "Packaged Salad"
+     }
+    ],
+    "foods": [
+     {
+      "name": "Packaged Salad",
+      "foods": [
+       {
+        "name": "greens",
+        "k": "green"
+       },
+       {
+        "name": "cabbage",
+        "k": "green"
+       },
+       {
+        "name": "red cabbage",
+        "k": "purple"
+       },
+       {
+        "name": "carrots",
+        "k": "orange"
+       }
+      ]
      }
     ]
    },
@@ -3417,6 +3474,17 @@ window.FOOD_LOG = [
     "t": "10:30 AM",
     "items": [
      "Red apple, 1"
+    ],
+    "foods": [
+     {
+      "name": "Red apple",
+      "foods": [
+       {
+        "name": "apple",
+        "k": "red"
+       }
+      ]
+     }
     ]
    },
    {
@@ -3447,6 +3515,17 @@ window.FOOD_LOG = [
     "t": "7:13 PM",
     "items": [
      "Banana, 1"
+    ],
+    "foods": [
+     {
+      "name": "Banana",
+      "foods": [
+       {
+        "name": "banana",
+        "k": "yellow"
+       }
+      ]
+     }
     ]
    }
   ],
@@ -3567,6 +3646,17 @@ window.FOOD_LOG = [
     "t": "10:07 AM",
     "items": [
      "Banana"
+    ],
+    "foods": [
+     {
+      "name": "Banana",
+      "foods": [
+       {
+        "name": "banana",
+        "k": "yellow"
+       }
+      ]
+     }
     ]
    },
    {
@@ -3591,12 +3681,34 @@ window.FOOD_LOG = [
     "t": "7:05 PM",
     "items": [
      "Strawberry, 2"
+    ],
+    "foods": [
+     {
+      "name": "Strawberry",
+      "foods": [
+       {
+        "name": "strawberries",
+        "k": "red"
+       }
+      ]
+     }
     ]
    },
    {
     "t": "7:36 PM",
     "items": [
      "Tofo spring rolls with peanut sauce"
+    ],
+    "foods": [
+     {
+      "name": "Tofo spring rolls with peanut sauce",
+      "foods": [
+       {
+        "name": "carrots",
+        "k": "orange"
+       }
+      ]
+     }
     ]
    },
    {
@@ -3808,6 +3920,25 @@ window.FOOD_LOG = [
     "t": "8:16 PM",
     "items": [
      "Mexican lamb soup"
+    ],
+    "foods": [
+     {
+      "name": "Mexican lamb soup",
+      "foods": [
+       {
+        "name": "carrots",
+        "k": "orange"
+       },
+       {
+        "name": "potato",
+        "k": "white"
+       },
+       {
+        "name": "red onion",
+        "k": "purple"
+       }
+      ]
+     }
     ]
    },
    {
