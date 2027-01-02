@@ -1,5 +1,5 @@
 // Add endpoint for Wade's food log. Also kind:"delete" with date and target:"entry" (idx, t, first item), "weight" (which) or "exercise" (idx, t, first = its name).
-// kind:"exercise" is one from the app's Exercise tab: date, time it started, name, sec, and maybe steps and pics (one: {id, and maybe t and loc}), whose picture and address are in private.js.
+// kind:"exercise" is one from the app's Exercise tab: date, time it started, name, sec, and maybe steps and pics (one: {id, and maybe t}), whose picture is in private.js.
 // POST JSON {passcode, kind:"food"|"weight", day:"today"|"yesterday",
 // text, photo (base64 JPEG, already shrunk by the page), weight, which:"morning"|"night"}.
 // It commits the change to the repo with one commit; GitHub Pages then rebuilds the site.
@@ -29,8 +29,8 @@ async function sameSecret(a, b) {
 function b64ToBytes(b64) { const s = atob(b64); const out = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) out[i] = s.charCodeAt(i); return out; }
 function b64ToUtf8(b64) { return new TextDecoder().decode(b64ToBytes(b64.replace(/\s/g, ""))); }
 
-// An exercise's picture: at most one, only its number, time and whether it has an address.
-const exShots = b => (Array.isArray(b.pics) ? b.pics : []).filter(p => p && /^[0-9a-f]{32}$/.test(p.id || "")).slice(0, 1).map(p => ({ id: p.id, ...(pickedTime(p.t) ? { t: pickedTime(p.t) } : {}), ...(p.loc === true ? { loc: true } : {}) }));
+// An exercise's picture: at most one, only its number and time.
+const exShots = b => (Array.isArray(b.pics) ? b.pics : []).filter(p => p && /^[0-9a-f]{32}$/.test(p.id || "")).slice(0, 1).map(p => ({ id: p.id, ...(pickedTime(p.t) ? { t: pickedTime(p.t) } : {}) }));
 export default {
   // Any unexpected error still answers with the site's CORS header, so the page shows the reason instead of "check your connection".
   // A save, or the colors after it, goes on when the phone is put away in the middle of it.

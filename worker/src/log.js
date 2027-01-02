@@ -284,7 +284,7 @@ export function moveEntry(log, iso, idx, t, first, toIso, newTime) {
   return to;
 }
 // Exercise (Wade, Dec 28): what the app's timer recorded, kept beside the food as day.exercise: [{ t: "6:05 PM", name: "Walk", sec: 1500 }], t is when it started.
-// It may also have steps and pics, at most one: [{ id, t (when it was taken, if known), loc: true (it has an address) }]. The picture and the address are in private.js, not in the repo.
+// It may also have steps and pics, at most one: [{ id, t (when it was taken, if known) }]. The picture is in private.js, not in the repo.
 // It is not in entries, which are only food and notes.
 function exerciseRow(time, name, sec, steps) {
   const n = String(name == null ? "" : name).replace(/\s+/g, " ").trim().slice(0, 60), s = Math.round(Number(sec));

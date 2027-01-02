@@ -277,7 +277,6 @@ html:not(.pane) dialog.full[open]{animation:up .26s cubic-bezier(.2,.8,.2,1)}@ke
 .expk{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}.expk button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:var(--btn);padding:6px;border:0;border-radius:14px;background:var(--chip);color:var(--accent);font-size:var(--t-body);font-weight:600;line-height:1.2;cursor:pointer}
 .exph{display:flex;align-items:center;gap:14px;width:100%;padding:10px;border:0;border-radius:18px;background:var(--chip);color:var(--ink);font-size:var(--t-body);font-weight:600;text-align:left;overflow-wrap:anywhere;cursor:pointer}.exph img{flex:none;width:84px;aspect-ratio:1/1;border-radius:12px;object-fit:cover;background:var(--card)}.exph span{min-width:0}
 .exq{min-height:44px;padding:0 16px;border:0;background:none;color:var(--soft);font-size:var(--t-body);font-weight:600;text-decoration:underline;cursor:pointer}
-.osm{margin:-4px 0 0;color:var(--soft);font-size:var(--t-cap);text-align:right}.osm a{color:inherit}
 .full :is(.row,.wsrc)[hidden]{display:none}.full>.wsrc{text-align:center}
 .ic.arm{color:light-dark(#d81b52,#ff8fa3)}.mhead h3 small{display:block;margin-top:2px;color:var(--ink);font-size:var(--t-sub);font-weight:600}.exat{font-size:var(--t-sub);font-weight:600;line-height:1.2;color:var(--accent)}.jpic.wam{background:linear-gradient(160deg,#fff27a,#ffc400);color:#e07a00}.jpic.wpm{background:linear-gradient(160deg,#5b6be0,#1f2560);color:#ffe9a0}.jpic.ex{background:linear-gradient(160deg,#ff7d92,#d81b52);color:#fff}.bar .run .ico{position:relative}.bar .run .ico::after{content:"";position:absolute;top:-5px;right:-5px;width:16px;height:16px;border:2px solid var(--card);border-radius:50%;background:#e0245e}
 /* talk to add: hold Add, or its button on the Add screen (Wade, Dec 31; voice.js) */
@@ -642,38 +641,38 @@ const TIMER = "foodTimer-", timerOf = who => { try { const t = JSON.parse(ls.get
 const secsOf = t => Math.max(1, Math.round(((t.end || Date.now()) - t.start) / 1000));
 const lasted = s => s < 60 ? s + " sec" : s < 3600 ? Math.floor(s / 60) + " min" : foodSleep.text(Math.floor(s / 60));
 const exOf = d => (Array.isArray(d.exercise) ? d.exercise : []).map((ex, i) => ({ex, i})).filter(o => o.ex && o.ex.name && o.ex.sec > 0);
-// The picture waits on the phone too until it is saved, with its time, address and steps, all optional.
+// The picture waits on the phone too until it is saved, with its time and steps, both optional.
 const EXP = "foodExPics-", EX_KEEP = "food-ex-pics", exShots = {};
 const exPics = who => { try { return JSON.parse(ls.get(EXP + who)) || {}; } catch (e) { return {}; } }, exPicsSet = (who, p) => Object.keys(p).length ? ls.set(EXP + who, JSON.stringify(p)) : ls.del(EXP + who);
 const shotPut = async (who, k, b64) => { exShots[who + k] = b64; try { await (await caches.open(EX_KEEP)).put("ex/" + who + "-" + k, new Response(b64)); } catch (e) {} };
 const shotGet = async (who, k) => { if (!exShots[who + k]) try { const r = await (await caches.open(EX_KEEP)).match("ex/" + who + "-" + k); if (r) exShots[who + k] = await r.text(); } catch (e) {} return exShots[who + k] || ""; };
 const shotDrop = async (who, k) => { delete exShots[who + k]; try { await (await caches.open(EX_KEEP)).delete("ex/" + who + "-" + k); } catch (e) {} };
+// No addresses any more (Wade, Jan 1): one still waiting on this phone with a picture goes too.
+for (const who of ["wade", "fabi"]) { const p = exPics(who); if (p.pic && "place" in p.pic) { delete p.pic.place; exPicsSet(who, p); } }
 const exPicsDrop = who => { shotDrop(who, "pic"); exPicsSet(who, {}); };
 const jpg = b64 => "data:image/jpeg;base64," + b64;
 const askSaver = async body => { const {r, j} = await post({passcode: ls.get("foodAddPass") || ls.get("foodGuestPass"), ...body}); if (!r.ok || !j.ok) throw new Error(j.error || "The saver didn't answer."); return j; };
 // Saved exercise pictures are only in the saver's private storage, not on the public site (it can be Wade in the mirror). The diary has just their numbers. Wade, Fabi and Tim get them with their password.
 const exImgs = {}, exImg = id => exImgs[id] = exImgs[id] || (async () => { const r = await fetch(ADD_URL, {method: "POST", headers: {"Content-Type": "text/plain;charset=UTF-8"}, body: JSON.stringify({kind: "dm-ex-get", id, passcode: ls.get("foodAddPass") || ls.get("foodGuestPass")})}); if (!r.ok) throw 0; return URL.createObjectURL(await r.blob()); })().catch(e => { delete exImgs[id]; throw e; });
-// The address, as typed. Also private: the diary, which anyone can read, only has loc: true.
-const exPlaces = {}, exPlace = id => exPlaces[id] = exPlaces[id] || askSaver({kind: "dm-ex-place", id}).then(j => j.place).catch(e => { delete exPlaces[id]; throw e; });
 const exSum = d => withIc("div", "dwt", "arm", lasted(exOf(d).reduce((n, o) => n + o.ex.sec, 0)) + " exercise" + (mi => mi ? ", " + mi : "")(foodSteps.split(view, [d.date], () => exOf(d).map(o => o.ex)).mi), "arm");
-// One square for each (Wade, Dec 28): its time, the picture or the drawn arm, how long, the label, and when they are there the picture's time, its address and the steps.
+// One square for each (Wade, Dec 28): its time, the picture or the drawn arm, how long, the label, and when they are there the picture's time and the steps.
 function exBox(d, {ex, i}) { const sn = foodSteps.exText(view, d.date, ex), pc = (Array.isArray(ex.pics) ? ex.pics : []).find(x => x && x.id), b = el("div", "fbox"), tx = el("div", "itx"), more = t => { const x = el("div", "exat", t); b.append(x); return x; };
   let p = el("div", "jpic ex"); if (!pc) p.append(ic("arm"));
   else { const im = el("img"), note = el("span", "wait", "Loading photo…"); p = el("button", "jpic"); p.type = "button"; p.setAttribute("aria-label", "Open photo: " + ex.name); im.alt = ""; p.append(note); exImg(pc.id).then(u => { im.src = u; note.replaceWith(im); }, () => { note.textContent = "Photo didn't load"; });
     p.onclick = async () => { try { vList = [{src: await exImg(pc.id), cap: ex.name + ", " + (pc.t || ex.t)}]; vAt = 0; vShow(); if (!pic.open) pic.showModal(); } catch (e) { toast("The photo didn't load. Check your connection."); } }; }
   tx.append(el("span", "qty", lasted(ex.sec)), el("span", null, ex.name)); b.append(el("div", "ft", ex.t), p, tx);
-  if (pc && pc.t && pc.t !== ex.t) more("📷 " + pc.t); if (pc && pc.loc) { const w = more("📍 …"); exPlace(pc.id).then(t => { w.textContent = "📍 " + t; }, () => { w.textContent = "📍 Didn't load"; }); } if (sn) more("🚶\u00a0" + sn); else if (noSteps(d.date, ex)) stepsBtn(b);
+  if (pc && pc.t && pc.t !== ex.t) more("📷 " + pc.t); if (sn) more("🚶\u00a0" + sn); else if (noSteps(d.date, ex)) stepsBtn(b);
   if (canEdit()) { const edit = el("button", "edit", "Edit"); edit.type = "button"; edit.setAttribute("aria-label", "Edit " + ex.name); edit.onclick = () => { at = {date: d.date, t: ex.t}; exSheet({date: d.date, idx: i, ex}); }; b.append(edit); }
   return b; }
 // The picture goes to the private storage first. It keeps its number when it is sent again, so it is never stored twice.
-const exPut = async p => { if (!p.sent) { p.id = p.id || [...crypto.getRandomValues(new Uint8Array(16))].map(x => x.toString(16).padStart(2, "0")).join(""); await askSaver({kind: "dm-ex-put", id: p.id, photo: p.b64, place: p.place || ""}); p.sent = true; if (p.place) exPlaces[p.id] = Promise.resolve(p.place); exImgs[p.id] = Promise.resolve(jpg(p.b64)); }
-  return [{id: p.id, ...(p.time ? {t: p.time} : {}), ...(p.place ? {loc: true} : {})}]; };
+const exPut = async p => { if (!p.sent) { p.id = p.id || [...crypto.getRandomValues(new Uint8Array(16))].map(x => x.toString(16).padStart(2, "0")).join(""); await askSaver({kind: "dm-ex-put", id: p.id, photo: p.b64}); p.sent = true; exImgs[p.id] = Promise.resolve(jpg(p.b64)); }
+  return [{id: p.id, ...(p.time ? {t: p.time} : {})}]; };
 const exOops = e => "⚠️ Not saved: " + (e instanceof TypeError ? "can't reach the saver. Check your connection." : e.message);
 // Stop saves by itself and then shows a summary (Wade, Dec 29: "should auto save on stop with summary screen"). exLast is the one the summary is about, until Done or another screen. When saving fails the times stay on the phone, with Try again.
-let exLate = false; const exLast = {}, exBusy = {}, exErr = {}, exSent = {}, exWait = {};
+let exLate = false; const exLast = {}, exBusy = {}, exErr = {}, exSent = {};
 const exMine = who => { const l = exLast[who], d = l && logOf(who).find(x => x.date === l.date), o = d && exOf(d).find(({ex}) => ex.t === l.t && ex.name === l.name && ex.sec === l.sec); return o ? {date: d.date, idx: o.i, ex: o.ex} : null; };
 async function exSave(who, moved) { const t = timerOf(who); if (!t || !t.end || exBusy[who]) return; const a = moved || startedAt(t), sec = moved ? moved.sec : secsOf(t); if (sec > 86400) { exErr[who] = "That is more than 24 hours. Set when it started."; draw(true); return; }
-  exBusy[who] = true; exErr[who] = ""; draw(true); if (exWait[who]) { await exWait[who]; delete exWait[who]; } const p0 = exPics(who).pic, name = (ls.get("foodExLabel-" + who) || "").replace(/\s+/g, " ").trim() || "Exercise", time = moved ? moved.time : clock(a.t), err = {}, body = {who, kind: "exercise", name, sec, steps: (p0 || {}).steps || "", date: a.date, time}; let gone = false;
+  exBusy[who] = true; exErr[who] = ""; draw(true); const p0 = exPics(who).pic, name = (ls.get("foodExLabel-" + who) || "").replace(/\s+/g, " ").trim() || "Exercise", time = moved ? moved.time : clock(a.t), err = {}, body = {who, kind: "exercise", name, sec, steps: (p0 || {}).steps || "", date: a.date, time}; let gone = false;
   try { if (p0) { const b64 = await shotGet(who, "pic"); if (b64) body.pics = await exPut(exSent[who] = exSent[who] || {...p0, b64}); else gone = true; }
     await save(body, {auto: true}, err, null, () => { exLast[who] = {date: a.date, t: unclock(time), name, sec}; exClear(who); exPicsDrop(who); ls.del("foodExLabel-" + who); delete exSent[who]; exBusy[who] = false; if (gone) toast("Saved, but the picture was gone from this phone. Add it again."); }); }
   catch (e) { err.textContent = exOops(e); }
@@ -710,27 +709,17 @@ function exSheet(ed, src) { const sec = ed ? ed.ex.sec : src.sec, from = ed ? 0 
   del.onclick = () => { if (!sure) { sure = true; del.textContent = "Tap again to delete"; return; } save({kind: "delete", target: "exercise", date: ed.date, idx: ed.idx, t: ed.ex.t, first: ed.ex.name}, del, err, null, () => { if (ed.ex.pics) askSaver({kind: "dm-ex-drop", ids: ed.ex.pics.map(p => p.id)}).catch(() => {}); }); }; s.append(del); }, true); }
 const dayMs = (date, time) => Date.parse(date + "T" + time + ":00Z");
 const startedAt = t => { const d = new Date(t.start), o = {timeZone: "America/Denver"}; return {date: d.toLocaleDateString("en-CA", o), t: d.toLocaleTimeString("en-US", {hour: "numeric", minute: "2-digit", ...o})}; };
-// The street address (Wade, Dec 28: "pulled from phone location converted to street address at time picture is taken"). From the camera: where the phone is now. A picture from the phone: only the place saved inside it, since the phone may be somewhere else by now.
-// OpenStreetMap's Nominatim turns the place into an address. It gets the place and nothing else, one question per picture; its rules ask for the credit line under the box.
-async function photoSpot(f) { try { const x = await exifOf(f), g = x && x.tag(x.main, 0x8825); if (!g) return null;
-    const deg = (id, ref) => { const o = x.tag(g, id); if (!o) return NaN; const q = i => x.u4(o + i * 8) / (x.u4(o + i * 8 + 4) || 1), d = q(0) + q(1) / 60 + q(2) / 3600; return /[SW]/.test(x.letter(g, ref)) ? -d : d; }, lat = deg(2, 1), lon = deg(4, 3);
-    return Math.abs(lat) <= 90 && Math.abs(lon) <= 180 && (lat || lon) ? {lat, lon} : null; } catch (e) { return null; } }
-const phoneSpot = () => new Promise((ok, no) => { if (!navigator.geolocation) { no(new Error("This phone doesn't share its location.")); return; }
-  navigator.geolocation.getCurrentPosition(g => ok({lat: g.coords.latitude, lon: g.coords.longitude}), e => no(new Error(e.code === 1 ? "Location is off for this app. Turn it on in the phone's settings to get the address." : "The phone couldn't find where it is.")), {enableHighAccuracy: true, timeout: 12000, maximumAge: 30000}); });
-async function streetOf(p) { const c = new AbortController(), stop = setTimeout(() => c.abort(), 9000);
-  try { const r = await fetch("https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&zoom=18&accept-language=en&lat=" + p.lat.toFixed(6) + "&lon=" + p.lon.toFixed(6), {signal: c.signal}), a = (await r.json()).address || {}, road = [a.house_number, a.road].filter(Boolean).join(" ") , out = [road, a.city || a.town || a.village || a.hamlet || a.county].filter(Boolean).join(", "); if (!r.ok || !out) throw 0; return out.slice(0, 120); }
-  catch (e) { throw new Error("The address didn't load."); } finally { clearTimeout(stop); } }
-// The one picture. Camera and Phone picture are right on the screen, and it goes on by itself, with its time and address, with nothing more to tap. While the exercise runs it is kept on the phone first and the address follows, so closing the app can't lose the picture; Stop waits for the address (exWait).
-function exPic(saved) { const who = view, k = "pic"; onPic = p => { const spot = p.cam ? phoneSpot() : photoSpot(p.file).then(x => { if (!x) throw new Error("No location in this picture."); return x; }); let why = ""; const place = spot.then(streetOf).catch(e => { why = e.message; return ""; }); let kept = null; at = null;
+// The one picture. Camera and Phone picture are right on the screen, and it goes on by itself, with its time, with nothing more to tap. While the exercise runs it is kept on the phone, so closing the app can't lose it.
+function exPic(saved) { const who = view, k = "pic"; onPic = p => { let kept = null; at = null;
   openSheet("Picture", s => { const im = el("img", "prev row"), err = el("p", "err"), go = el("button", "go", "Try again"); im.src = p.url; im.alt = ""; go.type = "button"; s.append(im, err, go);
     const run = async () => { const box = go.closest(".acts") || go; box.hidden = true; err.textContent = "Saving the picture…"; let b64; const w = await p.taken, time = w ? w.time : p.cam ? clock(nowT()) : ""; try { b64 = await shrink(p.file); } catch (e) { err.textContent = "Could not read that picture. Try another one."; box.hidden = false; go.hidden = true; return; }
-      if (!saved) { const mine = {time, place: ""}; await shotPut(who, k, b64); exPicsSet(who, {[k]: mine}); closeSheet(); exWait[who] = place.then(a => { const now = exPics(who)[k]; if (a && now && JSON.stringify(now) === JSON.stringify(mine) && exShots[who + k] === b64) { exPicsSet(who, {[k]: {...mine, place: a}}); if (!sheet.open && !exBusy[who]) draw(true); } if (why) toast(why); }); draw(true); return; }
-      err.textContent = "Finding the address…"; const a = await place; err.textContent = "Saving the picture…"; go.disabled = true; try { kept = kept || {b64, time, place: a}; await exChange({pics: await exPut(kept)}, go, err); } catch (e) { err.textContent = exOops(e); go.disabled = false; } if (go.disabled) { if (why) toast(why); } else box.hidden = false; };
+      if (!saved) { await shotPut(who, k, b64); exPicsSet(who, {[k]: {time}}); closeSheet(); draw(true); return; }
+      go.disabled = true; try { kept = kept || {b64, time}; await exChange({pics: await exPut(kept)}, go, err); } catch (e) { err.textContent = exOops(e); go.disabled = false; } if (!go.disabled) box.hidden = false; };
     go.onclick = run; setTimeout(run); }, true); }; }
-// Before Stop, a tap on the picture opens its time and address, to correct them, or takes it off.
-function exPicEdit(who, w, url) { at = null; openSheet("Picture", s => { const im = el("img", "prev row"), go = el("button", "go", "Done"), [l, time] = field("Time", {type: "time"}), [l2, place] = field("Address", {type: "text", maxlength: "120", placeholder: "optional"}), osm = el("p", "osm"), a = el("a", null, "OpenStreetMap"), del = el("button", "del row", "Remove picture");
-  im.src = url; im.alt = ""; go.type = del.type = "button"; time.value = w.time || ""; place.value = w.place || ""; place.className = "long"; a.href = "https://www.openstreetmap.org/copyright"; a.target = "_blank"; a.rel = "noopener"; osm.append("Address from ", a);
-  go.onclick = () => { exPicsSet(who, {pic: {...w, time: time.value, place: place.value.trim()}}); closeSheet(); draw(true); }; del.onclick = () => { exPicsDrop(who); closeSheet(); draw(true); }; s.append(im, l, l2, osm, go, del); }, true); }
+// Before Stop, a tap on the picture opens its time, to correct it, or takes it off.
+function exPicEdit(who, w, url) { at = null; openSheet("Picture", s => { const im = el("img", "prev row"), go = el("button", "go", "Done"), [l, time] = field("Time", {type: "time"}), del = el("button", "del row", "Remove picture");
+  im.src = url; im.alt = ""; go.type = del.type = "button"; time.value = w.time || "";
+  go.onclick = () => { exPicsSet(who, {pic: {...w, time: time.value}}); closeSheet(); draw(true); }; del.onclick = () => { exPicsDrop(who); closeSheet(); draw(true); }; s.append(im, l, go, del); }, true); }
 // Find my walk (Wade, Dec 31: "look back and find when activity ramped up ... and do end time as now"): the saver looks in Google's step records for the last walk. The times can be changed before saving, and the summary then takes the label and the picture.
 // The stop is now when the walk was still going in the last 15 minutes, since the phone sends its steps late; otherwise it is where the steps stopped.
 let exLook = false; async function exFind(who) { if (exLook) return; exLook = true; toast("Looking at your steps…"); let j, bad = ""; try { j = await askSaver({kind: "steps-find"}); } catch (e) { bad = e instanceof TypeError ? "Can't reach the saver. Check your connection." : e.message; } exLook = false; $("toast").hidden = true;
@@ -748,7 +737,7 @@ let exLook = false; async function exFind(who) { if (exLook) return; exLook = tr
 function drawRecord(main, who) { const t = timerOf(who), m = t ? null : exMine(who), c = el("section", "card exc"), add = (tag, cls, text) => { const x = el(tag, cls, text); c.append(x); return x; }, btn = (cls, text, fn) => { const b = add("button", cls, text); b.type = "button"; b.onclick = fn; return b; };
   const say = v => { const f = startedAt({start: v}); return (f.date === todayIso() ? "" : bigDay(f.date) + ", ") + f.t; }, pics = saved => { const o = el("div", "expk"); [["camera", "Camera", "cam"], ["image", "Phone picture", "gal"]].forEach(([e, n, id]) => { const b = withIc("button", "", e, n); b.type = "button"; b.onclick = () => { exPic(saved); $(id).click(); }; o.append(b); }); c.append(o); };
   const shown = (label, cap, fn) => { const b = el("button", "exph"), im = el("img"), tx = el("span", null, cap); b.type = "button"; b.setAttribute("aria-label", label); im.alt = ""; b.append(im, tx); b.onclick = fn; c.append(b); return [im, tx]; };
-  const away = () => { let sure = false; const x = btn("exq", "Throw away", () => { if (!sure) { sure = true; x.textContent = "Tap again to throw away"; return; } exPicsDrop(who); ls.del("foodExLabel-" + who); delete exSent[who]; delete exWait[who]; exErr[who] = ""; exClear(who); if ($("exname")) $("exname").blur(); draw(true); }); };
+  const away = () => { let sure = false; const x = btn("exq", "Throw away", () => { if (!sure) { sure = true; x.textContent = "Tap again to throw away"; return; } exPicsDrop(who); ls.del("foodExLabel-" + who); delete exSent[who]; exErr[who] = ""; exClear(who); if ($("exname")) $("exname").blur(); draw(true); }); };
   const box = had => { const i = add("input"); Object.entries({id: "exname", type: "text", maxlength: "60", placeholder: "Type a label", "aria-label": "Label", autocomplete: "off", enterkeyhint: "done"}).forEach(([k, v]) => i.setAttribute(k, v)); i.value = had; i.onkeydown = e => { if (e.key === "Enter") i.blur(); }; return i; };
   // Before Stop the label waits on the phone, letter by letter, so nothing has to be tapped to keep it.
   const early = () => { const i = box(ls.get("foodExLabel-" + who) || ""); i.oninput = () => { if (i.value.trim()) ls.set("foodExLabel-" + who, i.value); else ls.del("foodExLabel-" + who); }; i.onblur = () => { if (exLate) setTimeout(() => { exLate = false; draw(true); }, 300); }; return i; };
@@ -758,7 +747,7 @@ function drawRecord(main, who) { const t = timerOf(who), m = t ? null : exMine(w
     const name = box(m.ex.name === "Exercise" ? "" : m.ex.name); c.append(err);
     const put = done => { const n = name.value.replace(/\s+/g, " ").trim() || "Exercise"; if (n === m.ex.name) { if (done) done(); else draw(true); return; } const say = {}; exChange({name: n}, {auto: true}, say, () => { say.ok = true; if (done) done(); }).then(() => { if (!say.ok) { err.textContent = say.textContent; leaving = false; } }); };
     let leaving = false; name.onfocus = () => { leaving = false; }; name.onblur = () => { if (!leaving) put(); };
-    if (!pc) pics(true); else { const [im, tx] = shown("Open picture", pc.t || "", () => exImg(pc.id).then(src => { vList = [{src, cap: m.ex.name + ", " + (pc.t || m.ex.t)}]; vAt = 0; vShow(); if (!pic.open) pic.showModal(); }, () => toast("The photo didn't load. Check your connection."))); exImg(pc.id).then(u => { im.src = u; }, () => { tx.textContent = "Photo didn't load"; }); if (pc.loc) exPlace(pc.id).then(p => { tx.textContent = [pc.t, p].filter(Boolean).join(", "); }, () => {}); }
+    if (!pc) pics(true); else { const [im, tx] = shown("Open picture", pc.t || "", () => exImg(pc.id).then(src => { vList = [{src, cap: m.ex.name + ", " + (pc.t || m.ex.t)}]; vAt = 0; vShow(); if (!pic.open) pic.showModal(); }, () => toast("The photo didn't load. Check your connection."))); exImg(pc.id).then(u => { im.src = u; }, () => { tx.textContent = "Photo didn't load"; }); }
     const home = () => { delete exLast[who]; tab = "journal"; ls.set("foodAppTab", tab); jShown = 7; draw(); window.scrollTo(0, 0); }; btn("go", "Done", () => { leaving = true; put(home); });
     // The box keeps the focus while a button is tapped, or the screen would be drawn again under the finger.
     c.onpointerdown = c.onmousedown = e => { if (document.activeElement === name && e.target !== name) e.preventDefault(); };
@@ -768,7 +757,7 @@ function drawRecord(main, who) { const t = timerOf(who), m = t ? null : exMine(w
   if (!t) { const i = early(); btn("exgo", "Start", () => { i.blur(); timerSet(who, {start: Date.now()}); draw(true); exSync(who); }); add("p", "exsub", "You can close the app while you exercise."); if (who === "wade" && me === "wade") btn("exq", "Forgot to start? Find my walk", () => { i.blur(); exFind(who); }); return; }
   const lab = early(); add("p", "exsub", "Started " + say(t.start)); add("p", "exbig", lasted(secsOf(t))).id = "exnow";
   btn("exgo stop", "Stop", () => { lab.blur(); timerSet(who, {start: t.start, end: Date.now()}); exSave(who); });
-  const w = exPics(who).pic; if (!w) pics(false); else { let url = ""; const [im] = shown("Change picture", [w.time && unclock(w.time), w.place].filter(Boolean).join(", ") || "Picture", () => exPicEdit(who, w, url)); shotGet(who, "pic").then(b64 => { if (b64) im.src = url = jpg(b64); }); }
+  const w = exPics(who).pic; if (!w) pics(false); else { let url = ""; const [im] = shown("Change picture", w.time && unclock(w.time) || "Picture", () => exPicEdit(who, w, url)); shotGet(who, "pic").then(b64 => { if (b64) im.src = url = jpg(b64); }); }
   away(); }
 setInterval(() => { const x = $("exnow"), t = x && timerOf(view); if (t && !t.end) x.textContent = lasted(secsOf(t)); }, 1000);
 // One that was started and not stopped, or not saved yet, puts a dot on the Add button, so it isn't forgotten. Nothing else about it shows before Exercise is tapped, also not when the app opens (Wade, Dec 29: "Remove the start that shows up before you click on excersise").
@@ -937,7 +926,7 @@ async function exifOf(f) { let b = new Uint8Array(await f.slice(0, 1 << 20).arra
     at0 = find(); if (at0 < 0 && f.size > b.length && b[0] !== 255) { b = new Uint8Array(await f.arrayBuffer()); at0 = find(); } if (at0 < 0) return null;
   const v = new DataView(b.buffer, at0), le = b[at0] === 73, u2 = o => v.getUint16(o, le), u4 = o => v.getUint32(o, le);
   const tag = (dir, id) => { const n = u2(dir); for (let i = 0; i < n; i++) if (u2(dir + 2 + i * 12) === id) return u4(dir + 10 + i * 12); return 0; };
-  return {v, u4, tag, main: u4(4), letter: (dir, id) => { const n = u2(dir); for (let i = 0; i < n; i++) if (u2(dir + 2 + i * 12) === id) return String.fromCharCode(v.getUint8(dir + 10 + i * 12)); return ""; }}; }
+  return {v, tag, main: u4(4)}; }
 async function takenAt(f) { try { const x = await exifOf(f); if (!x) return null; const {v, tag, main} = x;
     const text = o => { let t = ""; for (let i = 0; i < 19; i++) t += String.fromCharCode(v.getUint8(o + i)); return t; }, sub = tag(main, 0x8769), o = (sub && (tag(sub, 0x9003) || tag(sub, 0x9004))) || 0; if (!o) return null;
     const m = /^(\d{4}):(\d\d):(\d\d) (\d\d):(\d\d)/.exec(text(o)); if (!m) return null; const date = m[1] + "-" + m[2] + "-" + m[3], time = m[4] + ":" + m[5];

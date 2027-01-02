@@ -3610,8 +3610,7 @@ window.FOOD_LOG = [
     "pics": [
      {
       "id": "68b6eb252552e32b2ba9a42f38740faa",
-      "t": "4:00 PM",
-      "loc": true
+      "t": "4:00 PM"
      }
     ]
    },
@@ -4074,8 +4073,7 @@ window.FOOD_LOG = [
     "pics": [
      {
       "id": "a95f56315f74ce9d19ee3ec7a679edd2",
-      "t": "10:02 AM",
-      "loc": true
+      "t": "10:02 AM"
      }
     ]
    },
@@ -4086,8 +4084,7 @@ window.FOOD_LOG = [
     "pics": [
      {
       "id": "0ddf3837b3e7b07efb9079d22560abc0",
-      "t": "4:42 PM",
-      "loc": true
+      "t": "4:42 PM"
      }
     ]
    }

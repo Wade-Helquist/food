@@ -121,7 +121,7 @@ if (!PANE) (() => {
   // Saves with the same calls as the buttons.
   async function commit(v) { const d = v.draft, who = view; quiet(v); mode(v, "think"); v.says.textContent = "Saving…"; v.save.hidden = true; const run = v.run, err = {}; let ok = false, got = null; const yes = j => { ok = true; got = j; }, when = {...(d.date || d.time ? {date: d.date || today()} : {}), ...(d.time ? {time: d.time} : {})}, next = (text, more) => { v.draft = EMPTY(); v.pic = null; v.stage = "more"; v.asked = ""; paint(v); ask(v, text + " " + (more || "Would you like to add anything else?"), more || "Would you like to add anything else?"); };
     if (d.kind === "sign_out") { stop(v); signOut(); closeSheet(); draw(); toast("Signed out."); return; }
-    if (d.kind === "exercise_throw_away") { exPicsDrop(who); ls.del("foodExLabel-" + who); delete exSent[who]; delete exWait[who]; exErr[who] = ""; exClear(who); draw(true); next("It's thrown away."); return; }
+    if (d.kind === "exercise_throw_away") { exPicsDrop(who); ls.del("foodExLabel-" + who); delete exSent[who]; exErr[who] = ""; exClear(who); draw(true); next("It's thrown away."); return; }
     if (d.kind === "exercise_start") { let start = Date.now(); if (d.time) start -= Math.max(0, dayMs(today(), clock(nowT())) - dayMs(d.date || today(), d.time)); if (d.label) ls.set("foodExLabel-" + who, d.label); delete exLast[who]; timerSet(who, {start}); draw(true); exSync(who);
       next("Your exercise has started" + (d.time ? " at " + unclock(d.time) : "") + ". You can close the app. When you finish, hold Add and say stop."); return; }
     if (d.kind === "exercise_find") { let j; try { j = await askSaver({kind: "steps-find"}); } catch (e) {} if (!alive(v, run)) return; const w = j && j.walk, now = Math.floor(Date.now() / 60000) * 60000;
@@ -162,7 +162,7 @@ if (!PANE) (() => {
   // A phone never lets a page look through its pictures by itself: the person has to pick one.
   function pickPhoto(v) { onPic = p => gotPic(v, p); v.extra("Open my pictures", () => { quiet(v); mode(v, "tap"); $("gal").click(); }); speak(v, "Tap the button that says, open my pictures. Then tap the one you want.", () => mode(v, "tap")); }
   async function gotPic(v, p) { if (V !== v) return; v.extra();
-    // The exercise's own picture screen takes it from here: it adds the time and the address and saves by itself.
+    // The exercise's own picture screen takes it from here: it adds the time and saves by itself.
     if (v.draft.kind === "exercise_picture") { const saved = !timerOf(view); stop(v); exPic(saved); onPic(p); return; }
     quiet(v); mode(v, "think"); const run = v.run, d = v.draft; d.kind = "food"; p.jpg = shrink(p.file); p.jpg.catch(() => {}); v.pic = p; v.stage = ""; paint(v);
     const w = await p.taken; if (!alive(v, run)) return; if (w && !d.date && !d.time) { d.date = w.date === today() ? null : w.date; d.time = w.time; }
