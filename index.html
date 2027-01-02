@@ -370,7 +370,7 @@ const srcOf = p => { const v = typeof p === "string" ? p : (p && p.id); if (type
 // viewer
 const viewer = document.getElementById("viewer"), vimg = document.getElementById("vimg"), vcap = document.getElementById("vcap");
 let list = [], at = 0, opener = null;
-const show = () => { const it = list[at]; vimg.src = it.src; vimg.alt = it.cap; vcap.textContent = it.cap + (list.length > 1 ? `  (${at+1} of ${list.length})` : ""); document.getElementById("vfoods").replaceChildren(...(it.foods && it.foods.length ? [el("p", null, "In this picture"), foodChips(it.foods), el("p", null, "Whole day: " + colorText(it.day)), colorRow(it.day)] : []));
+const show = () => { const it = list[at]; vimg.src = it.src; vimg.alt = it.cap; vcap.textContent = it.cap + (list.length > 1 ? `  (${at+1} of ${list.length})` : ""); document.getElementById("vfoods").replaceChildren(...(it.foods && it.foods.length ? [el("p", null, "In this picture"), foodChips(it.foods)] : []));
   document.getElementById("vprev").hidden = document.getElementById("vnext").hidden = list.length < 2; };
 const openViewer = (group, i, btn) => { list = group; at = i; opener = btn; show(); viewer.classList.add("open"); document.getElementById("vclose").focus(); };
 const closeViewer = () => { viewer.classList.remove("open"); vimg.removeAttribute("src"); opener && opener.focus(); };
@@ -883,7 +883,6 @@ function renderDays(docs) {
         const isLiq = Array.isArray(e.liq) && e.liq.includes(i); if (!isLiq && !DRINK.test(t)) return; const m = /(\d+(?:\.\d+)?)\s*oz\b/i.exec(t);
         if (m) { oz += parseFloat(m[1]); any = true; } else if (/coffee|water/i.test(t)) { oz += 17; any = true; } }); });
       if (any) head.append(el("p","weight","💧 Total liquid: " + (Math.round(oz * 10) / 10) + " oz")); }
-    const dayCol = foodColors.sum([d]); { const c = dayCol; if (c.any) { head.append(el("p","weight","🎨 Colors: " + colorText(c)), colorRow(c)); if (c.n) head.append(foodChips(foodsOf(c))); } }
     // Note at the top of the day, in Wade's words (Dec 15).
     if (typeof d.topNote === "string" && d.topNote.trim()) head.append(el("p","topnote","📝 " + d.topNote.trim()));
     sec.append(head);
@@ -920,7 +919,7 @@ function renderDays(docs) {
         li.append(el("div","time", String(e.t || "No time")));
         const c = cap + (idxs.length ? ": " + idxs.map(i => String(its[i])).join(", ") : "");
         const col = plain ? null : foodColors.add([[d, e]], idxs.length ? idxs : all), plants = col ? foodsOf(col) : [];
-        if (srcs.length) { photoCount += srcs.length; li.append(foodPic(srcs.map(src => ({src, cap: c, foods: plants, day: dayCol})), group)); }
+        if (srcs.length) { photoCount += srcs.length; li.append(foodPic(srcs.map(src => ({src, cap: c, foods: plants})), group)); }
         else if (!plain) { const f = el("div","fpic", emo(idxs.map(i => String(its[i])).join(", ")).trim()); f.setAttribute("aria-hidden","true"); li.append(f); }
         if (plants.length) li.append(colorDots(col)); // Under the picture, not on it (Wade, Jan 1).
         const box = el("div","items"); idxs.forEach(i => box.append(line(its[i], i))); li.append(box); ol.append(li); };
