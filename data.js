@@ -3394,6 +3394,10 @@ window.FOOD_LOG = [
        {
         "name": "carrots",
         "k": "orange"
+       },
+       {
+        "name": "sunflower seeds",
+        "k": "brown"
        }
       ]
      }
@@ -3935,6 +3939,10 @@ window.FOOD_LOG = [
        {
         "name": "red onion",
         "k": "purple"
+       },
+       {
+        "name": "chickpeas",
+        "k": "tan"
        }
       ]
      }
