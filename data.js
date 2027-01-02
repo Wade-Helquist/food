@@ -4095,6 +4095,11 @@ window.FOOD_LOG = [
       "t": "4:42 PM"
      }
     ]
+   },
+   {
+    "t": "7:46 PM",
+    "name": "Exercise",
+    "sec": 1148
    }
   ]
  },
