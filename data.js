@@ -4053,6 +4053,13 @@ window.FOOD_LOG = [
     "items": [
      "Sparkling apple cider, 8 oz"
     ]
+   },
+   {
+    "t": "8:07 PM",
+    "items": [
+     "Ham and queso fresco on 1 Pc bread"
+    ],
+    "wait": true
    }
   ],
   "photos": [
