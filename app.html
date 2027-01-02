@@ -698,7 +698,10 @@ function exSheet(ed, src) { const sec = ed ? ed.ex.sec : src.sec, from = ed ? 0 
     if (steps.value && !(Number(steps.value) >= 0 && Number(steps.value) <= 200000)) { err.textContent = "Type the steps, up to 200,000."; return; }
     const m = movedTo(), n = name.value.replace(/\s+/g, " ").trim() || "Exercise"; save({kind: "edit", target: "exercise", date: ed.date, idx: ed.idx, t: ed.ex.t, first: ed.ex.name, name: n, sec: secs, steps: steps.value, ...m}, go, err, null, () => { if (exLast[view]) exLast[view] = {date: m.newDate || ed.date, t: m.time ? unclock(m.time) : ed.ex.t, name: n, sec: secs}; }); };
   if (!ed) { s.append(err, go); return; }
-  s.append(l, l2, l3, err, go); const del = el("button", "del row", "Delete this exercise"); del.type = "button"; let sure = false;
+  s.append(l, l2, l3, err, go);
+  // One saved without a picture: its summary opens again, with Camera and Phone picture (Wade, Dec 31: "use this picture"). Not while another exercise runs, since that has the screen.
+  if (!(ed.ex.pics || []).length && !timerOf(view)) { const box = el("div", "expk row"), add = withIc("button", "", "image", "Add a picture"); add.type = "button"; add.onclick = () => { exOpen(); exLast[view] = {date: ed.date, t: ed.ex.t, name: ed.ex.name, sec: ed.ex.sec}; draw(true); }; add.style.gridColumn = "1/-1"; box.append(add); s.append(box); }
+  const del = el("button", "del row", "Delete this exercise"); del.type = "button"; let sure = false;
   del.onclick = () => { if (!sure) { sure = true; del.textContent = "Tap again to delete"; return; } save({kind: "delete", target: "exercise", date: ed.date, idx: ed.idx, t: ed.ex.t, first: ed.ex.name}, del, err, null, () => { if (ed.ex.pics) askSaver({kind: "dm-ex-drop", ids: ed.ex.pics.map(p => p.id)}).catch(() => {}); }); }; s.append(del); }, true); }
 const dayMs = (date, time) => Date.parse(date + "T" + time + ":00Z");
 const startedAt = t => { const d = new Date(t.start), o = {timeZone: "America/Denver"}; return {date: d.toLocaleDateString("en-CA", o), t: d.toLocaleTimeString("en-US", {hour: "numeric", minute: "2-digit", ...o})}; };
