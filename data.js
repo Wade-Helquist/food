@@ -4059,7 +4059,12 @@ window.FOOD_LOG = [
     "items": [
      "Ham and queso fresco on 1 Pc bread"
     ],
-    "wait": true
+    "foods": [
+     {
+      "name": "Ham and queso fresco on 1 Pc bread",
+      "foods": []
+     }
+    ]
    }
   ],
   "photos": [
